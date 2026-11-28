@@ -939,7 +939,7 @@
         "stars": {
           "repositories_with_value": 74,
           "repositories_without_value": 0,
-          "total": 618
+          "total": 619
         }
       }
     ],
@@ -1071,10 +1071,10 @@
       "recent_30d_repositories": 14,
       "repositories_with_push_date": 74
     },
-    "public_repository_stars": 633,
+    "public_repository_stars": 634,
     "repository_count": 74,
     "total_forks": 153,
-    "total_stars": 618
+    "total_stars": 619
   },
   "version": 1
 }
