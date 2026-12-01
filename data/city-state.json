@@ -1,48 +1,270 @@
 {
   "era": {
-    "as_of": "2026-11-30",
+    "as_of": "2026-12-01",
     "basis": "Oldest creation date among the public repositories included in repos.json.",
-    "city_age_days": 3598,
+    "city_age_days": 3599,
     "city_age_years": 9.85,
     "city_year": 10,
     "founded_on": "2017-01-23",
     "oldest_repository": "vertx-embedded-springboot"
   },
-  "last_sap_flow": "2026-11-30T00:00:00Z",
-  "roots": [],
+  "last_sap_flow": "2026-12-01T00:00:00Z",
+  "roots": [
+    {
+      "achievement": "nginx:1.13.3-alpine install perl",
+      "active_years": {
+        "count": 8,
+        "from": 2019,
+        "to": 2026
+      },
+      "repo": "alpine-nginx-perl"
+    },
+    {
+      "achievement": "aws-korea-2023-coding-school",
+      "active_years": {
+        "count": 4,
+        "from": 2023,
+        "to": 2026
+      },
+      "repo": "aws-korea-2023-coding-school"
+    },
+    {
+      "achievement": "A public JavaScript repository preserved as part of the city's history.",
+      "active_years": {
+        "count": 1,
+        "from": 2023,
+        "to": 2023
+      },
+      "repo": "ChatGPT-API-JS"
+    },
+    {
+      "achievement": "colab-tensorflow-tpu-example",
+      "active_years": {
+        "count": 5,
+        "from": 2022,
+        "to": 2026
+      },
+      "repo": "colab-tensorflow-tpu-example"
+    },
+    {
+      "achievement": "A public Other repository preserved as part of the city's history.",
+      "active_years": {
+        "count": 2,
+        "from": 2020,
+        "to": 2021
+      },
+      "repo": "competition"
+    },
+    {
+      "achievement": "Hadoop3.2 single/cluster mode with web terminal gotty, spark, jupyter pyspark, hive, eco etc.",
+      "active_years": {
+        "count": 8,
+        "from": 2019,
+        "to": 2026
+      },
+      "repo": "dataplatform"
+    },
+    {
+      "achievement": "A public Other repository preserved as part of the city's history.",
+      "active_years": {
+        "count": 1,
+        "from": 2022,
+        "to": 2022
+      },
+      "repo": "ECS-Immersion-Day"
+    },
+    {
+      "achievement": "for aws workshop EMRSparkNotebook",
+      "active_years": {
+        "count": 1,
+        "from": 2021,
+        "to": 2021
+      },
+      "repo": "EMRSparkNotebook"
+    },
+    {
+      "achievement": "flask-sentiment-detector",
+      "active_years": {
+        "count": 1,
+        "from": 2021,
+        "to": 2021
+      },
+      "repo": "flask-sentiment-detector"
+    },
+    {
+      "achievement": "Reproducible startup timing lab for Microsoft Foundry Agent Service hosted-agent sessions",
+      "active_years": {
+        "count": 1,
+        "from": 2026,
+        "to": 2026
+      },
+      "repo": "foundry-hosted-agent-session-startup-lab"
+    },
+    {
+      "achievement": "AWS General-Immersion-Day",
+      "active_years": {
+        "count": 1,
+        "from": 2022,
+        "to": 2022
+      },
+      "repo": "General-Immersion-Day"
+    },
+    {
+      "achievement": "ISO-3166-alpha2-alpha3-korean",
+      "active_years": {
+        "count": 7,
+        "from": 2020,
+        "to": 2026
+      },
+      "repo": "ISO-3166-alpha2-alpha3-korean"
+    },
+    {
+      "achievement": "jenkins docker in docker (dind)",
+      "active_years": {
+        "count": 9,
+        "from": 2018,
+        "to": 2026
+      },
+      "repo": "jenkins-dind"
+    },
+    {
+      "achievement": "kubernetes dashboard using nodeport",
+      "active_years": {
+        "count": 8,
+        "from": 2019,
+        "to": 2026
+      },
+      "repo": "kubernetes-dashboard-nodeport"
+    },
+    {
+      "achievement": "mariadb 10.1 galera-cluster docker-compose",
+      "active_years": {
+        "count": 8,
+        "from": 2019,
+        "to": 2026
+      },
+      "repo": "mariadb-galera-cluster"
+    },
+    {
+      "achievement": "A public Shell repository preserved as part of the city's history.",
+      "active_years": {
+        "count": 2,
+        "from": 2018,
+        "to": 2019
+      },
+      "repo": "minikube-dev-env"
+    },
+    {
+      "achievement": "A public JavaScript repository preserved as part of the city's history.",
+      "active_years": {
+        "count": 1,
+        "from": 2020,
+        "to": 2020
+      },
+      "repo": "morgan-winston-dailylog"
+    },
+    {
+      "achievement": "A public Jupyter Notebook repository preserved as part of the city's history.",
+      "active_years": {
+        "count": 1,
+        "from": 2026,
+        "to": 2026
+      },
+      "repo": "multi-agent-orchestration-observability"
+    },
+    {
+      "achievement": "Interactive language map of multilingual open source, built from the GitHub Multilingual Repositories Dataset — non-English README vs issue vs PR asymmetry across 40M+ repositor...",
+      "active_years": {
+        "count": 1,
+        "from": 2026,
+        "to": 2026
+      },
+      "repo": "multilingual-oss-map"
+    },
+    {
+      "achievement": "myipynb",
+      "active_years": {
+        "count": 1,
+        "from": 2023,
+        "to": 2023
+      },
+      "repo": "myipynb"
+    },
+    {
+      "achievement": "A public Jupyter Notebook repository preserved as part of the city's history.",
+      "active_years": {
+        "count": 3,
+        "from": 2024,
+        "to": 2026
+      },
+      "repo": "PEFT-Huggingface-LoRA-Korean-Data"
+    },
+    {
+      "achievement": "simple python thread queue using producer consumer pattern",
+      "active_years": {
+        "count": 9,
+        "from": 2018,
+        "to": 2026
+      },
+      "repo": "python-threads-queue"
+    },
+    {
+      "achievement": "A public Python repository preserved as part of the city's history.",
+      "active_years": {
+        "count": 1,
+        "from": 2019,
+        "to": 2019
+      },
+      "repo": "python-xmas-tree"
+    },
+    {
+      "achievement": "Spring Boot Examples",
+      "active_years": {
+        "count": 10,
+        "from": 2017,
+        "to": 2026
+      },
+      "repo": "springboot-examples"
+    },
+    {
+      "achievement": "How to use springboot properties in docker or docker-compose",
+      "active_years": {
+        "count": 1,
+        "from": 2019,
+        "to": 2019
+      },
+      "repo": "springboot-properties-docker"
+    },
+    {
+      "achievement": "Lightweight macOS CPU/MEM terminal monitor (bash)",
+      "active_years": {
+        "count": 1,
+        "from": 2026,
+        "to": 2026
+      },
+      "repo": "sysmon"
+    },
+    {
+      "achievement": "ubuntu18.04 dind test bed",
+      "active_years": {
+        "count": 9,
+        "from": 2018,
+        "to": 2026
+      },
+      "repo": "ubuntu-dind"
+    },
+    {
+      "achievement": "vagrant rancher2.0 kubernetes orchestration tool example",
+      "active_years": {
+        "count": 9,
+        "from": 2018,
+        "to": 2026
+      },
+      "repo": "vagrant-rancher2.0"
+    }
+  ],
   "sap_ledger": {
     "entries": [
-      {
-        "forks": {
-          "repositories_with_value": 71,
-          "repositories_without_value": 0,
-          "total": 153
-        },
-        "reference_date": "2026-10-26",
-        "repositories": {
-          "archived": 0,
-          "latest_push_with_date": 71,
-          "latest_push_without_date": 0,
-          "public": 71,
-          "recent_active_30d": 12
-        },
-        "season": {
-          "fallback_used": false,
-          "value": "spring"
-        },
-        "silence": {
-          "at_least_365_days": 38,
-          "at_least_730_days": 32,
-          "unarchived": 71,
-          "with_push_date": 71,
-          "without_push_date": 0
-        },
-        "stars": {
-          "repositories_with_value": 71,
-          "repositories_without_value": 0,
-          "total": 610
-        }
-      },
       {
         "forks": {
           "repositories_with_value": 72,
@@ -941,6 +1163,37 @@
           "repositories_without_value": 0,
           "total": 619
         }
+      },
+      {
+        "forks": {
+          "repositories_with_value": 75,
+          "repositories_without_value": 0,
+          "total": 154
+        },
+        "reference_date": "2026-12-01",
+        "repositories": {
+          "archived": 28,
+          "latest_push_with_date": 75,
+          "latest_push_without_date": 0,
+          "public": 75,
+          "recent_active_30d": 34
+        },
+        "season": {
+          "fallback_used": false,
+          "value": "spring"
+        },
+        "silence": {
+          "at_least_365_days": 15,
+          "at_least_730_days": 8,
+          "unarchived": 47,
+          "with_push_date": 47,
+          "without_push_date": 0
+        },
+        "stars": {
+          "repositories_with_value": 75,
+          "repositories_without_value": 0,
+          "total": 619
+        }
       }
     ],
     "gap_policy": "actual_entries_only",
@@ -967,42 +1220,42 @@
       "used": false
     },
     "inputs": {
-      "active_repository_share": 0.16216216216216217,
+      "active_repository_share": 0.4533333333333333,
       "activity_signal": "latest_push_per_repository",
-      "historical_average": 3.333,
+      "historical_average": 2.333,
       "historical_bucket_counts": [
-        5,
         3,
-        7,
+        0,
+        6,
         2,
         3,
         0
       ],
       "historical_bucket_days": 30,
-      "recent_active_repositories": 12,
-      "recent_to_historical_ratio": 3.6,
+      "recent_active_repositories": 34,
+      "recent_to_historical_ratio": 14.571,
       "recent_window_days": 30,
-      "reference_date": "2026-11-30",
-      "repositories_with_push_date": 74
+      "reference_date": "2026-12-01",
+      "repositories_with_push_date": 75
     },
-    "reason": "Recent latest-push count is 3.60x the average of the prior 6 30-day buckets.",
+    "reason": "Recent latest-push count is 14.57x the average of the prior 6 30-day buckets.",
     "value": "spring"
   },
   "silence": {
     "activity_signal": "latest_public_push",
     "quiet": {
-      "at_least_365_days": 40,
-      "at_least_730_days": 32,
+      "at_least_365_days": 15,
+      "at_least_730_days": 8,
       "longest": {
-        "elapsed_days": 3093,
-        "last_public_push": "2018-06-12",
-        "repo": "jenkins-dind"
+        "elapsed_days": 2370,
+        "last_public_push": "2020-06-05",
+        "repo": "Deep-Learning-Hyperparameter-optimization"
       }
     },
-    "reference_date": "2026-11-30",
+    "reference_date": "2026-12-01",
     "repositories": {
-      "total": 74,
-      "with_push_date": 74,
+      "total": 47,
+      "with_push_date": 47,
       "without_push_date": 0
     },
     "schema": "repolis.silence-ledger",
@@ -1014,8 +1267,8 @@
     "version": 1
   },
   "stats": {
-    "active_repository_count": 74,
-    "archived_repository_count": 0,
+    "active_repository_count": 47,
+    "archived_repository_count": 28,
     "commit_history": {
       "available": false,
       "limitation": "The build input exposes each repository's latest push timestamp, not complete commit history; no commit total is inferred.",
@@ -1024,7 +1277,7 @@
     "language_distribution": [
       {
         "language": "Python",
-        "repositories": 30
+        "repositories": 31
       },
       {
         "language": "Jupyter Notebook",
@@ -1068,12 +1321,12 @@
       }
     ],
     "latest_push_signal": {
-      "recent_30d_repositories": 12,
-      "repositories_with_push_date": 74
+      "recent_30d_repositories": 34,
+      "repositories_with_push_date": 75
     },
     "public_repository_stars": 634,
-    "repository_count": 74,
-    "total_forks": 153,
+    "repository_count": 75,
+    "total_forks": 154,
     "total_stars": 619
   },
   "version": 1
