@@ -15,6 +15,7 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
   block its anchor, but you can still tap a visible branch above a roof.
 - **Plaza fountain:** Radial limestone paving, a wet stone band and a brighter lip make the basin easier to read from the arrival path.
 - **Night windows:** Up close, up to three houses show bookshelves, terminal screens or an audio waveform based on their public topics. Unlit windows, daytime glass and distant houses keep their previous appearance.
+- **Outdoor action prompt:** Standing beside the same house no longer rewrites the prompt and action button every frame. Walking to a different target still updates the action immediately.
 
 ## [1.99.1] — 2026-11-27
 
