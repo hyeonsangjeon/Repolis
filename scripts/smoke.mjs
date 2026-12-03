@@ -1693,7 +1693,7 @@ ok(/id="postcardMenuBtn"/.test(HTML) && /id="postcardModal" role="dialog" aria-m
   'Wayfinding exposes one native dialog with named controls and a polite live status');
 ok(/buildPostcardKiosk/.test(HTML) && /new THREE\.Vector3\(-9\.5,0,14\.5\)/.test(HTML)
   && /nearPostcardKiosk\) openPostcardStudio\('kiosk'\)/.test(HTML)
-  && /actBtn\.textContent='📸'/.test(HTML) && /LM\.push\(\[POSTCARD_KIOSK\._pos\.x,POSTCARD_KIOSK\._pos\.z,'📸'\]\)/.test(HTML),
+  && /nearPostcardKiosk&&!modalOpen[^\n]*icon='📸'/.test(HTML) && /LM\.push\(\[POSTCARD_KIOSK\._pos\.x,POSTCARD_KIOSK\._pos\.z,'📸'\]\)/.test(HTML),
   'a non-HUD civic kiosk supports Enter/mobile action and the existing minimap vocabulary');
 ok(/renderer\.getRenderTarget\(\)/.test(postcardCaptureBlock)
   && /captureComposer\.addPass\(finalMix\)/.test(postcardCaptureBlock)
@@ -1935,11 +1935,11 @@ ok(/rider:CANAL_FERRY\?\{aboard:!!canalFerryRide,visible:model\.visible,seat:can
   'debug state exposes the reused center-seat rider while the ferry remains a nine-child craft');
 ok(/nearCanalFerry = \(CANAL_FERRY && !canalFerryRide/.test(HTML)
   && /else if\(nearCanalFerry\) boardCanalFerry\(\)/.test(HTML)
-  && /actBtn\.textContent='🛶'/.test(HTML), 'the canal dock owns a walk-up prompt and the shared Enter/mobile action path');
+  && /nearCanalFerry&&!modalOpen[^\n]*icon='🛶'/.test(HTML), 'the canal dock owns a walk-up prompt and the shared Enter/mobile action path');
 ok(/!carousel && !canalFerryRide && FW\.length/.test(HTML)
   && /ride\|\|canalFerryRide\|\|dragging/.test(HTML), 'an active tour stays at full interaction cadence while idle town throttling is unchanged');
 ok((HTML.match(/ferryName:/g)||[]).length===2 && (HTML.match(/ferryReached:/g)||[]).length===2
-  && (HTML.match(/ferryRiding:/g)||[]).length===2 && /if\(canalFerryRide\)\{ promptEl\.innerHTML = t\('ferryRiding'\)/.test(HTML)
+  && (HTML.match(/ferryRiding:/g)||[]).length===2 && /if\(canalFerryRide\)\{ content=t\('ferryRiding'\); available=false;/.test(HTML)
   && /window\.__canalFerry=/.test(HTML) && /window\.__boardFerry=/.test(HTML) && /window\.__finishFerry=/.test(HTML),
   'Korean/English ride copy and bounded debug board/finish probes are present');
 ok(/boardable,? low-profile ferry/.test(README_EN) && /낮은 유람선에 올라/.test(README_KO),
@@ -1990,7 +1990,7 @@ ok(/function _stopRainGarden\(reason\)[\s\S]*?_setRainGardenUmbrellas\(false\); 
   'completion restores clouds and hides every dynamic batch while the exterior loop owns the only lifecycle');
 ok(/else if\(nearRainGarden\) ringRainGarden\(\)/.test(HTML)
   && /nearRainGarden = \(RAIN_GARDEN && player\.position\.distanceTo\(RAIN_GARDEN\._pos\) < 5\.8\)/.test(HTML)
-  && /actBtn\.textContent=rainGardenActive\?'☀️':'🌦️'/.test(HTML),
+  && /nearRainGarden&&!modalOpen[^\n]*icon=rainGardenActive\?'☀️':'🌦️'/.test(HTML),
   'the Weather Bell owns the shared Enter/mobile action path and toggles without taking camera control');
 ok(/\{id:'rain',\s+ico:'🌦️', key:'lmRain'\}/.test(HTML)
   && /\{id:'rain',ico:'🌦️'\}/.test(HTML)
@@ -2692,7 +2692,7 @@ ok(/RESIDENTS\.slice\(0,MAX_RESIDENTS\)/.test(npcBlock), 'placement is clamped t
 // 12b — prompt priority: residents sit BELOW buildings + hubs (no repo-door / district-board hijack)
 ok(/nearResident=null; if\(!nearest && !nearHub\)\{/.test(HTML), 'nearResident is detected only when no building AND no hub is in reach');
 ok(/openZoneBoard\(nearHub\.id\); else if\(nearResident\)\{ const met=courseMark\('resident',nearResident\.id\), _g=_groupNear\(nearResident\)/.test(HTML), 'doAct() checks nearResident AFTER nearHub and records a Chronicle meeting');
-ok(/else if\(nearResident&&!modalOpen\)\{ const _g=_groupNear\(nearResident\); promptEl\.innerHTML=_g\?_groupPromptHtml\(_g\):residentPromptHtml/.test(HTML), 'resident prompt is emitted after the hub prompt branch');
+ok(/else if\(nearHub&&!modalOpen\)[\s\S]*?else if\(nearResident&&!modalOpen\)\{ const _g=_groupNear\(nearResident\); content=_g\?_groupPromptHtml\(_g\):residentPromptHtml/.test(HTML), 'resident prompt is emitted after the hub prompt branch');
 ok(/const RES_REACH=3\.4/.test(npcBlock), 'residents use a small walk-up reach (3.4)');
 // 12b-2 — living town: residents wander around home and walk toward one another before talking (not static statues)
 ok(/const RES_MOVE=\{[^}]*meetMax:/.test(npcBlock) && /talkDist:/.test(npcBlock), 'RES_MOVE tuning (meetMax + talkDist) exists for wander + rendezvous');
@@ -3435,7 +3435,7 @@ ok(/if\(_isGroupChat\(activeNpc\)\)\{ await groupSay\(q\)/.test(HTML), 'sendChat
 ok(/else \{ await askDriver\(q\); \}/.test(HTML) && /if\(activeNpc&&activeNpc\.kind!=='taxi'\) return askScholar\(q, activeNpc\.kind\)/.test(HTML), 'VEGA/RIGEL bypass resident groupSay and route through askScholar');
 ok(/_g=_groupNear\(nearResident\);[\s\S]{0,260}?if\(_g\) openGroupChat\(_g\); else openChat\(nearResident\)/.test(HTML), 'pressing Enter/💬 by a cluster opens the group chat, else falls back to a 1:1');
 ok(/function openGroupChat\(members\)\{[\s\S]*?members\.some\(m=>m\.res\.id===story\.id\)[\s\S]*?courseMark\('resident',story\.id\)/.test(npcBlock), 'joining a circle that contains today\'s resident also counts as meeting them');
-ok(/promptEl\.innerHTML=_g\?_groupPromptHtml\(_g\):residentPromptHtml\(nearResident\)/.test(HTML), 'the walk-up prompt shows "join in / 대화에 끼기" for a cluster');
+ok(/content=_g\?_groupPromptHtml\(_g\):residentPromptHtml\(nearResident\)/.test(HTML), 'the walk-up prompt shows "join in / 대화에 끼기" for a cluster');
 ok(/window\.__joinGroup=/.test(HTML) && /window\.__groupChat=/.test(HTML), '?dbg __joinGroup/__groupChat hooks force + inspect a player group chat');
 
 group('resident chat carries conversation context (answers stay on the visitor\'s question)');
@@ -4500,7 +4500,7 @@ ok(/renderer\.setRenderTarget\(emissiveTarget\)[\s\S]*?renderer\.render\(scene,c
   && /renderer\.shadowMap\.needsUpdate=false/.test(HTML), 'one measured linear emissive render feeds bloom after the optional town shadow refresh is consumed');
 ok(/const _DIAGNOSTICS = _DBG \|\| _QUERY\.get\('perf'\)==='1'/.test(HTML)
   && /renderer\.info\.autoReset = !_DIAGNOSTICS/.test(HTML)
-  && /function _beginRenderMetrics\(idle\)\{\n  if\(!_DIAGNOSTICS\) return;/.test(HTML)
+  && /function _beginRenderMetrics\(idle,hudMs=null,hudWrites=null\)\{\n  if\(!_DIAGNOSTICS\) return;/.test(HTML)
   && /function _beginMeasuredPass\(name\)\{ if\(!_DIAGNOSTICS\) return null;/.test(HTML)
   && /function _recordRenderPass\(name,token\)\{ if\(!_DIAGNOSTICS\|\|!RENDER_METRICS\.current\) return;/.test(HTML)
   && /function _endRenderMetrics\(\)\{\n  if\(!_DIAGNOSTICS\) return;/.test(HTML)
@@ -4552,7 +4552,7 @@ ok(/const TOWN_SHADOW=\{dirty:true,reason:'initial-scene'[\s\S]*?minIntervalMs:1
   && /applySky\(skyT,true\); setNightState\(night\)/.test(HTML)
   && /invalidateTownShadows\('night-state'\)/.test(HTML)
   && /invalidateTownShadows\('world-tree-added'\)/.test(HTML)
-  && /_beginRenderMetrics\(_idle\); _renderWorldTreeFrame\(\); _endRenderMetrics\(\)/.test(HTML)
+  && /_beginRenderMetrics\(_idle,hudMs,OUTDOOR_HUD_METRICS\?\.writes\); _renderWorldTreeFrame\(\); _endRenderMetrics\(\)/.test(HTML)
   && !/_renderWorldTreeFrame\(!_idle\)/.test(HTML)
   && (HTML.match(/renderer\.shadowMap\.needsUpdate=true/g)||[]).length===0, 'shadow invalidation follows sun/topology/night state, never user activity');
 ok(/b\.g\._bobbing=false; BOBS\.splice\(i,1\); invalidateTownShadows\('visit-bob-complete'\)/.test(HTML),

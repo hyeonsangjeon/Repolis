@@ -1,6 +1,7 @@
 /* Local-only browser gate. Requires an existing static server and isolated Chrome CDP endpoint.
  * REPOLIS_TEST_URL=http://127.0.0.1:8000/ BROWSER_CDP_URL=http://127.0.0.1:9222 node scripts/test-first-visit-browser.mjs
- * FIRST_VISIT_GROUP=matrix,failures,policy,viewport,regressions,atelier-chat,readable-town,exhibit,discovery,gallery and FIRST_VISIT_CASE=<comma-separated substrings> select a smaller run.
+ * FIRST_VISIT_GROUP=matrix,failures,policy,viewport,regressions,atelier-chat,readable-town,exhibit,discovery,gallery,outdoor-hud and FIRST_VISIT_CASE=<comma-separated substrings> select a smaller run.
+ * REPOLIS_HUD_THREE_DIR points the outdoor-hud group to a local Three.js 0.160.0 npm package instead of the CDN.
  * FIRST_VISIT_REFERENCE=<commit SHA> replays only viewport observations against historical HTML.
  */
 import assert from 'node:assert/strict';
@@ -17,6 +18,7 @@ import { runReadableTownBrowserCases } from './readable-town-browser-cases.mjs';
 import { runRepositoryExhibitBrowserCases } from './repository-exhibit-browser-cases.mjs';
 import { runDiscoveryBrowserCases } from './discovery-browser-cases.mjs';
 import { runGalleryBrowserCases } from './gallery-browser-cases.mjs';
+import { runOutdoorHudBrowserCases } from './outdoor-hud-browser-cases.mjs';
 import { exhibitDocumentFixture } from './repository-exhibit-fixtures.mjs';
 
 const base=new URL(process.env.REPOLIS_TEST_URL||'http://127.0.0.1:8000/');
@@ -26,7 +28,8 @@ const output=process.env.FIRST_VISIT_OUTPUT||await mkdtemp(join(tmpdir(),'repoli
 await mkdir(output,{recursive:true});
 const results=[],groups=(process.env.FIRST_VISIT_GROUP||'').split(',').filter(Boolean),only=process.env.FIRST_VISIT_CASE||'';
 const reference=process.env.FIRST_VISIT_REFERENCE||'';
-assert(groups.every(group=>['matrix','failures','policy','viewport','regressions','atelier-chat','readable-town','exhibit','discovery','gallery'].includes(group)),'Unknown browser gate group');
+const hudThreeDir=process.env.REPOLIS_HUD_THREE_DIR;
+assert(groups.every(group=>['matrix','failures','policy','viewport','regressions','atelier-chat','readable-town','exhibit','discovery','gallery','outdoor-hud'].includes(group)),'Unknown browser gate group');
 assert(process.env.GALLERY_BASELINE!=='1'||(groups.length===1&&groups[0]==='gallery'),'Gallery baseline requires the gallery group and an untouched static server');
 if(reference) assert(groups.length===1&&(groups[0]==='viewport'||(groups[0]==='readable-town'&&process.env.READABLE_BASELINE==='1')
   ||(groups[0]==='exhibit'&&process.env.EXHIBIT_BASELINE==='1')||(groups[0]==='discovery'&&process.env.DISCOVERY_BASELINE==='1'))
@@ -203,7 +206,8 @@ async function session(test){
       '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"><rect width="600" height="300" fill="#172e44"/><path d="M80 228V135l44-42 46 42v93zm88 0V102l55-52 55 52v126zm108 0V148l43-44 44 44v80zm86 0V113l51-47 51 47v115zm100 0v-70l33-34 34 34v70z" fill="#86d9c3"/></svg>',
       'image/svg+xml');
     if(test.emptyOwner&&url.origin===base.origin&&url.pathname===new URL('repos.json',base).pathname) return fulfill(event,200,[]);
-    if(['opengraph.githubassets.com','avatars.githubusercontent.com'].includes(url.hostname)){
+    if(['opengraph.githubassets.com','avatars.githubusercontent.com'].includes(url.hostname)
+        ||(test.group==='outdoor-hud'&&url.hostname==='repository-images.githubusercontent.com')){
       const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7ioAAAAASUVORK5CYII=','base64');
       return fulfill(event,200,pixel,'image/png');
     }
@@ -265,11 +269,19 @@ async function session(test){
     if(test.group==='gallery'&&url.origin!==base.origin&&url.hostname!=='cdn.jsdelivr.net'){
       return page.send('Fetch.failRequest',{requestId:event.requestId,errorReason:'BlockedByClient'});
     }
+    if(test.group==='outdoor-hud'&&url.hostname==='cdn.jsdelivr.net'&&hudThreeDir){
+      const path=url.pathname.match(/^\/npm\/three@0\.160\.0\/((?:build|examples\/jsm)\/(?:[\w-]+\/)*[\w.-]+\.js)$/)?.[1];
+      assert(path,'Outdoor HUD can replay only the pinned Three.js modules');
+      return fulfill(event,200,await readFile(join(hudThreeDir,path)),'text/javascript');
+    }
+    if(test.group==='outdoor-hud'&&url.origin!==base.origin&&url.hostname!=='cdn.jsdelivr.net'){
+      return page.send('Fetch.failRequest',{requestId:event.requestId,errorReason:'BlockedByClient'});
+    }
     return page.send('Fetch.continueRequest',{requestId:event.requestId});
   };
   page.on('Fetch.requestPaused',event=>{ intercept(event).catch(error=>interceptionErrors.push(String(error))); });
   await page.send('Fetch.enable',{patterns:[{urlPattern:'*api.github.com/*'},{urlPattern:'*opengraph.githubassets.com/*'},{urlPattern:'*avatars.githubusercontent.com/*'},...(test.failPath?[{urlPattern:'*'+test.failPath+'*'}]:[]),
-    ...(test.group==='gallery'?[{urlPattern:'*'}]:[]),
+    ...(['gallery','outdoor-hud'].includes(test.group)?[{urlPattern:'*'}]:[]),
     ...(referenceHtml||test.bootstrapReject?[{urlPattern:base.origin+base.pathname+'*',resourceType:'Document'}]:[])]});
   await page.send('Network.setBlockedURLs',{urls:['*workers.dev*']});
   await page.send('Emulation.setDeviceMetricsOverride',{width:test.mobile?390:1440,height:test.mobile?844:900,deviceScaleFactor:1,mobile:!!test.mobile});
@@ -966,5 +978,6 @@ await runReadableTownBrowserCases({run,ready,click,screenshot,delay,inside,outsi
 await runRepositoryExhibitBrowserCases({run,ready,click,screenshot,delay,inside,outside,output});
 await runDiscoveryBrowserCases({run,ready,click,screenshot,delay,inside,outside});
 await runGalleryBrowserCases({run,ready,click,screenshot,delay,apiRequests});
+await runOutdoorHudBrowserCases({run,ready,click,screenshot,inside,outside});
 assert(results.length>0,'No browser scenarios matched the requested selector');
 console.log(`First-visit browser gate: ${results.length} passed; evidence: ${output}`);
