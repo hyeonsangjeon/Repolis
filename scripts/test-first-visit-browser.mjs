@@ -347,9 +347,10 @@ const treeRequests=s=>apiRequests(s).filter(url=>url.includes('/git/trees/'));
 async function click(page,id){ await page.evaluate(`document.getElementById('${id}').click()`); }
 async function snapshot(page){
   return page.evaluate(`({
-    lang:document.documentElement.lang,ready:document.getElementById('loading').dataset.ready||false,
-    blocked:window.REPOLIS_ARRIVAL?.blocked,reason:document.getElementById('cityError').dataset.reason||null,
-    message:document.getElementById('ceMsg').textContent,blueprintStatus:document.getElementById('atelierBlueprintStatus').textContent,focus:document.activeElement.id,
+    lang:document.documentElement.lang,ready:document.getElementById('loading')?.dataset.ready||false,
+    blocked:window.REPOLIS_ARRIVAL?.blocked,reason:document.getElementById('cityError')?.dataset.reason||null,
+    message:document.getElementById('ceMsg')?.textContent,blueprintStatus:document.getElementById('atelierBlueprintStatus')?.textContent,focus:document.activeElement?.id,
+    gallery:location.pathname.endsWith('/gallery.html')||undefined,
     city:window.__city?.(),portal:window.__repoPortal?.(),
     entries:window.__events?.().filter(event=>event.ev==='town_enter').length,
     pageLoads:window.__events?.().filter(event=>event.ev==='page_load').length,
@@ -384,7 +385,11 @@ async function run(test,work){
     if(s.fixture){
       assert.deepEqual(state.services,{grounded:s.fixture.origin+'/__atelier_chat_fixture',realtime:'',analytics:''},'only the exact task-owned loopback fixture is enabled');
       assert.deepEqual(s.fixture.errors,[],'fixture failures are not hidden');
-    }else if(state.services) assert(Object.values(state.services).every(value=>!value),'localhost optional services stay closed');
+    }else if(state.services){
+      assert(Object.entries(state.services).every(([key,value])=>!value
+        ||(test.group==='gallery'&&state.gallery&&key==='card'&&value==='https://cards.gallery.test/')),
+      'localhost optional services stay closed apart from the gallery card fixture');
+    }
     assert.equal(s.interceptionErrors.length,0,JSON.stringify(s.interceptionErrors));
     if(!test.failure){
       if(test.hostRejection){

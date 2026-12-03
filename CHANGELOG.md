@@ -8,6 +8,10 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
+### Added
+
+- **Gallery:** A repository name or URL now opens its exact exhibit in the selected language, with the owner's city walk and card sharing still available.
+
 ### Changed
 
 - **World Tree:** The tree rises higher above the rooftops without widening the root island or its walking path.
