@@ -5,8 +5,9 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import {
   GALLERY_COPY, GALLERY_LIMITS, GALLERY_SCHEMA, GALLERY_VERSION, galleryLang, galleryRemovalRequestUrl, galleryText,
-  galleryTownLinks, parseGalleryLogin, validateGallery,
+  galleryMakerLinks, galleryTownLinks, parseGalleryLogin, validateGallery,
 } from '../assets/gallery.js';
+import { resolveRepositoryAtelierDirectLink } from '../assets/repo-portal.js';
 
 let checks = 0;
 const check = (condition, message) => { assert(condition, message); checks++; };
@@ -129,13 +130,25 @@ check(townBoot(walkQuery, { hash: '#' }).route === null, 'even an empty fragment
 
 /* ---- the maker's input ---- */
 const parsed = value => parseGalleryLogin(value);
-check(parsed('octocat').ok && parsed('octocat').login === 'octocat' && !parsed('octocat').fromRepo, 'a login makes that city');
+check(parsed('octocat').ok && parsed('octocat').login === 'octocat' && parsed('octocat').repoTarget === null, 'a login makes that city');
 check(parsed('@OctoCat').login === 'octocat' && parsed('github.com/octocat').login === 'octocat'
   && parsed('https://github.com/octocat').login === 'octocat', 'an @login or a profile URL makes that city');
-check(parsed('octocat/Hello-World').fromRepo && parsed('https://github.com/octocat/Hello-World').login === 'octocat',
-  'a repository or its URL makes the owner’s city');
+check(parsed('OctoCat/Hello-World').login === 'octocat' && parsed('OctoCat/Hello-World').repoTarget.slug === 'OctoCat/Hello-World'
+  && parsed('https://github.com/OctoCat/Hello-World').repoTarget.slug === 'OctoCat/Hello-World',
+  'a repository or its URL preserves the exact parsed target as well as the city login');
 check(['', '   ', 'two words', 'https://example.com/octocat', 'octo?cat', '../octocat', null].every(value => !parsed(value).ok),
   'empty, spaced, foreign-host, query and traversal inputs are refused');
+check(galleryMakerLinks(parsed('octocat')).atelierUrl === '', 'login-only submission has no exhibit link');
+for (const lang of ['ko', 'en']) {
+  const options = { pagesBase: PAGES + 'gallery.html?lang=ko#old', lang, cardBase: CARD, projectUrl: PROJECT };
+  const { atelierUrl, ...cityLinks } = galleryMakerLinks(parsed('OctoCat/Hello-World'), options);
+  check(JSON.stringify(cityLinks) === JSON.stringify(galleryTownLinks('octocat', options)),
+    'maker keeps all city links unchanged for ' + lang);
+  const direct = resolveRepositoryAtelierDirectLink(new URL(atelierUrl).search);
+  check(atelierUrl === PAGES + '?repo=OctoCat/Hello-World&view=atelier&lang=' + lang
+    && direct.ok && direct.target.slug === 'OctoCat/Hello-World' && direct.lang === lang,
+    'maker uses only the canonical exact Atelier query for ' + lang);
+}
 
 /* ---- language and copy ---- */
 check(galleryLang('?lang=ko', 'en-US') === 'ko' && galleryLang('?lang=en', 'ko-KR') === 'en' && galleryLang('', 'ko-KR') === 'ko'
@@ -146,8 +159,9 @@ check(enKeys.join() === Object.keys(GALLERY_COPY.ko).sort().join() && enKeys.eve
 check(GALLERY_COPY.ko.disclaimer === '공개 GitHub 메타데이터만 사용 · 제휴·추천 아님 · 본인 요청 시 제외'
   && GALLERY_COPY.en.disclaimer === 'Public GitHub metadata only · Not an endorsement or affiliation · Removed on request',
   'the page states the agreed disclaimer line in both languages');
-check(galleryText('ko', 'fromRepo', { login: 'octocat' }) === '레포 주인 @octocat의 도시를 보여 줍니다.' && galleryText('xx', 'walk') === 'Walk this city',
-  'copy fills {login} and falls back to English');
+check(galleryText('ko', 'repoResult', { repo: 'OctoCat/Hello-World' }) === '레포: OctoCat/Hello-World'
+  && galleryText('en', 'repoResult', { repo: 'OctoCat/Hello-World' }) === 'Repository: OctoCat/Hello-World'
+  && galleryText('xx', 'walk') === 'Walk this city', 'copy retains exact casing in both languages and falls back to English');
 assert.throws(() => galleryText('en', 'nope'), /unknown gallery copy key/); checks++;
 
 /* ---- the static page ---- */
@@ -157,7 +171,7 @@ check(staticCopy.length >= 15 && staticCopy.every(([, key, text]) => GALLERY_COP
 check(PAGE.includes(`<title>${GALLERY_COPY.en.title}</title>`) && PAGE.includes(`<meta name="description" content="${GALLERY_COPY.en.description}" />`),
   'title and description come from the same copy');
 check(PAGE.indexOf('<script src="repolis.config.js"></script>') > 0 && PAGE.indexOf('<script src="repolis.config.js"></script>') < PAGE.indexOf('<script type="module">')
-  && PAGE.includes("from './assets/gallery.js?v=gallery-v2'"), 'the page reads the fork-aware config before importing the rules');
+  && PAGE.includes("from './assets/gallery.js?v=gallery-v3'"), 'the page reads the fork-aware config before importing the rules');
 check(PAGE.includes("fetch('data/gallery.json'") && (PAGE.match(/fetch\(/g) || []).length === 1, 'the page makes exactly one data request: the consent list');
 check(!/sendBeacon|localStorage|sessionStorage|indexedDB|document\.cookie|services\.analytics|track\(/.test(PAGE), 'the page sends no telemetry and stores nothing');
 check(PAGE.includes('template=gallery-removal.md') && PAGE.includes('rel="noopener"'), 'the removal path is on the page before any script runs');

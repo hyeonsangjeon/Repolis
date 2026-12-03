@@ -1,6 +1,6 @@
 // Pure rules for gallery.html: the hand-written consent list in data/gallery.json, each town's links, and the page copy.
 // No network, storage, clock or telemetry here; the page fetches the list once and only renders what this accepts.
-import { GITHUB_LOGIN_RE, parseRepoPortalInput } from './repo-portal.js';
+import { GITHUB_LOGIN_RE, createRepositoryAtelierDirectLink, parseRepoPortalInput } from './repo-portal.js';
 import { createCardShareUrl, createTownReadmePortal } from './town-postcard.js';
 
 export const GALLERY_SCHEMA = 'repolis.gallery';
@@ -86,7 +86,7 @@ export function galleryRemovalRequestUrl(projectUrl = DEFAULT_PROJECT_URL) {
   return issueUrl(projectUrl, 'gallery-removal.md', 'Gallery: remove @');
 }
 
-// Every link a gallery tile or the maker shows. cardBase is services.card: empty on forks and locally, so cards fall back to text.
+// City links used by both the tile and the maker. Local and fork cards fall back to text.
 export function galleryTownLinks(login, { pagesBase = DEFAULT_PAGES_BASE, cardBase = '', projectUrl = DEFAULT_PROJECT_URL, lang = 'en' } = {}) {
   const id = lowerLogin(login);
   if (!GITHUB_LOGIN_RE.test(id)) throw new TypeError('invalid-github-login');
@@ -110,13 +110,21 @@ export function galleryTownLinks(login, { pagesBase = DEFAULT_PAGES_BASE, cardBa
   });
 }
 
-// The maker accepts what the town's launchpad accepts; a repository or repository URL makes its owner's city.
+// Keep the exact validated target as well as the account used for the city card.
 export function parseGalleryLogin(value) {
   const parsed = parseRepoPortalInput(typeof value === 'string' ? value : '');
   if (!parsed || parsed.ok !== true) return Object.freeze({ ok: false, reason: (parsed && parsed.reason) || 'empty' });
   const login = lowerLogin(parsed.kind === 'repo' ? parsed.owner : parsed.user);
   if (!GITHUB_LOGIN_RE.test(login)) return Object.freeze({ ok: false, reason: 'shape' });
-  return Object.freeze({ ok: true, login, fromRepo: parsed.kind === 'repo' });
+  return Object.freeze({ ok: true, login, repoTarget: parsed.kind === 'repo' ? parsed : null });
+}
+
+export function galleryMakerLinks(parsed, options = {}) {
+  const town = galleryTownLinks(parsed.login, options);
+  const atelierUrl = parsed.repoTarget
+    ? createRepositoryAtelierDirectLink(parsed.repoTarget, town.walkUrl, options.lang === 'ko' ? 'ko' : 'en')
+    : '';
+  return Object.freeze({ ...town, atelierUrl });
 }
 
 export function galleryLang(search = '', navigatorLanguage = '') {
@@ -137,11 +145,13 @@ export const GALLERY_COPY = Object.freeze({
     inputPlaceholder: 'octocat',
     makeButton: 'Show my city',
     invalid: 'Enter a GitHub login such as octocat, or an owner/repo.',
-    fromRepo: 'Showing the city of the repository owner, @{login}.',
+    repoResult: 'Repository: {repo}',
     cardAlt: 'City card of @{login}, built from public GitHub metadata',
     cardLoading: 'Drawing the card…',
     cardUnavailable: 'The card image is not available here. The town itself still opens.',
     noCardService: 'Card images are drawn by the canonical site only. The town itself still opens.',
+    openAtelier: 'Open repository exhibit',
+    walkOwner: 'Walk the owner’s city',
     walk: 'Walk this city',
     copyShare: 'Copy share link',
     copyReadme: 'Copy README card',
@@ -169,11 +179,13 @@ export const GALLERY_COPY = Object.freeze({
     inputPlaceholder: 'octocat',
     makeButton: '내 도시 보기',
     invalid: 'octocat 같은 GitHub 아이디나 owner/repo를 입력하세요.',
-    fromRepo: '레포 주인 @{login}의 도시를 보여 줍니다.',
+    repoResult: '레포: {repo}',
     cardAlt: '공개 GitHub 메타데이터로 만든 @{login}의 도시 카드',
     cardLoading: '카드를 그리는 중…',
     cardUnavailable: '여기서는 카드 이미지를 불러오지 못했습니다. 마을은 그대로 열 수 있습니다.',
     noCardService: '카드 이미지는 공식 사이트에서만 그립니다. 마을은 그대로 열 수 있습니다.',
+    openAtelier: '이 레포 전시실 열기',
+    walkOwner: '소유자의 도시 걷기',
     walk: '이 도시 걷기',
     copyShare: '공유 링크 복사',
     copyReadme: 'README 카드 복사',

@@ -62,7 +62,7 @@ If you find this useful for presenting repositories, **[star Repolis](https://gi
 
 </div>
 
-Make yours in the **[city gallery](https://hyeonsangjeon.github.io/Repolis/gallery.html)**: type a login, walk the city, and copy the card into a profile README. A shared `…/u/<login>` link previews as that person's city card in chat apps and social posts. Being listed in the gallery is opt-in: the account itself asks through an issue, and removal needs no reason.
+Make yours in the **[city gallery](https://hyeonsangjeon.github.io/Repolis/gallery.html)**: type a login, walk the city, and copy the card into a profile README. Paste a repository URL instead and you can enter that repository's exhibit or walk the owner's city. The card and its share link still represent the city. A shared `…/u/<login>` link previews as that person's city card in chat apps and social posts. Being listed in the gallery is opt-in: the account itself asks through an issue, and removal needs no reason.
 
 ## From preview to your own city
 
