@@ -4093,11 +4093,11 @@ function _beginGpuTimer(name,frame){
 }
 function _endGpuTimer(token){ if(!token) return; if(!GPU_TIMER.supported||GPU_TIMER.gl.isContextLost()){ _suspendGpuTimer(); return; } GPU_TIMER.gl.endQuery(GPU_TIMER.ext.TIME_ELAPSED_EXT); GPU_TIMER.active=false; GPU_TIMER.pending.push(token); }
 if(_DIAGNOSTICS) _installGpuTimer();
-function _beginRenderMetrics(idle){
+function _beginRenderMetrics(idle,hudMs=null,hudWrites=null){
   if(!_DIAGNOSTICS) return;
   const now=performance.now(); _pollGpuTimers(); renderer.info.reset();
   RENDER_METRICS.frameAllocations++;
-  RENDER_METRICS.current={startedAt:now,cadenceMs:RENDER_METRICS.lastStartedAt?now-RENDER_METRICS.lastStartedAt:0,idle,night:isNight,pitch:camPitch,
+  RENDER_METRICS.current={startedAt:now,cadenceMs:RENDER_METRICS.lastStartedAt?now-RENDER_METRICS.lastStartedAt:0,idle,night:isNight,pitch:camPitch,hudMs,hudWrites,
     gpuMs:{},passes:{base:{calls:0,triangles:0,cpuMs:0},shadow:{calls:0,triangles:0,cpuMs:0},emissive:{calls:0,triangles:0,cpuMs:0},bloom:{calls:0,triangles:0,cpuMs:0},final:{calls:0,triangles:0,cpuMs:0}}};
   RENDER_METRICS.lastStartedAt=now;
 }
@@ -5646,7 +5646,7 @@ function boardCanalFerry(){
   _placeCanalFerryRider(); model.visible=true; blob.visible=false; emoteT=0;
   freeLook=true; camYaw=CANAL_FERRY.group.rotation.y+Math.PI; camPitch=0.3; camDist=16;
   if(addStamp('canal')) popSparkle(CANAL_FERRY.dock.x,2.6,CANAL_FERRY.dock.z,0x7fe3da);
-  promptEl.classList.remove('show'); actBtn.classList.remove('avail'); track('canal_ferry_board',{}); showWave(t('ferryBoard'),3000); return true;
+  _renderActionHud(null,false); track('canal_ferry_board',{}); showWave(t('ferryBoard'),3000); return true;
 }
 function disembarkCanalFerry(){
   if(!CANAL_FERRY||!canalFerryRide) return false;
@@ -11795,6 +11795,52 @@ function markVisited(repo){ journeyHouseOpened(repo); if(repo._visited) return; 
   repo._ring.material.color.set(0x2f9d6a); lightVisitedHouse(repo); addRepoVisit(repo.repo); greetBuilding(repo); homecomingVisitedChanged(); }
 
 const promptEl=document.getElementById('prompt'); let nearest=null, nearNpc=null, nearHub=null, activeNpc=null;
+// All world and room writers share this applied state. Null content hides without replacing it.
+const ACTION_HUD={content:promptEl.innerHTML,text:false,shown:promptEl.classList.contains('show'),
+  available:actBtn.classList.contains('avail'),icon:actBtn.textContent,label:actBtn.getAttribute('aria-label')};
+const OUTDOOR_HUD_METRICS=_DIAGNOSTICS?{writes:0}:null;
+function _renderActionHud(content,available,icon=null,label=null,text=false,metrics=null){
+  const state=ACTION_HUD,shown=content!==null;
+  if(shown&&(content!==state.content||text!==state.text)){
+    if(text) promptEl.textContent=content;
+    else promptEl.innerHTML=content;
+    state.content=content; state.text=text;
+    if(metrics) metrics.writes++;
+  }
+  if(shown!==state.shown){ promptEl.classList.toggle('show',shown); state.shown=shown; if(metrics) metrics.writes++; }
+  if(available!==state.available){ actBtn.classList.toggle('avail',available); state.available=available; if(metrics) metrics.writes++; }
+  if(icon!==null&&icon!==state.icon){ actBtn.textContent=icon; state.icon=icon; if(metrics) metrics.writes++; }
+  if(label!==null&&label!==state.label){ actBtn.setAttribute('aria-label',label); state.label=label; if(metrics) metrics.writes++; }
+}
+function _updateOutdoorActionHud(){
+  let content=null,icon=null,available=true;
+  if(canalFerryRide){ content=t('ferryRiding'); available=false; }
+  else if(ferris){ content=t('ferrisRiding'); available=false; }
+  else if(carousel){ content=t('carouselRiding'); available=false; }
+  else if(sitting){ content=LANG==='ko'?`<span class="key">Enter</span> / 버튼으로 <b>일어서기</b>`:`<span class="key">Enter</span> / button to <b>stand up</b>`; icon='🧍'; }
+  else if(nearNpc&&!modalOpen){ content=npcPrompt(nearNpc); icon='💬'; }
+  else if(nearWorldTree&&!modalOpen){ content=`<b>${t('undercroftTitle')}</b>${t('worldTreeReached')}`; icon='⌄'; }
+  else if(nearChrono&&!modalOpen){ content=`<b>${t('chronoTitle')}</b>${t('chronoReached')}`; icon='⏳'; }
+  else if(nearObs&&!modalOpen){ content=`<b>${t('obsName')}</b>${t('obsReached')}`; icon='🔭'; }
+  else if(nearStation&&!modalOpen){ content=`<b>${t('stationLm')}</b>${t('stationReached')}`; icon='🚉'; }
+  else if(nearCreatorHall&&!modalOpen){ content=`<b>${t('lmCreator')}</b>${t('creatorReached')}`; icon='👤'; }
+  else if(nearPostcardKiosk&&!modalOpen){ content=`<b>${t('postcardKiosk')}</b>${t('postcardReached')}`; icon='📸'; }
+  else if(nearRainGarden&&!modalOpen){ content=`<b>${t('rainName')}</b>${t(rainGardenActive?'rainReachedWet':'rainReached')}`; icon=rainGardenActive?'☀️':'🌦️'; }
+  else if(nearFerris&&!modalOpen){ content=`<b>${t('ferrisName')}</b>${t('ferrisReached')}`; icon='🎡'; }
+  else if(nearCarousel&&!modalOpen){ content=`<b>${t('carouselName')}</b>${t('carouselReached')}`; icon='🎠'; }
+  else if(nearCanalFerry&&!modalOpen){ content=`<b>${t('ferryName')}</b>${t('ferryReached')}`; icon='🛶'; }
+  else if(nearest&&!modalOpen){ content=nearest._isLibrary
+      ? `<b>${t('libName')}</b>${t('libReached')}`
+      : (LANG==='ko'?`<b>${nearest.label}</b> 도착! <span class="key">Enter</span> 또는 클릭으로 열기`:`<b>${nearest.label}</b> reached! <span class="key">Enter</span> or click to open`); icon='🚪'; }
+  else if(nearHub&&!modalOpen){ const z=zoneCatById(nearHub.id); const nm=z?(LANG==='ko'?z.ko:z.en):''; const ic=z?z.icon:'🪧';
+    content=LANG==='ko'?`<b>${ic} ${nm}</b> · <span class="key">Enter</span>/버튼으로 <b>구역 안내판</b> 열기 🪧`:`<b>${ic} ${nm}</b> · <span class="key">Enter</span>/button for the <b>district board</b> 🪧`; icon='🪧'; }
+  else if(nearResident&&!modalOpen){ const _g=_groupNear(nearResident); content=_g?_groupPromptHtml(_g):residentPromptHtml(nearResident); icon='💬'; }
+  else if(nearInviteCircle&&!modalOpen){ const inv=nearInviteCircle._inviteMember||nearInviteCircle.members[0]; const nm=(inv.res[LANG]||inv.res.ko).name;
+    content=LANG==='ko'?`<b>👋 ${esc(nm)} 님이 불러요</b> · <span class="key">Enter</span>/버튼으로 <b>대화에 끼기</b> 💬`:`<b>👋 ${esc(nm)} is waving you over</b> · <span class="key">Enter</span>/button to <b>join in</b> 💬`; icon='💬'; }
+  else if(nearestSeat&&!modalOpen){ content=LANG==='ko'?`<span class="key">Enter</span> 또는 버튼으로 <b>앉기</b> 🪑`:`<span class="key">Enter</span> or button to <b>sit</b> 🪑`; icon='🪑'; }
+  else { available=false; icon='🚪'; }
+  _renderActionHud(content,available,icon,nearWorldTree&&!nearNpc?t('worldTreeUndercroft'):t('ctrlOpen'),false,OUTDOOR_HUD_METRICS);
+}
 let nearInviteCircle=null;   // an active gathering that has waved you over (join it with Enter from a little further out than the walk-up reach)
 let sitting=null, nearestSeat=null;
 /* one action resolves to whatever you're standing at: an NPC to talk to, a building to open, or a seat */
@@ -14101,7 +14147,7 @@ function boardFerris(){ if(ferris||ride||modalOpen||!FERRIS) return;
   ferris={ cab:best, turned:0 }; freeLook=true; model.visible=false; blob.visible=false;
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
   camYaw=Math.atan2(FERRIS_POS.x,FERRIS_POS.z); camPitch=0.20; camDist=18;               // sit on the outer side, looking back over the town
-  promptEl.classList.remove('show'); actBtn.classList.remove('avail');
+  _renderActionHud(null,false);
   if(addStamp('ferris')) popSparkle(FERRIS_POS.x,8,FERRIS_POS.z,0xffe7a3);
   track('ferris_board',{}); showWave(t('ferrisBoard'),2800); }
 function disembarkFerris(){ if(!ferris) return; ferris=null; model.visible=true; blob.visible=true; freeLook=false;
@@ -14123,7 +14169,7 @@ function boardCarousel(){ if(carousel||ride||modalOpen||!CAROUSEL) return;
   carousel={ horse:best, turned:0 }; freeLook=true; model.visible=false; blob.visible=false;
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
   camYaw=Math.atan2(CAROUSEL_POS.x,CAROUSEL_POS.z); camPitch=0.18; camDist=12;                 // sit on the horse, looking out over the funfair
-  promptEl.classList.remove('show'); actBtn.classList.remove('avail');
+  _renderActionHud(null,false);
   if(addStamp('carousel')) popSparkle(CAROUSEL_POS.x,4,CAROUSEL_POS.z,0xffd0e6);
   track('carousel_board',{}); showWave(t('carouselBoard'),2800); }
 function disembarkCarousel(){ if(!carousel) return; carousel=null; model.visible=true; blob.visible=true; freeLook=false;
@@ -14306,7 +14352,7 @@ function _restoreUndercroft(){
   camera.position.copy(s.cameraPosition); camera.quaternion.copy(s.cameraQuaternion); camera.layers.mask=s.cameraLayerMask;
   camYaw=s.camYaw; camPitch=s.camPitch; camDist=s.camDist; freeLook=s.freeLook; walk=s.walk; navTarget=s.navTarget; navHolder.visible=s.navVisible;
   document.getElementById('navBadge').style.display=s.navBadgeDisplay; document.getElementById('intro').inert=s.introInert; modalOpen=s.modalOpen;
-  document.body.classList.remove('undercroft-active'); undercroftHud.classList.add('hidden'); promptEl.classList.remove('show'); actBtn.classList.remove('avail'); actBtn.textContent='🚪';
+  document.body.classList.remove('undercroft-active'); undercroftHud.classList.add('hidden'); _renderActionHud(null,false,'🚪');
   s.restored=true; A.renderInterior=false; A.near=null; A.focusIndex=-2; _resetUndercroftInput();
 }
 function _undercroftTransition(dt){
@@ -14359,8 +14405,8 @@ function _updateUndercroft(dt){
   if(exitDistance<distance){ near={kind:'exit',label:t('undercroftExitDoor'),icon:'↩'}; distance=exitDistance; }
   A.recordPositions.forEach((position,index)=>{ const d=player.position.distanceTo(position); if(d<distance){ near={kind:'repo',record:_undercroftArchive().records[index],index,label:t('undercroftOpen'),icon:'↗'}; distance=d; focus=index; } });
   A.near=near; _setUndercroftFocus(focus);
-  if(near){ promptEl.innerHTML=tf('undercroftUse',{action:`<b>${near.label}</b>`}); promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent=near.icon; actBtn.setAttribute('aria-label',near.label); }
-  else { promptEl.textContent=_undercroftArchive().totalRecords?t('undercroftWalk'):t('undercroftEmpty'); promptEl.classList.add('show'); actBtn.classList.remove('avail'); actBtn.textContent='⌁'; actBtn.setAttribute('aria-label',t('ctrlOpen')); }
+  if(near) _renderActionHud(tf('undercroftUse',{action:`<b>${near.label}</b>`}),true,near.icon,near.label);
+  else _renderActionHud(t(_undercroftArchive().totalRecords?'undercroftWalk':'undercroftEmpty'),false,'⌁',t('ctrlOpen'),true);
 }
 function _renderUndercroft(){
   const A=UNDERCROFT,savedTone=renderer.toneMapping,savedSpace=renderer.outputColorSpace,savedShadow=renderer.shadowMap.needsUpdate;
@@ -15325,7 +15371,7 @@ function _restoreRepositoryAtelier(){
   document.body.classList.remove('atelier-active','atelier-chat-open','atelier-blueprint-open'); chatEl.classList.remove('atelierChat'); A.inRoomChat=false; A.roomPanel=null;
   setRepositoryAtelierChatPanel(A.chat,false); _restoreRepositoryAtelierChatThread();
   document.getElementById('intro').inert=s.introInert;
-  atelierHud.classList.add('hidden'); promptEl.classList.remove('show'); actBtn.classList.remove('avail'); actBtn.textContent='🚪';
+  atelierHud.classList.add('hidden'); _renderActionHud(null,false,'🚪');
   if(!A.afterExit&&!A.pendingHash){ modalOpen=s.modalOpen; modal.classList.toggle('show',s.modalShown); modal._repoKey=s.modalKey;
     modal.inert=!s.modalShown;modal.setAttribute('aria-hidden',String(!s.modalShown));document.getElementById('cardScroll').scrollTop=s.modalScroll;
     chatEl.classList.toggle('hidden',s.chatHidden);
@@ -15421,9 +15467,9 @@ function _updateRepositoryAtelier(dt){
     near={kind:'blueprint',label:t('atelierBlueprintTable'),icon:'▦'}; distance=blueprintDistance; }
   if(!near&&Math.hypot(player.position.x-A.core.position.x,player.position.z-A.core.position.z)<3.2) near={kind:'core',label:`${t('atelierCore')} · ${t('atelierCoreHint')}`,passive:true};
   A.near=near; _updateRepositoryAtelierTerminalHighlight(near&&near.index!=null?near.index:-1);
-  if(near&&!near.passive){ promptEl.innerHTML=tf('atelierUse',{action:`<b>${near.label}</b>`}); promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent=near.icon; }
-  else if(near){ promptEl.innerHTML=`<b>${near.label}</b>`; promptEl.classList.add('show'); actBtn.classList.remove('avail'); actBtn.textContent='✦'; }
-  else { promptEl.textContent=t('atelierWalk'); promptEl.classList.add('show'); actBtn.classList.remove('avail'); actBtn.textContent='⌁'; }
+  if(near&&!near.passive) _renderActionHud(tf('atelierUse',{action:`<b>${near.label}</b>`}),true,near.icon);
+  else if(near) _renderActionHud(`<b>${near.label}</b>`,false,'✦');
+  else _renderActionHud(t('atelierWalk'),false,'⌁',null,true);
 }
 function _renderRepositoryAtelier(){
   const A=REPOSITORY_ATELIER,savedTone=renderer.toneMapping,savedSpace=renderer.outputColorSpace,savedShadow=renderer.shadowMap.needsUpdate;
@@ -15795,32 +15841,10 @@ function animate(){
     if(RES_QUARTER && !passHasStamp('homes') && Math.hypot(px-RES_QUARTER_POS.x,pz-RES_QUARTER_POS.z)<22){ if(addStamp('homes')) popSparkle(RES_QUARTER_POS.x,4,RES_QUARTER_POS.z,0xc8b8ff); }
     if(!passHasStamp('canal')){ for(const c of CANAL_PTS){ const dx=px-c.x, dz=pz-c.z; if(dx*dx+dz*dz < 49){ if(addStamp('canal')) popSparkle(c.x,2.6,c.z,0x7fe3da); break; } } } }
   courseProximityTick();
-  if(canalFerryRide){ promptEl.innerHTML = t('ferryRiding'); promptEl.classList.add('show'); actBtn.classList.remove('avail'); }
-  else if(ferris){ promptEl.innerHTML = t('ferrisRiding'); promptEl.classList.add('show'); actBtn.classList.remove('avail'); }
-  else if(carousel){ promptEl.innerHTML = t('carouselRiding'); promptEl.classList.add('show'); actBtn.classList.remove('avail'); }
-  else if(sitting){ promptEl.innerHTML = (LANG==='ko'?`<span class="key">Enter</span> / 버튼으로 <b>일어서기</b>`:`<span class="key">Enter</span> / button to <b>stand up</b>`); promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent='🧍'; }
-  else if(nearNpc&&!modalOpen){ promptEl.innerHTML=npcPrompt(nearNpc); promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent='💬'; }
-  else if(nearWorldTree&&!modalOpen){ promptEl.innerHTML=`<b>${t('undercroftTitle')}</b>${t('worldTreeReached')}`; promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent='⌄'; }
-  else if(nearChrono&&!modalOpen){ promptEl.innerHTML=`<b>${t('chronoTitle')}</b>${t('chronoReached')}`; promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent='⏳'; }
-  else if(nearObs&&!modalOpen){ promptEl.innerHTML=`<b>${t('obsName')}</b>${t('obsReached')}`; promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent='🔭'; }
-  else if(nearStation&&!modalOpen){ promptEl.innerHTML=`<b>${t('stationLm')}</b>${t('stationReached')}`; promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent='🚉'; }
-  else if(nearCreatorHall&&!modalOpen){ promptEl.innerHTML=`<b>${t('lmCreator')}</b>${t('creatorReached')}`; promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent='👤'; }
-  else if(nearPostcardKiosk&&!modalOpen){ promptEl.innerHTML=`<b>${t('postcardKiosk')}</b>${t('postcardReached')}`; promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent='📸'; }
-  else if(nearRainGarden&&!modalOpen){ promptEl.innerHTML=`<b>${t('rainName')}</b>${t(rainGardenActive?'rainReachedWet':'rainReached')}`; promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent=rainGardenActive?'☀️':'🌦️'; }
-  else if(nearFerris&&!modalOpen){ promptEl.innerHTML=`<b>${t('ferrisName')}</b>${t('ferrisReached')}`; promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent='🎡'; }
-  else if(nearCarousel&&!modalOpen){ promptEl.innerHTML=`<b>${t('carouselName')}</b>${t('carouselReached')}`; promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent='🎠'; }
-  else if(nearCanalFerry&&!modalOpen){ promptEl.innerHTML=`<b>${t('ferryName')}</b>${t('ferryReached')}`; promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent='🛶'; }
-  else if(nearest&&!modalOpen){ promptEl.innerHTML = nearest._isLibrary
-      ? `<b>${t('libName')}</b>${t('libReached')}`
-      : (LANG==='ko'?`<b>${nearest.label}</b> 도착! <span class="key">Enter</span> 또는 클릭으로 열기`:`<b>${nearest.label}</b> reached! <span class="key">Enter</span> or click to open`); promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent='🚪'; }
-  else if(nearHub&&!modalOpen){ const z=zoneCatById(nearHub.id); const nm=z?(LANG==='ko'?z.ko:z.en):''; const ic=z?z.icon:'🪧';
-      promptEl.innerHTML=(LANG==='ko'?`<b>${ic} ${nm}</b> · <span class="key">Enter</span>/버튼으로 <b>구역 안내판</b> 열기 🪧`:`<b>${ic} ${nm}</b> · <span class="key">Enter</span>/button for the <b>district board</b> 🪧`); promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent='🪧'; }
-  else if(nearResident&&!modalOpen){ const _g=_groupNear(nearResident); promptEl.innerHTML=_g?_groupPromptHtml(_g):residentPromptHtml(nearResident); promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent='💬'; }
-  else if(nearInviteCircle&&!modalOpen){ const inv=nearInviteCircle._inviteMember||nearInviteCircle.members[0]; const nm=(inv.res[LANG]||inv.res.ko).name;
-      promptEl.innerHTML=(LANG==='ko'?`<b>👋 ${esc(nm)} 님이 불러요</b> · <span class="key">Enter</span>/버튼으로 <b>대화에 끼기</b> 💬`:`<b>👋 ${esc(nm)} is waving you over</b> · <span class="key">Enter</span>/button to <b>join in</b> 💬`); promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent='💬'; }
-  else if(nearestSeat&&!modalOpen){ promptEl.innerHTML = (LANG==='ko'?`<span class="key">Enter</span> 또는 버튼으로 <b>앉기</b> 🪑`:`<span class="key">Enter</span> or button to <b>sit</b> 🪑`); promptEl.classList.add('show'); actBtn.classList.add('avail'); actBtn.textContent='🪑'; }
-  else { promptEl.classList.remove('show'); actBtn.classList.remove('avail'); actBtn.textContent='🚪'; }
-  actBtn.setAttribute('aria-label',nearWorldTree&&!nearNpc?t('worldTreeUndercroft'):t('ctrlOpen'));
+  if(OUTDOOR_HUD_METRICS) OUTDOOR_HUD_METRICS.writes=0;
+  const hudStarted=OUTDOOR_HUD_METRICS?performance.now():0;
+  _updateOutdoorActionHud();
+  const hudMs=OUTDOOR_HUD_METRICS?performance.now()-hudStarted:null;
 
   if(navTarget){ const dir=Math.atan2(navTarget._pos.x-player.position.x,navTarget._pos.z-player.position.z);
     navHolder.rotation.y=dir; navHolder.position.y=3.5+Math.sin(clock.elapsedTime*3)*0.15;
@@ -15873,7 +15897,7 @@ function animate(){
   _updateVisualLod(renderedFrame);
   _updateBuildingLodPrototype(renderedFrame);
   updateTownLabels();
-  _beginRenderMetrics(_idle); _renderWorldTreeFrame(); _endRenderMetrics();
+  _beginRenderMetrics(_idle,hudMs,OUTDOOR_HUD_METRICS?.writes); _renderWorldTreeFrame(); _endRenderMetrics();
 }
 FIRST_ARRIVAL.initialized=true;
 requestAnimationFrame(animate);
@@ -16554,12 +16578,13 @@ if(_DIAGNOSTICS){ const _debugVec=v=>[+v.x.toFixed(5),+v.y.toFixed(5),+v.z.toFix
   window.__zoneBoard=(id)=>{ const q=String(id==null?'':id).trim(); let z=ZONES.find(x=>x.id===q); if(!z) z=zoneResolve(q);
     if(!z) return false; openZoneBoard(z.id); return { open:zoneBoard.classList.contains('show'), zid:zoneBoard._zid,
       reps:[...zoneBoard.querySelectorAll('a.zbRepo')].map(a=>a.dataset.repo), acts:[...zoneBoard.querySelectorAll('.zbBtn')].map(b=>b.id) }; };
-  window.__perf=()=>{ const info=renderer.info,latest=RENDER_METRICS.latest; return {
+  window.__perf=()=>{ const info=renderer.info,latest=RENDER_METRICS.latest,outdoors=!repositoryAtelierActive()&&!undercroftActive(); return {
     calls:latest?latest.total.calls:info.render.calls, triangles:latest?latest.total.triangles:info.render.triangles,
     geometries:info.memory.geometries, textures:info.memory.textures, programs:(info.programs||[]).length,
     dpr:+renderer.getPixelRatio().toFixed(2), size:[innerWidth,innerHeight],
     tier:{ mobile:IS_MOBILE, lowEnd:LOW_END, reduced:REDUCED, detail:DETAIL, adaptive:VISUAL_GOVERNOR_TIER_NAMES[VISUAL_GOVERNOR_STATE.tier] },
-    frame:latest?{renderMs:+latest.renderMs.toFixed(2),cadenceMs:+latest.cadenceMs.toFixed(2),idle:latest.idle,night:latest.night,pitch:+latest.pitch.toFixed(3),gpuMs:latest.gpuMs}:null,
+    frame:latest?{renderMs:+latest.renderMs.toFixed(2),hudMs:outdoors?(latest.hudMs??null):null,hudWrites:outdoors?(latest.hudWrites??null):null,
+      cadenceMs:+latest.cadenceMs.toFixed(2),idle:latest.idle,night:latest.night,pitch:+latest.pitch.toFixed(3),gpuMs:latest.gpuMs}:null,
     passes:latest?latest.passes:null,baseScene:latest?latest.baseScene:null,
     targets:{base:baseTargetDpr,emissive:treeEmissiveDpr,bloom:treeBloomDpr,final:finalCompositeDpr},
     gpuTimer:{supported:GPU_TIMER.supported,pending:GPU_TIMER.pending.length},
