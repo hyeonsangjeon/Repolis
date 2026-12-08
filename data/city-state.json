@@ -1,14 +1,14 @@
 {
   "era": {
-    "as_of": "2026-12-07",
+    "as_of": "2026-12-08",
     "basis": "Oldest creation date among the public repositories included in repos.json.",
-    "city_age_days": 3605,
+    "city_age_days": 3606,
     "city_age_years": 9.87,
     "city_year": 10,
     "founded_on": "2017-01-23",
     "oldest_repository": "vertx-embedded-springboot"
   },
-  "last_sap_flow": "2026-12-07T00:00:00Z",
+  "last_sap_flow": "2026-12-08T00:00:00Z",
   "roots": [
     {
       "achievement": "nginx:1.13.3-alpine install perl",
@@ -292,37 +292,6 @@
   ],
   "sap_ledger": {
     "entries": [
-      {
-        "forks": {
-          "repositories_with_value": 72,
-          "repositories_without_value": 0,
-          "total": 153
-        },
-        "reference_date": "2026-11-01",
-        "repositories": {
-          "archived": 0,
-          "latest_push_with_date": 72,
-          "latest_push_without_date": 0,
-          "public": 72,
-          "recent_active_30d": 11
-        },
-        "season": {
-          "fallback_used": false,
-          "value": "spring"
-        },
-        "silence": {
-          "at_least_365_days": 38,
-          "at_least_730_days": 32,
-          "unarchived": 72,
-          "with_push_date": 72,
-          "without_push_date": 0
-        },
-        "stars": {
-          "repositories_with_value": 72,
-          "repositories_without_value": 0,
-          "total": 612
-        }
-      },
       {
         "forks": {
           "repositories_with_value": 73,
@@ -1221,6 +1190,37 @@
           "repositories_without_value": 0,
           "total": 622
         }
+      },
+      {
+        "forks": {
+          "repositories_with_value": 80,
+          "repositories_without_value": 0,
+          "total": 154
+        },
+        "reference_date": "2026-12-08",
+        "repositories": {
+          "archived": 31,
+          "latest_push_with_date": 80,
+          "latest_push_without_date": 0,
+          "public": 80,
+          "recent_active_30d": 54
+        },
+        "season": {
+          "fallback_used": false,
+          "value": "spring"
+        },
+        "silence": {
+          "at_least_365_days": 9,
+          "at_least_730_days": 6,
+          "unarchived": 49,
+          "with_push_date": 49,
+          "without_push_date": 0
+        },
+        "stars": {
+          "repositories_with_value": 80,
+          "repositories_without_value": 0,
+          "total": 623
+        }
       }
     ],
     "gap_policy": "actual_entries_only",
@@ -1262,7 +1262,7 @@
       "recent_active_repositories": 54,
       "recent_to_historical_ratio": 54.0,
       "recent_window_days": 30,
-      "reference_date": "2026-12-07",
+      "reference_date": "2026-12-08",
       "repositories_with_push_date": 80
     },
     "reason": "Recent latest-push count is 54.00x the average of the prior 6 30-day buckets.",
@@ -1274,12 +1274,12 @@
       "at_least_365_days": 9,
       "at_least_730_days": 6,
       "longest": {
-        "elapsed_days": 2139,
+        "elapsed_days": 2140,
         "last_public_push": "2021-01-28",
         "repo": "skcc-accuinsight-examples"
       }
     },
-    "reference_date": "2026-12-07",
+    "reference_date": "2026-12-08",
     "repositories": {
       "total": 49,
       "with_push_date": 49,
@@ -1355,10 +1355,10 @@
       "recent_30d_repositories": 54,
       "repositories_with_push_date": 80
     },
-    "public_repository_stars": 637,
+    "public_repository_stars": 638,
     "repository_count": 80,
     "total_forks": 154,
-    "total_stars": 622
+    "total_stars": 623
   },
   "version": 1
 }
