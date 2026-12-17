@@ -75,7 +75,7 @@
 "views": 4804,
 "visitors": 1294,
 "clones": 70486,
-"size": 71779,
+"size": 72492,
 "open_issues": 1,
 "license": "MIT",
 "archived": false,
@@ -122,9 +122,9 @@
 "stars": 75,
 "forks": 11,
 "fork": false,
-"views": 2098,
-"visitors": 1390,
-"clones": 2246,
+"views": 2104,
+"visitors": 1395,
+"clones": 2265,
 "size": 380,
 "open_issues": 1,
 "license": "MIT",
@@ -138,7 +138,7 @@
 "first_seen": "2025-07-02",
 "social": "https://opengraph.githubassets.com/ace868c7160085f6cac83dd976b29d0e9ece3fd37dd0054a473cf4b4b5a7f400/hyeonsangjeon/computing-Korean-STT-error-rates",
 "social_custom": false,
-"score": 16.296,
+"score": 16.306,
 "rank": 2
 },
 {
@@ -168,7 +168,7 @@
 "views": 852,
 "visitors": 466,
 "clones": 6369,
-"size": 62408,
+"size": 62501,
 "open_issues": 2,
 "license": "MIT",
 "archived": false,
@@ -176,7 +176,7 @@
 "release_tag": "v1.99.1",
 "release_date": "2026-11-27",
 "created": "2026-06-21",
-"pushed": "2026-12-15",
+"pushed": "2026-12-16",
 "tracked": true,
 "first_seen": "2026-06-21",
 "social": "https://repository-images.githubusercontent.com/1276174879/869f53a2-9c23-4b94-a319-62efd9e19316",
@@ -186,8 +186,8 @@
 },
 {
 "repo": "gotty-docker",
-"desc": "Hardened Ubuntu 26.04 + GoTTY v1.8.0 multi-arch Docker image with tmux coding-agent web cockpit presets (Tailscale / Cloudflare Tunnel) & security guide.",
-"lang": "Python",
+"desc": "Run a Linux terminal in your browser with Docker. Try a read-only monitor, open an authenticated Bash shell or reconnect to a running tmux session. Images for amd64 and arm64.",
+"lang": "Shell",
 "topics": [
 "ai-agents",
 "claude-code",
@@ -203,25 +203,25 @@
 "web-terminal"
 ],
 "url": "https://github.com/hyeonsangjeon/gotty-docker",
-"home": "https://hub.docker.com/r/modenaf360/gotty-docker",
+"home": "https://github.com/hyeonsangjeon/gotty-docker/releases/latest",
 "stars": 20,
 "forks": 29,
 "fork": false,
 "views": 173,
 "visitors": 127,
 "clones": 619,
-"size": 1068,
+"size": 1233,
 "open_issues": 0,
 "license": "MIT",
 "archived": false,
 "default_branch": "master",
-"release_tag": "v1.8.0",
-"release_date": "2026-06-21",
+"release_tag": "v2.0.0",
+"release_date": "2026-12-16",
 "created": "2018-06-11",
-"pushed": "2026-12-02",
+"pushed": "2026-12-16",
 "tracked": true,
 "first_seen": "2026-06-18",
-"social": "https://opengraph.githubassets.com/98f796898e5c9599c6424f02aa34ba9f20994094aa0eb98371efb369ea3135b2/hyeonsangjeon/gotty-docker",
+"social": "https://opengraph.githubassets.com/fcdccd933803b83f247aa9b8f87ead3f8075550e90071db0b37dbfc22759559d/hyeonsangjeon/gotty-docker",
 "social_custom": false,
 "score": 12.916,
 "rank": 4
@@ -515,7 +515,7 @@
 "fork": false,
 "views": 144,
 "visitors": 110,
-"clones": 1462,
+"clones": 1481,
 "size": 28402,
 "open_issues": 2,
 "license": "MIT",
@@ -529,7 +529,7 @@
 "first_seen": "2025-07-02",
 "social": "https://opengraph.githubassets.com/7091dcb45ffa88ba10d58d08428d3f8821830f14d17a69b63796087af7b3ae2b/hyeonsangjeon/AIsketcher",
 "social_custom": false,
-"score": 11.198,
+"score": 11.207,
 "rank": 11
 },
 {
@@ -613,9 +613,9 @@
 "stars": 2,
 "forks": 0,
 "fork": false,
-"views": 223,
-"visitors": 131,
-"clones": 1282,
+"views": 227,
+"visitors": 135,
+"clones": 1307,
 "size": 73015,
 "open_issues": 0,
 "license": "MIT",
@@ -629,7 +629,7 @@
 "first_seen": "2026-07-11",
 "social": "https://repository-images.githubusercontent.com/1297286251/2356dc07-82ec-4bcc-bba3-51033234186c",
 "social_custom": true,
-"score": 10.442,
+"score": 10.485,
 "rank": 13
 },
 {
@@ -1007,7 +1007,7 @@
 "fork": false,
 "views": 40,
 "visitors": 26,
-"clones": 716,
+"clones": 721,
 "size": 9596,
 "open_issues": 0,
 "license": "MIT",
@@ -1021,7 +1021,7 @@
 "first_seen": "2026-07-16",
 "social": "https://opengraph.githubassets.com/e589410d28793e58edc261545a78952b91421da1714f8dcde43481881020c365/hyeonsangjeon/foundry-stream-lab",
 "social_custom": false,
-"score": 8.448,
+"score": 8.453,
 "rank": 22
 },
 {
@@ -1071,7 +1071,7 @@
 "fork": false,
 "views": 57,
 "visitors": 33,
-"clones": 101,
+"clones": 103,
 "size": 8,
 "open_issues": 0,
 "license": "",
@@ -1085,7 +1085,7 @@
 "first_seen": "2026-06-19",
 "social": "https://opengraph.githubassets.com/9c780f7d28f5231017930cd6d16a3c890dda1c263ab4445964b1eb37cfc1a908/hyeonsangjeon/mariadb-galera-cluster",
 "social_custom": false,
-"score": 8.319,
+"score": 8.332,
 "rank": 24
 },
 {
@@ -1417,7 +1417,7 @@
 "fork": false,
 "views": 16,
 "visitors": 12,
-"clones": 238,
+"clones": 243,
 "size": 526,
 "open_issues": 0,
 "license": "MIT",
@@ -1431,7 +1431,7 @@
 "first_seen": "2025-07-02",
 "social": "https://opengraph.githubassets.com/f91d2de46d5eaaab44e7e9c9476a615b2c64f3321d282e42aece65434498c3ad/hyeonsangjeon/aws-llm-dashboard",
 "social_custom": false,
-"score": 7.607,
+"score": 7.621,
 "rank": 33
 },
 {
@@ -1499,7 +1499,7 @@
 "fork": false,
 "views": 13,
 "visitors": 13,
-"clones": 147,
+"clones": 148,
 "size": 462,
 "open_issues": 0,
 "license": "",
@@ -1513,7 +1513,7 @@
 "first_seen": "2026-06-18",
 "social": "https://opengraph.githubassets.com/104e4a66cd1e0ad7f040ff90fd32e95f69e883db751ce695f4e9b7e7e454dfe6/hyeonsangjeon/colab-tensorflow-tpu-example",
 "social_custom": false,
-"score": 7.526,
+"score": 7.531,
 "rank": 35
 },
 {
@@ -1579,7 +1579,7 @@
 "fork": false,
 "views": 42,
 "visitors": 13,
-"clones": 339,
+"clones": 348,
 "size": 2083,
 "open_issues": 0,
 "license": "MIT",
@@ -1593,7 +1593,7 @@
 "first_seen": "2026-06-24",
 "social": "https://repository-images.githubusercontent.com/1276576416/4e1478c3-d225-4965-b423-c2e4ec4b4a2c",
 "social_custom": true,
-"score": 7.066,
+"score": 7.084,
 "rank": 37
 },
 {
@@ -1793,7 +1793,7 @@
 "fork": false,
 "views": 16,
 "visitors": 16,
-"clones": 94,
+"clones": 96,
 "size": 5,
 "open_issues": 0,
 "license": "",
@@ -1807,7 +1807,7 @@
 "first_seen": "2026-06-18",
 "social": "https://opengraph.githubassets.com/096ff963141b0bf814df374114beaefbdb07a735787afa0de1c6cc350fe7e271/hyeonsangjeon/jenkins-dind",
 "social_custom": false,
-"score": 6.57,
+"score": 6.585,
 "rank": 43
 },
 {
@@ -1871,7 +1871,7 @@
 "fork": false,
 "views": 4,
 "visitors": 4,
-"clones": 157,
+"clones": 166,
 "size": 2210,
 "open_issues": 0,
 "license": "MIT",
@@ -1885,7 +1885,7 @@
 "first_seen": "2026-11-18",
 "social": "https://opengraph.githubassets.com/cacd50e36b50c9497a03f5a9e13a23096af172405b17e997fe22e6f07a040a74/hyeonsangjeon/kobert-sentiment-api",
 "social_custom": false,
-"score": 6.374,
+"score": 6.413,
 "rank": 45
 },
 {
@@ -1991,7 +1991,7 @@
 "fork": false,
 "views": 22,
 "visitors": 11,
-"clones": 69,
+"clones": 70,
 "size": 60,
 "open_issues": 0,
 "license": "MIT",
@@ -2005,7 +2005,7 @@
 "first_seen": "2026-08-24",
 "social": "https://opengraph.githubassets.com/28aa04da18a13e10067371b06b7b21fef07d0af4ecf11f66c6af969b22cb1fdd/hyeonsangjeon/foundry-hosted-agent-session-startup-lab",
 "social_custom": false,
-"score": 5.459,
+"score": 5.469,
 "rank": 49
 },
 {
@@ -2107,6 +2107,48 @@
 "rank": 52
 },
 {
+"repo": "m1-my-voice-tts",
+"desc": "Privacy-first Korean/English TTS pipeline: deterministic audio derivation, multi-ASR consensus QA, Voice Lab player, and Apple Silicon MLX-Audio presets.",
+"lang": "Python",
+"topics": [
+"apple-silicon",
+"asr-consensus",
+"audio-qa",
+"cloudflare-workers",
+"cross-lingual-tts",
+"ffmpeg",
+"korean-tts",
+"mlx-audio",
+"qwen3-tts",
+"speech-synthesis",
+"tts",
+"voice-evaluation"
+],
+"url": "https://github.com/hyeonsangjeon/m1-my-voice-tts",
+"home": "",
+"stars": 0,
+"forks": 0,
+"fork": false,
+"views": 7,
+"visitors": 6,
+"clones": 44,
+"size": 2459,
+"open_issues": 0,
+"license": "MIT",
+"archived": false,
+"default_branch": "main",
+"release_tag": "",
+"release_date": "",
+"created": "2026-12-02",
+"pushed": "2026-12-02",
+"tracked": true,
+"first_seen": "2026-11-19",
+"social": "https://opengraph.githubassets.com/ef3861e53599ffa5dd0be4052eb69fbf49edc843db11baade85e8479c052373b/hyeonsangjeon/m1-my-voice-tts",
+"social_custom": false,
+"score": 4.611,
+"rank": 53
+},
+{
 "repo": "General-Immersion-Day",
 "desc": "AWS General-Immersion-Day",
 "lang": "PHP",
@@ -2133,7 +2175,7 @@
 "social": "https://opengraph.githubassets.com/e92f4a9783269c32a3f568df42c0a3484bdc055486d6717928d413df3a55af86/hyeonsangjeon/General-Immersion-Day",
 "social_custom": false,
 "score": 4.553,
-"rank": 53
+"rank": 54
 },
 {
 "repo": "sysmon",
@@ -2162,7 +2204,7 @@
 "social": "https://opengraph.githubassets.com/f80ab8ad96d88340b2922250a2fb3dfb572847c95215c059138af2881fa36912/hyeonsangjeon/sysmon",
 "social_custom": false,
 "score": 4.408,
-"rank": 54
+"rank": 55
 },
 {
 "repo": "rag-faq-streamlit",
@@ -2191,7 +2233,7 @@
 "social": "https://opengraph.githubassets.com/b1e1354f6eb37fae5e82c1ce19a02b3a7cd7c0c20e7cf97a87945ebebf5f2599/hyeonsangjeon/rag-faq-streamlit",
 "social_custom": false,
 "score": 4.308,
-"rank": 55
+"rank": 56
 },
 {
 "repo": "qwen-h100-korean-serving",
@@ -2220,7 +2262,7 @@
 "social": "https://opengraph.githubassets.com/ee8bd4f88ffc8815603b678d112a12b6935803bb58b9caae7967344f8af3242b/hyeonsangjeon/qwen-h100-korean-serving",
 "social_custom": false,
 "score": 4.152,
-"rank": 56
+"rank": 57
 },
 {
 "repo": "ChatGPT-API-JS",
@@ -2249,7 +2291,7 @@
 "social": "https://opengraph.githubassets.com/10bbeee978869d24a7512f836f97368ec54773970eb5173151dccb9f1a252f48/hyeonsangjeon/ChatGPT-API-JS",
 "social_custom": false,
 "score": 3.983,
-"rank": 57
+"rank": 58
 },
 {
 "repo": "nextpb-jump",
@@ -2291,7 +2333,7 @@
 "social": "https://opengraph.githubassets.com/ef3861e53599ffa5dd0be4052eb69fbf49edc843db11baade85e8479c052373b/hyeonsangjeon/nextpb-jump",
 "social_custom": false,
 "score": 3.951,
-"rank": 58
+"rank": 59
 },
 {
 "repo": "nas-copilot-desk",
@@ -2335,7 +2377,7 @@
 "social": "https://opengraph.githubassets.com/3818deee62267032a5e1ae38b28494bf079728cc8809f1ec5a0780633f094074/hyeonsangjeon/nas-copilot-desk",
 "social_custom": false,
 "score": 3.864,
-"rank": 59
+"rank": 60
 },
 {
 "repo": "PDFtoQA-LLM-Trainer",
@@ -2377,7 +2419,7 @@
 "social": "https://opengraph.githubassets.com/ef3861e53599ffa5dd0be4052eb69fbf49edc843db11baade85e8479c052373b/hyeonsangjeon/PDFtoQA-LLM-Trainer",
 "social_custom": false,
 "score": 3.485,
-"rank": 60
+"rank": 61
 },
 {
 "repo": "competition",
@@ -2406,7 +2448,7 @@
 "social": "https://opengraph.githubassets.com/7ad28c8976c4643c45121cb06f59cc5ab2b1d9a90aa13a586a00b92e46d8b4e2/hyeonsangjeon/competition",
 "social_custom": false,
 "score": 3.465,
-"rank": 61
+"rank": 62
 },
 {
 "repo": "morgan-winston-dailylog",
@@ -2443,7 +2485,7 @@
 "social": "https://opengraph.githubassets.com/d6dd63226326300979058b62d9f86da6a328ce83349623bac340270a7239318e/hyeonsangjeon/morgan-winston-dailylog",
 "social_custom": false,
 "score": 3.414,
-"rank": 62
+"rank": 63
 },
 {
 "repo": "minikube-dev-env",
@@ -2472,7 +2514,7 @@
 "social": "https://opengraph.githubassets.com/16004e64feca7d9c88f486960e39b48e793443daf1457c0213164ebe04099ca3/hyeonsangjeon/minikube-dev-env",
 "social_custom": false,
 "score": 3.35,
-"rank": 63
+"rank": 64
 },
 {
 "repo": "flask-sentiment-detector",
@@ -2486,7 +2528,7 @@
 "fork": false,
 "views": 0,
 "visitors": 0,
-"clones": 87,
+"clones": 89,
 "size": 13,
 "open_issues": 0,
 "license": "",
@@ -2500,8 +2542,8 @@
 "first_seen": "2026-06-20",
 "social": "https://opengraph.githubassets.com/bb0d9b891135b8c676110d995f844d6904244761bd3b70683d21712192a8f4d4/hyeonsangjeon/flask-sentiment-detector",
 "social_custom": false,
-"score": 3.134,
-"rank": 64
+"score": 3.15,
+"rank": 65
 },
 {
 "repo": "EMRSparkNotebook",
@@ -2530,7 +2572,7 @@
 "social": "https://opengraph.githubassets.com/12d3a846939aae50698b08dde89d9077e87032e8321ff6a468198fca4c6a7db6/hyeonsangjeon/EMRSparkNotebook",
 "social_custom": false,
 "score": 3.11,
-"rank": 65
+"rank": 66
 },
 {
 "repo": "ent-boost-aiml-b05-ch08",
@@ -2559,7 +2601,7 @@
 "social": "https://opengraph.githubassets.com/b67060880023e192fd867075b36fd7b9b70beb1ac691380b1ab852e83fba7325/hyeonsangjeon/ent-boost-aiml-b05-ch08",
 "social_custom": false,
 "score": 3.076,
-"rank": 66
+"rank": 67
 },
 {
 "repo": "korean-token-compression-benchmark",
@@ -2598,7 +2640,7 @@
 "social": "https://opengraph.githubassets.com/87c1eb9e5e5f2d59326aa4ca11a7066a2c21efff2d50af6e2ecfb51558f06102/hyeonsangjeon/korean-token-compression-benchmark",
 "social_custom": false,
 "score": 3.05,
-"rank": 67
+"rank": 68
 },
 {
 "repo": "myipynb",
@@ -2627,48 +2669,6 @@
 "social": "https://opengraph.githubassets.com/f545d91330fb2cf7859070b774b74f425c3543402a5450a5e8314833c7b8bfce/hyeonsangjeon/myipynb",
 "social_custom": false,
 "score": 3.003,
-"rank": 68
-},
-{
-"repo": "m1-my-voice-tts",
-"desc": "Privacy-first Korean/English TTS pipeline: deterministic audio derivation, multi-ASR consensus QA, Voice Lab player, and Apple Silicon MLX-Audio presets.",
-"lang": "Python",
-"topics": [
-"apple-silicon",
-"asr-consensus",
-"audio-qa",
-"cloudflare-workers",
-"cross-lingual-tts",
-"ffmpeg",
-"korean-tts",
-"mlx-audio",
-"qwen3-tts",
-"speech-synthesis",
-"tts",
-"voice-evaluation"
-],
-"url": "https://github.com/hyeonsangjeon/m1-my-voice-tts",
-"home": "",
-"stars": 0,
-"forks": 0,
-"fork": false,
-"views": 0,
-"visitors": 0,
-"clones": 44,
-"size": 2459,
-"open_issues": 0,
-"license": "MIT",
-"archived": false,
-"default_branch": "main",
-"release_tag": "",
-"release_date": "",
-"created": "2026-12-02",
-"pushed": "2026-12-02",
-"tracked": true,
-"first_seen": "2026-11-19",
-"social": "https://opengraph.githubassets.com/ef3861e53599ffa5dd0be4052eb69fbf49edc843db11baade85e8479c052373b/hyeonsangjeon/m1-my-voice-tts",
-"social_custom": false,
-"score": 2.665,
 "rank": 69
 },
 {
