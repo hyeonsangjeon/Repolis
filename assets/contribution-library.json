@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-03T19:59:23.791Z",
+  "generatedAt": "2026-12-17T00:31:54.345Z",
   "source": {
     "ko": "https://github.com/hyeonsangjeon/Hyeonsang-AI-Contributions/blob/main/README.md",
     "en": "https://github.com/hyeonsangjeon/Hyeonsang-AI-Contributions/blob/main/README-EN.md"
@@ -8,13 +8,95 @@
   "ko": {
     "categories": [
       {
+        "icon": "🎤",
+        "title": "Microsoft & Community Speaking Engagements",
+        "items": [
+          {
+            "title": "작은 모델을 더 작고 빠르게: Unsloth LoRA·TorchAO INT4 QAT부터 vLLM 서빙까지",
+            "meta": "PyTorch Day Korea 2026, Serve Track, 2026년 11월 21일.",
+            "url": "https://talk.pytorchday.kr/pytorch-day-korea-2026/talk/E98HDH/"
+          },
+          {
+            "title": "AI 워크플로 품질 측정, 벤치마킹 및 개선",
+            "meta": "Microsoft Reactor, AI Genius 시즌 6 에피소드 2, 2026년 11월 4일.",
+            "url": "https://developer.microsoft.com/ko-kr/reactor/events/27625/"
+          },
+          {
+            "title": "Fabric IQ Knowledge Source의 AI Search 백본 구조와 적용 패턴",
+            "meta": "내부 컨퍼런스 발표, Microsoft Tech Summit Korea, 2026년 6월 29일, Sr. Solution Engineer, Global Black Belt AI Apps, Microsoft.",
+            "url": "https://github.com/hyeonsangjeon/Hyeonsang-AI-Contributions/blob/main/assets/speaking/2026-06-29-tech-summit-korea-fabric-iq-ai-search.png"
+          },
+          {
+            "title": "모델은 쏟아진다 — 뭘 고르고, 얼마나 되는가: Foundry 벤치마크, 모델 라우팅, BYOM",
+            "meta": "퍼블릭 컨퍼런스 발표, Microsoft Event, 2026년 6월 26일 14:00-14:30, Sr. Solution Engineer, Global Black Belt AI Apps, Microsoft.",
+            "url": "https://msevents.microsoft.com/event?id=3011252995&ocid=AID2445079_FACEBOOK_oo_spl100010613930089"
+          },
+          {
+            "title": "Build faster with Solution Accelerators – Foundry IQ + Fabric IQ",
+            "meta": "CAIP Roadshow - SE hands-on Workshop, Microsoft, 2026년 4월 23일.",
+            "url": "https://github.com/hyeonsangjeon/foundry-iq-demo-suite/tree/main/docs/handson-0423/demo-pack"
+          },
+          {
+            "title": "Work IQ / Fabric IQ / Foundry IQ Deep Dive",
+            "meta": "CAIP FF Roadshow Day 1 / STU ROADSHOW, Microsoft, 2026년 4월 21일. (Internal PPT)",
+            "url": ""
+          },
+          {
+            "title": "Knowledge Retrieval Studio",
+            "meta": "GBB Connect, Microsoft, 2026년 4월 21일.",
+            "url": "https://github.com/hyeonsangjeon/foundry-iq-demo-suite"
+          }
+        ]
+      },
+      {
+        "icon": "",
+        "title": "기술 블로그와 회고",
+        "items": [
+          {
+            "title": "2026-11-24",
+            "meta": "Medium",
+            "url": "https://medium.com/@wingnut0310/fine-tuning-and-serving-an-11-5b-slm-on-one-h100-how-it-compares-with-11-foundry-models-ac2d32c3a5e0"
+          },
+          {
+            "title": "2026-08-08",
+            "meta": "Medium",
+            "url": "https://medium.com/@wingnut0310/when-90-9-looked-like-done-a54caa81eb2f"
+          },
+          {
+            "title": "2026-08-05",
+            "meta": "Medium",
+            "url": "https://medium.com/@wingnut0310/99-5-completion-was-the-wrong-metric-280f102f3e1d"
+          },
+          {
+            "title": "2026-08-05",
+            "meta": "Medium",
+            "url": "https://medium.com/@wingnut0310/when-does-more-reasoning-actually-pay-off-94d086a8e68e"
+          },
+          {
+            "title": "2026-07-27",
+            "meta": "Medium",
+            "url": "https://medium.com/@wingnut0310/the-readme-issue-language-gap-in-githubs-40-million-repo-dataset-10227ce6772b"
+          },
+          {
+            "title": "2026-07-25",
+            "meta": "Medium",
+            "url": "https://medium.com/@wingnut0310/code-archaeology-with-ai-agents-a6cfe1603997"
+          },
+          {
+            "title": "2026-07-17",
+            "meta": "LinkedIn Pulse",
+            "url": "https://www.linkedin.com/pulse/65-million-docker-pulls-2011-thesis-work-ai-agents-helped-jeon-qanhc"
+          }
+        ]
+      },
+      {
         "icon": "📑",
-        "title": "Paper and Publication and Conference Presentation",
+        "title": "Papers, Publications, and Conference Presentations",
         "items": [
           {
             "title": "Disparity-based space-variant image deblurring",
             "meta": "Signal Processing: Image Communication, vol. 28, no. 7, pp. 792–808, 2013.",
-            "url": "https://github.com/hyeonsangjeon/disparity-based-space-vagriant-image-deblurring"
+            "url": "https://doi.org/10.1016/j.image.2013.04.005"
           },
           {
             "title": "An efficient method to remove boundary defects in block-based deblurring algorithm using multiple images",
@@ -24,22 +106,22 @@
           {
             "title": "전문가 강좌: 금융 문서 지식 추출의 정확도를 높이는 AWS 생성형 AI 서비스 적용 방안",
             "meta": "ITDAILY, 2025.",
-            "url": "http://www.itdaily.kr/news/articleView.html?idxno=235049"
+            "url": "https://www.itdaily.kr/news/articleView.html?idxno=235049"
           },
           {
             "title": "전문가 강좌: 당신의 LLM이 잘 동작하지 않는 이유",
             "meta": "ITDAILY, 2024.",
-            "url": "http://www.itdaily.kr/news/articleView.html?idxno=223730"
+            "url": "https://www.itdaily.kr/news/articleView.html?idxno=223730"
           },
           {
-            "title": "전문가 강좌, 클라우드와 오픈소스 위스퍼를 이용한 한국어 음성 텍스트 변환",
-            "meta": "ITDAILY, 2022.",
-            "url": "http://www.itdaily.kr/news/articleView.html?idxno=213297"
+            "title": "전문가 강좌: 클라우드와 오픈소스 위스퍼를 이용한 한국어 음성 텍스트 변환",
+            "meta": "ITDAILY, 2023.",
+            "url": "https://www.itdaily.kr/news/articleView.html?idxno=213297"
           },
           {
             "title": "전문가 강좌, AI 모델링에서의 하이퍼매개변수 최적화",
             "meta": "ITDAILY, 2022.",
-            "url": "http://www.itdaily.kr/news/articleView.html?idxno=210339"
+            "url": "https://www.itdaily.kr/news/articleView.html?idxno=210339"
           },
           {
             "title": "AI 모델의 하이퍼파라미터 최적화",
@@ -170,37 +252,6 @@
         ]
       },
       {
-        "icon": "🎤",
-        "title": "Recent Microsoft Public Speaking Engagements",
-        "items": [
-          {
-            "title": "Fabric IQ Knowledge Source의 AI Search 백본 구조와 적용 패턴",
-            "meta": "내부 컨퍼런스 발표, Microsoft Tech Summit Korea, 2026년 6월 29일, Sr. Solution Engineer, Global Black Belt AI Apps, Microsoft.",
-            "url": "https://github.com/hyeonsangjeon/Hyeonsang-AI-Contributions/blob/main/assets/speaking/2026-06-29-tech-summit-korea-fabric-iq-ai-search.png"
-          },
-          {
-            "title": "모델은 쏟아진다 — 뭘 고르고, 얼마나 되는가: Foundry 벤치마크, 모델 라우팅, BYOM",
-            "meta": "퍼블릭 컨퍼런스 발표, Microsoft Event, 2026년 6월 26일 14:00-14:30, Sr. Solution Engineer, Global Black Belt AI Apps, Microsoft.",
-            "url": "https://msevents.microsoft.com/event?id=3011252995&ocid=AID2445079_FACEBOOK_oo_spl100010613930089"
-          },
-          {
-            "title": "Build faster with Solution Accelerators – Foundry IQ + Fabric IQ",
-            "meta": "CAIP Roadshow - SE hands-on Workshop, Microsoft, 2026년 4월 23일.",
-            "url": "https://github.com/hyeonsangjeon/foundry-iq-demo-suite/tree/main/docs/handson-0423/demo-pack"
-          },
-          {
-            "title": "Work IQ / Fabric IQ / Foundry IQ Deep Dive",
-            "meta": "CAIP FF Roadshow Day 1 / STU ROADSHOW, Microsoft, 2026년 4월 21일. (Internal PPT)",
-            "url": ""
-          },
-          {
-            "title": "Knowledge Retrieval Studio",
-            "meta": "GBB Connect, Microsoft, 2026년 4월 21일.",
-            "url": "https://github.com/hyeonsangjeon/foundry-iq-demo-suite"
-          }
-        ]
-      },
-      {
         "icon": "💻",
         "title": "GitHub & MVP Asset Contribution - AWS",
         "items": [
@@ -281,13 +332,13 @@
             "url": "https://github.com/hyeonsangjeon/gdpval-realworks"
           },
           {
-            "title": "Foundry Agent Network Diagnostic: Foundry Agent BYO VNet 환경의 Data Proxy → Private APIM 경로 진단 도구",
-            "meta": "",
+            "title": "Foundry Agent Network Diagnostic",
+            "meta": "BYO VNet 환경에서 Foundry Agent의 프라이빗 APIM·MCP 연결과 아웃바운드 경로를 점검하는 읽기 전용 진단 도구.",
             "url": "https://github.com/hyeonsangjeon/foundry-agent-network-diagnostic"
           },
           {
-            "title": "When Reasoning Pays Off: reasoning effort의 비용, 지연시간, 품질, 용량 영향을 측정하는 벤치마크 및 운영 가이드",
-            "meta": "",
+            "title": "When Reasoning Pays Off",
+            "meta": "추론 강도에 따른 비용, 응답 시간, 품질, 필요 용량을 비교하는 벤치마크와 운영 가이드.",
             "url": "https://github.com/hyeonsangjeon/when-reasoning-pays-off"
           },
           {
@@ -317,9 +368,50 @@
         "title": "Personal Apps & Developer Tools",
         "items": [
           {
-            "title": "Repolis: 내 GitHub 레포를 탐험하는 3D 도시형 포트폴리오 앱",
-            "meta": "",
+            "title": "Repolis",
+            "meta": "GitHub 저장소를 건물로 표현한 3D 도시를 걸으며 프로젝트를 둘러보는 앱.",
             "url": "https://github.com/hyeonsangjeon/Repolis"
+          },
+          {
+            "title": "NextPB",
+            "meta": "같은 코스의 이전 달리기 기록과 현재 페이스를 비교해 음성으로 알려주는 GPS 러닝 앱.",
+            "url": "https://play.google.com/store/apps/details?id=app.nextpb.runner"
+          },
+          {
+            "title": "Foundry Cost-Aware Model Routing",
+            "meta": "모델 호출 전에 예산을 확인하고, 응답 검증에 실패하면 더 강력한 모델로 요청을 보내는 라우터.",
+            "url": "https://github.com/hyeonsangjeon/foundry-cost-aware-model-routing"
+          },
+          {
+            "title": "Multilingual OSS Map",
+            "meta": "GitHub 저장소 4천만 개의 README와 이슈에서 쓰인 언어를 비교하는 인터랙티브 지도.",
+            "url": "https://github.com/hyeonsangjeon/multilingual-oss-map"
+          },
+          {
+            "title": "Three.js Sculpt DNA",
+            "meta": "참조 이미지 한 장을 편집 가능한 Three.js와 React Three Fiber 코드로 변환하는 도구.",
+            "url": "https://github.com/hyeonsangjeon/threejs-sculpt-dna"
+          },
+          {
+            "title": "Channel Vault NAS",
+            "meta": "YouTube 채널에서 새 영상만 백업하고 자막과 메타데이터를 검색하는 NAS용 아카이브.",
+            "url": "https://github.com/hyeonsangjeon/channel-vault-nas"
+          },
+          {
+            "title": "youtube-dl-nas",
+            "meta": "영상·오디오·자막 다운로드 대기열을 NAS에서 관리하는 yt-dlp 웹 앱.",
+            "url": "https://github.com/hyeonsangjeon/youtube-dl-nas"
+          }
+        ]
+      },
+      {
+        "icon": "",
+        "title": "Open Source Contributions",
+        "items": [
+          {
+            "title": "Humanize KR (im-not-ai)",
+            "meta": "GitHub Copilot CLI에서 네이티브 플러그인으로 설치할 수 있도록 지원을 추가했습니다. 2026년 8월 18일 병합.",
+            "url": "https://github.com/epoko77-ai/im-not-ai/pull/65"
           }
         ]
       },
@@ -405,13 +497,95 @@
   "en": {
     "categories": [
       {
+        "icon": "🎤",
+        "title": "Microsoft & Community Speaking Engagements",
+        "items": [
+          {
+            "title": "Making a Small Model Smaller and Faster: From Unsloth LoRA and TorchAO INT4 QAT to vLLM Serving",
+            "meta": "PyTorch Day Korea 2026, Serve Track, Nov. 21, 2026.",
+            "url": "https://talk.pytorchday.kr/pytorch-day-korea-2026/talk/E98HDH/"
+          },
+          {
+            "title": "Measuring, Benchmarking, and Improving AI Workflow Quality",
+            "meta": "Microsoft Reactor, AI Genius Season 6, Episode 2, Nov. 4, 2026.",
+            "url": "https://developer.microsoft.com/ko-kr/reactor/events/27625/"
+          },
+          {
+            "title": "AI Search Backbone Architecture and Implementation Patterns for Fabric IQ Knowledge Sources",
+            "meta": "Internal conference session, Microsoft Tech Summit Korea, June 29, 2026, Sr. Solution Engineer, Global Black Belt AI Apps, Microsoft.",
+            "url": "https://github.com/hyeonsangjeon/Hyeonsang-AI-Contributions/blob/main/assets/speaking/2026-06-29-tech-summit-korea-fabric-iq-ai-search.png"
+          },
+          {
+            "title": "Models Are Flooding In - Which Ones Should We Choose, and How Much Do They Cost?: Foundry Benchmark, Model Routing, and BYOM",
+            "meta": "Public conference session, Microsoft Event, June 26, 2026, 14:00-14:30, Sr. Solution Engineer, Global Black Belt AI Apps, Microsoft.",
+            "url": "https://msevents.microsoft.com/event?id=3011252995&ocid=AID2445079_FACEBOOK_oo_spl100010613930089"
+          },
+          {
+            "title": "Build faster with Solution Accelerators - Foundry IQ + Fabric IQ",
+            "meta": "CAIP Roadshow - SE Hands-on Workshop, Microsoft, Apr. 23, 2026.",
+            "url": "https://github.com/hyeonsangjeon/foundry-iq-demo-suite/tree/main/docs/handson-0423/demo-pack"
+          },
+          {
+            "title": "Work IQ / Fabric IQ / Foundry IQ Deep Dive",
+            "meta": "CAIP FF Roadshow Day 1 / STU ROADSHOW, Microsoft, Apr. 21, 2026. (Internal deck)",
+            "url": ""
+          },
+          {
+            "title": "Knowledge Retrieval Studio",
+            "meta": "GBB Connect, Microsoft, Apr. 21, 2026.",
+            "url": "https://github.com/hyeonsangjeon/foundry-iq-demo-suite"
+          }
+        ]
+      },
+      {
+        "icon": "",
+        "title": "Technical Articles and Retrospectives",
+        "items": [
+          {
+            "title": "2026-11-24",
+            "meta": "Medium",
+            "url": "https://medium.com/@wingnut0310/fine-tuning-and-serving-an-11-5b-slm-on-one-h100-how-it-compares-with-11-foundry-models-ac2d32c3a5e0"
+          },
+          {
+            "title": "2026-08-08",
+            "meta": "Medium",
+            "url": "https://medium.com/@wingnut0310/when-90-9-looked-like-done-a54caa81eb2f"
+          },
+          {
+            "title": "2026-08-05",
+            "meta": "Medium",
+            "url": "https://medium.com/@wingnut0310/99-5-completion-was-the-wrong-metric-280f102f3e1d"
+          },
+          {
+            "title": "2026-08-05",
+            "meta": "Medium",
+            "url": "https://medium.com/@wingnut0310/when-does-more-reasoning-actually-pay-off-94d086a8e68e"
+          },
+          {
+            "title": "2026-07-27",
+            "meta": "Medium",
+            "url": "https://medium.com/@wingnut0310/the-readme-issue-language-gap-in-githubs-40-million-repo-dataset-10227ce6772b"
+          },
+          {
+            "title": "2026-07-25",
+            "meta": "Medium",
+            "url": "https://medium.com/@wingnut0310/code-archaeology-with-ai-agents-a6cfe1603997"
+          },
+          {
+            "title": "2026-07-17",
+            "meta": "LinkedIn Pulse",
+            "url": "https://www.linkedin.com/pulse/65-million-docker-pulls-2011-thesis-work-ai-agents-helped-jeon-qanhc"
+          }
+        ]
+      },
+      {
         "icon": "📑",
         "title": "Papers, Publications, and Conference Presentations",
         "items": [
           {
             "title": "Disparity-based space-variant image deblurring",
             "meta": "Signal Processing: Image Communication, vol. 28, no. 7, pp. 792–808, 2013.",
-            "url": "https://github.com/hyeonsangjeon/disparity-based-space-vagriant-image-deblurring"
+            "url": "https://doi.org/10.1016/j.image.2013.04.005"
           },
           {
             "title": "An efficient method to remove boundary defects in block-based deblurring algorithm using multiple images",
@@ -421,22 +595,22 @@
           {
             "title": "Expert Lecture: Applying AWS Generative AI Services to Improve the Accuracy of Knowledge Extraction from Financial Documents",
             "meta": "ITDAILY, 2025.",
-            "url": "http://www.itdaily.kr/news/articleView.html?idxno=235049"
+            "url": "https://www.itdaily.kr/news/articleView.html?idxno=235049"
           },
           {
             "title": "Expert Lecture: Why Your LLM Is Not Working Properly",
             "meta": "ITDAILY, 2024.",
-            "url": "http://www.itdaily.kr/news/articleView.html?idxno=223730"
+            "url": "https://www.itdaily.kr/news/articleView.html?idxno=223730"
           },
           {
             "title": "Expert Lecture: Korean Speech-to-Text Conversion Using Cloud and Open-Source Whisper",
-            "meta": "ITDAILY, 2022.",
-            "url": "http://www.itdaily.kr/news/articleView.html?idxno=213297"
+            "meta": "ITDAILY, 2023.",
+            "url": "https://www.itdaily.kr/news/articleView.html?idxno=213297"
           },
           {
             "title": "Expert Lecture: Hyperparameter Optimization in AI Modeling",
             "meta": "ITDAILY, 2022.",
-            "url": "http://www.itdaily.kr/news/articleView.html?idxno=210339"
+            "url": "https://www.itdaily.kr/news/articleView.html?idxno=210339"
           },
           {
             "title": "Hyperparameter Optimization in AI Models",
@@ -562,37 +736,6 @@
         ]
       },
       {
-        "icon": "🎤",
-        "title": "Recent Microsoft Public Speaking Engagements",
-        "items": [
-          {
-            "title": "AI Search Backbone Architecture and Implementation Patterns for Fabric IQ Knowledge Sources",
-            "meta": "Internal conference session, Microsoft Tech Summit Korea, June 29, 2026, Sr. Solution Engineer, Global Black Belt AI Apps, Microsoft.",
-            "url": "https://github.com/hyeonsangjeon/Hyeonsang-AI-Contributions/blob/main/assets/speaking/2026-06-29-tech-summit-korea-fabric-iq-ai-search.png"
-          },
-          {
-            "title": "Models Are Flooding In - Which Ones Should We Choose, and How Much Do They Cost?: Foundry Benchmark, Model Routing, and BYOM",
-            "meta": "Public conference session, Microsoft Event, June 26, 2026, 14:00-14:30, Sr. Solution Engineer, Global Black Belt AI Apps, Microsoft.",
-            "url": "https://msevents.microsoft.com/event?id=3011252995&ocid=AID2445079_FACEBOOK_oo_spl100010613930089"
-          },
-          {
-            "title": "Build faster with Solution Accelerators - Foundry IQ + Fabric IQ",
-            "meta": "CAIP Roadshow - SE Hands-on Workshop, Microsoft, Apr. 23, 2026.",
-            "url": "https://github.com/hyeonsangjeon/foundry-iq-demo-suite/tree/main/docs/handson-0423/demo-pack"
-          },
-          {
-            "title": "Work IQ / Fabric IQ / Foundry IQ Deep Dive",
-            "meta": "CAIP FF Roadshow Day 1 / STU ROADSHOW, Microsoft, Apr. 21, 2026. (Internal deck)",
-            "url": ""
-          },
-          {
-            "title": "Knowledge Retrieval Studio",
-            "meta": "GBB Connect, Microsoft, Apr. 21, 2026.",
-            "url": "https://github.com/hyeonsangjeon/foundry-iq-demo-suite"
-          }
-        ]
-      },
-      {
         "icon": "💻",
         "title": "GitHub MVP Asset Contributions - AWS",
         "items": [
@@ -673,13 +816,13 @@
             "url": "https://github.com/hyeonsangjeon/gdpval-realworks"
           },
           {
-            "title": "Foundry Agent Network Diagnostic: read-only diagnostics for the Data Proxy → Private APIM path in Foundry Agent BYO VNet environments",
-            "meta": "",
+            "title": "Foundry Agent Network Diagnostic",
+            "meta": "Read-only checks for private APIM and MCP connections and outbound traffic in Foundry Agent BYO VNet deployments.",
             "url": "https://github.com/hyeonsangjeon/foundry-agent-network-diagnostic"
           },
           {
-            "title": "When Reasoning Pays Off: benchmark and operator guide for reasoning effort cost, latency, quality, and capacity planning",
-            "meta": "",
+            "title": "When Reasoning Pays Off",
+            "meta": "A benchmark and guide comparing cost, latency, quality, and capacity requirements across reasoning effort levels.",
             "url": "https://github.com/hyeonsangjeon/when-reasoning-pays-off"
           },
           {
@@ -709,9 +852,50 @@
         "title": "Personal Apps & Developer Tools",
         "items": [
           {
-            "title": "Repolis: a walkable 3D city for exploring my GitHub repositories",
-            "meta": "",
+            "title": "Repolis",
+            "meta": "A walkable 3D city where each building represents a GitHub repository.",
             "url": "https://github.com/hyeonsangjeon/Repolis"
+          },
+          {
+            "title": "NextPB",
+            "meta": "A GPS running app with voice cues that compare your pace with a previous run on the same route.",
+            "url": "https://play.google.com/store/apps/details?id=app.nextpb.runner"
+          },
+          {
+            "title": "Foundry Cost-Aware Model Routing",
+            "meta": "An LLM router that checks the budget before each call and escalates to a stronger model when a response fails validation.",
+            "url": "https://github.com/hyeonsangjeon/foundry-cost-aware-model-routing"
+          },
+          {
+            "title": "Multilingual OSS Map",
+            "meta": "An interactive map comparing the languages used in READMEs and issues across 40 million GitHub repositories.",
+            "url": "https://github.com/hyeonsangjeon/multilingual-oss-map"
+          },
+          {
+            "title": "Three.js Sculpt DNA",
+            "meta": "A tool that turns a reference image into editable Three.js and React Three Fiber code.",
+            "url": "https://github.com/hyeonsangjeon/threejs-sculpt-dna"
+          },
+          {
+            "title": "Channel Vault NAS",
+            "meta": "A self-hosted YouTube channel archive with incremental backups and a searchable library of videos, subtitles, and metadata.",
+            "url": "https://github.com/hyeonsangjeon/channel-vault-nas"
+          },
+          {
+            "title": "youtube-dl-nas",
+            "meta": "A web app for managing a yt-dlp download queue for video, audio, and subtitles on a NAS.",
+            "url": "https://github.com/hyeonsangjeon/youtube-dl-nas"
+          }
+        ]
+      },
+      {
+        "icon": "",
+        "title": "Open Source Contributions",
+        "items": [
+          {
+            "title": "Humanize KR (im-not-ai)",
+            "meta": "Added native GitHub Copilot CLI plugin support. Merged Aug. 18, 2026.",
+            "url": "https://github.com/epoko77-ai/im-not-ai/pull/65"
           }
         ]
       },
