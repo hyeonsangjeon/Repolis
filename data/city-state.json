@@ -1203,10 +1203,10 @@
           "latest_push_with_date": 80,
           "latest_push_without_date": 0,
           "public": 80,
-          "recent_active_30d": 53
+          "recent_active_30d": 55
         },
         "season": {
-          "fallback_used": false,
+          "fallback_used": true,
           "value": "spring"
         },
         "silence": {
@@ -1244,28 +1244,28 @@
   "season": {
     "fallback": {
       "rule": "When fewer than six prior latest-push signals span at least three 30-day buckets, use the share of repositories whose latest push is in the recent 30-day window: spring >= 0.35, summer >= 0.12, autumn > 0, otherwise winter.",
-      "used": false
+      "used": true
     },
     "inputs": {
-      "active_repository_share": 0.6625,
+      "active_repository_share": 0.6875,
       "activity_signal": "latest_push_per_repository",
-      "historical_average": 1.167,
+      "historical_average": 0.833,
       "historical_bucket_counts": [
-        3,
+        2,
         0,
         1,
         1,
-        1,
+        0,
         1
       ],
       "historical_bucket_days": 30,
-      "recent_active_repositories": 53,
-      "recent_to_historical_ratio": 45.429,
+      "recent_active_repositories": 55,
+      "recent_to_historical_ratio": 66.0,
       "recent_window_days": 30,
       "reference_date": "2026-12-17",
       "repositories_with_push_date": 80
     },
-    "reason": "Recent latest-push count is 45.43x the average of the prior 6 30-day buckets.",
+    "reason": "Historical latest-push coverage is insufficient; 55 of 80 repositories are recent.",
     "value": "spring"
   },
   "silence": {
@@ -1352,7 +1352,7 @@
       }
     ],
     "latest_push_signal": {
-      "recent_30d_repositories": 53,
+      "recent_30d_repositories": 55,
       "repositories_with_push_date": 80
     },
     "public_repository_stars": 641,
