@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T00:31:54.345Z",
+  "generatedAt": "2026-12-18T22:20:51.921Z",
   "source": {
     "ko": "https://github.com/hyeonsangjeon/Hyeonsang-AI-Contributions/blob/main/README.md",
     "en": "https://github.com/hyeonsangjeon/Hyeonsang-AI-Contributions/blob/main/README-EN.md"
@@ -24,12 +24,12 @@
           {
             "title": "Fabric IQ Knowledge Source의 AI Search 백본 구조와 적용 패턴",
             "meta": "내부 컨퍼런스 발표, Microsoft Tech Summit Korea, 2026년 6월 29일, Sr. Solution Engineer, Global Black Belt AI Apps, Microsoft.",
-            "url": "https://github.com/hyeonsangjeon/Hyeonsang-AI-Contributions/blob/main/assets/speaking/2026-06-29-tech-summit-korea-fabric-iq-ai-search.png"
+            "url": "https://github.com/hyeonsangjeon/Hyeonsang-AI-Contributions/blob/main/assets/speaking/2026-06-29-tech-summit-korea-fabric-iq-ai-search-public.png"
           },
           {
             "title": "모델은 쏟아진다 — 뭘 고르고, 얼마나 되는가: Foundry 벤치마크, 모델 라우팅, BYOM",
-            "meta": "퍼블릭 컨퍼런스 발표, Microsoft Event, 2026년 6월 26일 14:00-14:30, Sr. Solution Engineer, Global Black Belt AI Apps, Microsoft.",
-            "url": "https://msevents.microsoft.com/event?id=3011252995&ocid=AID2445079_FACEBOOK_oo_spl100010613930089"
+            "meta": "퍼블릭 컨퍼런스 발표, Microsoft Build //localhost: Seoul, 2026년 6월 26일 14:00-14:30, Sr. Solution Engineer, Global Black Belt AI Apps, Microsoft.",
+            "url": "https://msevents.microsoft.com/event?id=3011252995"
           },
           {
             "title": "Build faster with Solution Accelerators – Foundry IQ + Fabric IQ",
@@ -101,7 +101,7 @@
           {
             "title": "An efficient method to remove boundary defects in block-based deblurring algorithm using multiple images",
             "meta": "Proc. Workshop on Image Processing and Image Understanding, 2011.",
-            "url": ""
+            "url": "https://iip.sogang.ac.kr/conference_domestic?page=5"
           },
           {
             "title": "전문가 강좌: 금융 문서 지식 추출의 정확도를 높이는 AWS 생성형 AI 서비스 적용 방안",
@@ -126,7 +126,7 @@
           {
             "title": "AI 모델의 하이퍼파라미터 최적화",
             "meta": "AI·BigData Day, 고려사이버대학교 대학원, 2022.",
-            "url": "https://www.youtube.com/live/_sQss701K2U?si=_0BxvYw6yacDLAwZ&t=4752"
+            "url": "https://www.youtube.com/live/_sQss701K2U?t=4752"
           },
           {
             "title": "허깅페이스와 LoRA를 사용하여 단일 Amazon SageMaker GPU에서 대규모 언어 모델(LLM) 훈련하기",
@@ -141,7 +141,7 @@
           {
             "title": "현업에서 어텐션 기반 트랜스포머의 적용과 Generative AI의 동향",
             "meta": "NRIC, Meric 웨비나, 과학기술정보통신부, 2023.",
-            "url": "https://youtu.be/Oa-LD4NK4zg?si=6Qrml9jlhbOCHtfd"
+            "url": "https://youtu.be/Oa-LD4NK4zg"
           },
           {
             "title": "클라우드 환경에서 생성형 AI의 미래 전략과 AWS 생성형 AI 기술과 사례",
@@ -151,7 +151,7 @@
           {
             "title": "딥러닝 플렛폼에서의 Hyperparameter Optimization 기반 AutoDL 기술 적용사례",
             "meta": "AI Innovation 2020, 전자신문, 2020.",
-            "url": "https://youtu.be/QMorERxb1YY?si=iN8opTIjZPc2tTzq"
+            "url": "https://youtu.be/QMorERxb1YY"
           },
           {
             "title": "빗썸의 AWS Systems Manager를 활용한 전사 EC2 보안 진단 자동화 구축 사례 1부: 이벤트 기반의 EC2 권한 관리 자동화",
@@ -171,11 +171,11 @@
           {
             "title": "감성문장과 뉴스 학습모델을 기반한 주가 예측의 가능성 연구 후기 (Feat. BERT model)",
             "meta": "SK AX 사내 기술 컨퍼런스, SK holdings C&C, 2020.",
-            "url": "https://youtu.be/kSZOsFX_KHI?si=6F5TqHFOfquvw4OC"
+            "url": "https://youtu.be/kSZOsFX_KHI"
           },
           {
             "title": "한국어 ASR 벤치마크 다시 보기: 3,922문장과 3개 콜센터 시나리오로 다시 본 한국어 STT 벤치마크",
-            "meta": "2023 공개 실험 재분석 및 작업 회고, 2023.",
+            "meta": "2023년 개인 실험 재분석 및 회고.",
             "url": "https://hyeonsangjeon.github.io/job-transcribe/"
           }
         ]
@@ -187,7 +187,7 @@
           {
             "title": "Amazon SageMaker로 LLM 배포 개발은 간편하게 응답은 빠르게!",
             "meta": "DAY2 Track1 AIML, AWS Summit Seoul Conference, 2025.",
-            "url": "https://youtu.be/20BTS3oTz3Y?si=1LvZYFkgTgabXmQf&t=10"
+            "url": "https://youtu.be/20BTS3oTz3Y?t=10"
           },
           {
             "title": "Amazon Bedrock과 SageMaker를 이용한 LLM 파인튜닝 및 커스터마이징 이해하기",
@@ -197,12 +197,12 @@
           {
             "title": "데이터 인사이트의 혁신: Amazon AI 서비스 활용법",
             "meta": "생성형 AI 기반 기술 혁신 세션, AWS Summit Seoul Conference, 2024.",
-            "url": "https://youtu.be/99G_qL6bojA?si=kT-_339nKUbnOxAL&t=479"
+            "url": "https://youtu.be/99G_qL6bojA?t=479"
           },
           {
             "title": "AWS Generative AI 서비스의 활용방법과 데모",
-            "meta": "금융사를 위한 AWS Generative AI Day, 2023.",
-            "url": "https://d1.eventservice.kr/2023/aws/00/0808_gen_ai/0808_AWS_gen_ai.html"
+            "meta": "금융사를 위한 AWS Generative AI Day, 2023. (공동 발표)",
+            "url": ""
           },
           {
             "title": "PEFT & LLM Serving with QLoRA",
@@ -215,19 +215,19 @@
             "url": ""
           },
           {
-            "title": "2022년 한해 동안 금용고객사들에게 가장 많은 사랑을 받은 AWS 클라우드서비스",
+            "title": "2022년 한 해 동안 금융 고객사들에게 가장 많은 사랑을 받은 AWS 클라우드 서비스",
             "meta": "AWS Industry Week, 2022.",
-            "url": "https://kr-resources.awscloud.com/aws-industry-week-2022-fintech/2022%EB%85%84-%ED%95%9C-%ED%95%B4-%EB%8F%99%EC%95%88-%EA%B8%88%EC%9C%B5-%EA%B3%A0%EA%B0%9D%EC%82%AC%EB%93%A4%EC%97%90%EA%B2%8C-%EA%B0%80%EC%9E%A5-%EB%A7%8E%EC%9D%80-%EC%82%AC%EB%9E%91%EC%9D%84-%EB%B0%9B%EC%9D%80-aws-%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-%EC%84%9C%EB%B9%84%EC%8A%A4"
+            "url": "https://pages.awscloud.com/rs/112-TZM-766/images/aws-industry-week-agenda.pdf"
           },
           {
             "title": "SageMaker Canvas",
             "meta": "AWS Builders Korea & AI/ML Immersion Day, 2023.",
-            "url": "https://aiml-immersionday-kr.splashthat.com/"
+            "url": "https://github.com/aws-samples/aws-ai-ml-workshop-kr/tree/master/sagemaker/canvas-and-glue-databrew"
           },
           {
             "title": "Serverless Image Handler",
             "meta": "Solution Days, AWS Builders Korea, 2023.",
-            "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/fda23258-17b1-46ad-9cae-bef04b616673"
+            "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/fda23258-17b1-46ad-9cae-bef04b616673/ko-KR"
           },
           {
             "title": "고성능 검색 증강 생성(RAG) 구축하기 위한 실용적 기술",
@@ -237,17 +237,43 @@
           {
             "title": "AWS Serverless AWS 서버리스로 서버 없이 간단한 웹 애플리케이션 만들기",
             "meta": "AWS Builders Korea, 2022.",
-            "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/fda23258-17b1-46ad-9cae-bef04b616673"
+            "url": "https://aws.amazon.com/ko/blogs/korea/aws-week-in-review-june-6-2022/"
           },
           {
             "title": "AI Basketball Booth Operation Member",
             "meta": "AWS Summit Korea Conference 2023.",
-            "url": "https://www.linkedin.com/in/hyeonsangjeon0310/details/experience/1901293360/multiple-media-viewer?profileId=ACoAACfyScsBMig0bzzGRaCZq2axagoBNOsaOCE&treasuryMediaId=1728405389268&type=IMAGE&lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_media_list_details_modal%3BGQSWbzlxSqKD9diszIxofg%3D%3D"
+            "url": ""
           },
           {
             "title": "Gen AI 로드맵 - Amazon Bedrock AgentCore로 완성하는 Agentic AI",
             "meta": "DAY3, AI x Industry Week Conference, AWS, 2025.",
-            "url": "https://youtu.be/Bz4FcH0GeE4?si=7QrVM8WzdvxwSWjR&t=1"
+            "url": "https://youtu.be/Bz4FcH0GeE4?t=1"
+          }
+        ]
+      },
+      {
+        "icon": "",
+        "title": "SK C&C 기술 기여",
+        "items": [
+          {
+            "title": "2021 · : 데이터 분석 과정의 사전 실습 순서를 정리하고 수행계획 초안을 작성했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/AccuPreLab"
+          },
+          {
+            "title": "2020 · : 그리드 탐색, 무작위 탐색, Hyperband, 베이지안 최적화를 비교하는 실험을 설계하고 예제 노트북을 개발했습니다.",
+            "meta": "",
+            "url": "https://accuinsight.github.io/docs/modeler/modeler/"
+          },
+          {
+            "title": "2017–2018 · : 컨테이너 기반 멀티테넌트 분석 환경을 설계하고 클러스터 관리 API를 구현했습니다. Kubernetes 기반 모델 학습 엔진과 공통 라이브러리 개발을 이끌고 Katib으로 하이퍼파라미터 튜닝을 자동화했습니다.",
+            "meta": "",
+            "url": "https://hyeonsangjeon.com/projects/hadoop/"
+          },
+          {
+            "title": "2012–2017 · : 의 요청 처리 흐름을 재설계하고 인증 모듈을 구현했습니다. , , 도 설계하고 개발했습니다.",
+            "meta": "",
+            "url": "https://hyeonsangjeon.com/skills/#software"
           }
         ]
       },
@@ -256,44 +282,44 @@
         "title": "GitHub & MVP Asset Contribution - AWS",
         "items": [
           {
-            "title": "QLORA: Efficient Finetuning of Quantized LLMs",
+            "title": "4비트 모델의 LoRA 학습부터 SageMaker 훈련 작업과 DJL 서빙까지 이어지는 실습을 개발했습니다.",
             "meta": "",
             "url": "https://github.com/aws-samples/aws-ai-ml-workshop-kr/tree/master/genai/aws-gen-ai-kr/30_fine_tune/01-instruction-tuning-peft-qlora"
           },
           {
-            "title": "RAG for Finance Data Workshop",
+            "title": "2023년 FAISS·OpenSearch 검색과 SageMaker를 연동한 시제품을 2024년 AWS Samples RAG 실습으로 확장했습니다.",
             "meta": "",
             "url": "https://github.com/aws-samples/aws-ai-ml-workshop-kr/tree/master/genai/aws-gen-ai-kr/20_applications/04_rag_finance_opensearch_sllm_workshop"
           },
           {
-            "title": "PEFT-Huggingface-LoRA-Korean-Data",
+            "title": "SageMaker에서 Hugging Face PEFT로 LoRA를 학습하고 같은 리뷰의 학습 전후 예측을 비교했습니다.",
             "meta": "",
             "url": "https://github.com/aws-samples/aws-ai-ml-workshop-kr/tree/master/genai/aws-gen-ai-kr/30_fine_tune/02-tutorial-huggingface-peft-basic-lora"
           },
           {
-            "title": "SageMaker Bring Your Own Model 소매점 매출 예측",
+            "title": "로컬에서 학습한 소매점 매출 예측 모델을 패키징하고 SageMaker 추론 API로 배포하는 실습을 개발했습니다.",
             "meta": "",
             "url": "https://github.com/aws-samples/aws-ai-ml-workshop-kr/tree/master/sagemaker/byom/01-scikit-sagemaker-inference-retail-analysis"
           },
           {
-            "title": "Transcribe 성능평가와 한국어 자동 음성 인식 평가를 위한 유사도 측정 함수 패키지",
+            "title": "한국어 음성 인식의 문자·단어 오류율을 계산하는 패키지를 개발했습니다.",
             "meta": "",
             "url": "https://github.com/hyeonsangjeon/computing-Korean-STT-error-rates"
           },
           {
-            "title": "SageMaker Coding School Day를 위한 Text-to-Image 패키지",
+            "title": "ControlNet과 Amazon Translate를 연동해 스케치와 한국어 설명으로 이미지를 생성하는 패키지를 개발했습니다.",
             "meta": "",
             "url": "https://github.com/hyeonsangjeon/AIsketcher"
           },
           {
             "title": "금융보안원 AI개발자 대상 딥다이브 GenAI 강의",
             "meta": "",
-            "url": "https://github.com/hyeonsangjeon/PDF2LLM-Tuning-Studio"
+            "url": "https://github.com/hyeonsangjeon/PDF2LLM-Tuning-Studio/tree/bf8cb09e102ceb320a2edd4132f11135b1e5b302"
           },
           {
-            "title": "AWS Serverless AWS 서버리스로 서버 없이 간단한 웹 애플리케이션 만들기",
-            "meta": "AWS Builders Korea, 2022.",
-            "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/fda23258-17b1-46ad-9cae-bef04b616673"
+            "title": "Solution Days, AWS Builders Korea, 2023.",
+            "meta": "",
+            "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/fda23258-17b1-46ad-9cae-bef04b616673/ko-KR"
           },
           {
             "title": "GenAI 멀티모달 문서 정보 추출 파이프라인",
@@ -303,7 +329,7 @@
           {
             "title": "Amazon-Bedrock-Guardrails-Toolkit",
             "meta": "",
-            "url": "https://github.com/hyeonsangjeon/Amazon-Bedrock-Guardrails-Toolkit/tree/main"
+            "url": "https://github.com/hyeonsangjeon/Amazon-Bedrock-Guardrails-Toolkit/tree/f8f108a3caaf1cf05449edf6154e1a82485173a6"
           },
           {
             "title": "GPU 기반 금융 PDF 문서 처리 및 Bedrock LLM 활용 QA 생성 파이프라인",
@@ -311,14 +337,29 @@
             "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/61cd351b-6326-4618-ad97-e318ed31472f/ko-KR"
           },
           {
-            "title": "Query Rewriting 한국어 및 영어 단어 간 발음 유사도 기반 매핑 패키지",
+            "title": "한영 발음 유사도로 음성 인식 오류를 교정하는 검색 질의 변환 패키지를 개발했습니다.",
             "meta": "",
-            "url": "https://github.com/hyeonsangjeon/pronunciation-mapper"
+            "url": "https://github.com/hyeonsangjeon/pronunciation-mapper/tree/315aecf6faa3d6768c97763f8630cc9d496d68d3"
           },
           {
-            "title": "strands bedrock agents with Claude Reasoning Models 핸즈온",
+            "title": "Claude의 도구 호출과 응답 스트리밍 예제를 개발하고 확장 추론의 토큰 사용량과 비용을 확인하는 기능을 추가했습니다.",
             "meta": "",
-            "url": "https://github.com/hyeonsangjeon/strands-bedrock-agents-cookbook/tree/main"
+            "url": "https://github.com/hyeonsangjeon/strands-bedrock-agents-cookbook/tree/5ebe05299df8038e937ca4d24de47e43637d37b3"
+          },
+          {
+            "title": "한국어 감성 분류용 Flask API를 구현하고 Docker로 묶어 EC2에 배포하는 실습을 개발했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/kobert-sentiment-api/tree/f5bf7d8a1c2c47223183fe3d6dc3d15acb0f3cdc"
+          },
+          {
+            "title": "Spark 전처리, SageMaker XGBoost 배치 추론, Spark SQL을 이용한 예측 오차 검증을 하나의 실습으로 연결했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/EMRSparkNotebook"
+          },
+          {
+            "title": "AWS Immersion Day (2022)",
+            "meta": "와 를 정리했습니다.",
+            "url": "https://github.com/hyeonsangjeon/General-Immersion-Day"
           }
         ]
       },
@@ -360,6 +401,21 @@
             "title": "EXAONE Multi-LoRA on Azure: Azure GPU VM에서 vLLM 기반 EXAONE 3.5 Multi-LoRA 서빙 및 성능 검증",
             "meta": "Hyeonsang Jeon & Xinyuwei",
             "url": "https://github.com/david-xinyuwei/EXAONE-Multi-LoRA-on-Azure"
+          },
+          {
+            "title": "Prompt Compression Billing Bench",
+            "meta": "프롬프트 압축 조건별로 Terminal-Bench 과제의 성패, API 사용량과 예상 비용을 비교하는 평가 파이프라인을 설계·개발했습니다.",
+            "url": "https://github.com/hyeonsangjeon/prompt-compression-billing-bench"
+          },
+          {
+            "title": "Tune, Shrink, Serve",
+            "meta": "H100 한 장에서 Mi:dm 2.0의 Unsloth LoRA 학습, TorchAO INT4 양자화, vLLM 서빙 파이프라인을 개발하고 Azure AI Foundry 모델 11개와 정답률·예상 비용을 비교했습니다.",
+            "url": "https://github.com/hyeonsangjeon/tune-shrink-serve"
+          },
+          {
+            "title": "Foundry Cost-Aware Model Routing",
+            "meta": "모델 호출 전에 예산을 확인하고, 응답 검증에 실패하면 더 강력한 모델로 요청을 보내는 라우터.",
+            "url": "https://github.com/hyeonsangjeon/foundry-cost-aware-model-routing"
           }
         ]
       },
@@ -376,11 +432,6 @@
             "title": "NextPB",
             "meta": "같은 코스의 이전 달리기 기록과 현재 페이스를 비교해 음성으로 알려주는 GPS 러닝 앱.",
             "url": "https://play.google.com/store/apps/details?id=app.nextpb.runner"
-          },
-          {
-            "title": "Foundry Cost-Aware Model Routing",
-            "meta": "모델 호출 전에 예산을 확인하고, 응답 검증에 실패하면 더 강력한 모델로 요청을 보내는 라우터.",
-            "url": "https://github.com/hyeonsangjeon/foundry-cost-aware-model-routing"
           },
           {
             "title": "Multilingual OSS Map",
@@ -401,6 +452,41 @@
             "title": "youtube-dl-nas",
             "meta": "영상·오디오·자막 다운로드 대기열을 NAS에서 관리하는 yt-dlp 웹 앱.",
             "url": "https://github.com/hyeonsangjeon/youtube-dl-nas"
+          },
+          {
+            "title": "실행 상태를 SQLite에 기록해 중단된 작업을 이어가는 로컬 에이전트 런타임을 개발했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/polaris-agent"
+          },
+          {
+            "title": "Git 작업 트리로 에이전트별 작업 공간을 분리하고 모바일에서 실행을 승인할 수 있게 했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/nas-copilot-desk"
+          },
+          {
+            "title": "에이전트의 실행 전 훅과 MCP 서버를 연결해 휴대폰에서 도구 호출을 승인하거나 거절할 수 있게 했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/yesno"
+          },
+          {
+            "title": "로컬에서 PDF로부터 문답을 생성하고 근거 검증과 중복 제거를 거쳐 LoRA 학습 데이터로 변환했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/PDFtoQA-LLM-Trainer"
+          },
+          {
+            "title": "합성 음성을 여러 음성 인식 모델로 전사해 결과가 엇갈리는 구간을 찾아내는 검증 절차를 구현했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/m1-my-voice-tts"
+          },
+          {
+            "title": "Bash와 PowerShell로 macOS와 Windows에서 CPU와 메모리 사용량을 확인하는 터미널 도구를 개발했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/sysmon"
+          },
+          {
+            "title": "Next.js로 모델 API를 호출하는 웹 예제를 만들고 CodeDeploy 배포를 구성했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/ChatGPT-API-JS"
           }
         ]
       },
@@ -412,6 +498,92 @@
             "title": "Humanize KR (im-not-ai)",
             "meta": "GitHub Copilot CLI에서 네이티브 플러그인으로 설치할 수 있도록 지원을 추가했습니다. 2026년 8월 18일 병합.",
             "url": "https://github.com/epoko77-ai/im-not-ai/pull/65"
+          },
+          {
+            "title": "개인정보와 비밀값을 외부 도구로 보내기 전에 로컬에서 가리는 MCP 프록시를 개발했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/pyveil"
+          },
+          {
+            "title": "영문을 교정할 때 수치·조건·확신의 정도가 바뀌었는지 검사하는 GitHub Copilot CLI 스킬을 개발했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/im-not-ai-en"
+          },
+          {
+            "title": "Markdown 편집 지시를 FFmpeg 영상 컷과 다국어 자막으로 변환하는 GitHub Copilot CLI·Codex 플러그인을 개발했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/my-ai-video-cut"
+          }
+        ]
+      },
+      {
+        "icon": "",
+        "title": "공개 엔지니어링 프로젝트",
+        "items": [
+          {
+            "title": "2026 · : 모델 호출 시간을 제외하고 세션 생성 방식별 지연과 유휴 후 재호출 시간을 측정하는 도구를 개발했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/foundry-hosted-agent-session-startup-lab"
+          },
+          {
+            "title": "2026 · : H100 한 장에서 모델별 메모리 요구량을 비교하고 vLLM의 한국어 응답과 지연을 검증했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/qwen-h100-korean-serving"
+          },
+          {
+            "title": "2026 · : 압축에 따른 언어별 과금 토큰 수와 캐시 적용 여부, 성공한 과제당 비용을 비교했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/korean-token-compression-benchmark"
+          },
+          {
+            "title": "2026 · : 기존 스트리밍 데모를 확장해 모델 라우팅과 Kafka 메시지 전달 과정의 지연을 나눠 측정했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/foundry-stream-lab"
+          },
+          {
+            "title": "2026 · : 로컬 사전에서 찾은 발음 후보 중 문맥에 맞는 용어를 선택하는 Foundry 에이전트를 구현했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/pronunciation-mapper"
+          },
+          {
+            "title": "2026 · : 2020년 탐색 실험을 여러 난수 시드로 반복하고 LLM 설정별 품질과 비용을 비교하는 도구로 확장했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/Hyperparameters-Optimization"
+          },
+          {
+            "title": "2026 · : 2022년 분류기에 ONNX INT8 추론, FastAPI 일괄 처리, MCP 연동을 추가했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/kobert-sentiment-api"
+          },
+          {
+            "title": "2025–2026 · : CloudWatch 지표와 비용을 조회하는 대시보드와 Bedrock 에이전트를 개발하고 이듬해 유휴 자원 조회 기능을 추가했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/aws-llm-dashboard/tree/b466b92bb1583cbadeea28518d125a5da79f7936"
+          },
+          {
+            "title": "2020 · : Morgan과 Winston을 연동해 Express 요청 로그를 일별로 저장했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/morgan-winston-dailylog"
+          },
+          {
+            "title": "2019 · : Docker와 Compose에서 설정값의 우선순위를 검증하는 REST API를 구현했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/springboot-properties-docker"
+          },
+          {
+            "title": "2018–2019 · : 개발 클러스터의 API 접근 확인과 대시보드 배포를 스크립트로 자동화했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/kubernetes-dashboard-nodeport"
+          },
+          {
+            "title": "2018 · : Docker 빌드 환경과 초기화 스크립트를 개발했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/jenkins-dind"
+          },
+          {
+            "title": "2018 · : 브라우저에서 Linux 셸을 실행할 수 있도록 GoTTY와 시작 스크립트를 컨테이너로 구성했습니다.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/gotty-docker/tree/7fc7527369bfc53b305060c86b0397156932611e"
           }
         ]
       },
@@ -422,12 +594,12 @@
           {
             "title": "컴퓨터가 내 숙제를 대신 해주면 몇 점을 받을까? AI에게 어른들의 일을 시켜본 실험 이야기",
             "meta": "미래설계교육, 언북초등학교, 2026년 6월 8일.",
-            "url": "https://github.com/hyeonsangjeon/Hyeonsang-AI-Contributions/blob/main/assets/social-contributions/2026-06-08-eonbuk-ai-homework-ai-experiment.pdf"
+            "url": "https://github.com/hyeonsangjeon/Hyeonsang-AI-Contributions/blob/main/assets/social-contributions/2026-06-08-eonbuk-ai-homework-ai-experiment-public.pdf"
           },
           {
             "title": "A World Heard with Eyes: Drawing Hearts with GenAI",
             "meta": "청음복지센터 for the Hearing Impaired, AWS Korea, 2023.",
-            "url": "http://m.ignnews.co.kr/news/articleView.html?idxno=13535"
+            "url": "https://www.ignnews.co.kr/news/articleView.html?idxno=13535"
           },
           {
             "title": "AI Workshop for Elementary School-Aged Children of Amazon Employees",
@@ -437,7 +609,7 @@
           {
             "title": "What is Artificial Intelligence? The Role of an AI Engineer",
             "meta": "Future Planning Education Lecture at Eonbuk Elementary School, 2022.",
-            "url": "https://www.linkedin.com/in/hyeonsangjeon0310/details/experience/1901293360/multiple-media-viewer?profileId=ACoAACfyScsBMig0bzzGRaCZq2axagoBNOsaOCE&treasuryMediaId=1728405389270&type=IMAGE&lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_media_list_details_modal%3BsdKfT9ZoQgaxxncyi1HKYg%3D%3D"
+            "url": ""
           }
         ]
       },
@@ -461,13 +633,13 @@
             "url": "https://www.linkedin.com/pulse/things-sometimes-more-important-than-technology-%ED%98%84%EC%83%81-%EC%A0%84/"
           },
           {
-            "title": "Awsome Deliver Results",
-            "meta": "Deliver Results for the AWS 2025 Summit Conference, AI FSI PDF Distillation booth, AWS, 2025",
+            "title": "Awesome Deliver Results",
+            "meta": "\\ Deliver Results for the AWS 2025 Summit Conference, AI FSI PDF Distillation booth, AWS, 2025",
             "url": ""
           },
           {
-            "title": "Awsome Deliver Results",
-            "meta": "Deliver Results for the AWS 2023 Summit Conference, AI Basketball booth, AWS, May 15, 2023",
+            "title": "Awesome Deliver Results",
+            "meta": "\\ Deliver Results for the AWS 2023 Summit Conference, AI Basketball booth, AWS, May 15, 2023",
             "url": ""
           },
           {
@@ -478,7 +650,7 @@
           {
             "title": "Competition Champion in Data Analysis and NLP Processing",
             "meta": "Stock Closing Price Classification and Prediction Modeling Using Transformers BERT on Stock News Articles, SK holdings C&C, Aug. 06, 2020",
-            "url": "https://youtu.be/kSZOsFX_KHI?si=6F5TqHFOfquvw4OC"
+            "url": "https://youtu.be/kSZOsFX_KHI"
           },
           {
             "title": "AWS Certified Machine Learning – Specialty",
@@ -513,12 +685,12 @@
           {
             "title": "AI Search Backbone Architecture and Implementation Patterns for Fabric IQ Knowledge Sources",
             "meta": "Internal conference session, Microsoft Tech Summit Korea, June 29, 2026, Sr. Solution Engineer, Global Black Belt AI Apps, Microsoft.",
-            "url": "https://github.com/hyeonsangjeon/Hyeonsang-AI-Contributions/blob/main/assets/speaking/2026-06-29-tech-summit-korea-fabric-iq-ai-search.png"
+            "url": "https://github.com/hyeonsangjeon/Hyeonsang-AI-Contributions/blob/main/assets/speaking/2026-06-29-tech-summit-korea-fabric-iq-ai-search-public.png"
           },
           {
             "title": "Models Are Flooding In - Which Ones Should We Choose, and How Much Do They Cost?: Foundry Benchmark, Model Routing, and BYOM",
-            "meta": "Public conference session, Microsoft Event, June 26, 2026, 14:00-14:30, Sr. Solution Engineer, Global Black Belt AI Apps, Microsoft.",
-            "url": "https://msevents.microsoft.com/event?id=3011252995&ocid=AID2445079_FACEBOOK_oo_spl100010613930089"
+            "meta": "Public conference session, Microsoft Build //localhost: Seoul, June 26, 2026, 14:00-14:30, Sr. Solution Engineer, Global Black Belt AI Apps, Microsoft.",
+            "url": "https://msevents.microsoft.com/event?id=3011252995"
           },
           {
             "title": "Build faster with Solution Accelerators - Foundry IQ + Fabric IQ",
@@ -590,7 +762,7 @@
           {
             "title": "An efficient method to remove boundary defects in block-based deblurring algorithm using multiple images",
             "meta": "Proc. Workshop on Image Processing and Image Understanding, 2011.",
-            "url": ""
+            "url": "https://iip.sogang.ac.kr/conference_domestic?page=5"
           },
           {
             "title": "Expert Lecture: Applying AWS Generative AI Services to Improve the Accuracy of Knowledge Extraction from Financial Documents",
@@ -615,7 +787,7 @@
           {
             "title": "Hyperparameter Optimization in AI Models",
             "meta": "AI·BigData Day, Korea Cyber University Graduate School, 2022.",
-            "url": "https://www.youtube.com/live/_sQss701K2U?si=_0BxvYw6yacDLAwZ&t=4752"
+            "url": "https://www.youtube.com/live/_sQss701K2U?t=4752"
           },
           {
             "title": "Training Large Language Models (LLMs) on a Single Amazon SageMaker GPU with Hugging Face and LoRA",
@@ -630,7 +802,7 @@
           {
             "title": "Practical Applications of Attention-Based Transformers and Trends in Generative AI",
             "meta": "NRIC, Meric Webinar, Ministry of Science and ICT, 2023.",
-            "url": "https://youtu.be/Oa-LD4NK4zg?si=6Qrml9jlhbOCHtfd"
+            "url": "https://youtu.be/Oa-LD4NK4zg"
           },
           {
             "title": "Future Strategies of Generative AI in Cloud Environments: AWS Generative AI Technologies and Use Cases",
@@ -640,7 +812,7 @@
           {
             "title": "Case Study: AutoDL with Hyperparameter Optimization in Deep Learning Platforms",
             "meta": "AI Innovation 2020, The Electronic Times, 2020.",
-            "url": "https://youtu.be/QMorERxb1YY?si=iN8opTIjZPc2tTzq"
+            "url": "https://youtu.be/QMorERxb1YY"
           },
           {
             "title": "Case Study of Automating Company-Wide EC2 Security Diagnostics with AWS Systems Manager – Part 1: Event-Based EC2 Permission Management Automation",
@@ -660,11 +832,11 @@
           {
             "title": "A Study on the Possibility of Stock Price Prediction Based on Sentiment Analysis and News Classification Models (Feat. BERT Model),",
             "meta": "SK AX Internal Technology Conference, SK Holdings C&C, 2020.",
-            "url": "https://youtu.be/kSZOsFX_KHI?si=6F5TqHFOfquvw4OC"
+            "url": "https://youtu.be/kSZOsFX_KHI"
           },
           {
             "title": "Revisiting Korean ASR Benchmarks: 3,922 Sentences and Three Call-Center Scenarios",
-            "meta": "2023 public experiment revisit and work retrospective, 2023.",
+            "meta": "Retrospective on a personal experiment conducted in 2023.",
             "url": "https://hyeonsangjeon.github.io/job-transcribe/"
           }
         ]
@@ -676,7 +848,7 @@
           {
             "title": "Deploying LLMs with Amazon SageMaker: Easy to Build, Fast to Respond",
             "meta": "DAY2 Track1 AIML, AWS Summit Seoul, 2025.",
-            "url": "https://youtu.be/20BTS3oTz3Y?si=1LvZYFkgTgabXmQf&t=10"
+            "url": "https://youtu.be/20BTS3oTz3Y?t=10"
           },
           {
             "title": "Understanding LLM Fine-Tuning and Customization with Amazon Bedrock and SageMaker",
@@ -686,12 +858,12 @@
           {
             "title": "Innovation in Data Insights: Leveraging Amazon AI Services",
             "meta": "Generative AI Innovation Session, AWS Summit Seoul, 2024.",
-            "url": "https://youtu.be/99G_qL6bojA?si=kT-_339nKUbnOxAL&t=479"
+            "url": "https://youtu.be/99G_qL6bojA?t=479"
           },
           {
             "title": "Utilizing and Demonstrating AWS Generative AI Services",
-            "meta": "AWS Generative AI Day for Financial Institutions, 2023.",
-            "url": "https://d1.eventservice.kr/2023/aws/00/0808_gen_ai/0808_AWS_gen_ai.html"
+            "meta": "AWS Generative AI Day for Financial Institutions, 2023. (Co-presenter)",
+            "url": ""
           },
           {
             "title": "PEFT & LLM Serving with QLoRA",
@@ -706,12 +878,17 @@
           {
             "title": "The Most Loved AWS Cloud Services by Financial Customers in 2022",
             "meta": "AWS Industry Week, 2022.",
-            "url": "https://kr-resources.awscloud.com/aws-industry-week-2022-fintech/2022%EB%85%84-%ED%95%9C-%ED%95%B4-%EB%8F%99%EC%95%88-%EA%B8%88%EC%9C%B5-%EA%B3%A0%EA%B0%9D%EC%82%AC%EB%93%A4%EC%97%90%EA%B2%8C-%EA%B0%80%EC%9E%A5-%EB%A7%8E%EC%9D%80-%EC%82%AC%EB%9E%91%EC%9D%84-%EB%B0%9B%EC%9D%80-aws-%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-%EC%84%9C%EB%B9%84%EC%8A%A4"
+            "url": "https://pages.awscloud.com/rs/112-TZM-766/images/aws-industry-week-agenda.pdf"
           },
           {
             "title": "SageMaker Canvas",
             "meta": "AWS Builders Korea & AI/ML Immersion Day, 2023.",
-            "url": "https://aiml-immersionday-kr.splashthat.com/"
+            "url": "https://github.com/aws-samples/aws-ai-ml-workshop-kr/tree/master/sagemaker/canvas-and-glue-databrew"
+          },
+          {
+            "title": "Serverless Image Handler",
+            "meta": "Solution Days, AWS Builders Korea, 2023.",
+            "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/fda23258-17b1-46ad-9cae-bef04b616673/ko-KR"
           },
           {
             "title": "Practical Technologies for Building High-Performance RAG",
@@ -721,17 +898,43 @@
           {
             "title": "Building Simple Web Applications with AWS Serverless",
             "meta": "AWS Builders Korea, 2022.",
-            "url": "https://kr-resources.awscloud.com/aws-builders-korea-level100/aug22-aws-serverless-services?trk=sl_eventpg_krbuilders&trkcampaign=aws-builders-kr"
+            "url": "https://aws.amazon.com/ko/blogs/korea/aws-week-in-review-june-6-2022/"
           },
           {
             "title": "AI Basketball Booth Operation Member",
             "meta": "AWS Summit Korea, 2023.",
-            "url": "https://www.linkedin.com/in/hyeonsangjeon0310/details/experience/1901293360/multiple-media-viewer?profileId=ACoAACfyScsBMig0bzzGRaCZq2axagoBNOsaOCE&treasuryMediaId=1728405389268&type=IMAGE&lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_media_list_details_modal%3BGQSWbzlxSqKD9diszIxofg%3D%3D"
+            "url": ""
           },
           {
             "title": "Gen AI Roadmap - Agentic AI Completed with Amazon Bedrock AgentCore",
             "meta": "DAY3, AI x Industry Week Conference, AWS, 2025.",
-            "url": "https://youtu.be/Bz4FcH0GeE4?si=7QrVM8WzdvxwSWjR&t=1"
+            "url": "https://youtu.be/Bz4FcH0GeE4?t=1"
+          }
+        ]
+      },
+      {
+        "icon": "",
+        "title": "Engineering Contributions at SK C&C",
+        "items": [
+          {
+            "title": "2021 · : Organized the pre-lab sequence and drafted the work plan for a data analysis course.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/AccuPreLab"
+          },
+          {
+            "title": "2020 · : Designed a comparison of grid search, random search, Hyperband and Bayesian optimization and contributed the example notebook.",
+            "meta": "",
+            "url": "https://accuinsight.github.io/docs/modeler/modeler/"
+          },
+          {
+            "title": "2017–2018 · : Designed containerized multi-tenant analytics environments and built cluster management APIs. Led development of a Kubernetes model training engine and shared libraries, and automated hyperparameter tuning with Katib.",
+            "meta": "",
+            "url": "https://hyeonsangjeon.com/projects/hadoop/"
+          },
+          {
+            "title": "2012–2017 · : Redesigned request processing and implemented authentication for a . Designed and built , and .",
+            "meta": "",
+            "url": "https://hyeonsangjeon.com/skills/#software"
           }
         ]
       },
@@ -740,44 +943,44 @@
         "title": "GitHub MVP Asset Contributions - AWS",
         "items": [
           {
-            "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
+            "title": "Built a lab connecting LoRA training on a 4-bit model to SageMaker training jobs and DJL serving.",
             "meta": "",
             "url": "https://github.com/aws-samples/aws-ai-ml-workshop-kr/tree/master/genai/aws-gen-ai-kr/30_fine_tune/01-instruction-tuning-peft-qlora"
           },
           {
-            "title": "RAG for Finance Data Workshop",
+            "title": "Extended a 2023 prototype combining FAISS, OpenSearch and SageMaker into a 2024 AWS Samples RAG workshop.",
             "meta": "",
             "url": "https://github.com/aws-samples/aws-ai-ml-workshop-kr/tree/master/genai/aws-gen-ai-kr/20_applications/04_rag_finance_opensearch_sllm_workshop"
           },
           {
-            "title": "PEFT-Huggingface-LoRA-Korean-Data",
+            "title": "Built a SageMaker lab that trains a LoRA adapter with Hugging Face PEFT and compares predictions on the same reviews before and after training.",
             "meta": "",
             "url": "https://github.com/aws-samples/aws-ai-ml-workshop-kr/tree/master/genai/aws-gen-ai-kr/30_fine_tune/02-tutorial-huggingface-peft-basic-lora"
           },
           {
-            "title": "SageMaker Bring Your Own Model – Retail Sales Forecasting",
+            "title": "Built a lab for packaging a locally trained retail sales model and deploying it to a SageMaker inference endpoint.",
             "meta": "",
             "url": "https://github.com/aws-samples/aws-ai-ml-workshop-kr/tree/master/sagemaker/byom/01-scikit-sagemaker-inference-retail-analysis"
           },
           {
-            "title": "Similarity Measurement Functions for Transcribe Performance Evaluation and Korean Speech Recognition Benchmarking",
+            "title": "Built a package for measuring character and word error rates in Korean speech recognition.",
             "meta": "",
             "url": "https://github.com/hyeonsangjeon/computing-Korean-STT-error-rates"
           },
           {
-            "title": "Text-to-Image Package for SageMaker Coding School Day",
+            "title": "Integrated ControlNet and Amazon Translate to generate images from sketches and Korean prompts.",
             "meta": "",
             "url": "https://github.com/hyeonsangjeon/AIsketcher"
           },
           {
             "title": "GenAI Deep Dive Lecture for Financial Security AI Developers",
             "meta": "",
-            "url": "https://github.com/hyeonsangjeon/PDF2LLM-Tuning-Studio"
+            "url": "https://github.com/hyeonsangjeon/PDF2LLM-Tuning-Studio/tree/bf8cb09e102ceb320a2edd4132f11135b1e5b302"
           },
           {
-            "title": "Serverless Image Handler",
-            "meta": "Solution Days, AWS Builders Korea, 2023.",
-            "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/fda23258-17b1-46ad-9cae-bef04b616673"
+            "title": "Solution Days, AWS Builders Korea, 2023.",
+            "meta": "",
+            "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/fda23258-17b1-46ad-9cae-bef04b616673/ko-KR"
           },
           {
             "title": "GenAI Multimodal document information extractor pipeline",
@@ -787,7 +990,7 @@
           {
             "title": "Amazon-Bedrock-Guardrails-Toolkit",
             "meta": "",
-            "url": "https://github.com/hyeonsangjeon/Amazon-Bedrock-Guardrails-Toolkit/tree/main"
+            "url": "https://github.com/hyeonsangjeon/Amazon-Bedrock-Guardrails-Toolkit/tree/f8f108a3caaf1cf05449edf6154e1a82485173a6"
           },
           {
             "title": "GPU-Accelerated Financial PDF Processing and QA Generation Pipeline with Bedrock LLM",
@@ -795,14 +998,29 @@
             "url": "https://catalog.us-east-1.prod.workshops.aws/workshops/61cd351b-6326-4618-ad97-e318ed31472f/ko-KR"
           },
           {
-            "title": "Query Rewriting package for mapping Korean and English words based on pronunciation similarity.",
+            "title": "Built a query rewriting package that corrects speech recognition errors using Korean and English pronunciation similarity.",
             "meta": "",
-            "url": "https://github.com/hyeonsangjeon/pronunciation-mapper"
+            "url": "https://github.com/hyeonsangjeon/pronunciation-mapper/tree/315aecf6faa3d6768c97763f8630cc9d496d68d3"
           },
           {
-            "title": "strands bedrock agents with Claude Reasoning Models hands-on",
+            "title": "Built Claude tool use and streaming examples and added usage and cost tracking for extended thinking.",
             "meta": "",
-            "url": "https://github.com/hyeonsangjeon/strands-bedrock-agents-cookbook/tree/main"
+            "url": "https://github.com/hyeonsangjeon/strands-bedrock-agents-cookbook/tree/5ebe05299df8038e937ca4d24de47e43637d37b3"
+          },
+          {
+            "title": "Implemented a Flask API for Korean sentiment analysis and built a lab for deploying it to EC2 with Docker.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/kobert-sentiment-api/tree/f5bf7d8a1c2c47223183fe3d6dc3d15acb0f3cdc"
+          },
+          {
+            "title": "Connected Spark preprocessing, SageMaker XGBoost batch inference and RMSE evaluation in Spark SQL in one lab.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/EMRSparkNotebook"
+          },
+          {
+            "title": "AWS Immersion Day (2022)",
+            "meta": "Organized and .",
+            "url": "https://github.com/hyeonsangjeon/General-Immersion-Day"
           }
         ]
       },
@@ -844,6 +1062,21 @@
             "title": "EXAONE Multi-LoRA on Azure: vLLM-based EXAONE 3.5 Multi-LoRA serving and benchmarking on Azure GPU VMs",
             "meta": "Hyeonsang Jeon & Xinyuwei",
             "url": "https://github.com/david-xinyuwei/EXAONE-Multi-LoRA-on-Azure"
+          },
+          {
+            "title": "Prompt Compression Billing Bench",
+            "meta": "Designed and built a pipeline to compare Terminal-Bench task outcomes, API usage, and estimated costs across prompt compression settings.",
+            "url": "https://github.com/hyeonsangjeon/prompt-compression-billing-bench"
+          },
+          {
+            "title": "Tune, Shrink, Serve",
+            "meta": "Built a pipeline to fine-tune Mi:dm 2.0 with Unsloth LoRA, quantize it to INT4 with TorchAO, and serve it with vLLM on one H100. Compared accuracy and estimated costs against 11 Azure AI Foundry models.",
+            "url": "https://github.com/hyeonsangjeon/tune-shrink-serve"
+          },
+          {
+            "title": "Foundry Cost-Aware Model Routing",
+            "meta": "An LLM router that checks the budget before each call and escalates to a stronger model when a response fails validation.",
+            "url": "https://github.com/hyeonsangjeon/foundry-cost-aware-model-routing"
           }
         ]
       },
@@ -860,11 +1093,6 @@
             "title": "NextPB",
             "meta": "A GPS running app with voice cues that compare your pace with a previous run on the same route.",
             "url": "https://play.google.com/store/apps/details?id=app.nextpb.runner"
-          },
-          {
-            "title": "Foundry Cost-Aware Model Routing",
-            "meta": "An LLM router that checks the budget before each call and escalates to a stronger model when a response fails validation.",
-            "url": "https://github.com/hyeonsangjeon/foundry-cost-aware-model-routing"
           },
           {
             "title": "Multilingual OSS Map",
@@ -885,6 +1113,41 @@
             "title": "youtube-dl-nas",
             "meta": "A web app for managing a yt-dlp download queue for video, audio, and subtitles on a NAS.",
             "url": "https://github.com/hyeonsangjeon/youtube-dl-nas"
+          },
+          {
+            "title": "Built a local agent runtime that saves progress in SQLite and resumes interrupted tasks.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/polaris-agent"
+          },
+          {
+            "title": "Isolated coding agents in Git worktrees and added mobile approval for tasks running on a NAS.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/nas-copilot-desk"
+          },
+          {
+            "title": "Connected pre-execution hooks to an MCP server so users can approve or reject tool calls on a phone.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/yesno"
+          },
+          {
+            "title": "Built a local pipeline that generates Q&A pairs from PDFs, checks source passages and removes duplicates before LoRA training.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/PDFtoQA-LLM-Trainer"
+          },
+          {
+            "title": "Built a review pipeline that flags segments of synthesized speech where multiple transcription models disagree.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/m1-my-voice-tts"
+          },
+          {
+            "title": "Built a terminal monitor for CPU and memory usage on macOS and Windows with Bash and PowerShell.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/sysmon"
+          },
+          {
+            "title": "Built a Next.js demo that calls the model API and configured deployment with CodeDeploy.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/ChatGPT-API-JS"
           }
         ]
       },
@@ -896,6 +1159,92 @@
             "title": "Humanize KR (im-not-ai)",
             "meta": "Added native GitHub Copilot CLI plugin support. Merged Aug. 18, 2026.",
             "url": "https://github.com/epoko77-ai/im-not-ai/pull/65"
+          },
+          {
+            "title": "Built an MCP proxy that masks personal data and secrets locally before tool calls.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/pyveil"
+          },
+          {
+            "title": "Built a GitHub Copilot CLI skill that checks edits for changes to numbers, conditions and degrees of certainty.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/im-not-ai-en"
+          },
+          {
+            "title": "Built a GitHub Copilot CLI and Codex plugin that turns Markdown editing instructions into FFmpeg cuts and multilingual subtitles.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/my-ai-video-cut"
+          }
+        ]
+      },
+      {
+        "icon": "",
+        "title": "Public Engineering Projects",
+        "items": [
+          {
+            "title": "2026 · : Built a tool to isolate session startup and post-idle latency from model inference time.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/foundry-hosted-agent-session-startup-lab"
+          },
+          {
+            "title": "2026 · : Compared model memory requirements on one H100 and checked Korean responses and latency with vLLM.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/qwen-h100-korean-serving"
+          },
+          {
+            "title": "2026 · : Measured how compression affects billed tokens, cache eligibility and cost per successful task in both languages.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/korean-token-compression-benchmark"
+          },
+          {
+            "title": "2026 · : Extended a streaming demo to measure model routing and Kafka delivery latency separately.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/foundry-stream-lab"
+          },
+          {
+            "title": "2026 · : Built a Foundry agent that uses context to choose among phonetic matches from a local dictionary.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/pronunciation-mapper"
+          },
+          {
+            "title": "2026 · : Extended the 2020 experiments to run across multiple seeds and compare quality and cost across LLM settings.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/Hyperparameters-Optimization"
+          },
+          {
+            "title": "2026 · : Added ONNX INT8 inference, FastAPI batching and MCP integration to the 2022 classifier.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/kobert-sentiment-api"
+          },
+          {
+            "title": "2025–2026 · : Built a dashboard and Bedrock agent for CloudWatch metrics and costs, then added idle resource checks the following year.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/aws-llm-dashboard/tree/b466b92bb1583cbadeea28518d125a5da79f7936"
+          },
+          {
+            "title": "2020 · : Connected Morgan and Winston to rotate Express request logs daily.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/morgan-winston-dailylog"
+          },
+          {
+            "title": "2019 · : Built a REST API to test configuration precedence in Docker and Compose.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/springboot-properties-docker"
+          },
+          {
+            "title": "2018–2019 · : Scripted API access checks and dashboard deployment for development clusters.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/kubernetes-dashboard-nodeport"
+          },
+          {
+            "title": "2018 · : Built a Docker build environment and initialization scripts.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/jenkins-dind"
+          },
+          {
+            "title": "2018 · : Packaged GoTTY and a startup script in a container for browser-based access to a Linux shell.",
+            "meta": "",
+            "url": "https://github.com/hyeonsangjeon/gotty-docker/tree/7fc7527369bfc53b305060c86b0397156932611e"
           }
         ]
       },
@@ -906,12 +1255,12 @@
           {
             "title": "What Grade Would I Get If a Computer Did My Homework? Experiments Asking AI to Do Adults’ Work",
             "meta": "Future Planning Education, Eonbuk Elementary School, June 8, 2026.",
-            "url": "https://github.com/hyeonsangjeon/Hyeonsang-AI-Contributions/blob/main/assets/social-contributions/2026-06-08-eonbuk-ai-homework-ai-experiment.pdf"
+            "url": "https://github.com/hyeonsangjeon/Hyeonsang-AI-Contributions/blob/main/assets/social-contributions/2026-06-08-eonbuk-ai-homework-ai-experiment-public.pdf"
           },
           {
             "title": "A World Heard with Eyes: Drawing Hearts with GenAI",
             "meta": "Cheong-eum Welfare Center for the Hearing Impaired, AWS Korea, 2023.",
-            "url": "http://m.ignnews.co.kr/news/articleView.html?idxno=13535"
+            "url": "https://www.ignnews.co.kr/news/articleView.html?idxno=13535"
           },
           {
             "title": "AI Workshop for Elementary School-Aged Children of Amazon Employees",
@@ -921,7 +1270,7 @@
           {
             "title": "What is Artificial Intelligence? The Role of an AI Engineer",
             "meta": "Future Planning Education Lecture at Eonbuk Elementary School, 2022.",
-            "url": "https://www.linkedin.com/in/hyeonsangjeon0310/details/experience/1901293360/multiple-media-viewer?profileId=ACoAACfyScsBMig0bzzGRaCZq2axagoBNOsaOCE&treasuryMediaId=1728405389270&type=IMAGE&lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_view_base_media_list_details_modal%3BsdKfT9ZoQgaxxncyi1HKYg%3D%3D"
+            "url": ""
           }
         ]
       },
@@ -962,7 +1311,7 @@
           {
             "title": "Competition Champion in Data Analysis and NLP Processing",
             "meta": "Stock Closing Price Classification and Prediction Modeling Using Transformers (BERT) on Stock News Articles, SK holdings C&C, Aug. 06, 2020",
-            "url": "https://youtu.be/kSZOsFX_KHI?si=6F5TqHFOfquvw4OC"
+            "url": "https://youtu.be/kSZOsFX_KHI"
           },
           {
             "title": "AWS Certified Machine Learning – Specialty",
