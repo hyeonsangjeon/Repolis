@@ -1,4 +1,5 @@
 import {
+  REPOSITORY_ATELIER_DOCUMENT_BYTES,
   buildRepositoryAtelierAnswerMessages,
   buildRepositoryAtelierMessages,
   projectRepositoryAtelierDocument,
@@ -10,6 +11,8 @@ import {
 } from './repository-atelier.js';
 
 const JSON_BYTES = 65536;
+// GitHub wraps base64 with line breaks and URL metadata. Keep metadata and model limits independent.
+const DOCUMENT_JSON_BYTES = 2 * REPOSITORY_ATELIER_DOCUMENT_BYTES;
 const MODEL_JSON_BYTES = 131072;
 const MODEL_STREAM_BYTES = 524288;
 const DEADLINE_MS = 25000;
@@ -184,11 +187,12 @@ export async function retrieveRepositoryAtelier(authorized, cfg, env, { retrieve
       out.identitySource = 'github_public_rest';
     }
 
-    const kind = repositoryAtelierDocumentKind(authorized.question);
+    const kind = repositoryAtelierDocumentKind(authorized.question, authorized.history);
     const url = repositoryAtelierDocumentUrl(authorized.repoName, kind);
     if (!url) throw new EvidenceError('repository_document_scope_invalid');
     out.phase = 'public_document';
-    const file = await boundedJson(fetcher, url, publicRequest, JSON_BYTES, 'repository_document');
+    const file = await boundedJson(fetcher, url, publicRequest, DOCUMENT_JSON_BYTES, 'repository_document');
+    if (file.size > REPOSITORY_ATELIER_DOCUMENT_BYTES) throw new EvidenceError('repository_document_oversized');
     const document = projectRepositoryAtelierDocument(file, authorized.repoName, kind);
     if (!document) throw new EvidenceError('repository_document_invalid');
     out.document = {

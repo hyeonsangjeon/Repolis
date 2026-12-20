@@ -116,10 +116,12 @@ change around a constraint that can't move. Pair this with [`AGENTS.md`](../AGEN
   intermediate KB answer. Without the credential, the existing MCP-first path remains. Authenticated
   reads avoid the shared-IP anonymous quota but not GitHub's authenticated quota or credential expiry;
   fresh explicit public metadata is mandatory before each document. The public GitHub API can rate-limit
-  these reads. Documents larger than 32 KiB,
+  these reads. Documents larger than 64 KiB,
   invalid responses and redirects are rejected rather than silently truncated. The existing
   Entra-authenticated model is required, and all stages share the 25-second Worker deadline inside the
   client's 30-second limit. These sources do not cover every code or commit-history question.
+  When AI is disabled, chat can show the current exhibit's public card facts and
+  offer the README viewer, but cannot synthesize a live answer.
 
 ## Realtime / multiplayer
 

@@ -2646,7 +2646,7 @@ import { allocateElderFragments, createLoreDeliveryState, loadLoreFragments } fr
 import { taxiHouseholdHandoff, taxiRideObservation, taxiSharedResponse } from './assets/taxi-voice.js?v=world-tree-phase4-v1';
 import { clearSessionFootprints, createSessionFootprintState, sessionFootprintScale, sessionFootprintSnapshot, stepSessionFootprints, teardownSessionFootprints } from './assets/session-footprints.js?v=world-tree-phase5-footprints-v1';
 import { FORK_LINEAGE_PALETTE, projectForkLineage } from './assets/fork-lineage.js?v=world-tree-phase5-lineage-v1';
-import { REPOSITORY_ATELIER_CHAT_LIMIT, REPOSITORY_ATELIER_CHAT_TIMEOUT_MS, appendRepositoryAtelierChatTurn, beginRepositoryAtelierChatCall, createRepositoryAtelierChatVisit, formatRepositoryAtelierChatMessage, repositoryAtelierChatPayload, repositoryAtelierChatResponseFailure, repositoryAtelierChatSnapshot, setRepositoryAtelierChatPanel } from './assets/repository-atelier-chat.js?v=atelier-documents-v3';
+import { REPOSITORY_ATELIER_CHAT_LIMIT, REPOSITORY_ATELIER_CHAT_TIMEOUT_MS, appendRepositoryAtelierChatTurn, beginRepositoryAtelierChatCall, createRepositoryAtelierChatVisit, formatRepositoryAtelierChatMessage, repositoryAtelierCardFacts, repositoryAtelierChatPayload, repositoryAtelierChatResponseFailure, repositoryAtelierChatSnapshot, setRepositoryAtelierChatPanel } from './assets/repository-atelier-chat.js?v=atelier-documents-v4';
 import { REPOSITORY_BLUEPRINT_LIMITS, createRepositoryBlueprintMemoryCache, createRepositoryBlueprintPathUrl, projectRepositoryBlueprint, resolveRepositoryBlueprintFocus, scanRepositoryBlueprint, validateRepositoryBlueprintTarget } from './assets/repository-blueprint.js?v=repository-blueprint-v2';
 import { REPOSITORY_EXHIBIT_LIMITS, projectRepositoryExhibit, repositoryExhibitLink, createRepositoryExhibitVisit, loadRepositoryExhibitVisit, cancelRepositoryExhibitVisit } from './assets/repository-exhibit.js?v=repository-exhibit-v1';
 import { ISSUE_CODE_SCOUT_LIMITS, scoutIssueCodePaths } from './assets/issue-code-scout.js?v=issue-code-scout-v1';
@@ -3370,7 +3370,7 @@ const I18N = {
     exhibitOpenReadme:'전체 README 열기', exhibitSourceLines:'원문 {from}–{to}행', exhibitSource:'ref {ref} · 문서 blob {sha} · 읽은 시각 {time}',
     exhibitCopy:'코드 복사', exhibitCopied:'원문 코드를 복사했습니다.', exhibitCopyFailed:'복사하지 못했습니다. 코드에서 직접 선택해 복사하세요.',
     exhibitLinks:'발췌에 나온 링크', exhibitMetadata:'공개 메타데이터 · 원문 설명',
-    atelierChatAuto:'이 레포를 설명해 주세요.', atelierChatSearching:'{repo} 공개 정보를 GitHub MCP에서 찾고 있어요 🔍',
+    atelierChatAuto:'이 레포를 설명해 주세요.', atelierChatSearching:'{repo}의 공개 문서를 확인하고 있어요.',
     atelierDirectOpening:'{repo} 전시실로 이동하는 중…', plazaDirectOpening:'Repolis 광장으로 이동하는 중…', galleryDirectOpening:'{user} 님의 마을로 이동하는 중…',
     atelierChatLimit:'이번 방문의 대화 5회를 모두 사용했어요. 전시실을 나갔다 다시 입장하면 새 대화를 시작할 수 있어요.',
     atelierChatUnavailable:'{repo}의 공개 정보를 지금 불러오지 못했어요. 다른 레포로 대신 답하지 않을게요.',
@@ -3382,7 +3382,11 @@ const I18N = {
     atelierChatRateLimited:'AI 서비스의 요청 한도에 걸렸어요. 잠시 후 다시 질문하거나 GitHub 원문을 확인해 주세요.',
     atelierChatNotConfigured:'AI 서비스의 검색 연결이 설정되어 있지 않아요. 사이트 운영자의 설정이 필요합니다.',
     atelierChatServiceError:'AI 서비스가 요청을 처리하지 못했어요. 잠시 후 다시 질문하거나 GitHub 원문을 확인해 주세요.',
-    atelierChatNoBackend:'이 마을에서는 Repository Atelier GitHub MCP가 비활성화되어 있어요. 다른 레포로 대신 답하지 않을게요.',
+    atelierChatNoBackend:'이 마을은 AI가 비활성화되어 있어요. 전시된 공개 정보로만 답할 수 있어요.',
+    atelierChatReadme:'{repo}의 README에서 설치와 실행 방법을 찾아볼게요.',
+    atelierChatCard:'{repo} 전시 정보', atelierChatBranch:'기본 브랜치', atelierChatLanguage:'주 언어', atelierChatLicense:'라이선스 표기',
+    atelierChatMissing:'{repo}에서 질문에 필요한 공개 문서를 찾지 못했어요.',
+    atelierChatOversized:'{repo} 문서가 64KiB를 넘어 전체 내용을 확인하지 못했어요.',
     atelierChatWait:'진행 중인 대화가 끝난 뒤 전시실에 입장해 주세요.',
     atelierDoor:'출구 · 마을로 돌아가기', atelierWalk:'WASD / 터치로 전시실을 걸어 보세요',
     atelierUse:'Enter / 버튼으로 {action}', atelierCoreHint:'★ 크기 · 활동 빛 · score 구조',
@@ -3822,7 +3826,7 @@ const I18N = {
     exhibitOpenReadme:'Open full README', exhibitSourceLines:'Source lines {from}–{to}', exhibitSource:'ref {ref} · document blob {sha} · read {time}',
     exhibitCopy:'Copy code', exhibitCopied:'Original code copied.', exhibitCopyFailed:'Copy failed. Select and copy the code directly.',
     exhibitLinks:'Links in these excerpts', exhibitMetadata:'Public metadata · original description',
-    atelierChatAuto:'Explain this repository.', atelierChatSearching:'Searching GitHub MCP for public information about {repo} 🔍',
+    atelierChatAuto:'Explain this repository.', atelierChatSearching:'Checking public documents for {repo}.',
     atelierDirectOpening:'Entering the {repo} exhibition…', plazaDirectOpening:'Entering the Repolis plaza…', galleryDirectOpening:"Entering {user}'s town…",
     atelierChatLimit:'You used all 5 chats for this visit. Exit and re-enter the Atelier to start a new conversation.',
     atelierChatUnavailable:'Public information for {repo} is unavailable right now. I will not substitute another repository.',
@@ -3834,7 +3838,11 @@ const I18N = {
     atelierChatRateLimited:'The AI service reached its request limit. Ask again later or open the repository on GitHub.',
     atelierChatNotConfigured:'The AI search connection is not configured. The site operator needs to set it up.',
     atelierChatServiceError:'The AI service could not process the request. Ask again later or open the repository on GitHub.',
-    atelierChatNoBackend:'The Repository Atelier GitHub MCP is disabled in this town. I will not substitute another repository.',
+    atelierChatNoBackend:'AI is disabled in this town. I can only use the public facts on display.',
+    atelierChatReadme:'Check the README for {repo} for setup and run instructions.',
+    atelierChatCard:'{repo} exhibit data', atelierChatBranch:'Default branch', atelierChatLanguage:'Main language', atelierChatLicense:'License label',
+    atelierChatMissing:'I could not find the public document needed for this question in {repo}.',
+    atelierChatOversized:'The document for {repo} exceeds 64 KiB, so I could not verify the full text.',
     atelierChatWait:'Wait for the current conversation to finish before entering the Atelier.',
     atelierDoor:'Exit · return to town', atelierWalk:'Walk the exhibition with WASD / touch',
     atelierUse:'Enter / button to {action}', atelierCoreHint:'★ size · activity light · score structure',
@@ -15251,6 +15259,21 @@ function _showRepositoryAtelierChat(){
 function _showRepositoryAtelierLimit(visit){
   if(!visit||visit.limitShown) return; visit.limitShown=true; addMsg('bot',t('atelierChatLimit'),{noHist:true});
 }
+function _showRepositoryAtelierCardReply(visit,question,notice){
+  const A=REPOSITORY_ATELIER,facts=repositoryAtelierCardFacts(visit.repoName,A.repo,question);
+  if(!facts){ addMsg('bot',esc(notice||t('atelierChatNoBackend')),{noHist:true}); return; }
+  const lines=[facts.description,...facts.fields.map(([key,value])=>t(key)+': '+value)].filter(Boolean);
+  const content=lines.length?[tf('atelierChatCard',{repo:visit.repoName}),...lines]:[];
+  if(notice) content.push(notice);
+  else if(facts.readme) content.push(tf('atelierChatReadme',{repo:visit.repoName}));
+  else if(!lines.length) content.push(t('atelierChatNoBackend'));
+  const msg=addMsg('bot',content.map(esc).join('<br>'),{noHist:true});
+  if(!facts.readme||A.exhibit?.target?.repoName.toLowerCase()!==visit.repoName.toLowerCase()) return;
+  const read=document.createElement('button'); read.type='button'; read.className='alt';
+  read.dataset.atelierReadme='true'; read.textContent=t('exhibitRead');
+  read.onclick=()=>{ if(A.chat===visit&&!visit.cancelled&&repositoryAtelierChatActive()) _openRepositoryExhibit(); };
+  msg.append(document.createElement('br'),read); scrollChat();
+}
 async function _askRepositoryAtelier(visit,question,call,url){
   const aiStarted=nowMs(),payload=aiRequestPayload(repositoryAtelierChatPayload(visit,question,LANG));
   const sb=showTyping(addMsg('bot',tf('atelierChatSearching',{repo:visit.repoName}),{noHist:true}));
@@ -15261,7 +15284,9 @@ async function _askRepositoryAtelier(visit,question,call,url){
       scope_mismatch:'atelierChatInvalidResponse',access_denied:'atelierChatAccessDenied',rate_limited:'atelierChatRateLimited',
       unconfigured:'atelierChatNotConfigured',http_error:'atelierChatServiceError',not_found:'atelierChatNotFound'}[kind]||'atelierChatUnavailable';
     trackAiTurn('repository_atelier','taxi',question,aiStarted,{ok:false,fallback:kind,...(error?{err:errName(error)}:{})});
-    addMsg('bot',tf(key,{repo:esc(visit.repoName)}),{noHist:true});
+    if(kind==='document_missing'||kind==='document_oversized'){
+      _showRepositoryAtelierCardReply(visit,question,tf(kind==='document_missing'?'atelierChatMissing':'atelierChatOversized',{repo:visit.repoName}));
+    }else addMsg('bot',tf(key,{repo:esc(visit.repoName)}),{noHist:true});
   };
   let res,data;
   try{
@@ -15281,7 +15306,10 @@ async function _askRepositoryAtelier(visit,question,call,url){
 async function _sendRepositoryAtelierChat(question,automatic=false){
   const A=REPOSITORY_ATELIER,visit=A&&A.chat,q=String(question||'').trim(); if(!visit||visit.cancelled||!q||busy) return false;
   const url=repositoryAtelierGroundedUrl();
-  if(!url){ if(!automatic) addMsg('me',esc(q)); addMsg('bot',t('atelierChatNoBackend'),{noHist:true}); return false; }
+  if(!url){
+    chatText.value=''; if(!automatic) addMsg('me',esc(q));
+    _showRepositoryAtelierCardReply(visit,q); return false;
+  }
   const call=beginRepositoryAtelierChatCall(visit); if(!call){ _showRepositoryAtelierLimit(visit); _syncRepositoryAtelierChatChrome(); return false; }
   busy=true; chatText.value=''; addMsg('me',esc(q)); _syncRepositoryAtelierChatChrome();
   trackChatEvent('chat_submit',{npc:'taxi',qLen:qLenBucket(q),surface:'repository_atelier',repo:visit.repoName,call:call.call});

@@ -280,13 +280,23 @@ is required by the implementation. The operator owns its scope, expiry and
 rotation, and must update this binding when the reused credential changes.
 Without the secret, forks retain the anonymous public-read path and its quota.
 
-The Worker then reads that repository's public README, or its license document
-for a licensing question. It uses GitHub's `/readme` and `/license` endpoints, so
-the visitor does not need to name a file. JSON responses are bounded to 64 KiB;
-decoded documents must be complete UTF-8 files of at most 32 KiB. The Worker
+The Worker reads that repository's public README, or its license document for
+licensing, commercial-use and redistribution questions. A short follow-up about
+the terms can refer to the previous licensing question. Public facts include the
+primary language, stars, forks, default branch, topics, archive flag and last push
+when available. The Worker uses GitHub's `/readme` and `/license` endpoints. The
+metadata response is limited to 64 KiB and the base64 document envelope to 128 KiB;
+decoded documents must be complete UTF-8 files of at most 64 KiB. The Worker
 checks the file path, same-repository URL, size, encoding and SHA shape. Redirects
 are not followed. Unavailable, oversized or invalid evidence produces a factual
 failure, not a substituted repository or invented commands.
+
+The client keeps the latest context that fits the 16 KiB request limit. In towns
+without a backend, the chat can show facts already on the exact public exhibit
+card without spending a call. It can also show those facts when that document
+is missing or too large; this remains a failed, counted request. These local
+responses do not become model answers or evidence in the conversation. Setup
+questions can open the existing README viewer only on an explicit click.
 
 The existing Entra-authenticated model receives the verified metadata and whole
 document as untrusted data, with no tools or access to other repositories. The

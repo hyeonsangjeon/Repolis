@@ -1,7 +1,8 @@
 /* Local-only browser gate. Requires an existing static server and isolated Chrome CDP endpoint.
  * REPOLIS_TEST_URL=http://127.0.0.1:8000/ BROWSER_CDP_URL=http://127.0.0.1:9222 node scripts/test-first-visit-browser.mjs
  * FIRST_VISIT_GROUP=matrix,failures,policy,viewport,regressions,atelier-chat,readable-town,exhibit,discovery,gallery,outdoor-hud and FIRST_VISIT_CASE=<comma-separated substrings> select a smaller run.
- * REPOLIS_HUD_THREE_DIR points the outdoor-hud group to a local Three.js 0.160.0 npm package instead of the CDN.
+ * REPOLIS_THREE_DIR points atelier-chat and outdoor-hud to an extracted Three.js 0.160.0 npm package instead of the CDN.
+ * REPOLIS_HUD_THREE_DIR remains supported for outdoor-hud.
  * FIRST_VISIT_REFERENCE=<commit SHA> replays only viewport observations against historical HTML.
  */
 import assert from 'node:assert/strict';
@@ -15,7 +16,7 @@ import { compactPublicTown, createRepositoryBlueprintDeepLink, parseRepoPortalIn
 import { createRepoRouteUrl } from '../assets/repo-route.js';
 import { authorizeRepositoryAtelierRequest } from '../cloudflare-taxi/src/repository-atelier.js';
 import { runReadableTownBrowserCases } from './readable-town-browser-cases.mjs';
-import { runRepositoryExhibitBrowserCases } from './repository-exhibit-browser-cases.mjs';
+import { activateExhibitControl, runRepositoryExhibitBrowserCases } from './repository-exhibit-browser-cases.mjs';
 import { runDiscoveryBrowserCases } from './discovery-browser-cases.mjs';
 import { runGalleryBrowserCases } from './gallery-browser-cases.mjs';
 import { runOutdoorHudBrowserCases } from './outdoor-hud-browser-cases.mjs';
@@ -28,6 +29,7 @@ const output=process.env.FIRST_VISIT_OUTPUT||await mkdtemp(join(tmpdir(),'repoli
 await mkdir(output,{recursive:true});
 const results=[],groups=(process.env.FIRST_VISIT_GROUP||'').split(',').filter(Boolean),only=process.env.FIRST_VISIT_CASE||'';
 const reference=process.env.FIRST_VISIT_REFERENCE||'';
+const threeDir=process.env.REPOLIS_THREE_DIR;
 const hudThreeDir=process.env.REPOLIS_HUD_THREE_DIR;
 assert(groups.every(group=>['matrix','failures','policy','viewport','regressions','atelier-chat','readable-town','exhibit','discovery','gallery','outdoor-hud'].includes(group)),'Unknown browser gate group');
 assert(process.env.GALLERY_BASELINE!=='1'||(groups.length===1&&groups[0]==='gallery'),'Gallery baseline requires the gallery group and an untouched static server');
@@ -182,6 +184,7 @@ async function atelierTransportFixture(){
 
 async function session(test){
   let fixture=null;
+  const localThreeDir=test.group==='atelier-chat'?threeDir:test.group==='outdoor-hud'?threeDir||hudThreeDir:null;
   const browser=new CDP(version.webSocketDebuggerUrl),context=await browser.send('Target.createBrowserContext');
   const tab=await browser.send('Target.createTarget',{url:'about:blank',browserContextId:context.browserContextId});
   const tabs=await (await fetch(new URL('/json/list',endpoint))).json();
@@ -269,10 +272,14 @@ async function session(test){
     if(test.group==='gallery'&&url.origin!==base.origin&&url.hostname!=='cdn.jsdelivr.net'){
       return page.send('Fetch.failRequest',{requestId:event.requestId,errorReason:'BlockedByClient'});
     }
-    if(test.group==='outdoor-hud'&&url.hostname==='cdn.jsdelivr.net'&&hudThreeDir){
+    if(url.hostname==='cdn.jsdelivr.net'&&localThreeDir){
       const path=url.pathname.match(/^\/npm\/three@0\.160\.0\/((?:build|examples\/jsm)\/(?:[\w-]+\/)*[\w.-]+\.js)$/)?.[1];
-      assert(path,'Outdoor HUD can replay only the pinned Three.js modules');
-      return fulfill(event,200,await readFile(join(hudThreeDir,path)),'text/javascript');
+      assert(path,'Local replay serves only the pinned Three.js modules');
+      return fulfill(event,200,await readFile(join(localThreeDir,path)),'text/javascript');
+    }
+    if(test.group==='atelier-chat'&&url.origin!==base.origin&&url.origin!==fixture?.origin){
+      const pinnedCdn=url.hostname==='cdn.jsdelivr.net'&&url.pathname.startsWith('/npm/three@0.160.0/');
+      if(!pinnedCdn) return page.send('Fetch.failRequest',{requestId:event.requestId,errorReason:'BlockedByClient'});
     }
     if(test.group==='outdoor-hud'&&url.origin!==base.origin&&url.hostname!=='cdn.jsdelivr.net'){
       return page.send('Fetch.failRequest',{requestId:event.requestId,errorReason:'BlockedByClient'});
@@ -281,7 +288,7 @@ async function session(test){
   };
   page.on('Fetch.requestPaused',event=>{ intercept(event).catch(error=>interceptionErrors.push(String(error))); });
   await page.send('Fetch.enable',{patterns:[{urlPattern:'*api.github.com/*'},{urlPattern:'*opengraph.githubassets.com/*'},{urlPattern:'*avatars.githubusercontent.com/*'},...(test.failPath?[{urlPattern:'*'+test.failPath+'*'}]:[]),
-    ...(['gallery','outdoor-hud'].includes(test.group)?[{urlPattern:'*'}]:[]),
+    ...(['gallery','outdoor-hud','atelier-chat'].includes(test.group)?[{urlPattern:'*'}]:[]),
     ...(referenceHtml||test.bootstrapReject?[{urlPattern:base.origin+base.pathname+'*',resourceType:'Document'}]:[])]});
   await page.send('Network.setBlockedURLs',{urls:['*workers.dev*']});
   await page.send('Emulation.setDeviceMetricsOverride',{width:test.mobile?390:1440,height:test.mobile?844:900,deviceScaleFactor:1,mobile:!!test.mobile});
@@ -383,7 +390,7 @@ async function run(test,work){
     assert.equal(state.lang,test.lang,'initial language matches the route or existing language preference');
     assert.equal(s.requests.filter(url=>url.includes('workers.dev')).length,0,'no upstream service traffic');
     if(s.fixture){
-      assert.deepEqual(state.services,{grounded:s.fixture.origin+'/__atelier_chat_fixture',realtime:'',analytics:''},'only the exact task-owned loopback fixture is enabled');
+      assert.deepEqual(state.services,{grounded:s.fixture.origin+'/__atelier_chat_fixture',realtime:'',analytics:'',card:''},'only the exact task-owned loopback fixture is enabled');
       assert.deepEqual(s.fixture.errors,[],'fixture failures are not hidden');
     }else if(state.services){
       assert(Object.entries(state.services).every(([key,value])=>!value
@@ -560,23 +567,29 @@ async function openAtelierChat(page){
 }
 async function chatState(page){
   return page.evaluate(`({
-    atelier:__repositoryAtelier(),counter:document.getElementById('atelierChatCount').textContent,focus:document.activeElement.id,
+    atelier:window.__repositoryAtelier?.(),counter:document.getElementById('atelierChatCount').textContent,focus:document.activeElement.id,
     inputDisabled:document.getElementById('chatText').disabled,sendDisabled:document.getElementById('chatSend').disabled,
     bots:[...document.querySelectorAll('#chatLog .msg.bot')].map(el=>el.textContent),
     overflow:[...document.querySelectorAll('#chatLog .msg')].some(el=>el.scrollWidth>el.clientWidth+1),
     chatBox:(()=>{const r=document.getElementById('chat').getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}})()
   })`);
 }
-async function submitChat(page,mode){
+async function submitChatText(page,text){
   await page.evaluate("document.getElementById('chatText').value='';document.getElementById('chatText').focus()");
-  const lang=await page.evaluate('document.documentElement.lang');
-  await page.send('Input.insertText',{text:(lang==='ko'?'로컬 확인 fixture: ':'Local fixture: ')+mode});
+  await page.send('Input.insertText',{text});
   await click(page,'chatSend');
 }
-function assertChatLayout(state,mobile){
+async function submitChat(page,mode){
+  const lang=await page.evaluate('document.documentElement.lang');
+  await submitChatText(page,(lang==='ko'?'로컬 확인 fixture: ':'Local fixture: ')+mode);
+}
+function assertChatBounds(state,mobile){
   assert.equal(state.overflow,false,'the complete error text wraps inside the chat');
   const box=state.chatBox;
   assert(box.left>=0&&box.top>=0&&box.right<=(mobile?390:1440)+1&&box.bottom<=(mobile?844:900)+1,'the chat remains inside the viewport');
+}
+function assertChatLayout(state,mobile){
+  assertChatBounds(state,mobile);
   assert.equal(state.atelier.render.exteriorCalls,0,'chat keeps the exterior paused');
 }
 for(const mobile of [false,true]) for(const lang of ['en','ko']) await run({
@@ -746,10 +759,90 @@ for(const mobile of [false,true]) for(const lang of ['en','ko']) await run({
   assert.equal(state.atelier.chat.lastFailure,null,'disabled is not misclassified as an upstream failure');
   assert.equal(s.requestInfo.filter(request=>request.method==='POST').length,0,'the standard review copy makes no backend requests');
   assert(state.bots.at(-1).includes(lang==='ko'?'비활성화':'disabled'));
+  assert.equal(await s.page.evaluate("document.querySelector('#chatLog [data-atelier-readme]')===null"),true,'generic unsupported questions offer no README action');
   assertChatLayout(state,mobile);
   await click(s.page,'atelierExit'); await s.page.until(outside);
   return {calls:state.atelier.chat.calls,message:state.bots.at(-1)};
 });
+
+for(const lang of ['ko','en']){
+  const mobile=lang==='ko', name=`atelier-chat-exhibit-${lang}-${mobile?'mobile':'desktop'}`;
+  const description='Alpha is a fixture tool for indexing exhibition labels.';
+  const questions=mobile?['이 레포는 뭐야?','실행 방법은?']:
+    ['What does this repository do?','How do I run it?'];
+  const decoy=mobile?`${atelierRepoName} 레포는 뭐야?`:`What does ${atelierRepoName} do?`;
+  const disabledNotice=mobile?'이 마을은 AI가 비활성화되어 있어요. 전시된 공개 정보로만 답할 수 있어요.':
+    'AI is disabled in this town. I can only use the public facts on display.';
+  await run({name,group:'atelier-chat',query:`?repo=${target.slug}&view=atelier&lang=${lang}`,lang,mobile,direct:true,
+    repoOverrides:{description},exhibitReadme:'source'},async s=>{
+    const {page}=s;
+    const readmeButton='#chatLog .msg.bot:last-child button[data-atelier-readme]';
+    const readmeUrl=`https://api.github.com/repos/${target.slug}/readme?ref=main`;
+    const sourceUrl=`https://github.com/${target.slug}/blob/main/README.md`;
+    const readmeRequests=()=>s.requestInfo.filter(request=>new URL(request.url).pathname.endsWith('/readme')&&request.method==='GET');
+    const ask=async question=>{
+      const count=(await chatState(page)).bots.length;
+      await submitChatText(page,question);
+      await page.until(`document.querySelectorAll('#chatLog .msg.bot').length===${count+1}`);
+      assert.equal(await page.evaluate("[...document.querySelectorAll('#chatLog .msg.me')].at(-1)?.innerText.trim()"),question);
+      const state=await chatState(page);
+      assertChatBounds(state,mobile);
+      assert.match(state.counter,/\b0\/5\b/,'local card facts and handoff do not spend AI quota');
+      assert(!state.inputDisabled&&!state.sendDisabled);
+      return state.bots.at(-1);
+    };
+    await ready(page); await page.until(inside);
+    const exhibit=await page.evaluate(`({repo:document.querySelector('#atelierRepoName').innerText.trim(),
+      description:document.querySelector('#atelierPurposeText').innerText.trim(),
+      github:document.querySelector('#atelierPortalGithub').href,viewport:[innerWidth,innerHeight]})`);
+    assert.deepEqual(exhibit,{repo:target.slug,description,github:`https://github.com/${target.slug}`,viewport:mobile?[390,844]:[1440,900]});
+    assert.equal((await snapshot(page)).services.grounded,'','the actual backend is disabled, not replaced with a chat fixture');
+    assert.deepEqual(apiRequests(s),[`https://api.github.com/repos/${target.slug}`],'entry reads only the exact public metadata fixture');
+    const entryRequests=s.requestInfo.length;
+    await activateExhibitControl(page,'#atelierExhibitAsk',mobile); await page.until("document.activeElement.id==='chatText'");
+    assert.deepEqual((await chatState(page)).bots,[],'entry does not start an automatic chat');
+    const overview=await ask(questions[0]);
+    const shown=await page.evaluate("[...document.querySelectorAll('#chatLog .msg.bot')].at(-1).innerText.split('\\n').map(line=>line.trim())");
+    assert(shown.includes(exhibit.description),'the displayed chat description matches the exact exhibit as a complete line');
+    assert(overview.includes(exhibit.repo)&&!overview.includes(atelierRepoName),'the card reply identifies only the visited repository');
+    assert.equal(await page.evaluate("document.querySelector('#chatLog [data-atelier-readme]')===null"),true,'overview offers no README action');
+    await screenshot(page,name+'-overview');
+    const fallback=await ask(decoy);
+    assert.equal(fallback,disabledNotice,'an unsupported request about another repository shows only the disabled-AI notice');
+    assert.equal(await page.evaluate("document.querySelector('#chatLog [data-atelier-readme]')===null"),true,'unsupported question offers no README action');
+    await screenshot(page,name+'-disabled-fallback');
+    const runReply=await ask(questions[1]);
+    const buttonLabel=await page.evaluate(`document.querySelector(${JSON.stringify(readmeButton)})?.innerText.trim()`);
+    assert(buttonLabel?.includes('README'),'run question presents a README action in its chat reply');
+    assert(!runReply.includes('fixture-command --public'),'no command appears before the README is requested');
+    await screenshot(page,name+'-before-click');
+    const unopened=await chatState(page);
+    assert.equal(await page.evaluate("document.querySelector('#atelierExhibitPanel').hidden"),true,'asking does not open the README panel');
+    assert.deepEqual(s.requestInfo.slice(entryRequests),[],'opening chat and asking all three questions starts no network requests');
+    assert.equal(await page.evaluate("document.querySelectorAll('#chatLog .traceWrap,#chatLog .refsBlock,#chatLog .atelierCode').length"),0,
+      'local replies do not claim model or document sources or invent commands');
+    await activateExhibitControl(page,readmeButton,mobile);
+    await page.until(`${visible('atelierExhibitPanel')}&&document.querySelector('#atelierExhibitContent code')&&document.activeElement.id==='atelierExhibitClose'`);
+    const opened=await page.evaluate(`({repo:document.querySelector('#atelierExhibitRepo').innerText.trim(),
+      title:document.querySelector('#atelierExhibitTitle').innerText.trim(),
+      code:document.querySelector('#atelierExhibitContent code')?.textContent,
+      source:document.querySelector('#atelierExhibitContent [data-exhibit-readme]')?.href,
+      focus:document.activeElement.id,chatClosed:document.querySelector('#chat').classList.contains('hidden'),
+      counter:document.querySelector('#atelierChatCount').textContent})`);
+    assert.equal(opened.repo,exhibit.repo); assert.equal(opened.title,buttonLabel);
+    assert.equal(opened.source,sourceUrl); assert.equal(opened.code,'fixture-command --public\n');
+    assert.equal(opened.focus,'atelierExhibitClose'); assert.equal(opened.chatClosed,true);
+    assert.equal(opened.counter,unopened.counter,'reading a public README does not spend chat quota');
+    assert.deepEqual(readmeRequests(),[{url:readmeUrl,method:'GET'}]);
+    const afterClick=s.requestInfo.slice(entryRequests);
+    assert(afterClick.every(({url,method})=>url===readmeUrl&&['GET','OPTIONS'].includes(method)),
+      'explicit README activation can only request the exact public document, not chat or unrelated sources');
+    await screenshot(page,name+'-readme');
+    await click(page,'atelierExhibitClose'); await click(page,'atelierExit'); await page.until(outside);
+    return {exhibit,questions,overview,runReply,disabledFallback:{question:decoy,answer:fallback},
+      requestsBeforeClick:[],requestsAfterClick:afterClick,readme:opened,counter:unopened.counter};
+  });
+}
 
 for(const mobile of [false,true]) for(const lang of ['en','ko']) await run({
   name:`host-rejection-${lang}-${mobile?'mobile':'desktop'}`,group:'regressions',

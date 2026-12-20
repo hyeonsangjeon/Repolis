@@ -8,6 +8,12 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Repository Atelier:** Gitber can now read complete READMEs up to 64 KiB and follow up on license questions.
+  Long conversations retain recent turns within the request limit. When AI is off, the exhibit can still answer
+  basic questions from its public card and link to the README viewer.
+
 ### Added
 
 - **Gallery:** A repository name or URL now opens its exact exhibit in the selected language, with the owner's city walk and card sharing still available.
