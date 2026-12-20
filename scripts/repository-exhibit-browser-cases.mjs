@@ -2,6 +2,22 @@ import assert from 'node:assert/strict';
 import { exhibitSources } from './repository-exhibit-fixtures.mjs';
 import { selectRepositoryGettingStarted } from '../assets/repository-exhibit.js';
 
+export async function activateExhibitControl(page,selector,mobile){
+  const point=await page.evaluate(`(()=>{
+    const el=document.querySelector(${JSON.stringify(selector)});el?.scrollIntoView({block:'nearest'});
+    const r=el?.getBoundingClientRect();if(!r)return {hit:false};
+    const x=r.x+r.width/2,y=r.y+r.height/2;
+    return {x,y,hit:!el.disabled&&el.contains(document.elementFromPoint(x,y))};
+  })()`);
+  assert(point.hit,`${selector} is visible and can be activated without an overlay`);
+  if(mobile){
+    await page.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:point.x,y:point.y}]});
+    await page.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  }else for(const type of ['mousePressed','mouseReleased']){
+    await page.send('Input.dispatchMouseEvent',{type,x:point.x,y:point.y,button:'left',clickCount:1});
+  }
+}
+
 export async function runRepositoryExhibitBrowserCases({run,ready,click,screenshot,delay,inside,outside}){
   const baseline=process.env.EXHIBIT_BASELINE==='1';
   const press=async(page,key,modifiers=0)=>{
@@ -22,15 +38,7 @@ export async function runRepositoryExhibitBrowserCases({run,ready,click,screensh
     await click(page,'atelierExhibitRead');
     await page.until("__repositoryAtelier().exhibit.status!=='loading'",12000);
   };
-  const touch=async(page,selector)=>{
-    const point=await page.evaluate(`(()=>{
-      const el=document.querySelector(${JSON.stringify(selector)});el.scrollIntoView({block:'nearest'});
-      const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
-    })()`);
-    assert(point.hit,'the touch lands on the named control, not a panel overlay');
-    await page.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:point.x,y:point.y}]});
-    await page.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  };
+  const touch=(page,selector)=>activateExhibitControl(page,selector,true);
   const layout=page=>page.evaluate(`(()=>{
     const panel=document.getElementById('atelierExhibitPanel'),r=panel.getBoundingClientRect(),close=document.getElementById('atelierExhibitClose').getBoundingClientRect();
     return {rect:{x:r.x,y:r.y,width:r.width,height:r.height},viewport:{width:innerWidth,height:innerHeight},

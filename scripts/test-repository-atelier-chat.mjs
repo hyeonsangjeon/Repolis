@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import * as atelierChat from '../assets/repository-atelier-chat.js';
 import {
@@ -130,7 +131,7 @@ async function workerFixture(answer, references = [reference('hyeonsangjeon/Repo
   runInNewContext(`${workerHandlerSource}\nglobalThis.handle = repositoryAtelierHandler;`, context);
   const response = await context.handle({
     surface: 'repository_atelier', repoName: 'hyeonsangjeon/Repolis', lang: 'en',
-    question: options.question || 'What does the README say about running this repository?', history: [],
+    question: options.question || 'What does the README say about running this repository?', history: options.history || [],
   }, {}, env, {});
   return { ...response, calls, outcomes, delivered, providerCalls, kbEvents, providerEvents, tokenSignals, modelStreamCancelled };
 }
@@ -424,6 +425,27 @@ export async function runRepositoryAtelierChatTests(check) {
   'a disabled Atelier service remains an explicit zero-request, zero-call state');
   await off.close();
 
+  const card = { url: 'https://github.com/hyeonsangjeon/Repolis', desc: 'A walkable town.', stars: 0, forks: 7, lang: 'JavaScript' };
+  const facts = question => atelierChat.repositoryAtelierCardFacts(repoName, card, question);
+  check(facts('이 레포는 뭐고 Docker로 어떻게 실행해?').readme && facts('이 레포는 뭐고 Docker로 어떻게 실행해?').description === card.desc
+    && !facts('What does another/project do?') && facts('What does https://github.com/hyeonsangjeon/Repolis do?').description === card.desc,
+    'an overview and setup question can use both the exact card and README action, never another repository');
+  check(facts('이 레포 뭐야?').description === card.desc && facts('What does it do?').description === card.desc
+    && facts('스타와 포크 수는?').fields.map(([,n])=>n).join(',') === '0,7'
+    && !facts('실행 방법은?').description && !facts('How do I install?').fields.length,
+    'local display uses only public card facts for the question and never invents setup instructions');
+  check([{ ...card, private:true }, { ...card, deleted:true }, { ...card, url:card.url+'-other' }].every(repo =>
+    atelierChat.repositoryAtelierCardFacts(repoName, repo, 'Explain it') === null),
+    'a private, removed or different card cannot supply local answers');
+  for (const reason of ['repository_document_http_404', 'repository_document_oversized']) {
+    const missing = requestFixture({ send: true, response: { repoName, fallback: true, reason, message:'DO_NOT_DISPLAY' } });
+    await missing.advance(0);
+    check(missing.visit.calls === 1 && missing.visit.history.length === 1 && missing.messages.at(-1).noHist
+      && !missing.messages.at(-1).text.includes('DO_NOT_DISPLAY') && !missing.events.at(-1).ok,
+      'a missing or oversized document stays a counted failure without unverified assistant history');
+    await missing.close();
+  }
+
   const counted = requestFixture({ networkFailure: true, send: true });
   const duplicate = counted.submit();
   await counted.advance(0);
@@ -442,6 +464,17 @@ export async function runRepositoryAtelierChatTests(check) {
   await counted.close();
 
   const previous = createRepositoryAtelierChatVisit('hyeonsangjeon/YoutubeDlNas');
+  const thread = createRepositoryAtelierChatVisit(repoName);
+  for (let i = 1; i <= 4; i++) {
+    appendRepositoryAtelierChatTurn(thread, 'user', i + '가'.repeat(599));
+    appendRepositoryAtelierChatTurn(thread, 'assistant', i + '나'.repeat(599));
+  }
+  const fifth = '다'.repeat(2000);
+  appendRepositoryAtelierChatTurn(thread, 'user', fifth);
+  const follow = repositoryAtelierChatPayload(thread, fifth, 'ko');
+  check(authorizeRepositoryAtelierRequest({ ...follow, instanceId:'a'.repeat(64), instanceOrigin:'external', cityMode:'owner', cityUser:'example' }).ok
+    && follow.question === fifth && follow.history[0].role === 'user' && follow.history.at(-1).text.startsWith('4나')
+    && thread.history.length === 9, 'a long Korean fifth turn fits the request limit without truncating the question or mutating visit history');
   appendRepositoryAtelierChatTurn(previous, 'user', 'How does YoutubeDlNas work?');
   appendRepositoryAtelierChatTurn(previous, 'assistant', 'YoutubeDlNas answer');
 
@@ -650,7 +683,8 @@ export async function runRepositoryAtelierChatTests(check) {
     && !result.body.notFound && result.body.trace.refs.length === 2 && result.delivered.length === 1
     && result.outcomes[0].ok === true && result.calls.length === 1)
     && repositoryAtelierAnswerFailure("I couldn't find that information.", exact) === 'answer_unavailable'
-    && repositoryAtelierAnswerFailure('정보가 없어요.', exact) === 'answer_unavailable',
+    && repositoryAtelierAnswerFailure('정보가 없어요.', exact) === 'answer_unavailable'
+    && !repositoryAtelierAnswerFailure('If you see `command not found`, install the documented dependency.', exact),
   'useful sourced KO/EN replies still succeed while existing missing-information refusals stay fail-closed');
 
   const refusedClient = requestFixture({ send: true, response: refused[0].body });
@@ -759,6 +793,34 @@ export async function runRepositoryAtelierChatTests(check) {
 
   const credential = 'test_existing_github_credential';
   const authenticatedOptions = { metadata: publicMetadata, env: { ATELIER_GITHUB_TOKEN: credential }, forbidKb: true };
+  const largeReadme = '# Setup\n' + '가'.repeat(21840) + '\ndocker!';
+  const largeFile = documentFixture('README.md', largeReadme);
+  const large = await workerFixture('Docker is documented.', undefined, [], {
+    ...authenticatedOptions, document: largeFile, question: '도커로 실행하려면?',
+    metadata: { ...publicMetadata, forks_count: 0, default_branch: 'trunk', archived: false,
+      topics: ['docker'], pushed_at: '2026-12-01T00:00:00Z', internalField: 'DO_NOT_SEND' },
+  });
+  const largeInput = JSON.parse(JSON.parse(large.providerCalls[2]?.request.body || '{}').messages?.[1].content || '{}');
+  check(largeFile.size === 65536 && large.providerCalls.length === 3 && largeInput.document?.text === largeReadme
+    && large.body.trace.document.bytes === 65536 && large.body.trace.refs[1].url === largeFile.html_url,
+  'a complete 64 KiB multibyte README survives the JSON envelope and reaches one synthesis, including its last line');
+  const metadata = largeInput.metadata?.[0];
+  check(metadata?.forks === 0 && metadata.archived === false && metadata.defaultBranch === 'trunk'
+    && metadata.pushedAt === '2026-12-01T00:00:00Z' && metadata.topics[0] === 'docker' && !JSON.stringify(largeInput).includes('DO_NOT_SEND'),
+  'the exact public metadata carries useful facts including zero counts, but no arbitrary fields');
+  const tooLarge = await workerFixture('NOT DELIVERED', undefined, [], {
+    ...authenticatedOptions, document: documentFixture('README.md', largeReadme + '!'),
+  });
+  check(tooLarge.body.reason === 'repository_document_oversized' && tooLarge.tokenSignals.length === 0,
+    'an oversized decoded document never reaches a model or gets silently truncated');
+  for (const [question, kind] of [['그럼 상업적으로 써도 돼?', 'license'], ['Can I redistribute it?', 'license'],
+    ['그 조건은?', 'license'], ['Which port does it run on?', 'readme'], ['설치 방법은?', 'readme']]) {
+    const reply = await workerFixture('Documented.', undefined, [], {
+      ...authenticatedOptions, question, history: [{role:'user',text:'라이선스가 뭐야?'},{role:'assistant',text:'MIT'}],
+    });
+    check(reply.body.trace.document?.kind === kind && reply.providerCalls.length === 3,
+      'a licensing follow-up selects the right file without pinning a subsequent unrelated question: ' + question);
+  }
   const authenticated = await workerFixture('Run `python3 -m http.server 8000`.', undefined, [], authenticatedOptions);
   const authenticatedCalls = authenticated.providerCalls;
   check(!authenticated.body.fallback && !authenticated.body.notFound && authenticatedCalls.length === 3
@@ -933,8 +995,8 @@ export async function runRepositoryAtelierChatTests(check) {
     [{ documentStatus: 302 }, 'repository_document_http_302'],
     [{ documentBody: 'null' }, 'repository_document_invalid_json'],
     [{ documentBody: '{' }, 'repository_document_invalid_json'],
-    [{ documentBody: ' '.repeat(65537) }, 'repository_document_oversized'],
-    [{ documentHeaders: { 'Content-Length': '65537' } }, 'repository_document_oversized'],
+    [{ documentBody: ' '.repeat(131073) }, 'repository_document_oversized'],
+    [{ documentHeaders: { 'Content-Length': '131073' } }, 'repository_document_oversized'],
   ];
   for (const [options, reason] of documentFailures) {
     const failed = await workerFixture('MUST_NOT_BE_GENERATED', undefined, [], options);
@@ -973,7 +1035,7 @@ export async function runRepositoryAtelierChatTests(check) {
   'invalid, private, deleted, empty, and failed repository lookups use factual bilingual no-substitution copy');
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   let failed = 0;
   await runRepositoryAtelierChatTests((condition, name) => {
     if (condition) console.log(`  ok - ${name}`);
