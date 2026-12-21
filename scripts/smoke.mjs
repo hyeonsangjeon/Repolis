@@ -2433,6 +2433,31 @@ ok((atelierCreateSrc.match(/_atelierCanvas\(/g)||[]).length===3
   && /actions=_atelierCanvas\([^,]+,[^,]+,'actions'\)/.test(atelierCreateSrc), 'the reusable room owns exactly three bounded data, signal, and action atlases');
 ok(/A\.resources=\S*\|\|\{geometries:new Set\(\),materials:new Set\(\),textures:new Set\(\)\}/.test(atelierCreateSrc)
   && /resources:\{rooms:A\.created\?1:0,geometries:/.test(atelierSrc), 'room geometry, material, and texture resources are explicitly counted');
+{
+  const interior=readFileSync(join(ROOT,'assets/atelier-interior.js'),'utf8');
+  const decor=[interior,...['atelier-valley','atelier-library'].map(name=>readFileSync(join(ROOT,'assets',name+'.js'),'utf8'))].join('\n');
+  ok(atelierCreateSrc.includes('installAtelierInterior(THREE,A,LOW_END||IS_MOBILE,_atelierMesh)')
+    && !atelierBindSrc.includes('installAtelierInterior') && !/requestAnimationFrame|setInterval|addEventListener|fetch\(|new (?:T|THREE)\.\w*Texture|document\./.test(decor),
+    'the compact and full workshop share the lazy room, frame loop and existing textures');
+  const cells=runInNewContext(interior.slice(interior.indexOf('const ACTION_WIDTH='),interior.indexOf('function weave('))+
+    '({action:ACTION_WIDTH,glass,runner})');
+  const [gx,gy,gw,gh]=cells.glass,[rx,ry,rw,rh]=cells.runner;
+  ok(Math.min(gx,rx)>cells.action && gy>=0 && gy+gh<ry && ry+rh<=576 && Math.max(gx+gw,rx+rw)<=1536
+    && /ctx\.rect\(0,0,1536,576\); ctx\.clip\(\)/.test(atelierSrc),
+    'localized terminal redraws, arched glass and woven rug occupy disjoint atlas regions');
+  ok(/geometry\.setDrawRange\(0,cutoff\)/.test(blueprintSrc) && /geometry\.setDrawRange\(0,Infinity\)/.test(blueprintSrc),
+    'the source map clears the desk and its overhead light, then restores their draw ranges');
+  ok(atelierSrc.includes('cameraZoom:camera.zoom') && atelierSrc.includes('camera.zoom=s.cameraZoom')
+    && atelierSrc.includes('renderer.toneMappingExposure=savedExposure'),
+    'portrait framing and warm interior exposure do not follow the visitor outside');
+  const avoid=runInNewContext('('+atelierSrc.slice(atelierSrc.indexOf('function _atelierAvoid('),atelierSrc.indexOf('function _updateRepositoryAtelier(dt)'))+')');
+  const center={x:5,z:-6},inside={...center},outside={x:0,z:0};
+  avoid(inside,center,1.75); avoid(outside,center,1.75);
+  ok(Math.hypot(inside.x-center.x,inside.z-center.z)===1.75 && outside.x===0 && outside.z===0,
+    'furniture contact resolves even at the exact center and leaves the open aisle alone');
+  ok(HTML.includes("if(e.code==='Enter'&&!modalOpen){ if(repositoryAtelierActive()) e.preventDefault(); doAct(); }"),
+    'using a terminal with Enter does not click the newly focused close button');
+}
 ok(!/new THREE\.(?:CanvasTexture|Texture|Material|Geometry)/.test(atelierBindSrc)
   && /_drawRepositoryAtelierHistory\(canonical\); _drawRepositoryAtelierSignals\(canonical\); _drawRepositoryAtelierActions\(canonical\)/.test(atelierBindSrc)
   && /A\.bindings=\{github:canonical\.repo,ask:canonical\.repo,why:canonical\.repo\}/.test(atelierBindSrc), 'repo switches redraw existing atlases and rebind all actions without allocating a second room');

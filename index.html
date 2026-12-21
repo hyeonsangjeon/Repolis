@@ -704,10 +704,11 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   #atelierHud.hidden { display: none; }
   #atelierIdentity { position: absolute; top: calc(14px + env(safe-area-inset-top,0px)); left: 50%;
     transform: translateX(-50%); width: min(700px,calc(100vw - 150px)); padding: 9px 16px 10px;
-    border: 1px solid rgba(255,255,255,.2); border-radius: 14px; background: rgba(16,24,27,.82);
-    box-shadow: 0 8px 28px rgba(0,0,0,.28); text-align: center; backdrop-filter: blur(8px); }
-  #atelierIdentity .k { display: block; color: #b9cdd1; font-size: 10px; font-weight: 900; letter-spacing: .14em; }
-  #atelierIdentity .repo { display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis;
+    border: 1px solid #cca45f; border-radius: 16px 16px 24px 24px; background: linear-gradient(180deg,#123536f7,#142828f2);
+    box-shadow: inset 0 0 0 4px #112a27,inset 0 0 0 5px #deb77e45,0 7px 21px #30160450; text-align: center; backdrop-filter: blur(8px); }
+  #atelierIdentity .k { display: block; color: #ffda90; font-size: 10px; font-weight: 900; letter-spacing: .14em; }
+  #atelierIdentity .k::before, #atelierIdentity .k::after { content:''; display:inline-block; width:19px; height:1px; vertical-align:middle; margin:0 8px; background:#dbb67499; }
+  #atelierIdentity .repo { color:#fff1d3; display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis;
     white-space: normal; overflow-wrap:anywhere; font-size: 15px; font-weight: 800; }
   #atelierIdentity .sub { display:block; margin-top:3px; color:#8fb7bc; font-size:10px; font-weight:700; letter-spacing:.02em; }
   #atelierPurposeText { margin:8px 0 0; color:#e4edeb; font:400 13px/1.5 system-ui,sans-serif;
@@ -721,11 +722,11 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   #atelierPortalActions[hidden] { display:none; }
   #atelierPortalActions [hidden] { display:none; }
   #atelierPortalActions button, #atelierPortalActions a { display:inline-flex; min-height:40px; align-items:center; justify-content:center;
-    border:1px solid rgba(154,207,211,.36); border-radius:11px; padding:7px 11px; color:#e8f4f3;
-    background:rgba(16,31,35,.9); font:800 11px/1.2 system-ui,sans-serif; text-decoration:none; cursor:pointer;
+    border:1px solid #deba7da6; border-radius:12px; padding:7px 11px; color:#fff1d6;
+    background:linear-gradient(#204743fa,#132d2cf7); font:800 11px/1.2 system-ui,sans-serif; text-decoration:none; cursor:pointer;
     box-shadow:0 6px 20px rgba(0,0,0,.24); backdrop-filter:blur(8px); }
-  #atelierPortalActions button:hover, #atelierPortalActions a:hover { border-color:#8fd6dd; background:#233f45; }
-  #atelierPortalActions #atelierExhibitRead { min-height:48px; background:#e4bd68; border-color:#e4bd68; color:#182b2c; }
+  #atelierPortalActions button:hover, #atelierPortalActions a:hover { border-color:#fff1b8; background:#2a605c; }
+  #atelierPortalActions #atelierExhibitRead { min-height:48px; background:linear-gradient(#ffe4a2,#e6b763); border-color:#ffdb91; color:#312315; }
   #atelierExhibitPanel { position:absolute; top:calc(88px + env(safe-area-inset-top,0px)); bottom:calc(16px + env(safe-area-inset-bottom,0px));
     right:24px; width:min(650px,calc(100vw - 48px)); display:flex; flex-direction:column; overflow:hidden;
     pointer-events:auto; color:#e8f0ed; background:#13272b; border:1px solid #6f9b9d; border-radius:16px; box-shadow:0 16px 50px #0007; }
@@ -2757,6 +2758,7 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
 <script type="module">
 import * as THREE from 'three';
 import { movingShadows, compassFountain, piazzaMap, streetFurniture, pave } from './assets/plaza.js?v=2';
+import { installAtelierInterior, atelierUV, ACTION_WIDTH } from './assets/atelier-interior.js?v=1';
 import { createStreetLife } from './assets/street-life.js?v=1';
 import { createValley, skyFragment, contactShading } from './assets/town-atmosphere.js?v=1';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -10378,7 +10380,7 @@ addEventListener('keydown',e=>{ if(e.defaultPrevented||e.isComposing||e.keyCode=
   if(!e.repeat && MOVE.has(e.code) && keys[e.code]){ keys[e.code]=false; if(e.code==='Space') e.preventDefault(); return; }  /* stuck key: a real second press of an already-down move key = stop walking */
   keys[e.code]=true;
   if(e.code==='Space') e.preventDefault();
-  if(e.code==='Enter'&&!modalOpen){ doAct(); }
+  if(e.code==='Enter'&&!modalOpen){ if(repositoryAtelierActive()) e.preventDefault(); doAct(); }
   if(e.code==='Escape'){ closeWorldTreeChronicle(); closeCreatorHall(); closeTwinTowns(); closePostcardStudio(); closeCard(); closeChat(); } });
 addEventListener('keyup',e=>{ keys[e.code]=false; });   /* always clear — never let a key stick when focus jumps to an input mid-press */
 addEventListener('blur',clearKeys); window.addEventListener('pagehide',clearKeys);
@@ -14846,51 +14848,44 @@ function _createRepositoryAtelier(){
   const atlasW=(LOW_END||IS_MOBILE)?1024:1536,history=_atelierCanvas(atlasW,Math.round(atlasW/1.6),'history'),
     signals=_atelierCanvas(atlasW,Math.round(atlasW/1.6),'signals'),actions=_atelierCanvas(atlasW,Math.round(atlasW/2.6667),'actions');
   A.history=history; A.signalsCanvas=signals; A.actionsCanvas=actions;
-  A.scene=new THREE.Scene(); A.scene.background=new THREE.Color(0x11191c); A.scene.fog=new THREE.Fog(0x11191c,18,30);
+  A.scene=new THREE.Scene(); A.scene.background=new THREE.Color(0x38201c);
   A.group=new THREE.Group(); A.group.name='RepositoryAtelier_Room'; A.scene.add(A.group);
 
   A.materials={
     shell:_atelierTrackMaterial(new THREE.MeshStandardMaterial({color:0x202d31,roughness:.94,metalness:.02,side:THREE.BackSide})),
-    floor:_atelierTrackMaterial(new THREE.MeshStandardMaterial({color:0x34484c,roughness:.88,metalness:.08})),
-    trim:_atelierTrackMaterial(new THREE.MeshStandardMaterial({color:0x7b999d,roughness:.62,metalness:.3,vertexColors:true})),
     core:_atelierTrackMaterial(new THREE.MeshStandardMaterial({color:0x76bfc9,emissive:0x234b52,emissiveIntensity:.5,roughness:.28,metalness:.64})),
     ring:_atelierTrackMaterial(new THREE.MeshStandardMaterial({color:0xe4bd68,emissive:0x5c4114,emissiveIntensity:.45,roughness:.36,metalness:.7})),
-    dark:_atelierTrackMaterial(new THREE.MeshStandardMaterial({color:0x182226,roughness:.7,metalness:.22})),
+    dark:_atelierTrackMaterial(new THREE.MeshStandardMaterial({color:0x995631,roughness:.7,metalness:.12})),
     // These meshes have instance colors, not a per-vertex color attribute.
     terminal:_atelierTrackMaterial(new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x172326,emissiveIntensity:.72,roughness:.55,metalness:.2})),
-    screen:_atelierTrackMaterial(new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true})),
+    screen:_atelierTrackMaterial(new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false})),
     door:_atelierTrackMaterial(new THREE.MeshStandardMaterial({color:0x49656a,emissive:0x183238,emissiveIntensity:.38,roughness:.55,metalness:.25})),
-    exhibit:_atelierTrackMaterial(new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x132a2f,emissiveIntensity:.32,roughness:.5,metalness:.42,vertexColors:true})),
+    exhibit:_atelierTrackMaterial(new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x663011,emissiveIntensity:.16,roughness:.54,metalness:.22})),
     coreWire:_atelierTrackMaterial(new THREE.MeshBasicMaterial({color:0x8fdde4,wireframe:true,transparent:true,opacity:.34,depthWrite:false}))
   };
 
   const shell=_atelierMesh(new THREE.BoxGeometry(16,8.2,22),A.materials.shell); shell.position.y=4.1; shell.name='AtelierShell'; A.group.add(shell);
-  const floor=_atelierMesh(new THREE.PlaneGeometry(15.7,21.7),A.materials.floor); floor.rotation.x=-Math.PI/2; floor.position.y=.012; floor.name='AtelierFloor'; A.group.add(floor);
-  const trimGeo=_atelierTrackGeometry(new THREE.BoxGeometry(1,1,1)),trim=new THREE.InstancedMesh(trimGeo,A.materials.trim,12);
-  [[-7.72,4,-10.72,.12,8,.12],[7.72,4,-10.72,.12,8,.12],[-7.72,4,10.72,.12,8,.12],[7.72,4,10.72,.12,8,.12],
-    [0,7.72,-10.72,15.45,.12,.12],[0,7.72,10.72,15.45,.12,.12],[-7.72,7.72,0,.12,.12,21.45],[7.72,7.72,0,.12,.12,21.45],
-    [-7.78,6.78,-.5,.08,.1,8.8],[-7.78,1.22,-.5,.08,.1,8.8],[0,6.36,-10.78,13,.1,.08],[0,1.96,-10.78,13,.1,.08]]
-    .forEach((v,i)=>_atelierSetInstance(trim,i,...v));
-  trim.instanceMatrix.needsUpdate=true; trim.name='AtelierTrim'; A.group.add(trim); A.trim=trim;
-
-  const architectureParts=[];
-  [-8,-4,0,4,8].forEach(z=>architectureParts.push([0,7.46,z,15.1,.09,.11]));
-  architectureParts.push([7.58,4,-4.38,.1,5.85,.12],[7.58,4,4.38,.1,5.85,.12],
-    [7.58,6.94,0,.1,.12,8.88],[7.58,1.06,0,.1,.12,8.88],
-    [-6.95,.08,0,.11,.08,19.4],[6.95,.08,0,.11,.08,19.4],
-    [-4.75,.68,1.45,3.6,.18,6.2],[-6.22,.34,1.45,.18,.68,5.75],[-3.28,.34,1.45,.18,.68,5.75]);
+  const architectureParts=[[-4.75,.68,1.45,3.6,.18,6.2]];
+  for(const side of [-1,1]){
+    for(const z of [-10.5,-5.25,4.32,10.45]) architectureParts.push([side*7.32,7.2,z,.22,.24,.73]);
+    for(const z of [-7.33,6.73]) architectureParts.push([side*7.66,3.74,z,.29,.43,.38]);
+    architectureParts.push([side*4.65,4.42,-10.41,.08,6,.12]);
+  }
   const architecture=new THREE.InstancedMesh(_atelierTrackGeometry(new THREE.BoxGeometry(1,1,1)),A.materials.exhibit,architectureParts.length);
   architectureParts.forEach((part,index)=>_atelierSetInstance(architecture,index,...part));
   architecture.instanceMatrix.needsUpdate=true; architecture.name='AtelierArchitecture'; A.group.add(architecture); A.architecture=architecture;
 
-  const pathCount=14,pathTiles=new THREE.InstancedMesh(_atelierTrackGeometry(new THREE.BoxGeometry(.82,.045,.56)),A.materials.exhibit,pathCount);
-  for(let index=0;index<pathCount;index++){ const p=index/(pathCount-1),z=8.45-p*16.2,x=3.05*Math.sin(p*Math.PI);
-    _atelierSetInstance(pathTiles,index,x,.045,z,1,1,1,0,0,0); }
+  const pathCount=14,pathTiles=new THREE.InstancedMesh(_atelierTrackGeometry(new THREE.BoxGeometry(.18,.014,.18)),A.materials.exhibit,pathCount);
+  for(let index=0;index<pathCount;index++){ const p=index/(pathCount-1),z=7.68-p*15.45,x=2.62+.42*Math.sin(p*Math.PI);
+    _atelierSetInstance(pathTiles,index,x,.022,z,1,1,1,0,Math.PI/4,0); }
   pathTiles.instanceMatrix.needsUpdate=true; pathTiles.name='AtelierDataPath'; A.group.add(pathTiles); A.pathTiles=pathTiles;
 
-  A.metricPositions=[new THREE.Vector3(6.15,0,-4.2),new THREE.Vector3(6.15,0,0),new THREE.Vector3(6.15,0,4.2)];
-  const metricPillars=new THREE.InstancedMesh(_atelierTrackGeometry(new THREE.CylinderGeometry(.42,.62,1,LOW_END?8:12)),A.materials.exhibit,3);
-  const metricNodes=new THREE.InstancedMesh(_atelierTrackGeometry(new THREE.OctahedronGeometry(.58,LOW_END?0:1)),A.materials.exhibit,3);
+  A.columnFinish=new THREE.Color(0xb56933);
+  A.metricPositions=[-4.2,0,4.2].map(z=>new THREE.Vector3(7.08,0,z));
+  const columnProfile=[[0,-.5],[.39,-.5],[.39,-.33],[.30,-.23],[.19,-.17],[.17,.20],[.26,.33],[.36,.35],[.36,.46],[.3,.5],[0,.5]];
+  const column=new THREE.LatheGeometry(columnProfile.map(([r,y])=>new THREE.Vector2(r,y)),LOW_END?8:12);
+  const metricPillars=new THREE.InstancedMesh(_atelierTrackGeometry(column),A.materials.exhibit,3);
+  const metricNodes=new THREE.InstancedMesh(_atelierTrackGeometry(new THREE.OctahedronGeometry(.48,0)),A.materials.exhibit,3);
   A.metricPositions.forEach((position,index)=>{ _atelierSetInstance(metricPillars,index,position.x,.5,position.z,1,1,1);
     _atelierSetInstance(metricNodes,index,position.x,1.45,position.z,1,1,1,0,index*.3,0); });
   metricPillars.instanceMatrix.needsUpdate=true; metricNodes.instanceMatrix.needsUpdate=true;
@@ -14901,16 +14896,22 @@ function _createRepositoryAtelier(){
   historyPanel.position.set(-7.82,4,-.5); historyPanel.rotation.y=Math.PI/2; historyPanel.name='AtelierHistoryWall'; A.group.add(historyPanel);
   const signalsPanel=_atelierMesh(new THREE.PlaneGeometry(8.48,5.3),new THREE.MeshBasicMaterial({map:signals.texture,toneMapped:false}));
   signalsPanel.position.set(7.82,4,-.5); signalsPanel.rotation.y=-Math.PI/2; signalsPanel.name='AtelierSignalsWall'; A.group.add(signalsPanel);
-  const actionPanel=_atelierMesh(new THREE.PlaneGeometry(12.8,4.2),new THREE.MeshBasicMaterial({map:actions.texture,toneMapped:false}));
-  actionPanel.position.set(0,4.16,-10.78); actionPanel.name='AtelierActionWall'; A.group.add(actionPanel);
+  const actionMat=new THREE.MeshBasicMaterial({map:actions.texture,toneMapped:false});
+  const actionPanel=_atelierMesh(atelierUV(new THREE.PlaneGeometry(8.67,2.92),[0,0,ACTION_WIDTH,576]),actionMat);
+  actionPanel.rotation.y=Math.PI; actionPanel.position.set(0,6.07,10.51); actionPanel.name='AtelierActionWall'; A.group.add(actionPanel);
 
-  const baseGeo=_atelierTrackGeometry(new THREE.BoxGeometry(1.6,1.05,1.05)),bases=new THREE.InstancedMesh(baseGeo,A.materials.terminal,3),
-    screenGeo=_atelierTrackGeometry(new THREE.BoxGeometry(1.26,.64,.08)),screens=new THREE.InstancedMesh(screenGeo,A.materials.screen,3);
+  const baseGeo=_atelierTrackGeometry(new THREE.BoxGeometry(1.82,.74,.62)),bases=new THREE.InstancedMesh(baseGeo,A.materials.terminal,3),
+    screenGeo=_atelierTrackGeometry(new THREE.BoxGeometry(1.49,.53,.07)),screens=new THREE.InstancedMesh(screenGeo,A.materials.screen,3);
   A.terminalPositions=[new THREE.Vector3(-4.25,0,-7.75),new THREE.Vector3(0,0,-7.75),new THREE.Vector3(4.25,0,-7.75)];
   A.terminalKinds=['github','ask','why'];
   A.terminalColors=[new THREE.Color(0xcbd6dc),new THREE.Color(0xf1be69),new THREE.Color(0x80c9bc)];
-  for(let i=0;i<3;i++){ const x=A.terminalPositions[i].x; _atelierSetInstance(bases,i,x,.53,-8.95,1,1,1); bases.setColorAt(i,A.terminalColors[i]);
-    _atelierSetInstance(screens,i,x,1.18,-8.39,1,1,1); screens.setColorAt(i,A.terminalColors[i]); }
+  for(let i=0;i<3;i++){
+    const x=A.terminalPositions[i].x;
+    _atelierSetInstance(bases,i,x,1.56,-8.7,1,1,1); bases.setColorAt(i,A.terminalColors[i]);
+    _atelierSetInstance(screens,i,x,1.56,-8.355,1,1,1); screens.setColorAt(i,A.terminalColors[i]);
+    const label=atelierUV(new THREE.PlaneGeometry(1.42,.465),[i*ACTION_WIDTH/3,478,ACTION_WIDTH/3,96]);
+    const plaque=_atelierMesh(label,actionMat); plaque.position.set(x,1.56,-8.31); A.group.add(plaque);
+  }
   bases.instanceColor.needsUpdate=true; screens.instanceColor.needsUpdate=true; bases.name='AtelierTerminals'; screens.name='AtelierTerminalScreens';
   A.group.add(bases,screens); A.terminalBases=bases; A.terminalScreens=screens;
 
@@ -14918,8 +14919,8 @@ function _createRepositoryAtelier(){
   const exitBar=_atelierMesh(new THREE.BoxGeometry(2.35,.12,.12),A.materials.ring); exitBar.position.set(0,4.65,10.62); A.group.add(exitBar);
   A.exitPosition=new THREE.Vector3(0,0,9.05);
 
-  A.core=new THREE.Group(); A.core.name='RepositoryCore'; A.core.position.set(4.3,1.05,5.25); A.group.add(A.core);
-  const pedestal=_atelierMesh(new THREE.CylinderGeometry(2.05,2.35,.55,LOW_END?12:20),A.materials.dark); pedestal.position.y=-.78; A.core.add(pedestal);
+  A.core=new THREE.Group(); A.core.name='RepositoryCore'; A.core.position.set(5.12,1.65,5.98); A.group.add(A.core);
+  const pedestal=_atelierMesh(new THREE.CylinderGeometry(1.51,1.67,.69,LOW_END?12:20),A.materials.dark); pedestal.position.y=-1.3; A.core.add(pedestal);
   A.coreShapes=[
     _atelierMesh(new THREE.IcosahedronGeometry(1.15,LOW_END?0:1),A.materials.core),
     _atelierMesh(new THREE.OctahedronGeometry(1.25,LOW_END?0:1),A.materials.core),
@@ -14965,9 +14966,10 @@ function _createRepositoryAtelier(){
   const avatarShadow=_atelierMesh(new THREE.CircleGeometry(.72,20),_atelierTrackMaterial(new THREE.MeshBasicMaterial({color:0x07151a,transparent:true,opacity:.38,depthWrite:false})));
   avatarShadow.rotation.x=-Math.PI/2; avatarShadow.position.set(0,.025,3.65); avatarShadow.name='AtelierVisitorShadow'; A.group.add(avatarShadow); A.avatarShadow=avatarShadow;
 
-  const hemi=new THREE.HemisphereLight(0xdde9e7,0x253337,2.65); hemi.position.y=6; A.group.add(hemi);
-  const key=new THREE.PointLight(0xffe3b0,22,24,2); key.position.set(5,6,5); A.group.add(key);
-  const fill=new THREE.PointLight(0x8fd6dd,18,22,2); fill.position.set(-5,5,-4); A.group.add(fill); A.roomLights={key,fill};
+  const hemi=new THREE.HemisphereLight(0xffecd7,0xd2abba,1.57); hemi.position.y=6; A.group.add(hemi);
+  const key=new THREE.PointLight(0xffe4b4,50,19,2); key.position.set(2.8,5.5,3.35); A.group.add(key);
+  const fill=new THREE.PointLight(0xffcc85,59,21,2); fill.position.set(-3.5,5.2,-5.8); A.group.add(fill); A.roomLights={key,fill};
+  installAtelierInterior(THREE,A,LOW_END||IS_MOBILE,_atelierMesh);
   _atelierLayer(A.group); A.group.visible=false; A.created=true; A.createCount++; A.texturesAtCreate=A.resources.textures.size;
   return A;
 }
@@ -14976,16 +14978,16 @@ function _drawRepositoryAtelierHistory(repo){
   const A=REPOSITORY_ATELIER,s=A.history,ctx=s.ctx,zone=zoneCatById(repo._zone),accent=repo.accent||pal(repo.lang).accent,
     zoneTone=zone?zone.tone:0x6e8b8f,W=s.canvas.width,H=s.canvas.height;
   ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H); ctx.setTransform(W/1536,0,0,H/960,0,0);
-  ctx.fillStyle='#10191c'; ctx.fillRect(0,0,1536,960); ctx.fillStyle=_atelierHex(zoneTone); ctx.fillRect(0,0,24,960);
-  ctx.fillStyle='rgba(255,255,255,.05)'; ctx.fillRect(56,44,1424,872); ctx.textBaseline='top';
-  ctx.fillStyle='#9fb7bb'; ctx.font='800 25px system-ui,sans-serif'; ctx.letterSpacing='4px'; ctx.fillText(t('atelierHistory'),88,76);
+  ctx.fillStyle='#163c3c'; ctx.fillRect(0,0,1536,960); ctx.fillStyle=_atelierHex(zoneTone); ctx.fillRect(0,0,24,960);
+  ctx.strokeStyle='#c99d56'; ctx.lineWidth=4; ctx.strokeRect(51,45,1434,870); ctx.lineWidth=1; ctx.strokeRect(61,55,1414,850); ctx.textBaseline='top';
+  ctx.fillStyle='#f0c36e'; ctx.font='800 25px system-ui,sans-serif'; ctx.letterSpacing='4px'; ctx.fillText(t('atelierHistory'),88,76);
   ctx.fillStyle='#f5f0e7'; _atelierFitText(ctx,repo.repo,88,126,1360,66,36);
   ctx.fillStyle=_atelierHex(accent); ctx.font='800 27px system-ui,sans-serif';
   ctx.fillText(`${repo.lang||'Other'}  ·  ${zone?zone.icon+' '+(LANG==='ko'?zone.ko:zone.en):(repo._zone||'')}`,88,208);
-  ctx.fillStyle='#c6d1d0'; ctx.font='500 31px system-ui,sans-serif';
+  ctx.fillStyle='#f5ecda'; ctx.font='500 31px system-ui,sans-serif';
   let y=_atelierWrapText(ctx,repo.desc||t('noDesc'),88,262,1350,43,3)+18;
   const topicText=(repo.topics||[]).length?(repo.topics||[]).map(topic=>'#'+topic).join('  '):(LANG==='ko'?'주제 없음':'No topics');
-  ctx.fillStyle='#91b6b6'; ctx.font='650 25px system-ui,sans-serif'; y=_atelierWrapText(ctx,topicText,88,y,1350,36,2)+24;
+  ctx.fillStyle='#c4dccc'; ctx.font='650 25px system-ui,sans-serif'; y=_atelierWrapText(ctx,topicText,88,y,1350,36,2)+24;
   ctx.strokeStyle='rgba(255,255,255,.14)'; ctx.beginPath(); ctx.moveTo(88,y); ctx.lineTo(1448,y); ctx.stroke(); y+=28;
   ctx.fillStyle='#f0d398'; ctx.font='800 27px system-ui,sans-serif';
   ctx.fillText(`★ ${_atelierMetric(repo.stars)}     ⑂ ${_atelierMetric(repo.forks)}     ◎ ${_atelierMetric(repo.open_issues)}     ⚖ ${repo.license||'—'}     SCORE ${_atelierMetric(repo.score)}`,88,y);
@@ -15004,9 +15006,9 @@ function _drawRepositoryAtelierSignals(repo){
   const A=REPOSITORY_ATELIER,s=A.signalsCanvas,ctx=s.ctx,zone=zoneCatById(repo._zone),accent=repo.accent||pal(repo.lang).accent,
     tone=zone?zone.tone:accent,W=s.canvas.width,H=s.canvas.height,activity=Math.round((repo._activity||0)*100);
   ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H); ctx.setTransform(W/1536,0,0,H/960,0,0);
-  ctx.fillStyle='#10191c'; ctx.fillRect(0,0,1536,960); ctx.fillStyle=_atelierHex(tone); ctx.fillRect(1512,0,24,960);
-  ctx.fillStyle='rgba(255,255,255,.05)'; ctx.fillRect(56,44,1424,872); ctx.textBaseline='top';
-  ctx.fillStyle='#9fb7bb'; ctx.font='800 25px system-ui,sans-serif'; ctx.letterSpacing='4px'; ctx.fillText(t('atelierSignals'),88,76);
+  ctx.fillStyle='#163c3c'; ctx.fillRect(0,0,1536,960); ctx.fillStyle=_atelierHex(tone); ctx.fillRect(1512,0,24,960);
+  ctx.strokeStyle='#c99d56'; ctx.lineWidth=4; ctx.strokeRect(51,45,1434,870); ctx.lineWidth=1; ctx.strokeRect(61,55,1414,850); ctx.textBaseline='top';
+  ctx.fillStyle='#f0c36e'; ctx.font='800 25px system-ui,sans-serif'; ctx.letterSpacing='4px'; ctx.fillText(t('atelierSignals'),88,76);
   ctx.fillStyle='#f5f0e7'; _atelierFitText(ctx,repo.repo,88,126,1360,58,34);
   ctx.fillStyle=_atelierHex(accent); ctx.font='800 26px system-ui,sans-serif';
   ctx.fillText(`${repo.lang||'Other'}  ·  ${zone?zone.icon+' '+(LANG==='ko'?zone.ko:zone.en):(repo._zone||'')}`,88,198);
@@ -15020,29 +15022,31 @@ function _drawRepositoryAtelierSignals(repo){
     ctx.fillStyle=_atelierHex(card.color); ctx.fillRect(x,264,316,8);
     ctx.fillStyle='#91a7aa'; ctx.font='800 20px system-ui,sans-serif'; ctx.fillText(card.label,x+24,296);
     ctx.fillStyle='#f4efe6'; ctx.font='900 42px system-ui,sans-serif'; _atelierFitText(ctx,card.value,x+24,340,268,42,25); });
-  ctx.fillStyle='#91b6b6'; ctx.font='800 22px system-ui,sans-serif'; ctx.fillText(LANG==='ko'?'TOPICS / 주제 신호':'TOPICS / DISCOVERY SIGNALS',88,492);
+  ctx.fillStyle='#c4dccc'; ctx.font='800 22px system-ui,sans-serif'; ctx.fillText(LANG==='ko'?'TOPICS / 주제 신호':'TOPICS / DISCOVERY SIGNALS',88,492);
   const topics=(repo.topics||[]).slice(0,8).map(topic=>'#'+topic).join('  ')||(LANG==='ko'?'표시할 주제 없음':'No public topics');
-  ctx.fillStyle='#d0dcda'; ctx.font='650 25px system-ui,sans-serif'; let y=_atelierWrapText(ctx,topics,88,532,1350,38,3)+28;
-  ctx.fillStyle='#91b6b6'; ctx.font='800 22px system-ui,sans-serif'; ctx.fillText('LIFECYCLE',88,y); y+=42;
-  ctx.fillStyle='#d0dcda'; ctx.font='650 25px system-ui,sans-serif';
+  ctx.fillStyle='#f5ecda'; ctx.font='650 25px system-ui,sans-serif'; let y=_atelierWrapText(ctx,topics,88,532,1350,38,3)+28;
+  ctx.fillStyle='#c4dccc'; ctx.font='800 22px system-ui,sans-serif'; ctx.fillText('LIFECYCLE',88,y); y+=42;
+  ctx.fillStyle='#f5ecda'; ctx.font='650 25px system-ui,sans-serif';
   y=_atelierWrapText(ctx,`${LANG==='ko'?'생성':'Created'} ${_atelierDate(repo.created)}   ·   ${LANG==='ko'?'최근 push':'Pushed'} ${_atelierDate(repo.pushed)}   ·   ${LANG==='ko'?'릴리스':'Release'} ${repo.release_tag||'—'}`,88,y,1350,38,2)+28;
-  ctx.fillStyle='#829a9c'; ctx.font='650 20px system-ui,sans-serif'; ctx.fillText(t('atelierSignalsNow'),88,y);
+  ctx.fillStyle='#c2ddcd'; ctx.font='650 20px system-ui,sans-serif'; ctx.fillText(t('atelierSignalsNow'),88,y);
   ctx.fillStyle=_atelierHex(accent); ctx.fillRect(88,870,1360,8);
   A.textLayout=A.textLayout||{}; A.textLayout.signalsWithinCanvas=y<846; A.textLayout.signalCards=cards.length; s.texture.needsUpdate=true;
 }
 function _drawRepositoryAtelierActions(repo){
   const A=REPOSITORY_ATELIER,s=A.actionsCanvas,ctx=s.ctx,zone=zoneCatById(repo._zone),tone=zone?zone.tone:(repo.accent||0x7ea4aa),W=s.canvas.width,H=s.canvas.height;
-  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H); ctx.setTransform(W/1536,0,0,H/576,0,0);
-  ctx.fillStyle='#10191c'; ctx.fillRect(0,0,1536,576); ctx.fillStyle=_atelierHex(tone); ctx.fillRect(0,0,1536,18); ctx.textBaseline='top'; ctx.textAlign='center';
-  ctx.fillStyle='#a6c3c2'; ctx.font='700 24px system-ui,sans-serif'; ctx.fillText(t('exhibitMetadata'),768,46);
+  ctx.setTransform(1,0,0,1,0,0); ctx.save(); ctx.setTransform(W*ACTION_WIDTH/(1536*1536),0,0,H/576,0,0);
+  ctx.beginPath(); ctx.rect(0,0,1536,576); ctx.clip();
+  ctx.fillStyle='#163c3c'; ctx.fillRect(0,0,1536,576); ctx.fillStyle=_atelierHex(tone); ctx.fillRect(0,0,1536,18); ctx.textBaseline='top'; ctx.textAlign='center';
+  ctx.fillStyle='#ffcf77'; ctx.font='700 24px system-ui,sans-serif'; ctx.fillText(t('exhibitMetadata'),768,46);
   ctx.fillStyle='#f5f0e7'; ctx.font='800 48px system-ui,sans-serif';
   _atelierWrapText(ctx,_repositoryPortalTarget(repo)?.slug||repo.repo,768,98,1370,54,2);
   const compact=innerWidth<600;
-  ctx.fillStyle='#dcebe5'; ctx.font=`500 ${compact?38:34}px system-ui,sans-serif`;
+  ctx.fillStyle='#fff0d1'; ctx.font=`500 ${compact?38:34}px system-ui,sans-serif`;
   const bottom=_atelierWrapText(ctx,repo.desc||t('exhibitNoDescription'),768,236,compact?980:1320,43,compact?5:4);
   const labels=[t('atelierGithub'),t('atelierAsk'),t('atelierWhy')];
-  for(let i=0;i<3;i++){const cx=256+i*512;ctx.fillStyle='#b0cecc';ctx.font='700 21px system-ui,sans-serif';
-    _atelierWrapText(ctx,labels[i],cx,500,420,26,2);}
+  for(let i=0;i<3;i++){const cx=256+i*512;ctx.fillStyle='#ffe5ac';ctx.font='800 39px system-ui,sans-serif';
+    _atelierWrapText(ctx,labels[i],cx,505,480,32,2);}
+  ctx.restore();
   A.textLayout=A.textLayout||{}; A.textLayout.actionWithinCanvas=bottom<472; A.textLayout.purposeLines=Math.round((bottom-236)/43); s.texture.needsUpdate=true;
 }
 function _repositoryBlueprintTarget(repo){
@@ -15236,11 +15240,13 @@ function _applyRepositoryBlueprintProjection(projection){
   B.projection=projection; B.folderNodeIndexes=folderIndexes; B.fileNodeIndexes=fileIndexes; B.visuals=visuals; B.selected=projection.nodes.length?0:-1;
   B.render={nodes:projection.nodes.length,edges:edgeCount,instancedBatches:(folderCount?1:0)+(fileCount?1:0),
     lineSegments:edgeCount?1:0,drawCalls:(folderCount?1:0)+(fileCount?1:0)+(edgeCount?1:0),atlases:0};
+  for(const {geometry,cutoff} of A.deskRanges) geometry.setDrawRange(0,cutoff);
   A.blueprintGroup.visible=true; if(B.selected>=0) _repositoryBlueprintPaintNode(B.selected,true);
 }
 function _clearRepositoryBlueprintVisuals(){
   const A=REPOSITORY_ATELIER,B=A&&A.blueprint;if(!A||!B||!A.blueprintGroup) return;
   A.blueprintFolders.count=0; A.blueprintFiles.count=0; A.blueprintEdges.geometry.setDrawRange(0,0); A.blueprintGroup.visible=false;
+  for(const {geometry} of A.deskRanges) geometry.setDrawRange(0,Infinity);
   B.projection=null; B.selected=-1; B.visuals=[]; B.folderNodeIndexes=[]; B.fileNodeIndexes=[];
   B.render={nodes:0,edges:0,instancedBatches:0,lineSegments:0,drawCalls:0,atlases:0};
   _resetIssueCodeScout();
@@ -15461,39 +15467,39 @@ function _resetRepositoryExhibit(){
 function _bindRepositoryAtelier(repo){
   const A=_createRepositoryAtelier(),canonical=repoByKey(repo.repo)||repo,zone=zoneCatById(canonical._zone),
     langPalette=pal(canonical.lang),langColor=langPalette.accent,zoneColor=zone?zone.tone:0x6e8b8f,
-    ground=zone?zone.ground:0x1d292c,hash=_atelierHash(canonical.repo),score=Math.min(1,Math.max(0,(canonical.score||0)/_maxScore)),
+    hash=_atelierHash(canonical.repo),score=Math.min(1,Math.max(0,(canonical.score||0)/_maxScore)),
     stars=Math.min(1,Math.log1p(canonical.stars||0)/Math.log(1001)),activity=canonical._activity||0;
   A.repo=canonical; A.lastRepo=canonical.repo; A.bindCount++; A.hash=hash; A.score=score; A.activity=activity;
-  A.scene.background.set(ground).lerp(new THREE.Color(0x1f2b2e),.46); A.scene.fog.color.copy(A.scene.background);
-  A.materials.shell.color.copy(A.scene.background).lerp(new THREE.Color(0x4b6267),.52);
-  A.materials.floor.color.copy(new THREE.Color(ground)).lerp(new THREE.Color(0x465f64),.76);
-  A.materials.trim.color.set(zoneColor); A.materials.core.color.set(langColor); A.materials.core.emissive.set(langColor).multiplyScalar(.34);
-  A.materials.core.emissiveIntensity=.25+activity*.78; A.materials.ring.color.set(zoneColor); A.materials.ring.emissive.set(zoneColor).multiplyScalar(.28);
-  A.materials.coreWire.color.set(zoneColor); A.materials.coreWire.opacity=.24+activity*.22;
-  A.materials.exhibit.emissive.set(zoneColor).multiplyScalar(.36); A.materials.exhibit.emissiveIntensity=.46;
-  A.materials.door.color.set(zoneColor).lerp(new THREE.Color(0x40575d),.45); A.materials.door.emissive.set(zoneColor).multiplyScalar(.2);
-  A.coreLight.color.set(langColor); A.coreLight.intensity=7+activity*12+score*5; A.roomLights.fill.color.set(langColor); A.roomLights.key.color.set(zoneColor).lerp(new THREE.Color(0xffe5b8),.55);
-  A.coreShapes.forEach((shape,index)=>{ shape.visible=index===hash%3; shape.scale.setScalar(.88+stars*.55); shape.scale.y*=.78+score*.7; });
-  A.activeShape=A.coreShapes[hash%3]; A.coreShell.scale.setScalar(.96+stars*.2); A.coreShell.scale.y*=.78+score*.18; A.rings.count=LOW_END?2:3;
-  for(let i=0;i<A.rings.count;i++){ const scale=.82+i*.27+stars*.14,tilt=(i-(A.rings.count-1)*.5)*.12;
+  A.materials.shell.color.set(0x254d52).lerp(A.color.set(zoneColor),.065);
+  A.materials.core.color.set(langColor); A.materials.core.emissive.set(langColor).multiplyScalar(.34);
+  A.materials.core.emissiveIntensity=.25+activity*.78; A.materials.ring.color.set(zoneColor); A.materials.ring.emissive.set(zoneColor).multiplyScalar(.16);
+  A.materials.coreWire.color.set(zoneColor); A.materials.coreWire.opacity=.13+activity*.14;
+  A.materials.door.color.set(0x204845).lerp(A.color.set(zoneColor),.15);
+  A.coreLight.color.set(langColor).lerp(A.color.set(0xffcea1),.48);
+  A.coreShapes.forEach((shape,index)=>{ shape.visible=index===hash%3; shape.scale.setScalar(.69+stars*.26); shape.scale.y*=.8+score*.24; });
+  A.activeShape=A.coreShapes[hash%3]; A.coreShell.scale.setScalar(.76+stars*.09); A.coreShell.scale.y*=.78+score*.18; A.rings.count=LOW_END?2:3;
+  for(let i=0;i<A.rings.count;i++){ const scale=.64+i*.14+stars*.08,tilt=(i-(A.rings.count-1)*.5)*.53;
     _atelierSetInstance(A.rings,i,0,.08+i*.18,0,scale,scale,scale,Math.PI/2+tilt,((hash>>i*3)&3)*.035,0); }
   A.rings.instanceMatrix.needsUpdate=true; A.rods.count=LOW_END?4:5+Math.round(score*5);
-  for(let i=0;i<A.rods.count;i++){ const angle=i/A.rods.count*Math.PI*2+(hash%31)*.02,radius=1.32+stars*.28;
-    _atelierSetInstance(A.rods,i,Math.cos(angle)*radius,.42,Math.sin(angle)*radius,1,.52+activity*.24,1,0,0,0); }
+  for(let i=0;i<A.rods.count;i++){ const angle=i/A.rods.count*Math.PI*2+(hash%31)*.02,radius=1.12+stars*.12;
+    _atelierSetInstance(A.rods,i,Math.cos(angle)*radius,-.39,Math.sin(angle)*radius,.83,.33+activity*.26,.83,0,0,0); }
   A.rods.instanceMatrix.needsUpdate=true;
-  for(let i=0;i<A.trim.count;i++) A.trim.setColorAt(i,new THREE.Color(i%2===hash%2?zoneColor:langColor));
-  A.trim.instanceColor.needsUpdate=true;
-  for(let i=0;i<A.architecture.count;i++){ A.color.set(i%3===0?zoneColor:langColor).multiplyScalar(i<5?.82:.68); A.architecture.setColorAt(i,A.color); }
+  for(let i=0;i<A.architecture.count;i++){
+    A.color.set(i?0xf2bc56:0xaa6235);
+    if(i) A.color.lerp(i%3?A.materials.ring.color:A.materials.core.color,.24);
+    A.architecture.setColorAt(i,A.color);
+  }
   A.architecture.instanceColor.needsUpdate=true;
   for(let i=0;i<A.pathTiles.count;i++){ A.color.set(i%4===0?0xe5bc67:(i%2?zoneColor:langColor)); A.pathTiles.setColorAt(i,A.color); }
   A.pathTiles.instanceColor.needsUpdate=true;
   const metricSignals=[Math.min(1,Math.log1p(canonical.stars||0)/Math.log(201)),Math.min(1,Math.log1p(canonical.forks||0)/Math.log(101)),Math.min(1,activity)],
     metricColors=[0xf0c96b,langColor,zoneColor];
   A.metricSignals=metricSignals;
-  for(let i=0;i<3;i++){ const position=A.metricPositions[i],height=1.15+metricSignals[i]*2.55;
+  for(let i=0;i<3;i++){ const position=A.metricPositions[i],height=.85+metricSignals[i]*1.03;
     _atelierSetInstance(A.metricPillars,i,position.x,height*.5,position.z,1,height,1);
-    _atelierSetInstance(A.metricNodes,i,position.x,height+.48,position.z,.72+metricSignals[i]*.42,.72+metricSignals[i]*.42,.72+metricSignals[i]*.42,0,(hash%19)*.08+i*.5,0);
-    A.color.set(metricColors[i]); A.metricPillars.setColorAt(i,A.color); A.metricNodes.setColorAt(i,A.color); }
+    _atelierSetInstance(A.metricNodes,i,position.x,height+.49,position.z,.72+metricSignals[i]*.32,.88+metricSignals[i]*.24,.72+metricSignals[i]*.32,0,(hash%19)*.08+i*.5,0);
+    A.color.set(metricColors[i]); A.metricNodes.setColorAt(i,A.color);
+    A.color.lerp(A.columnFinish,.53); A.metricPillars.setColorAt(i,A.color); }
   A.metricPillars.instanceMatrix.needsUpdate=true; A.metricNodes.instanceMatrix.needsUpdate=true;
   A.metricPillars.instanceColor.needsUpdate=true; A.metricNodes.instanceColor.needsUpdate=true;
   _drawRepositoryAtelierHistory(canonical); _drawRepositoryAtelierSignals(canonical); _drawRepositoryAtelierActions(canonical);
@@ -15647,7 +15653,7 @@ function _snapshotRepositoryAtelier(repo){
   const A=REPOSITORY_ATELIER,snapshot={id:(A.snapshotId||0)+1,repo:repo.repo,restored:false,
     playerPosition:player.position.clone(),playerQuaternion:player.quaternion.clone(),modelPosition:model.position.clone(),
     modelQuaternion:model.quaternion.clone(),modelYaw:model.rotation.y,modelVisible:model.visible,cameraPosition:camera.position.clone(),cameraQuaternion:camera.quaternion.clone(),
-    cameraLayerMask:camera.layers.mask,camYaw,camPitch,camDist,freeLook,dragging,dragBtn,walk,
+    cameraLayerMask:camera.layers.mask,camYaw,camPitch,camDist,freeLook,dragging,dragBtn,walk,cameraZoom:camera.zoom,
     navTarget,navVisible:navHolder.visible,navBadgeDisplay:document.getElementById('navBadge').style.display,
     sitting,ride,ferris,carousel,modalOpen,modalShown:modal.classList.contains('show'),modalKey:modal._repoKey||null,
     modalScroll:document.getElementById('cardScroll').scrollTop,entryFocus:document.activeElement,
@@ -15682,7 +15688,8 @@ function _activateRepositoryAtelier(){
   if(document.activeElement===chatText) chatText.blur(); A.group.visible=true;
   document.body.classList.add('atelier-active'); atelierHud.classList.remove('hidden');
   player.position.set(0,0,1.8); model.position.set(0,0,0); model.rotation.set(0,Math.PI,0); model.visible=snapshot.modelVisible;
-  camYaw=0; camPitch=.12; camDist=IS_MOBILE?8.8:9; freeLook=false;
+  // In portrait the offset keeps both the reading chair and the window in shot.
+  camYaw=camera.aspect<.66?-.148:0; camPitch=camera.aspect<.66?.252:.227; camDist=9; freeLook=false;
   const ox=Math.sin(camYaw)*Math.cos(camPitch)*camDist,oz=Math.cos(camYaw)*Math.cos(camPitch)*camDist,oy=Math.sin(camPitch)*camDist;
   camera.position.set(player.position.x+ox,player.position.y+oy+1.5,player.position.z+oz); camera.lookAt(player.position.x,player.position.y+2.6,player.position.z);
   camera.layers.set(REPOSITORY_ATELIER_LAYER); navHolder.visible=false; A.renderInterior=true; A.near=null; A.walk=0;
@@ -15703,6 +15710,7 @@ function _restoreRepositoryAtelier(){
   A.group.visible=false; player.position.copy(s.playerPosition); player.quaternion.copy(s.playerQuaternion);
   model.position.copy(s.modelPosition); model.quaternion.copy(s.modelQuaternion); model.visible=s.modelVisible;
   camera.position.copy(s.cameraPosition); camera.quaternion.copy(s.cameraQuaternion); camera.layers.mask=s.cameraLayerMask;
+  camera.zoom=s.cameraZoom; camera.updateProjectionMatrix();
   camYaw=s.camYaw; camPitch=s.camPitch; camDist=s.camDist; freeLook=s.freeLook; dragging=false; dragBtn=s.dragBtn; walk=s.walk;
   navTarget=s.navTarget; navHolder.visible=s.navVisible; document.getElementById('navBadge').style.display=s.navBadgeDisplay;
   document.body.classList.remove('atelier-active','atelier-chat-open','atelier-blueprint-open'); chatEl.classList.remove('atelierChat'); A.inRoomChat=false; A.roomPanel=null;
@@ -15767,12 +15775,20 @@ function _updateRepositoryAtelierAvatar(dt,moving){
 }
 function _updateRepositoryAtelierTerminalHighlight(index){
   const A=REPOSITORY_ATELIER;if(A.highlight===index) return; A.highlight=index;
-  for(let i=0;i<3;i++){ const x=A.terminalPositions[i].x,scale=i===index?1.12:1; _atelierSetInstance(A.terminalScreens,i,x,1.18,-8.39,scale,scale,1); }
+  for(let i=0;i<3;i++){ const x=A.terminalPositions[i].x,scale=i===index?1.12:1; _atelierSetInstance(A.terminalScreens,i,x,1.56,-8.355,scale,scale,1); }
   A.terminalScreens.instanceMatrix.needsUpdate=true;
+}
+function _atelierAvoid(position,center,radius){
+  const x=position.x-center.x,z=position.z-center.z,d=Math.hypot(x,z);
+  if(d>=radius)return;
+  position.x=center.x+(d?x/d:-1)*radius;
+  position.z=center.z+(d?z/d:0)*radius;
 }
 function _updateRepositoryAtelier(dt){
   if(townInputBlocked()) clearTownInput();
   const A=REPOSITORY_ATELIER;if(repositoryBlueprintOpen()) return; if(repositoryExhibitOpen()) return;
+  const zoom=Math.min(1,Math.max(.57,camera.aspect*1.5),Math.max(.78,innerHeight/812));
+  if(camera.zoom!==zoom){ camera.zoom=zoom; camera.updateProjectionMatrix(); }
   A.moveForward.subVectors(player.position,camera.position); A.moveForward.y=0;
   if(A.moveForward.lengthSq()<.001) A.moveForward.set(0,0,-1); else A.moveForward.normalize();
   A.moveRight.crossVectors(A.moveForward,A.up).normalize(); A.moveDelta.set(0,0,0);
@@ -15782,17 +15798,25 @@ function _updateRepositoryAtelier(dt){
   if(keys['KeyA']||keys['ArrowLeft']) A.moveDelta.sub(A.moveRight);
   if(stickVec.x||stickVec.y){ A.moveDelta.addScaledVector(A.moveForward,-stickVec.y); A.moveDelta.addScaledVector(A.moveRight,stickVec.x); }
   const moving=A.moveDelta.lengthSq()>.0001;
-  if(moving){ A.moveDelta.normalize(); player.position.addScaledVector(A.moveDelta,7.2*dt); player.position.x=THREE.MathUtils.clamp(player.position.x,-7.15,7.15); player.position.z=THREE.MathUtils.clamp(player.position.z,-9.75,9.75);
-    const dx=player.position.x-A.core.position.x,dz=player.position.z-A.core.position.z,coreDistance=Math.hypot(dx,dz),coreRadius=2.35;
-    if(coreDistance<coreRadius){ const inv=coreRadius/Math.max(.001,coreDistance); player.position.x=A.core.position.x+dx*inv; player.position.z=A.core.position.z+dz*inv; }
+  if(moving){
+    A.moveDelta.normalize(); player.position.addScaledVector(A.moveDelta,7.2*dt);
+    _atelierAvoid(player.position,A.core.position,2.26);
+    _atelierAvoid(player.position,A.chair,A.chair.radius);
+    for(const stand of A.metricPositions)_atelierAvoid(player.position,stand,.99);
+    player.position.x=THREE.MathUtils.clamp(player.position.x,-7.06,6.89);
+    player.position.z=THREE.MathUtils.clamp(player.position.z,-7.77,9.51);
     _resolveRepositoryBlueprintTableCollision(player.position);
     model.rotation.y=lerpA(model.rotation.y,Math.atan2(A.moveDelta.x,A.moveDelta.z),.22); if(!dragging&&!freeLook) camYaw=lerpA(camYaw,model.rotation.y+Math.PI,.055); }
   _updateRepositoryAtelierAvatar(dt,moving);
   const ox=Math.sin(camYaw)*Math.cos(camPitch)*camDist,oz=Math.cos(camYaw)*Math.cos(camPitch)*camDist,oy=Math.sin(camPitch)*camDist;
   A.cameraTarget.set(player.position.x+ox,player.position.y+oy+1.5,player.position.z+oz);
-  A.cameraTarget.x=THREE.MathUtils.clamp(A.cameraTarget.x,-7.45,7.45); A.cameraTarget.y=THREE.MathUtils.clamp(A.cameraTarget.y,.6,7.5); A.cameraTarget.z=THREE.MathUtils.clamp(A.cameraTarget.z,-10.25,10.25);
+  A.cameraTarget.x=THREE.MathUtils.clamp(A.cameraTarget.x,-7.45,7.45); A.cameraTarget.y=THREE.MathUtils.clamp(A.cameraTarget.y,.6,7.5); A.cameraTarget.z=THREE.MathUtils.clamp(A.cameraTarget.z,-9.81,10.01);
   camera.position.lerp(A.cameraTarget,.16); camera.lookAt(player.position.x,player.position.y+2.6,player.position.z);
-  A.core.rotation.y+=dt*(.22+A.activity*.38); A.coreLight.intensity=(7+A.activity*12+A.score*5)*(1+Math.sin(performance.now()*.0025)*.08);
+  if(!REDUCED){
+    A.core.rotation.y+=dt*(.22+A.activity*.38);
+    A.nappingCat.pose(A.core.rotation.y*.64,0,.5,false);
+  }
+  A.coreLight.intensity=(3+A.activity*5+A.score*2)*(REDUCED?1:1+Math.sin(performance.now()*.0025)*.08);
   let near=null,distance=2.15; const exitDistance=player.position.distanceTo(A.exitPosition); if(exitDistance<distance){ near={kind:'exit',label:t('atelierDoor'),icon:'↩'}; distance=exitDistance; }
   A.terminalPositions.forEach((position,index)=>{ const d=player.position.distanceTo(position); if(d<distance){ const kind=A.terminalKinds[index]; near={kind,label:t(kind==='github'?'atelierGithub':kind==='ask'?'atelierAsk':'atelierWhy'),icon:kind==='github'?'〈/〉':kind==='ask'?'?':'⌖',index}; distance=d; } });
   const blueprintDistance=player.position.distanceTo(A.blueprintTablePosition); if(blueprintDistance<2.4&&blueprintDistance<distance){
@@ -15804,13 +15828,16 @@ function _updateRepositoryAtelier(dt){
   else _renderActionHud(t('atelierWalk'),false,'⌁',null,true);
 }
 function _renderRepositoryAtelier(){
-  const A=REPOSITORY_ATELIER,savedTone=renderer.toneMapping,savedSpace=renderer.outputColorSpace,savedShadow=renderer.shadowMap.needsUpdate;
+  const A=REPOSITORY_ATELIER,savedTone=renderer.toneMapping,savedSpace=renderer.outputColorSpace,savedShadow=renderer.shadowMap.needsUpdate,
+    savedExposure=renderer.toneMappingExposure;
   _frameRepositoryBlueprint();
+  renderer.toneMappingExposure=1.02;
   camera.layers.set(REPOSITORY_ATELIER_LAYER); renderer.setRenderTarget(null); renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.shadowMap.needsUpdate=false; renderer.info.reset(); renderer.clear(); renderer.render(A.scene,camera);
   A.lastInterior={calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};
   A.peakInterior.calls=Math.max(A.peakInterior.calls,A.lastInterior.calls); A.peakInterior.triangles=Math.max(A.peakInterior.triangles,A.lastInterior.triangles);
   renderer.toneMapping=savedTone; renderer.outputColorSpace=savedSpace; renderer.shadowMap.needsUpdate=savedShadow;
+  renderer.toneMappingExposure=savedExposure;
   _arrivalRendered('atelier');
 }
 function _repositoryAtelierFrame(dt){

@@ -8,6 +8,16 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
+### Changed
+
+- **Repository Atelier.** A moonlit valley fills the arched window. The traveler can walk between
+  bookshelves, a drafting table and the ginger cat's armchair. The source map clears the table
+  and the lamp above it so every node stays visible. The room reuses its three canvas textures.
+
+### Fixed
+
+- Pressing Enter at an Atelier terminal opens the conversation without immediately closing it.
+
 ## [1.101.0] — 2026-12-21
 
 ### Added
