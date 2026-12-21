@@ -142,21 +142,19 @@ const SEASON_NAMES = Object.freeze({
   winter: Object.freeze({ ko: '겨울', en: 'winter' }),
 });
 
-export function taxiSharedResponse({ question, lang = 'ko', cityState } = {}) {
+export function taxiSharedResponse({ question, lang = 'ko', cityState, scenerySeason } = {}) {
   const source = clean(question, 2000), ko = lang !== 'en';
   if (!source || cityState?.schema !== 'repolis.city-state' || cityState?.version !== 1) return null;
   const portable = cityState?.portable?.schema === 'repolis.portable-town';
   const season = cityState?.season?.value, seasonName = SEASON_NAMES[season]?.[ko ? 'ko' : 'en'];
-  if (seasonName && /도시.{0,8}계절|지금.{0,8}계절|요즘.{0,8}계절|what season|current season|season in (?:town|the city)/i.test(source)) {
+  if (seasonName && /(?:마을|도시|지금|요즘|무슨).{0,8}계절|what season|current season|season in (?:town|the city)/i.test(source)) {
+    const scenery = SEASON_NAMES[scenerySeason]?.[ko ? 'ko' : 'en'];
+    const view = scenery ? (ko ? `지금 마을은 ${scenery} 풍경이에요. ` : `The town is dressed for ${scenery}. `) : '';
     return Object.freeze({
       intent: portable ? 'portable_season' : 'shared_season',
-      text: portable
-        ? (ko
-          ? `이 마을의 공개 push 장부는 ${seasonName}으로 읽혀요. Shared 기억이 아니라, 지금 도착한 공개 기록만 본 결과예요.`
-          : `This town's public push ledger reads as ${seasonName}. That comes from the public record that arrived, not Shared memory.`)
-        : (ko
-          ? `지금 도시는 ${seasonName}이에요. 길마다 볕과 바람이 조금씩 달라서 천천히 돌아보는 편이 좋아요.`
-          : `The town is in ${seasonName} now. Light and wind change from road to road, so it is worth taking the long way.`),
+      text: view + (ko
+        ? `세계수는 최근 공개 레포 활동을 보고 계절을 ‘${seasonName}’이라고 기록했어요.`
+        : `The World Tree records ${seasonName} based on recent activity in public repositories.`),
     });
   }
   const stats = cityState.stats || {};

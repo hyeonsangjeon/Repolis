@@ -216,11 +216,16 @@ export async function runDiscoveryBrowserCases({run,ready,click,screenshot,delay
   }
   if(!baseline)for(const mobile of [false,true]){
     const name='town-life-'+(mobile?'mobile':'desktop');
-    await run({name,group:'discovery',query:'?dbg=1',lang:mobile?'ko':'en',mobile,lowEnd:mobile,reduced:mobile},async({page})=>{
+    await run({name,group:'discovery',query:'?dbg=1',instant:'2026-12-25T12:00:00',lang:mobile?'ko':'en',mobile,lowEnd:mobile,reduced:mobile},async({page})=>{
       await ready(page);await click(page,'startBtn');await delay(600);
       await page.evaluate("if(document.getElementById('growthSkip').getClientRects().length)document.getElementById('growthSkip').click()");
       await page.until("!__townGrowth().active");
       const originalSeason=await page.evaluate('__cityTime().season');
+      await page.until("__townWeather().active==='snow'");
+      assert.equal(await page.evaluate('__townDecor().season'),'winter');
+      assert.equal(await page.evaluate("__townWeather().particles>0"),!mobile,'reduced motion keeps the snow still');
+      assert.deepEqual(await page.evaluate(`[...document.querySelectorAll('#decorPicker [aria-pressed=true],#weatherPicker [aria-pressed=true]')].map(b=>b.dataset.weather||b.dataset.decor)`),['snow','winter']);
+      await screenshot(page,name+'-winter');
       assert.equal(await page.evaluate('__townSound().state'),'idle','audio waits for explicit opt-in');
       for(const season of ['summer','autumn','winter','spring']){
         await page.evaluate(`document.querySelector('[data-decor="${season}"]').click()`);
@@ -228,7 +233,8 @@ export async function runDiscoveryBrowserCases({run,ready,click,screenshot,delay
       }
       assert.equal(await page.evaluate('__townDecor().variants'),4);
       assert.equal(await page.evaluate('__cityTime().season'),originalSeason,'decor never changes World Tree facts');
-      await page.evaluate('__sky(0)');
+      assert.equal(await page.evaluate('__townWeather().selected'),'snow','decoration changes leave the weather alone');
+      await page.evaluate("document.querySelector('[data-weather=clear]').click();__sky(0)");
       await page.until("__browserGate.scene.getObjectByName('ValleyMoon')?.visible");
       assert.equal(await page.evaluate("__browserGate.scene.getObjectByName('LanternGardenFireflies').visible"),!mobile);
       await page.evaluate("document.querySelector('[data-weather=rain]').click()");

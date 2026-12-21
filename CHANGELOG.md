@@ -8,6 +8,19 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
+## [1.104.0] — 2026-12-21
+
+### Changed
+
+- **Seasons on arrival.** The plaza follows the visitor's local calendar. December through
+  February brings snow and decorated firs. Spring starts in March, summer in June and autumn
+  in September. Choose weather and decorations independently in **Town · visits**.
+  The World Tree still records the season calculated from public repository activity.
+- **A winter welcome.** The opening view now frames the traveler, the ginger cat and a
+  star-topped tree together on phones and desktops. The tree's gold garlands catch more
+  light at night. Ask Gitber about the season to hear how the scenery compares with the
+  World Tree's record.
+
 ## [1.103.0] — 2026-12-21
 
 ### Added

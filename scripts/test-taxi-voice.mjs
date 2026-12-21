@@ -117,6 +117,11 @@ export async function runTaxiVoiceTests(check) {
     && aggregate.text.includes('564'),
   'local taxi answers Shared season and public aggregate questions without a backend');
 
+  const winter = taxiSharedResponse({ question: 'What season is it?', lang: 'en', cityState, scenerySeason: 'winter' });
+  const summer = taxiSharedResponse({ question: '지금 마을은 무슨 계절이야?', cityState, scenerySeason: 'summer' });
+  check(/winter.*World Tree.*spring/.test(winter.text) && /여름.*세계수.*봄/.test(summer.text),
+    'the taxi distinguishes the scenery on this visit from the World Tree activity record');
+
   const first = taxiRideObservation({
     destination: { repo: 'alpha-home', _zone: 'library' },
     season: 'spring',

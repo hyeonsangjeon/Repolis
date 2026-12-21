@@ -134,6 +134,10 @@ github-traffic-monitor (private, daily)        Repolis (public)
 - `season` compares repositories pushed in the latest 30-day window with six preceding 30-day
   buckets. Sparse histories use the recorded recent-active share fallback. The value is one of
   `spring`, `summer`, `autumn`, or `winter`, with its inputs and reason stored beside it.
+  The World Tree displays this activity record. Separately, `visitSeasonDefaults` uses the
+  visitor's local month at page load for the scenery. Winter (December–February) starts with
+  snow. Spring (March–May), summer (June–August) and autumn (September–November) start clear.
+  Manual weather and decoration choices last for the page visit and leave the record unchanged.
 - `silence` is a nested `repolis.silence-ledger` v1 projection scoped only to unarchived public
   repositories. It records the UTC city reference date, fixed `[365, 730]` day thresholds,
   repositories with and without a valid latest public push date, inclusive counts at each threshold,

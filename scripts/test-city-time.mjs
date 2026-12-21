@@ -9,7 +9,8 @@ import {
   projectCityTime,
   repositoryAgeDays,
   resolveCitySeason,
-  seasonPalette
+  seasonPalette,
+  visitSeasonDefaults
 } from '../assets/city-time.js';
 
 const cityState = {
@@ -52,5 +53,17 @@ assert.equal(resolveCitySeason(cityState), 'autumn');
 assert.equal(resolveCitySeason(cityState, 'winter'), 'winter');
 assert.equal(resolveCitySeason({}), 'summer');
 assert.notDeepEqual(seasonPalette('spring'), seasonPalette('winter'));
+
+const seasons = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer',
+  'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
+for (const [month, season] of seasons.entries()) {
+  for (const date of [new Date(2028, month, 1), new Date(2028, month + 1, 0, 23, 59, 59)]) {
+    assert.deepEqual(visitSeasonDefaults(date), { season, weather: season === 'winter' ? 'snow' : 'clear' });
+  }
+}
+const christmas = new Date(2026, 11, 25);
+assert.deepEqual(visitSeasonDefaults(christmas, 'unknown'), { season: 'winter', weather: 'snow' });
+assert.deepEqual(visitSeasonDefaults(christmas, 'spring'), { season: 'spring', weather: 'clear' });
+assert.equal(resolveCitySeason(cityState), 'autumn', 'the activity season is independent of the calendar');
 
 console.log('ALL GREEN - city time wear, ruin, newcomer, and season fixtures');

@@ -25,6 +25,17 @@ export function resolveCitySeason(cityState, override = '') {
   return CITY_SEASONS.includes(value) ? value : 'summer';
 }
 
+// The visitor's local calendar sets the scene once on arrival. The World Tree
+// keeps its separate repository-activity season and UTC history.
+export function visitSeasonDefaults(date, override = '') {
+  const month = date.getMonth() + 1;
+  const season = CITY_SEASONS.includes(override) ? override
+    : month <= 2 || month === 12 ? 'winter'
+    : month <= 5 ? 'spring'
+    : month <= 8 ? 'summer' : 'autumn';
+  return { season, weather: season === 'winter' ? 'snow' : 'clear' };
+}
+
 export function seasonPalette(season) {
   return PALETTES[CITY_SEASONS.includes(season) ? season : 'summer'];
 }

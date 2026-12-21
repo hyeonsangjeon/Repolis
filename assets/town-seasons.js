@@ -11,7 +11,8 @@ const palettes={
 };
 
 function evergreen(compact){
-  const p=new Plant(),gold=color(0xffac28),light=color(0xffd57c).multiplyScalar(3.6);
+  // Keep the gold visible under the snowy evening sky without extra lights.
+  const p=new Plant(),gold=color(0xffa220).multiplyScalar(3.4),light=color(0xffce66).multiplyScalar(9);
   const bark=color(0x774228);
   p.rings(7,[[0,0,0,.24,.24,bark],[0,1.1,0,.18,.18,bark]]);
   // Overlapping skirts of fir branches with alternating warm and cool tips.
@@ -31,7 +32,7 @@ function evergreen(compact){
     for(let i=0;i<segments;i++){
       const a=i*TAU/segments+tier,h=.213+.091*sin(a*4+tier),d=r*(1.044-.68*h);
       const x=cos(a)*d,z=sin(a)*d,k=p.point(x,y+h,z,gold);
-      p.point(x,y+h+.029,z,light);
+      p.point(x,y+h+.042,z,light);
       if(!i)first=k;
       const next=i===segments-1?first:k+2;
       p.indices.push(k,k+1,next,k+1,next+1,next);

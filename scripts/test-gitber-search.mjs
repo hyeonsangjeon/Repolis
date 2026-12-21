@@ -15,7 +15,7 @@ const catalog=[
   {repo:'kubernetes-dashboard-nodeport',label:'Kubernetes Dashboard Nodeport',desc:'kubernetes dashboard using nodeport',topics:[],clones:1,stars:2,rank:7,pushed:'2020-01-01'}
 ].map(r=>({lang:'Python',visitors:2,views:3,forks:1,pushed:'2026-01-01',...r}));
 function search(repos=catalog){
-  const ctx={REPOS:repos,LANG:'ko',LIB:null,RESIDENT_DIRECTORY:[],CITY_STATE:null,NPCS:[],ZONES:[],
+  const ctx={REPOS:repos,LANG:'ko',LIB:null,RESIDENT_DIRECTORY:[],CITY_STATE:null,scenerySeason:'winter',NPCS:[],ZONES:[],
     window:{},taxiHouseholdHandoff:()=>null,taxiSharedResponse:()=>null,esc:String,t:k=>k,scholarPersona:()=>null};
   runInNewContext(source+'\nlandmarkNav=()=>null;districtNav=()=>null;townLore=()=>null;globalThis.api={localIntent,_coreIntent,searchCandidates,padAlts};',ctx);
   return ctx.api;

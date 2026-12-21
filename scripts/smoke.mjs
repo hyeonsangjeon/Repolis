@@ -3265,10 +3265,14 @@ group('Town weather — visitor choice, fixed budgets and the Atelier window');
 {
   const weatherBlock=HTML.split('/*TOWN_WEATHER:START*/')[1].split('/*TOWN_WEATHER:END*/')[0];
   const weatherSources=['town-weather','travel-umbrella','atelier-weather'].map(name=>readFileSync(join(ROOT,'assets',name+'.js'),'utf8')).join('\n');
-  ok(/let selectedWeather='clear',activeWeather='clear'/.test(HTML)
-    && ['clear','rain','snow'].every(kind=>HTML.includes('data-weather="'+kind+'" aria-pressed="'+(kind==='clear')+'"'))
+  ok(/visitSeasonDefaults\(new Date\(\),_CITY_SEASON_OVERRIDE\)/.test(HTML)
+    && /seasonPalette\(scenerySeason\)/.test(HTML) && /createVillageGarden\(scenerySeason,LOW_END\)/.test(HTML)
+    && /setTownDecor\(scenerySeason\)/.test(HTML)
+    && /let selectedWeather=VISIT_DEFAULTS.weather,activeWeather='clear'/.test(HTML)
+    && /button.dataset.weather===selectedWeather/.test(weatherBlock)
+    && ['clear','rain','snow'].every(kind=>HTML.includes('data-weather="'+kind+'"'))
     && /weatherRain:'보슬비'/.test(HTML) && /weatherRain:'Drizzle'/.test(HTML),
-    'the Korean and English weather picker starts in clear weather');
+    'local calendar defaults drive the garden, palette, decorations and weather picker');
   ok(!/localStorage|sessionStorage|geolocation|fetch\(|setInterval|requestAnimationFrame|track\(|addStamp\(|TextureLoader|new THREE\.\w*Texture/.test(weatherBlock+weatherSources)
     && /const kind=rainGardenActive\?'clear':selectedWeather/.test(weatherBlock),
     'visitor weather is local and yields to the Rain Garden without awarding a stamp');
