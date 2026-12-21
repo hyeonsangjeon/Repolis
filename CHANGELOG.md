@@ -8,6 +8,34 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
+## [1.101.0] — 2026-12-21
+
+### Added
+
+- **A ginger cat in Compass Plaza.** Look for the red scarf and bell beside the fountain. Pause within
+  reach and the traveler will pet the cat. Click or tap the cat to do it again. It closes its eyes,
+  folds its ears and swishes its striped tail.
+- **Life along the paths.** A striped bakery stall, a café table set for coffee, bicycles with flower
+  baskets, red postboxes, a clothesline and flowering trellises fill nine spots around the square.
+- **Traveler gestures.** The traveler adjusts their beret and checks a folded map while waiting, reads
+  on a bench and tosses a coin when facing the fountain from nearby. The scarf and feathers move in
+  the breeze. Walking interrupts the gesture immediately.
+
+### Changed
+
+- **Rendering and motion.** The nine decorations share six geometries. Distant props disappear from
+  the render list, and compact devices use simpler shapes and static laundry. Reduced motion keeps
+  the new scenery and cat visible while skipping the new animations.
+- **Town previews and links.** The red-beret traveler appears on the favicon and app icons. Both
+  READMEs have new plaza screenshots and scenic demos, and the social preview shows the World Tree.
+  The Contribution Library and both READMEs now link to [Hyeonsang Jeon's website](https://hyeonsangjeon.com/).
+
+### Fixed
+
+- **WebGL recovery.** The town releases old GPU bindings on context loss. After the browser restores
+  the scene, fading sparkles and page exit no longer try to delete buffers or textures from the
+  previous context.
+
 ## [1.100.0] — 2026-12-21
 
 ### Changed

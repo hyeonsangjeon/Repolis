@@ -2756,10 +2756,11 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
 
 <script type="module">
 import * as THREE from 'three';
-import { movingShadows, compassFountain, piazzaMap, streetFurniture, pave } from './assets/plaza.js?v=1';
+import { movingShadows, compassFountain, piazzaMap, streetFurniture, pave } from './assets/plaza.js?v=2';
+import { createStreetLife } from './assets/street-life.js?v=1';
 import { createValley, skyFragment, contactShading } from './assets/town-atmosphere.js?v=1';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { createTraveler, placeTravelerBag, poseTraveler, scholarBoot, TRAVELER_COAT } from './assets/traveler.js?v=compass-v2';
+import { createTraveler, placeTravelerBag, poseTraveler, resetTravelerPose, scholarBoot, TRAVELER_COAT } from './assets/traveler.js?v=compass-v3';
 import { gableRoofGeometry, houseTrimGeometry } from './assets/house-architecture.js?v=1';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { TexturePass } from 'three/addons/postprocessing/TexturePass.js';
@@ -10236,7 +10237,8 @@ setTimeout(()=>{ try{ npcBootConfig(); }catch(e){} }, 2600);
 
 /* ---- character (chibi traveler, shared with both interiors) ---- */
 const SHIRT=TRAVELER_COAT, player=new THREE.Group();
-const {model,head,armL,armR,legL,legR}=createTraveler({toon,compact:LOW_END});
+const traveler=createTraveler({toon,compact:LOW_END,breeze:!REDUCED});
+const {model,head,armL,armR,legL,legR}=traveler;
 player.add(model);
 const blob=travelerShadow; player.add(blob);
 faceLight=new THREE.PointLight(0xfff0d8, isNight?16:6, 15,1.5); faceLight.position.set(.64,3.23,2.34); model.add(faceLight);
@@ -10245,7 +10247,12 @@ if(isNight) faceMat.emissive.setHex(0x6a4f30);
 player.position.set(2.6,0,-3.2);   // spawn beside the plaza fountain (not inside the basin)
 disableDynamicShadowCasters(model);
 scene.add(player);
-const actorShade=_surfacePrivateUuid('actor-shadows',()=>movingShadows(2+NPCS.length+RESIDENTS_LIVE.length+CHOWS.length));
+const streetLife=_surfacePrivateUuid('street-life',()=>createStreetLife({
+  scene,player,traveler,material:plazaStone,toon,compact:LOW_END,reduced:REDUCED,colliders:COLLIDERS
+}));
+if(_DBG) window.__streetLife=streetLife.inspect;
+addEventListener('pagehide',event=>{ if(!event.persisted) streetLife.dispose(); });
+const actorShade=_surfacePrivateUuid('actor-shadows',()=>movingShadows(3+NPCS.length+RESIDENTS_LIVE.length+CHOWS.length));
 scene.add(actorShade.mesh);
 function updateActorShade(){
   const {mesh,begin,project}=actorShade;
@@ -10256,6 +10263,7 @@ function updateActorShade(){
   for(const npc of NPCS) project(npc.group,.82,2.34);
   for(const live of RESIDENTS_LIVE) if(!live._atHome) project(live.group,.75,2.24);
   for(const pet of CHOWS) if(pet.parent===scene) project(pet,.84,.86);
+  project(streetLife.ginger,.58,1.02);
   project(taxi,2.07,1.05);
   mesh.instanceMatrix.needsUpdate=true;
 }
@@ -10311,6 +10319,21 @@ if(_DBG){
   window.__footprintTeardown=()=>{ _teardownSessionFootprintScene(); return _sessionFootprintDebug(); };
 }
 /*SESSION_FOOTPRINTS:END*/
+// Drop renderer bindings while the old GL context is still lost. Otherwise
+// r160 can retain its dispose listeners and try to delete stale handles on
+// the next effect expiry or page exit. Leave CPU data and cache keys intact.
+renderer.domElement.addEventListener('webglcontextlost',()=>{
+  streetLife.releaseGpu();
+  for(const texture of _surfaceCache.values()) texture.dispose();
+  for(const material of _surfaceMaterialCache.values()) material.dispose();
+  SESSION_FOOTPRINT_MESH.dispose();
+  SESSION_FOOTPRINT_GEO.dispose();
+  SESSION_FOOTPRINT_MAT.dispose();
+  for(const effects of [VISIT_FX,FW]) for(const {o} of effects){
+    if(o.isPoints) o.geometry.dispose();
+    o.material.dispose();
+  }
+});
 // ✦ player aura — 서원이도 별빛을 두른다 (따뜻한 금빛, 밤에 더 밝게)
 { const pa1=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW_TEX,color:0xffe6b8,transparent:true,opacity:0.09,depthWrite:false,fog:false,blending:THREE.AdditiveBlending})); pa1.scale.set(3.6,3.6,1); pa1.position.y=1.35; model.add(pa1);
   const pa2=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW_TEX,color:0xfff4dd,transparent:true,opacity:0.15,depthWrite:false,fog:false,blending:THREE.AdditiveBlending})); pa2.scale.set(2.1,2.1,1); pa2.position.y=1.25; model.add(pa2);
@@ -12913,6 +12936,7 @@ function _growthSuspendScenery(saved){
   const roots=[],seen=new Set(),add=object=>{ if(!object||seen.has(object)) return; seen.add(object); roots.push({object,visible:object.visible}); object.visible=false; };
   for(const group of SWAY) add(group);
   for(const batch of avenueBatches) add(batch);
+  add(streetLife.group);
   add(taxiStand);
   for(const live of RESIDENTS_LIVE) add(live.group);
   for(const hub of ZONE_HUBS) add(hub.group);
@@ -14599,6 +14623,7 @@ function _createUndercroft(){
   A.coolLight=new THREE.PointLight(0x8bc9c2,13,34,2); A.coolLight.position.set(-3.5,4.8,-A.halfLength*.38); A.group.add(A.coolLight);
   A.warmLight=new THREE.PointLight(0xe7b86a,11,32,2); A.warmLight.position.set(3.5,3.8,A.halfLength*.42); A.group.add(A.warmLight);
   A.avatar=model.clone(true); A.avatar.name='UndercroftVisitor_CurrentChibi'; A.avatar.scale.setScalar(.82);
+  resetTravelerPose(A.avatar);
   placeTravelerBag(A.avatar,false);
   A.avatar.traverse(object=>{ if(object.isSprite) object.visible=false; if(object.isLight){ object.castShadow=false; object.intensity=Math.min(object.intensity,6); } });
   const avatarCloneOf=source=>{ const path=[]; for(let node=source;node&&node!==model;node=node.parent) path.unshift(node.parent.children.indexOf(node));
@@ -14929,6 +14954,7 @@ function _createRepositoryAtelier(){
   A.blueprint.compact=blueprintCapacityCompact; A.blueprint.nodeCap=blueprintNodeCapacity; A.blueprint.edgeCap=blueprintEdgeCapacity;
 
   A.avatar=model.clone(true); A.avatar.name='AtelierVisitor_CurrentChibi'; A.avatar.position.set(0,0,3.65); A.avatar.rotation.set(0,Math.PI,0); A.avatar.scale.setScalar(.82);
+  resetTravelerPose(A.avatar);
   placeTravelerBag(A.avatar,false);
   A.avatar.traverse(object=>{ if(object.isSprite) object.visible=false; if(object.isLight){ object.castShadow=false; object.intensity=Math.min(object.intensity,7); } });
   const avatarCloneOf=source=>{ const path=[]; for(let node=source;node&&node!==model;node=node.parent) path.unshift(node.parent.children.indexOf(node));
@@ -16028,7 +16054,8 @@ function animate(){
   tF.subVectors(player.position,camera.position); tF.y=0; tF.normalize();
   tR.crossVectors(tF,up).normalize();
   mv.set(0,0,0);
-  if(townInputBlocked()) clearTownInput();
+  const inputBlocked=townInputBlocked();
+  if(inputBlocked) clearTownInput();
   const userInput = keys['Space']||keys['KeyW']||keys['KeyS']||keys['KeyA']||keys['KeyD']||keys['ArrowUp']||keys['ArrowDown']||keys['ArrowLeft']||keys['ArrowRight']||Math.abs(stickVec.x)>0.02||Math.abs(stickVec.y)>0.02;
   if(tour&&tour.active&&!tour.waiting&&!ride&&userInput){ endTour(false); }
   const cameraOwner=_cameraOwnerAtFrameStart();
@@ -16165,6 +16192,10 @@ function animate(){
 
   stepSky(dt);
   const ambientDue=_visualGovernorAmbientDue(dt),ambientDt=VISUAL_GOVERNOR_RUNTIME.ambientStepDt||dt;
+  const canRest=!moving&&!inputBlocked&&!(dragging&&dragBtn===2)&&emoteT<=0&&model.visible&&player.visible
+    &&(cameraOwner==='open-world'||cameraOwner==='seated')&&chatEl.classList.contains('hidden')
+    &&intentCard.classList.contains('hidden')&&!document.hidden;
+  streetLife.update(dt,clock.elapsedTime,canRest,!!sitting,moving,ambientDue);
   if(ambientDue){
     updateClouds(ambientDt);
     WATER_TIME.value=clock.elapsedTime;
@@ -16336,14 +16367,35 @@ function emojiTex(emoji){ if(EMOJI_TEX[emoji]) return EMOJI_TEX[emoji]; const cv
 function emoteBubble(group,kind){ if(!group) return; const E=EMOTES[kind]||EMOTES.wave; const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:emojiTex(E.emoji),transparent:true,depthTest:false})); sp.scale.set(1.2,1.2,1); sp.position.y=3.9; group.add(sp); let t=0; (function fade(){ t+=0.016; sp.position.y=3.9+t*0.7; sp.material.opacity=Math.max(0,1-t/1.4); if(t<1.4) requestAnimationFrame(fade); else { group.remove(sp); sp.material.dispose(); } })(); }
 function playEmote(kind){ const E=EMOTES[kind]; if(!E||emoteT>0.3) return; emoteT=E.dur; emoteKind=kind; emoteBubble(model,kind); rtSend({t:'emote',id:guestId(),kind}); }
 const _ray=new THREE.Raycaster(), _ndc=new THREE.Vector2();
-function peerAtScreen(cx,cy){ if(!peers.size) return null; const r=dom.getBoundingClientRect(); _ndc.x=((cx-r.left)/r.width)*2-1; _ndc.y=-((cy-r.top)/r.height)*2+1; _ray.setFromCamera(_ndc,camera); let best=null,bd=Infinity; for(const [id,p] of peers){ const hit=_ray.intersectObject(p.group,true); if(hit.length&&hit[0].distance<bd){ bd=hit[0].distance; best={id,p}; } } return best; }
-function worldTreeAtScreen(cx,cy){ if(!MEMORIAL_TREE||!MEMORIAL_TREE.group.visible) return false; const r=dom.getBoundingClientRect();
-  _ndc.x=((cx-r.left)/r.width)*2-1; _ndc.y=-((cy-r.top)/r.height)*2+1; _ray.setFromCamera(_ndc,camera);
-  const hit=_ray.intersectObject(MEMORIAL_TREE.group,true)[0];
-  return !!hit&&!_worldTreeBuildingBetween(hit.point,camera.position); }
+function townPointerRay(cx,cy){
+  const r=dom.getBoundingClientRect();
+  _ndc.set((cx-r.left)/r.width*2-1,1-(cy-r.top)/r.height*2);
+  _ray.setFromCamera(_ndc,camera);
+  return _ray;
+}
+function peerAtScreen(ray){
+  let best=null,bd=Infinity;
+  for(const [id,p] of peers){
+    const hit=ray.intersectObject(p.group,true);
+    if(hit.length&&hit[0].distance<bd){ bd=hit[0].distance; best={id,p}; }
+  }
+  return best;
+}
+function worldTreeAtScreen(ray){
+  if(!MEMORIAL_TREE||!MEMORIAL_TREE.group.visible) return false;
+  const hit=ray.intersectObject(MEMORIAL_TREE.group,true)[0];
+  return !!hit&&!_worldTreeBuildingBetween(hit.point,camera.position);
+}
 function greetPeer(id,p){ emoteT=EMOTES.wave.dur; emoteKind='wave'; if(p) emoteBubble(p.group,'wave'); rtSend({t:'wave',id:guestId(),to:id}); showWave(LANG==='ko'?`${(p&&p.name)||'방문자'}에게 인사했어요 👋`:`Waved at ${(p&&p.name)||'visitor'} 👋`); }
-function tapAt(cx,cy){ if(undercroftActive()){ undercroftAct(); return; } if(repositoryAtelierActive()){ if(_repositoryBlueprintAtScreen(cx,cy)) return; repositoryAtelierAct(); return; } const g=peerAtScreen(cx,cy); if(g){ greetPeer(g.id,g.p); return; }
-  if(worldTreeAtScreen(cx,cy)){ openWorldTreeChronicle('pointer',worldTreeTrigger); return; } doAct(); }
+function tapAt(cx,cy){
+  if(undercroftActive()){ undercroftAct(); return; }
+  if(repositoryAtelierActive()){ if(_repositoryBlueprintAtScreen(cx,cy)) return; repositoryAtelierAct(); return; }
+  const ray=townPointerRay(cx,cy),g=peerAtScreen(ray);
+  if(g){ greetPeer(g.id,g.p); return; }
+  if(streetLife.tap(ray)) return;
+  if(worldTreeAtScreen(ray)){ openWorldTreeChronicle('pointer',worldTreeTrigger); return; }
+  doAct();
+}
 const greetToast=document.createElement('div'); greetToast.id='greetToast'; greetToast.style.cssText='position:fixed;left:50%;top:13%;transform:translateX(-50%);background:rgba(38,28,18,.86);color:#fff7ec;padding:9px 16px;border-radius:14px;font:600 14px system-ui,sans-serif;z-index:30;pointer-events:none;opacity:0;transition:opacity .25s;max-width:80vw;text-align:center'; document.body.appendChild(greetToast); let greetTid=0;
 function showWave(msg,dur){ greetToast.textContent=msg; greetToast.style.opacity='1'; clearTimeout(greetTid); greetTid=setTimeout(()=>{ greetToast.style.opacity='0'; },dur||1900); }
 function rtSend(o){ if(rtSock&&rtSock.readyState===1) rtSock.send(JSON.stringify(o)); }
@@ -16671,7 +16723,7 @@ if(_DIAGNOSTICS){ const _debugVec=v=>[+v.x.toFixed(5),+v.y.toFixed(5),+v.z.toFix
   window.__peers=()=>[...peers.entries()].map(([id,p])=>({id, name:p.name, x:+p.group.position.x.toFixed(1), z:+p.group.position.z.toFixed(1)}));   // live remote avatars I'm rendering
   window.__kickGhost=(q)=>{ let n=0; for(const [id,p] of [...peers]){ if(q==null||id===q||p.name===q){ removePeer(id); n++; } } return {removed:n};};   // locally drop a lingering avatar by id/name (or all if no arg); server roster keeps real peers
   window.__peerSim=(x=4,z=-2)=>{ rtHandle({t:'join',peer:{id:'gSIM',name:'Tester',x,z,yaw:0,color:0x6fa8ef}}); const p=peers.get('gSIM'); p.group.updateMatrixWorld(true); const v=new THREE.Vector3(0,2.2,0).applyMatrix4(p.group.matrixWorld).project(camera); return {sx:Math.round((v.x*0.5+0.5)*innerWidth), sy:Math.round((-v.y*0.5+0.5)*innerHeight), armR:!!p.group._armR}; };
-  window.__greet=(cx,cy)=>{ const g=peerAtScreen(cx,cy); if(g){ greetPeer(g.id,g.p); return {id:g.id, myEmoteT:+emoteT.toFixed(2), kind:emoteKind}; } return null; };
+  window.__greet=(cx,cy)=>{ const g=peerAtScreen(townPointerRay(cx,cy)); if(g){ greetPeer(g.id,g.p); return {id:g.id, myEmoteT:+emoteT.toFixed(2), kind:emoteKind}; } return null; };
   window.__wave=(id)=>{ const t=id||[...peers.keys()][0]; if(!t) return null; rtHandle({t:'wave',id:t,to:guestId()}); return {by:t, peerEmoteT:+(peers.get(t)?.emoteT||0).toFixed(2), toast:greetToast.textContent}; };
   window.__emote=(kind='clap')=>{ playEmote(kind); return {emoteT:+emoteT.toFixed(2), kind:emoteKind}; };
   window.__peerEmote=(kind='dance',id)=>{ const t=id||[...peers.keys()][0]; if(!t) return null; rtHandle({t:'emote',id:t,kind}); const p=peers.get(t); return {by:t, emoteT:+(p?.emoteT||0).toFixed(2), kind:p?.emoteKind, armL:!!p?.group._armL}; };

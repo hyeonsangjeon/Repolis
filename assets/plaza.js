@@ -5,7 +5,7 @@ const brass=0xf4b346, bronze=0x935636, jade=0x0c6570, ivory=0xffedce, iron=0x244
 
 // Each assembly is one vertex-painted mesh. The bench and lantern are shared
 // across town, including the identical geometry used to update cached shadows.
-function assembly(){
+export function assembly(){
   const positions=[],normals=[],colors=[],indices=[];
   const color=new THREE.Color();
   function add(geo,hex,x=0,y=0,z=0){

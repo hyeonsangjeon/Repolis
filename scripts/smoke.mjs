@@ -3208,6 +3208,23 @@ ok(/validate-lore-fragments\.mjs/.test(REFRESH_WORKFLOW)
   && /scripts\/smoke\.mjs/.test(REFRESH_WORKFLOW),
   'daily publication is gated by lore writing/schema and taxi boundary regressions');
 
+group('Street life — local scenery and traveler gestures');
+{
+  const sources=['street-life','traveler-actions','traveler-gestures','scarf-cat','alley-props']
+    .map(name=>readFileSync(join(ROOT,'assets',name+'.js'),'utf8')).join('\n');
+  ok(/streetLife\.update\(dt,clock\.elapsedTime,canRest,!!sitting,moving,ambientDue\)/.test(HTML)
+    && !/requestAnimationFrame|setInterval|setTimeout|addEventListener|fetch\(|new THREE\.TextureLoader/.test(sources),
+    'the outdoor loop drives the new actors without background tasks, downloads or event handlers');
+  ok(/breeze:!REDUCED/.test(HTML) && /compact:LOW_END,reduced:REDUCED/.test(HTML)
+    && /reduced\?null:createGestures/.test(sources) && /laundry\(batch,!compact&&animate\)/.test(sources),
+    'reduced motion skips the animated accessories and compact laundry uses no morph target');
+  ok(/if\(!event\.persisted\) streetLife\.dispose\(\)/.test(HTML) && /add\(streetLife\.group\)/.test(HTML)
+    && /for\(const shape of shapes\.values\(\)\) shape\.dispose\(\)/.test(sources)
+    && /cat\.dispose\(\)/.test(sources) && /gestures\?\.releaseGpu\(\)/.test(sources)
+    && /webglcontextlost',[\s\S]*?streetLife\.releaseGpu\(\)/.test(HTML),
+    'growth replay hides the group and permanent page exit releases the shared props, cat and gestures');
+}
+
 group('Phase 5 session footprints — ephemeral local walking trace');
 const footprintBlock=(HTML.match(/\/\*SESSION_FOOTPRINTS:START\*\/[\s\S]*?\/\*SESSION_FOOTPRINTS:END\*\//)||[''])[0];
 ok(footprintBlock.length>0
@@ -4115,7 +4132,7 @@ ok(/function makeWorldTreeSapFlow\(\)/.test(HTML)
   'one batched point signal travels from the tree to every repo once, then settles without an infinite animation');
 ok(/id="worldTreeTrigger"[\s\S]*?aria-haspopup="dialog"[\s\S]*?aria-keyshortcuts="Enter Space"/.test(HTML)
   &&/id="worldTreeModal" role="dialog" aria-modal="true" aria-labelledby="worldTreeTitle"/.test(HTML)
-  &&/worldTreeAtScreen\(cx,cy\)/.test(HTML)
+  &&/const ray=townPointerRay\(cx,cy\)[\s\S]*?if\(worldTreeAtScreen\(ray\)\)\{ openWorldTreeChronicle/.test(HTML)
   &&/\(e\.code==='Enter'\|\|e\.code==='Space'\)&&nearWorldTree&&!nearNpc/.test(HTML),
   'World Tree supports named pointer, touch, Enter, and Space activation through the existing landmark controls');
 {

@@ -106,7 +106,7 @@ function satchel(body, pack) {
 
 // The skin remains independently lit at night. All features move with the
 // face when residents breathe, look up, or settle on a bench.
-function portrait({ hero, style, hair, skin, hat, segments, lit, face, ink }) {
+function portrait({ hero, style, hair, skin, hat, segments, lit, face, ink, feathers }) {
   const cheeks = parts(segments), features = parts(hero ? 12 : 8), locks = parts(segments);
   cheeks.oval(skin, 0, 0, 0, .665, .64, .625, 0, 0, hero ? 26 : 16);
   cheeks.oval(0xf19e77, 0, -.103, .608, .046, .036, .029);
@@ -148,8 +148,9 @@ function portrait({ hero, style, hair, skin, hat, segments, lit, face, ink }) {
     locks.oval(0x113e4c, .488, .375, .608, .087, .087, .026, 0, .729);
     locks.star(.507, .375, .629, .074, .729);
     if (hero) {
-      locks.oval(0xf5aa2e, .762, .558, .30, .079, .286, .046, -.531, .25);
-      locks.oval(0xffdf79, .717, .655, .315, .068, .302, .042, -.222, .31);
+      const plume = feathers || locks;
+      plume.oval(0xf5aa2e, .762, .558, .30, .079, .286, .046, -.531, .25);
+      plume.oval(0xffdf79, .717, .655, .315, .068, .302, .042, -.222, .31);
       locks.oval(0xffca58, .647, .383, .343, .076, .087, .064);
     }
   } else if (style === 'straw') {
@@ -166,7 +167,7 @@ function portrait({ hero, style, hair, skin, hat, segments, lit, face, ink }) {
   return head;
 }
 
-export function createTraveler({ toon, compact, resident, driver = false }) {
+export function createTraveler({ toon, compact, resident, driver = false, breeze = false }) {
   const hero = !resident && !driver;
   const [style, hair, skin] = driver ? ['driver', 0x42282c, 0xf6bb87]
     : portraits[resident?.id] || ['beret', 0x4a2c31, 0xffc294];
@@ -184,7 +185,9 @@ export function createTraveler({ toon, compact, resident, driver = false }) {
     model.add(mesh);
     return mesh;
   }
-  const head = portrait({ hero, style, hair, skin, hat, segments, lit, face, ink });
+  const feathers = hero && breeze ? parts(segments) : null;
+  const tails = hero && breeze ? parts(segments) : null;
+  const head = portrait({ hero, style, hair, skin, hat, segments, lit, face, ink, feathers });
   mount(head, 0, 2.34);
   if (resident) head.position.y = 2;
   const body = parts(segments);
@@ -207,8 +210,9 @@ export function createTraveler({ toon, compact, resident, driver = false }) {
   body.oval(scarf, 0, 1.73, .078, .547, .141, .509, -.111);
   body.oval(scarf, -.448, 1.682, .216, .18, .158, .18);
   if (hero) {
-    body.oval(scarf, -.658, 1.542, -.253, .131, .396, .084, -.893, .17);
-    body.oval(0xc62e26, -.58, 1.465, -.237, .122, .295, .075, -.549, .231);
+    const ends = tails || body;
+    ends.oval(scarf, -.658, 1.542, -.253, .131, .396, .084, -.893, .17);
+    ends.oval(0xc62e26, -.58, 1.465, -.237, .122, .295, .075, -.549, .231);
   }
   mount(body.mesh('Coat', lit), 0, 0);
   const arm = parts(hero ? 12 : 8), leg = parts(hero ? 12 : 8);
@@ -224,7 +228,32 @@ export function createTraveler({ toon, compact, resident, driver = false }) {
   leg.oval(0x432832, 0, -.827, .098, .224, .071, .333);
   if (hero) leg.oval(0xe09b55, 0, -.775, .1, .223, .044, .336);
   const legL = mount(leg.mesh('Boot', lit), -.22, .925), legR = mount(legL.clone(), .22, .925);
-  return { model, head, armL, armR, legL, legR };
+  // Pin the tips at their actual attachment points. All other characters
+  // (and reduced-motion travelers) keep the original rigid batches.
+  function pin(part, name, parent, x, y, z) {
+    if(!part) return null;
+    const joint = part.mesh(name, lit);
+    joint.geometry.translate(-x, -y, -z);
+    joint.position.set(x, y, z);
+    parent.add(joint);
+    return joint;
+  }
+  const plume = pin(feathers, 'Feathers', head, .647, .383, .343);
+  const scarfEnds = pin(tails, 'ScarfEnds', model, -.46, 1.72, -.13);
+  return { model, head, armL, armR, legL, legR, plume, scarfEnds };
+}
+
+// A room can be entered mid-gesture. Keep the shared geometry but not a
+// bent neck or a raised shoulder from the instant the avatar was cloned.
+export function resetTravelerPose(model) {
+  model.getObjectByName('Face').rotation.set(0, 0, 0);
+  model.getObjectByName('Feathers')?.rotation.set(0, 0, 0);
+  model.getObjectByName('ScarfEnds')?.rotation.set(0, 0, 0);
+  for (const limb of model.children) if (limb.name === 'Sleeve') {
+    limb.position.z = 0;
+    limb.position.y = 1.63;
+    limb.rotation.set(0, 0, 0);
+  }
 }
 
 export function scholarBoot(toon) {

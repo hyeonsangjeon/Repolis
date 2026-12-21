@@ -20,6 +20,11 @@ python3 scripts/test_resident_profiles.py
 python3 scripts/validate_resident_profiles.py
 node scripts/test-city-time.mjs
 node scripts/test-session-footprints.mjs
+node scripts/test-traveler-actions.mjs
+node --check assets/street-life.js
+node --check assets/traveler-gestures.js
+node --check assets/scarf-cat.js
+node --check assets/alley-props.js
 node scripts/test-procedural-surfaces.mjs
 node scripts/test-fork-lineage.mjs
 node scripts/test-public-town-cache.mjs
