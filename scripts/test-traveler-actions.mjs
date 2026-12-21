@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { createTravelerActions, stepTravelerActions, gesture } from '../assets/traveler-actions.js';
 
-function advance(state, seconds, { enabled=true, seated=false, cat=false, fountain=false, tap=false } = {}) {
+function advance(state, seconds, { enabled=true, seated=false, cat=false, fountain=false, tap=false, sheltering=false } = {}) {
   for (let i=0; i<Math.round(seconds*40); ++i) {
-    stepTravelerActions(state, .025, enabled, seated, cat, fountain, tap && i===0);
+    stepTravelerActions(state, .025, enabled, seated, cat, fountain, tap && i===0, sheltering);
   }
   return state.action;
 }
@@ -56,6 +56,16 @@ for (const [action, seconds, options] of [
   assert.equal(advance(state, .025, { ...spawn, enabled:false, tap:true }), 'idle');
   assert.deepEqual(state, createTravelerActions());
 }
+
+const rainy = createTravelerActions();
+const wet = { sheltering:true, fountain:true };
+assert.equal(advance(rainy, 15, wet), 'idle');
+assert.equal(advance(rainy, 1.8, { ...wet, cat:true }), 'pet');
+assert.equal(advance(rainy, 12, { ...wet, cat:true }), 'idle');
+assert.equal(advance(rainy, .025, { ...wet, cat:true, tap:true }), 'pet');
+assert.equal(advance(rainy, 2, { ...wet, seated:true }), 'book');
+assert.equal(advance(rainy, 5.5), 'hat');
+assert.equal(advance(rainy, .025, wet), 'idle');
 
 // The same state object is reused even after many interrupted interactions.
 const repeated = createTravelerActions();

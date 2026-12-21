@@ -8,11 +8,28 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
+## [1.102.0] — 2026-12-21
+
+### Added
+
+- **Weather in Town · visits.** Choose Clear, Drizzle or Snow. Each visit starts clear. The choice
+  stays in the current page and uses no location data or weather service. Ring the Rain Garden
+  bell for a brief shower, then your chosen weather returns.
+- **A yellow umbrella.** The traveler keeps one hand free to pet the ginger cat. Rain ripples
+  across the paving, and streetlights reflect in the wet stone. Snow dusts the roofs and trees.
+- **Weather at the Atelier window.** Raindrops slide down the arched glass and snow drifts
+  over the valley. The window reuses the existing geometry and texture.
+
 ### Changed
 
+- **Rendering and motion.** Mobile and low-end devices use fewer drops and flakes and a simpler umbrella.
+  The town reuses the same buffers when switching weather. Reduced motion skips the falling
+  rain and snow, ripple animation and umbrella sway, and keeps the window effects still.
 - **Repository Atelier.** A moonlit valley fills the arched window. The traveler can walk between
   bookshelves, a drafting table and the ginger cat's armchair. The source map clears the table
   and the lamp above it so every node stays visible. The room reuses its three canvas textures.
+- **README previews.** The English and Korean demos now follow the traveler past the flower-lined
+  paths and the ginger cat in Compass Plaza.
 
 ### Fixed
 

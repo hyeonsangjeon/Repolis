@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { assembly } from './plaza.js?v=2';
-import { createTravelerActions, stepTravelerActions, ease, gesture } from './traveler-actions.js?v=1';
+import { createTravelerActions, stepTravelerActions, ease, gesture } from './traveler-actions.js?v=2';
 
 // Folded paper with a river, a route to a red X, or a clothbound book.
 // Both sides are finished because visitors normally see the reader from behind.
@@ -141,13 +141,13 @@ export function createGestures({player,traveler,material,scene,cat}){
       ring.position.set(endX,.73,endZ); ring.material.opacity=.9*(1-k);
     }
   }
-  function update(dt,time,enabled,seated,walking){
+  function update(dt,time,enabled,seated,walking,sheltering){
     const dx=cat.position.x-player.position.x,dz=cat.position.z-player.position.z;
     const distance=enabled ? Math.sqrt(dx*dx+dz*dz) : 0;
     const radius=enabled ? Math.sqrt(player.position.x**2+player.position.z**2) : 0;
     const facesBasin=radius>2.6 && radius<5.7 &&
       player.position.x*sin(model.rotation.y)+player.position.z*cos(model.rotation.y)<-radius*.64;
-    stepTravelerActions(state,dt,enabled,seated,distance>=1&&distance<1.48,facesBasin,tapped);
+    stepTravelerActions(state,dt,enabled,seated,distance>=1&&distance<1.48,facesBasin,tapped,sheltering);
     tapped=false;
     hands.visible=ring.visible=coin.visible=false;
     turn.rotation.set(0,0,0); unwind.rotation.y=0;

@@ -84,6 +84,13 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
     padding: 14px; border-radius: 16px; background: #fffbf2; box-shadow: 0 12px 40px rgba(70,40,15,.26);
     display: flex; flex-wrap: wrap; gap: 10px; }
   #townToolsPanel .badge { box-shadow: none; background: #f6ecdb; }
+  #weatherPicker { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:4px;
+    background:#f2eadc; border-radius:15px; }
+  #weatherPicker button { display:flex; align-items:center; justify-content:center; gap:5px; padding:5px 2px; font:inherit;
+    font-size:13px; font-weight:700; color:#685039; background:none; border:none; cursor:pointer; border-radius:11px; }
+  #weatherPicker button:hover { background:#fffbf2; }
+  #weatherPicker button[aria-pressed="true"] { background:#12494d; color:#fff9e8; box-shadow:0 2px 5px #2e211b20; }
+  #weatherPicker button[aria-pressed="true"] svg { color:#ffda83; }
   #townToolsPanel #liveBadge { width: 100%; line-height: 1.8; white-space: normal; font-variant-numeric: tabular-nums; }
   #townToolsPanel #liveBadge > span { white-space: normal; }
   #townToolsPanel .hudShort { display: none; }
@@ -1969,6 +1976,11 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   <button id="dayBtn" class="badge" title="Time of day" aria-label="Time of day" style="border:none;cursor:pointer;font-family:inherit;color:#4a2f1e;">🌙</button>
   <div class="badge"><span data-i18n="visited">탐험</span> <b id="visitCount">0</b>/<span id="totalCount">0</span></div>
   <button id="passBtn" class="badge" title="Explorer Passport" style="border:none;cursor:pointer;font-family:inherit;color:#4a2f1e;">🛂 <span data-i18n="passport">여권</span></button>
+  <div id="weatherPicker" role="group" aria-label="마을 날씨" data-i18n-aria="weatherTitle">
+    <button type="button" data-weather="clear" aria-pressed="true"><svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg><span data-i18n="weatherClear">맑음</span></button>
+    <button type="button" data-weather="rain" aria-pressed="false"><svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14a4 4 0 0 1 1-7.9 6 6 0 0 1 11.4 1A3.5 3.5 0 0 1 19 14M9 13l-2 4m7-4-4 8m7-4-2 4"/></svg><span data-i18n="weatherRain">보슬비</span></button>
+    <button type="button" data-weather="snow" aria-pressed="false"><svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5M4 10l3-1-.6-3.6M4 14l3 1-.6 3.6M20 10l-3-1 .6-3.6M20 14l-3 1 .6 3.6"/></svg><span data-i18n="weatherSnow">눈</span></button>
+  </div>
   <div class="badge" id="liveBadge" title="online now · entries today · total entries · all-time unique guests · UTC">🟢 <b id="liveCount">1</b><span id="entryWrap" style="display:none;"> · <span class="hudFull" data-i18n="entriesTodayWord">오늘 입장</span><span class="hudShort" data-i18n="entriesTodayShort">입장</span> <b id="entryCount">0</b><span data-i18n="entriesUnit">회</span></span><span id="entryTotalWrap" style="display:none;"> · <span class="hudFull" data-i18n="entriesTotalWord">누적 입장</span><span class="hudShort" data-i18n="entriesTotalShort">누적</span> <b id="entryTotalCount">0</b><span data-i18n="entriesUnit">회</span></span><span id="allWrap" style="display:none;"> · <span data-i18n="uniqueWord">고유</span> <b id="allCount">0</b><span data-i18n="peopleUnit">명</span></span></div>
   </div>
   </details>
@@ -2759,7 +2771,10 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
 import * as THREE from 'three';
 import { movingShadows, compassFountain, piazzaMap, streetFurniture, pave } from './assets/plaza.js?v=2';
 import { installAtelierInterior, atelierUV, ACTION_WIDTH } from './assets/atelier-interior.js?v=1';
-import { createStreetLife } from './assets/street-life.js?v=1';
+import { createStreetLife } from './assets/street-life.js?v=2';
+import { createTownWeather } from './assets/town-weather.js?v=1';
+import { createTravelUmbrella } from './assets/travel-umbrella.js?v=1';
+import { createAtelierWeather } from './assets/atelier-weather.js?v=1';
 import { createValley, skyFragment, contactShading } from './assets/town-atmosphere.js?v=1';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createTraveler, placeTravelerBag, poseTraveler, resetTravelerPose, scholarBoot, TRAVELER_COAT } from './assets/traveler.js?v=compass-v3';
@@ -3186,6 +3201,7 @@ const I18N = {
   ko:{
     loading:'레포 도시를 짓는 중…',
     visited:'탐험', wayfinding:'길찾기', searchPh:'레포·언어·주제 검색…', todayWord:'오늘', totalWord:'누적',
+    weatherTitle:'마을 날씨', weatherClear:'맑음', weatherRain:'보슬비', weatherSnow:'눈',
     townTools:'마을 · 방문', nearbySpeech:'주변 대화 읽기', nearbySpeechEmpty:'지금 가까이에서 들리는 대화가 없어요.',
     nearbyPeople:'가까운 인물 선택', nearbyPeopleEmpty:'가까운 인물에게 다가가 보세요.', nearbyPersonTalk:'{name} · {role} — 대화하기',
     firstRepoTitle:'이 마을의 레포 하나 고르기', firstRepoBasis:'현재 불러온 공개 목록 순서입니다. 선택하면 자동 질문 없이 전시실에 들어가요.',
@@ -3643,6 +3659,7 @@ const I18N = {
   en:{
     loading:'Building Repolis…',
     visited:'Explored', wayfinding:'Wayfinding', searchPh:'Search repo · language · topic…', todayWord:'today', totalWord:'total',
+    weatherTitle:'Town weather', weatherClear:'Clear', weatherRain:'Drizzle', weatherSnow:'Snow',
     townTools:'Town · visits', nearbySpeech:'Read nearby dialogue', nearbySpeechEmpty:'No nearby dialogue right now.',
     nearbyPeople:'Choose someone nearby', nearbyPeopleEmpty:'Walk closer to someone to talk.', nearbyPersonTalk:'{name} · {role} — talk',
     firstRepoTitle:'Choose a repository in this town', firstRepoBasis:'Current loaded public-catalog order. Select a repository to enter its Atelier without an automatic question.',
@@ -5254,7 +5271,13 @@ const DIRT_TEX=_noiseTex('#e1d3b3',[['#cfbd95',52,7,17,0.5],['#d8c9a3',40,5,12,0
 const SAND_TEX=_noiseTex('#d8c596',[['#cdb985',40,7,16,0.45],['#e3d3a8',34,5,12,0.4],['#c3ad7c',30,2,5,0.5]],256,{ speckle:[['#c3ad7c','#e3d3a8','#bfa775'],560,0.4] });
 pave(ASPHALT_TEX,['#95877f','#807a79','#857e7a','#92827a','#a49184','#8d8177','#867f7e'],'#544f51');
 pave(DIRT_TEX,['#f1d5af','#ebcda4','#eac59e','#e8c8a6','#f7e0bd','#f1d8b8','#e3c7ae'],'#95765f');
-function texMat(tex, rx, ry, clone=true){ const t=clone?tex.clone():tex; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry); t.anisotropy=MAXANISO; t.needsUpdate=true; return applyRim(new THREE.MeshToonMaterial({ map:t, gradientMap:GRAD })); }
+const weatherPaving=[];
+function texMat(tex, rx, ry, clone=true){
+  const t=clone?tex.clone():tex; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry); t.anisotropy=MAXANISO; t.needsUpdate=true;
+  const mat=applyRim(new THREE.MeshToonMaterial({map:t,gradientMap:GRAD}));
+  if(tex===DIRT_TEX||tex===ASPHALT_TEX) weatherPaving.push(mat);
+  return mat;
+}
 
 /*PROCEDURAL_SURFACES:START*/
 /* ---- deterministic procedural facade/roof surfaces: shared neutral maps, tinted by the existing palette ---- */
@@ -6325,7 +6348,7 @@ function ringRainGarden(){
   track('rain_garden_ring',{drops:RAIN_GARDEN.dropCount}); showWave(t('rainStarted'),3200); return true;
 }
 function updateRainGarden(dt){
-  if(!RAIN_GARDEN) return;
+  if(!RAIN_GARDEN||GROWTH_REPLAY.active) return;
   if(rainGardenBellSwing>0){ rainGardenBellSwing=Math.max(0,rainGardenBellSwing-dt); RAIN_GARDEN.bellPivot.rotation.z=Math.sin((2.2-rainGardenBellSwing)*12)*0.25*(rainGardenBellSwing/2.2); }
   else RAIN_GARDEN.bellPivot.rotation.z=0;
   if(!rainGardenActive) return;
@@ -8546,6 +8569,22 @@ SKY_KEYS.forEach(k=>{ k.cTop=new THREE.Color(k.top).lerp(_seasonSky,CITY_SEASON_
   k.cSun=new THREE.Color(k.sunC).lerp(_seasonLight,CITY_SEASON_STYLE.lightMix); k.cHemi=new THREE.Color(k.hemiC).lerp(_seasonLight,CITY_SEASON_STYLE.lightMix);
   k.cHemiG=new THREE.Color(k.hemiG).lerp(_seasonFog,CITY_SEASON_STYLE.fogMix*.45); k.cFog=new THREE.Color(k.fog).lerp(_seasonFog,CITY_SEASON_STYLE.fogMix); k.cRim=new THREE.Color(k.rimC); });
 
+let selectedWeather='clear',activeWeather='clear',weatherFx=null,travelUmbrella=null;
+const overcastTint=new THREE.Color();
+function shadeOvercast(sOp){
+  const snow=activeWeather==='snow',sky=skyMat.uniforms;
+  const daylight=.10+.90*sOp;
+  sky.top.value.lerp(overcastTint.setHex(snow?0x6488b6:0x485e82).multiplyScalar(daylight),.86);
+  sky.mid.value.lerp(overcastTint.setHex(snow?0xc0d9f5:0x8da6bf).multiplyScalar(daylight),.84);
+  sky.bot.value.lerp(overcastTint.setHex(snow?0xfff3ec:0xd8e3e7).multiplyScalar(daylight),.67);
+  scene.fog.color.lerp(overcastTint.setHex(snow?0xe3f1fc:0x9cb0c1).multiplyScalar(daylight),.76);
+  sun.intensity*=snow?.76:.53;
+  hemi.color.lerp(overcastTint.setHex(snow?0xdcedff:0xb4d4ff),.36*sOp);
+  hemi.intensity*=snow?1.07:1.14;
+  sky.sunArc.value.w*=snow?.39:.08;
+  sunSky.visible=false;
+}
+
 // paint sky gradient / lights / fog / sun-disc for a continuous time-of-day t∈[0,1)
 function applySky(t,forceShadow=false){
   t=((t%1)+1)%1;
@@ -8569,6 +8608,7 @@ function applySky(t,forceShadow=false){
   sunSky.visible=sOp>0.02;
   if(sunSky.visible){ sunSky.position.set(380*sh*Math.sin(sA), 380*sUp, -380*sh*Math.cos(sA));
     sunDisc.material.opacity=sOp; sunGlow.material.opacity=0.5*sOp; sunHalo.material.opacity=0.2*sOp; }
+  if(activeWeather!=='clear') shadeOvercast(sOp);
 }
 
 // flip the discrete night assets (stars/moon/fireflies/lit windows/glows) — only when crossing the day↔night threshold
@@ -10253,6 +10293,53 @@ const streetLife=_surfacePrivateUuid('street-life',()=>createStreetLife({
   scene,player,traveler,material:plazaStone,toon,compact:LOW_END,reduced:REDUCED,colliders:COLLIDERS
 }));
 if(_DBG) window.__streetLife=streetLife.inspect;
+/*TOWN_WEATHER:START*/
+// The garden bell keeps its own timer and stamp. Temporarily yield the sky,
+// resident umbrellas and particles to it, then resume the visitor's selection.
+function updateTownWeather(dt,walkingCamera){
+  if(GROWTH_REPLAY.active||document.hidden) return;
+  const kind=rainGardenActive?'clear':selectedWeather;
+  if(kind!==activeWeather){
+    if(!weatherFx){
+      weatherFx=_surfacePrivateUuid('town-weather',()=>createTownWeather(THREE,{
+        compact:SURFACE_COMPACT,reduced:REDUCED,ground:ground.material,plaza:plaza.material,paving:weatherPaving,trees:GARDEN.trees,
+        surfaces:_surfaceMaterialCache.values(),lamps:streetLamps,sky:skyMat.uniforms.mid
+      }));
+      scene.add(weatherFx.group);
+    }
+    activeWeather=kind;
+    weatherFx.set(kind);
+    applySky(skyT);
+    if(!rainGardenActive){
+      _setRainGardenClouds(kind==='rain'?.97:kind==='snow'?.47:0);
+      _setRainGardenUmbrellas(kind==='rain');
+    }
+  }
+  if(kind!=='clear') weatherFx.update(dt,player.position,kind,VISUAL_GOVERNOR_RUNTIME.policy.particleScale,isNight);
+  if(kind==='rain') _updateRainGardenUmbrellas(dt,1);
+  const hold=(kind==='rain'||rainGardenActive)&&walkingCamera&&player.visible&&emoteT<=0;
+  if(hold&&!travelUmbrella) travelUmbrella=_surfacePrivateUuid('umbrella',()=>createTravelUmbrella({
+    traveler,player,material:plazaStone,compact:SURFACE_COMPACT
+  }));
+  if(hold||travelUmbrella?.mesh.visible) travelUmbrella.update(hold,clock.elapsedTime,REDUCED);
+}
+const weatherButtons=document.querySelectorAll('#weatherPicker button');
+for(const button of weatherButtons) button.addEventListener('click',()=>{
+  selectedWeather=button.dataset.weather;
+  if(rainGardenActive) _stopRainGarden('visitor');
+  for(const option of weatherButtons) option.setAttribute('aria-pressed',String(option===button));
+  townTools.open=false;
+  townTools.querySelector('summary').focus({preventScroll:true});
+  lastAct=performance.now();
+});
+addEventListener('pagehide',event=>{
+  if(!event.persisted){ travelUmbrella?.dispose(); weatherFx?.dispose(); REPOSITORY_ATELIER?.windowWeather?.object.material.dispose(); }
+});
+if(_DBG) window.__townWeather=()=>({
+  selected:selectedWeather,active:activeWeather,bell:rainGardenActive,umbrella:!!travelUmbrella?.mesh.visible,
+  particles:weatherFx?.particles||0,window:!!REPOSITORY_ATELIER?.windowWeather?.object.visible,compact:SURFACE_COMPACT,reduced:REDUCED
+});
+/*TOWN_WEATHER:END*/
 addEventListener('pagehide',event=>{ if(!event.persisted) streetLife.dispose(); });
 const actorShade=_surfacePrivateUuid('actor-shadows',()=>movingShadows(3+NPCS.length+RESIDENTS_LIVE.length+CHOWS.length));
 scene.add(actorShade.mesh);
@@ -10326,6 +10413,9 @@ if(_DBG){
 // the next effect expiry or page exit. Leave CPU data and cache keys intact.
 renderer.domElement.addEventListener('webglcontextlost',()=>{
   streetLife.releaseGpu();
+  weatherFx?.releaseGpu();
+  travelUmbrella?.mesh.geometry.dispose();
+  REPOSITORY_ATELIER?.windowWeather?.object.material.dispose();
   for(const texture of _surfaceCache.values()) texture.dispose();
   for(const material of _surfaceMaterialCache.values()) material.dispose();
   SESSION_FOOTPRINT_MESH.dispose();
@@ -12939,6 +13029,9 @@ function _growthSuspendScenery(saved){
   for(const group of SWAY) add(group);
   for(const batch of avenueBatches) add(batch);
   add(streetLife.group);
+  add(weatherFx?.group); add(travelUmbrella?.mesh);
+  add(RAIN_GARDEN?.rain); add(RAIN_GARDEN?.ripples);
+  add(RAIN_GARDEN?.umbrellas?.canopies); add(RAIN_GARDEN?.umbrellas?.poles);
   add(taxiStand);
   for(const live of RESIDENTS_LIVE) add(live.group);
   for(const hub of ZONE_HUBS) add(hub.group);
@@ -15787,6 +15880,12 @@ function _atelierAvoid(position,center,radius){
 function _updateRepositoryAtelier(dt){
   if(townInputBlocked()) clearTownInput();
   const A=REPOSITORY_ATELIER;if(repositoryBlueprintOpen()) return; if(repositoryExhibitOpen()) return;
+  const outside=rainGardenActive?'rain':selectedWeather;
+  if(outside!=='clear'&&!A.windowWeather){
+    A.windowWeather=_surfacePrivateUuid('atelier-weather',()=>createAtelierWeather(THREE,A,SURFACE_COMPACT,_atelierMesh));
+    _atelierLayer(A.windowWeather.object);
+  }
+  A.windowWeather?.update(outside,clock.elapsedTime,REDUCED);
   const zoom=Math.min(1,Math.max(.57,camera.aspect*1.5),Math.max(.78,innerHeight/812));
   if(camera.zoom!==zoom){ camera.zoom=zoom; camera.updateProjectionMatrix(); }
   A.moveForward.subVectors(player.position,camera.position); A.moveForward.y=0;
@@ -16222,7 +16321,8 @@ function animate(){
   const canRest=!moving&&!inputBlocked&&!(dragging&&dragBtn===2)&&emoteT<=0&&model.visible&&player.visible
     &&(cameraOwner==='open-world'||cameraOwner==='seated')&&chatEl.classList.contains('hidden')
     &&intentCard.classList.contains('hidden')&&!document.hidden;
-  streetLife.update(dt,clock.elapsedTime,canRest,!!sitting,moving,ambientDue);
+  const sheltering=rainGardenActive||selectedWeather==='rain';
+  streetLife.update(dt,clock.elapsedTime,canRest,!!sitting,moving,ambientDue,sheltering);
   if(ambientDue){
     updateClouds(ambientDt);
     WATER_TIME.value=clock.elapsedTime;
@@ -16260,6 +16360,7 @@ function animate(){
   updateNpcs(dt);
   updateResidents(dt);
   updateRainGarden(dt);
+  updateTownWeather(dt,walkingCamera);
   updateActorShade();
   updateTownSpeech();
   updateHearth(clock.elapsedTime);

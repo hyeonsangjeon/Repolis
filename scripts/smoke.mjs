@@ -37,6 +37,8 @@ import {
   chooseCameraArrivalYaw
 } from '../assets/camera-obstruction.js';
 import { CANAL_FERRY_DEFAULTS, sampleCanalFerryRoute } from '../assets/canal-ferry.js';
+import { weatherCount } from '../assets/town-weather.js';
+import { createAtelierWeather } from '../assets/atelier-weather.js';
 import { RAIN_GARDEN_DEFAULTS, sampleRainGarden, seedRainDrop, wrapRainDropY } from '../assets/rain-garden.js';
 import { summarizePublicTown } from '../assets/public-town-proof.js';
 import {
@@ -1592,7 +1594,7 @@ ok(/Issue-to-Code Scout/.test(README_EN)&&/Issue-to-Code Scout/.test(README_KO)
   &&/assets\/issue-code-scout\.js/.test(LLMS_INDEX)&&/Issue-to-Code Scout/.test(AGENTS_GUIDE),
   'Scout boundaries and entry points stay discoverable in public and agent-facing docs');
 
-const townVisuals = ['house-architecture','plaza','town-atmosphere','traveler','village-garden'].map(name=>'assets/'+name+'.js');
+const townVisuals = ['house-architecture','plaza','town-atmosphere','traveler','village-garden','town-weather','travel-umbrella','atelier-weather'].map(name=>'assets/'+name+'.js');
 const runtimeLocalFiles = [
   ...townVisuals,
   'index.html','repolis.config.js','scholars.js','repos.json','data/city-state.json','assets/contribution-library.json',
@@ -3237,7 +3239,7 @@ group('Street life — local scenery and traveler gestures');
 {
   const sources=['street-life','traveler-actions','traveler-gestures','scarf-cat','alley-props']
     .map(name=>readFileSync(join(ROOT,'assets',name+'.js'),'utf8')).join('\n');
-  ok(/streetLife\.update\(dt,clock\.elapsedTime,canRest,!!sitting,moving,ambientDue\)/.test(HTML)
+  ok(/streetLife\.update\(dt,clock\.elapsedTime,canRest,!!sitting,moving,ambientDue,sheltering\)/.test(HTML)
     && !/requestAnimationFrame|setInterval|setTimeout|addEventListener|fetch\(|new THREE\.TextureLoader/.test(sources),
     'the outdoor loop drives the new actors without background tasks, downloads or event handlers');
   ok(/breeze:!REDUCED/.test(HTML) && /compact:LOW_END,reduced:REDUCED/.test(HTML)
@@ -3248,6 +3250,42 @@ group('Street life — local scenery and traveler gestures');
     && /cat\.dispose\(\)/.test(sources) && /gestures\?\.releaseGpu\(\)/.test(sources)
     && /webglcontextlost',[\s\S]*?streetLife\.releaseGpu\(\)/.test(HTML),
     'growth replay hides the group and permanent page exit releases the shared props, cat and gestures');
+}
+
+group('Town weather — visitor choice, fixed budgets and the Atelier window');
+{
+  const weatherBlock=HTML.split('/*TOWN_WEATHER:START*/')[1].split('/*TOWN_WEATHER:END*/')[0];
+  const weatherSources=['town-weather','travel-umbrella','atelier-weather'].map(name=>readFileSync(join(ROOT,'assets',name+'.js'),'utf8')).join('\n');
+  ok(/let selectedWeather='clear',activeWeather='clear'/.test(HTML)
+    && ['clear','rain','snow'].every(kind=>HTML.includes('data-weather="'+kind+'" aria-pressed="'+(kind==='clear')+'"'))
+    && /weatherRain:'보슬비'/.test(HTML) && /weatherRain:'Drizzle'/.test(HTML),
+    'the Korean and English weather picker starts in clear weather');
+  ok(!/localStorage|sessionStorage|geolocation|fetch\(|setInterval|requestAnimationFrame|track\(|addStamp\(|TextureLoader|new THREE\.\w*Texture/.test(weatherBlock+weatherSources)
+    && /const kind=rainGardenActive\?'clear':selectedWeather/.test(weatherBlock),
+    'visitor weather is local and yields to the Rain Garden without awarding a stamp');
+  for(const [kind,desktop,compact] of [['rain',1820,820],['snow',1350,608]]){
+    ok(weatherCount(kind,false,false,1)===desktop && weatherCount(kind,true,false,1)===compact
+      && weatherCount(kind,true,false,.42)===Math.round(.42*compact) && weatherCount(kind,true,false,2)===compact
+      && weatherCount(kind,false,true,1)===0 && weatherCount(kind,true,true,.68)===0,
+      kind+' respects fixed desktop, mobile, reduced motion and adaptive budgets');
+  }
+  ok(weatherCount('clear',false,false,1)===0 && weatherCount('unknown',false,false,1)===0
+    && /weatherFx\?\.releaseGpu\(\)/.test(HTML) && /travelUmbrella\?\.dispose\(\)/.test(weatherBlock)
+    && /add\(weatherFx\?\.group\)/.test(HTML),'no precipitation in clear weather or growth replay, with GPU teardown');
+  const valley={geometry:{},material:{map:{}},visible:true};
+  const group={children:[],getObjectByName:name=>name==='AtelierValley'?valley:null,add(obj){this.children.push(obj);}};
+  const three={ShaderMaterial:class {constructor(config){Object.assign(this,config);}}};
+  const glass=createAtelierWeather(three,{group},true,(geometry,material)=>({geometry,material}));
+  const uniforms=glass.object.material.uniforms;
+  let stable=true;
+  for(let i=0;i<120;i++){
+    const kind=['clear','rain','snow'][i%3],still=i%2===0;
+    glass.update(kind,i,still);
+    stable=stable && valley.visible===(kind==='clear') && glass.object.visible!==valley.visible
+      && uniforms.snow.value===(kind==='snow') && uniforms.seconds.value===(still?0:i);
+  }
+  ok(stable && glass.object.geometry===valley.geometry && uniforms.picture.value===valley.material.map
+    && group.children.length===1,'one arched window reuses its valley geometry and atlas through repeated switches');
 }
 
 group('Phase 5 session footprints — ephemeral local walking trace');

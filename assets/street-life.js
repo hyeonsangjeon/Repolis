@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { alleyPropGeometry } from './alley-props.js?v=1';
 import { createScarfCat } from './scarf-cat.js?v=1';
-import { createGestures } from './traveler-gestures.js?v=1';
+import { createGestures } from './traveler-gestures.js?v=2';
 
 // Small lawns between the six avenues, inside the first ring of repo lots.
 // [kind, x, z, facing, radius, side offset for a pair of collision circles]
@@ -57,9 +57,9 @@ export function createStreetLife({scene,player,traveler,material,toon,compact,re
   const showAt=limit*limit, hideAt=(limit+5)**2;
   let attention=0,disposed=false;
 
-  function update(dt,time,enabled,seated,moving,ambientDue){
+  function update(dt,time,enabled,seated,moving,ambientDue,sheltering=false){
     if(disposed) return;
-    const pet=gestures?gestures.update(dt,time,enabled,seated,moving):0;
+    const pet=gestures?gestures.update(dt,time,enabled,seated,moving,sheltering):0;
     if(!group.visible) return;
     // Visibility still follows the player when decorative animation is paused.
     for(const prop of props) prop.visible=player.position.distanceToSquared(prop.position)<(prop.visible?hideAt:showAt);

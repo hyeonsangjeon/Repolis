@@ -5,9 +5,11 @@ export function createTravelerActions(){
   return { action:'idle', elapsed:0, rest:0, seated:false, nearCat:false, petDone:false, tossed:false, next:'hat' };
 }
 
-export function stepTravelerActions(state,dt,enabled,seated,nearCat,byFountain,tap=false){
+export function stepTravelerActions(state,dt,enabled,seated,nearCat,byFountain,tap=false,sheltering=false){
   const outOfReach=(state.action==='pet' && !nearCat) || (state.action==='coin' && !byFountain);
-  if(!enabled || state.seated!==seated || outOfReach){
+  // Keep a hand on the umbrella. The other is free to stroke the cat.
+  const conflictsWithUmbrella=sheltering&&!seated&&state.action!=='idle'&&state.action!=='pet';
+  if(!enabled || state.seated!==seated || outOfReach || conflictsWithUmbrella){
     state.action='idle'; state.elapsed=state.rest=0;
     state.petDone=state.tossed=false; state.next='hat';
   }
@@ -29,6 +31,8 @@ export function stepTravelerActions(state,dt,enabled,seated,nearCat,byFountain,t
     if(state.rest>=1.4) state.action='book';
   }else if(state.nearCat && !state.petDone && state.rest>=1.6){
     state.action='pet'; state.petDone=true;
+  }else if(sheltering){
+    if(!state.nearCat||state.petDone) state.rest=0;
   }else if(!state.nearCat && byFountain && !state.tossed && state.rest>=3.3){
     state.action='coin'; state.tossed=true;
   }else if(state.rest>=5){
