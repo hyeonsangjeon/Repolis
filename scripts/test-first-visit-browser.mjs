@@ -1074,7 +1074,7 @@ for(const mobile of [false,true]) for(const lang of ['en','ko']) await run({
 });
 await runReadableTownBrowserCases({run,ready,click,screenshot,delay,inside,outside,output});
 await runRepositoryExhibitBrowserCases({run,ready,click,screenshot,delay,inside,outside,output});
-await runDiscoveryBrowserCases({run,ready,click,screenshot,delay,inside,outside});
+await runDiscoveryBrowserCases({run,ready,click,screenshot,delay,inside,outside,ownerRepo});
 await runGalleryBrowserCases({run,ready,click,screenshot,delay,apiRequests});
 await runOutdoorHudBrowserCases({run,ready,click,screenshot,inside,outside});
 assert(results.length>0,'No browser scenarios matched the requested selector');

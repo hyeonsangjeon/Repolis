@@ -294,6 +294,43 @@ export function projectRepositoryBlueprint(raw, value, options = {}) {
   });
 }
 
+// Projection order belongs to the 3D instances, and the edge budget may be
+// smaller than the node budget. Build the reader's tree from exact paths.
+export function createBlueprintOutline(nodes) {
+  const rows = nodes.map((node, index) => ({ node, index, parent: -1, children: [], depth: 1 }));
+  const folders = new Map(rows.filter(row => row.node.type === 'folder').map(row => [row.node.path, row]));
+  const roots = [];
+  for (const row of rows) {
+    const parent = folders.get(row.node.parent);
+    if (parent) {
+      row.parent = parent.index;
+      parent.children.push(row);
+    } else roots.push(row);
+  }
+  const ordered = [];
+  function visit(siblings, depth) {
+    siblings.sort((a, b) => a.node.type === b.node.type
+      ? compareText(a.node.label, b.node.label) : a.node.type === 'folder' ? -1 : 1);
+    for (const row of siblings) {
+      row.depth = depth;
+      ordered.push(row);
+      visit(row.children, depth + 1);
+    }
+  }
+  visit(roots, 1);
+  function ancestors(index) {
+    const parents = [];
+    for (let row = rows[index]; row && row.parent >= 0; row = rows[row.parent]) parents.push(row.parent);
+    return parents;
+  }
+  function visible(expanded, query = '') {
+    const term = query.trim().toLowerCase();
+    if (term) return ordered.filter(row => row.node.path.toLowerCase().includes(term));
+    return ordered.filter(row => ancestors(row.index).every(parent => expanded.has(parent)));
+  }
+  return { rows, ancestors, visible, folderCount: folders.size };
+}
+
 async function readDecodedResponse(response, maxBytes) {
   const header = Number(response.headers?.get?.('content-length'));
   if (Number.isFinite(header) && header > maxBytes) {

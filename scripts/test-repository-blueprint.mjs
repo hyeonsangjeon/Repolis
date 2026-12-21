@@ -1,5 +1,6 @@
 import {
   REPOSITORY_BLUEPRINT_LIMITS,
+  createBlueprintOutline,
   createRepositoryBlueprintMemoryCache,
   createRepositoryBlueprintPathUrl,
   createRepositoryBlueprintTreeUrl,
@@ -123,6 +124,33 @@ export async function runRepositoryBlueprintTests(check) {
     && !paths.has('src/internal/deep/ignored/file.py')
     && projected.counts.maxDepth === REPOSITORY_BLUEPRINT_LIMITS.maxDepth,
   'successful fixtures project stable folders, landmarks, grouping, ordering, and depth');
+
+  const outline = createBlueprintOutline(projected.nodes);
+  const at = path => projected.nodes.findIndex(node => node.path === path);
+  const open = new Set([at('src'), at('src/internal')]);
+  const visible = outline.visible(open);
+  check(outline.visible(new Set()).every(row => row.depth === 1 && !row.node.parent)
+    && visible.every(row => projected.nodes[row.index] === row.node)
+    && visible.filter(row => row.node.path.startsWith('src/')).map(row => row.node.path).join('|')
+      === 'src/internal|src/internal/deep|src/internal/load.py|src/main.py'
+    && !visible.some(row => row.node.path === 'tests/test_main.py'),
+  'expanding a folder shows its own children in tree order and preserves the instance index');
+  check(outline.visible(new Set(), '  INTERNAL/LOAD.PY ')[0]?.index === at('src/internal/load.py')
+    && outline.visible(open, 'absent').length === 0
+    && outline.ancestors(at('src/internal/load.py')).join(',') === [at('src/internal'), at('src')].join(',')
+    && open.size === 2,
+  'search finds nested paths without expanding or changing the active tree');
+  const boundary = projectRepositoryBlueprint(fixture([
+    item('src', 'tree'), item('Src', 'tree'), item('Src/main.py'), item('src/main.py'), item('tests/main.py'),
+    ...Array.from({ length: 75 }, (_, i) => item('src/feature-' + i + '.py')),
+  ]), target, { compact: true });
+  const folders = createBlueprintOutline(boundary.nodes);
+  const root = folders.rows.find(row => row.node.path === 'src');
+  check(root.children.length === 76 && root.children.every(row => row.node.parent === 'src')
+    && root.children.length > boundary.edges.length
+    && folders.visible(new Set()).some(row => row.node.path === 'tests/main.py' && row.parent === -1)
+    && folders.visible(new Set(), 'main.py').length === 3,
+  'case-sensitive parentage and orphan paths survive missing parent entries and the 3D edge cap');
 
   const exactFocus = resolveRepositoryBlueprintFocus(projected, target, 'src/internal');
   const missingFocus = resolveRepositoryBlueprintFocus(projected, target, 'src/agents');

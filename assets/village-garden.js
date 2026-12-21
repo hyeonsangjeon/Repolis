@@ -6,7 +6,7 @@ const TAU=Math.PI*2, {cos,sin}=Math;
 const paint=hex=>new THREE.Color(hex);
 const blend=(a,b,t)=>a.clone().lerp(b,t);
 
-class Plant {
+export class Plant {
   positions=[]; colors=[]; indices=[];
   point(x,y,z,c){
     this.colors.push(c.r,c.g,c.b);
@@ -98,9 +98,13 @@ const LEAVES={
   spring:[0x184f41,0x58a64b,0xc4db5b], summer:[0x134940,0x419c55,0xabcf45],
   autumn:[0x8b4132,0xe37a32,0xffcd4f], winter:[0x244e52,0x4e9284,0xbddeba]
 };
-function tree(kind,season,compact){
+export function orchardTree(season,compact){
+  return tree('citrus',season,compact,true);
+}
+function tree(kind,season,compact,decorated=false){
   const p=new Plant(), olive=kind==='olive', cypress=kind==='cypress';
-  const leaf=(olive?[0x255343,0x719f59,0xc9d779]:cypress?[0x154345,0x267754,0x82bb50]:LEAVES[season]).map(paint);
+  const cherry=decorated&&season==='spring';
+  const leaf=(cherry?[0x953359,0xf587aa,0xffdfde]:olive?[0x255343,0x719f59,0xc9d779]:cypress?[0x154345,0x267754,0x82bb50]:LEAVES[season]).map(paint);
   const bark=paint(0x543530), wood=paint(0x966142);
   const r=cypress ? .17 : olive ? .21 : .26, fork=olive?1.25:1.78;
   p.rings(8,[[0,0,0,r*1.45,r*1.45,bark],[-.06,.38,0,r,r,wood],[.08,fork*.72,0,r*.81,r*.8,bark],
@@ -118,14 +122,32 @@ function tree(kind,season,compact){
       p.leaf(x,y,z,a+.76,.22,.43,.085,green,light);
     }
   }else{
-    const citrus=!olive&&(season==='spring'||season==='summer')?paint(0xff8421):null;
+    const citrus=!olive&&!cherry&&(season==='spring'||season==='summer')?paint(0xff8421):null;
     for(let i=0;i<5;i++){
       const a=i*TAU/5, reach=olive ? .84 : 1.19, x=reach*cos(a), z=reach*sin(a), y=fork+(i%3)*.26;
       p.rings(6,[[0,fork*.53,0,r*.6,r*.6,bark],[x*.64,y-.32,z*.64,r*.43,r*.43,wood],
         [x,y+.22,z,.05,.05,bark]]);
-      crown(p,x*.86,y+.34,z*.86,olive ? .72 : .94,olive ? .5 : .79,leaf,compact?5:12,citrus);
+      crown(p,x*.86,y+.34,z*.86,olive ? .72 : .94,olive ? .5 : .79,leaf,cherry?0:compact?5:12,citrus);
     }
-    crown(p,0,fork+(olive?1.04:1.63),0,olive ? .92 : 1.34,olive ? .65 : 1.12,leaf,compact?9:18,citrus);
+    crown(p,0,fork+(olive?1.04:1.63),0,olive ? .92 : 1.34,olive ? .65 : 1.12,leaf,cherry?0:compact?9:18,citrus);
+    if(cherry){
+      const blush=paint(0xffb7ce),cream=paint(0xfff5ef),rose=paint(0xf77598);
+      for(let i=0;i<6;i++){
+        const a=i*TAU/5,d=i===5?0:1.025,x=cos(a)*d,z=sin(a)*d,y=fork+(i===5?1.63:(i%3)*.26+.34);
+        // Rounded sprays growing out of the canopy, with a few individual
+        // blossoms at their tips. Keep the branches clear below the crown.
+        const sprays=compact?5:8;
+        for(let j=0;j<sprays;j++){
+          const b=j*TAU/sprays+a,h=sin(j*2.35+i)*.34,r=(i===5?1.07:.732)*Math.sqrt(1-h*h);
+          const u=x+r*cos(b),v=z+r*sin(b),w=y+h,R=(.39+.069*sin(j*1.62))*(i===5?1.21:1);
+          p.rings(6,[[u,w-R*.87,v,.02,.02,rose],[u,w-R*.32,v,R,R,j%2?blush:leaf[1]],
+            [u,w+R*.53,v,R*.8,R*.8,j%2?leaf[2]:blush],[u,w+R*.81,v,.08,.08,cream]],.115);
+          const bx=u+cos(b)*R,bz=v+sin(b)*R;
+          p.flower(bx,w,bz,.117,cream,sin(b)*1.36);
+          if(!compact)p.flower(bx+.112,w+.09,bz,.081,blush,sin(b));
+        }
+      }
+    }
   }
   return p.finish();
 }

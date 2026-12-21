@@ -8,6 +8,35 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
+## [1.103.0] — 2026-12-21
+
+### Added
+
+- **A reading nook in the Repository Atelier.** Choose the book icon to sit down beside the
+  ginger cat. The traveler turns the pages, steam rises from the coffee and the cat wakes
+  up to stretch. Choose **Look outside** for a view of the valley or **Walk** to stand up.
+- **Ambient sounds.** Turn them on in **Town · visits** or in the reading nook. The fountain
+  grows louder as you approach. Birds give way to crickets at night, and inside the Atelier
+  you can hear a crackling fire and softer rain. Sound starts off and pauses in hidden tabs.
+- **Seasonal decorations.** The plaza starts in the town's season. Choose cherry blossoms,
+  summer hydrangeas, autumn leaves and pumpkins, or a Christmas tree for this visit.
+  Changing the decorations leaves the weather and the town's recorded season alone.
+
+### Changed
+
+- **Night in Compass Plaza.** Lanterns cast a warmer glow, chimney smoke catches the light,
+  and fireflies and shooting stars appear on clear nights.
+- **Repository files.** The Atelier opens a searchable folder list first. Select **3D view**
+  to see the chosen path on the table, with lines tracing its parent folders. Both views
+  share the same public tree loaded on request.
+- **README screenshots.** Both languages now show the reading nook, a snowy street and
+  the moonlit plaza, with links into the Atelier and the town.
+
+### Fixed
+
+- Swiping through a long file list on a phone now scrolls the list without moving the
+  camera behind it. The selected path and its actions stay within reach.
+
 ## [1.102.0] — 2026-12-21
 
 ### Added

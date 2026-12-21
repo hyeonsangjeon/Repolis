@@ -1008,8 +1008,10 @@ ok(/resolveRepositoryBlueprintFocus\(B\.projection,B\.target,path\)/.test(HTML)
   &&/_focusRepositoryBlueprintNode\(resolved\.index,true\)/.test(HTML),
   'recipient focus restores the exact accessible node while a missing path selects nothing');
 ok(/#atelierBlueprintScan, #atelierBlueprintCopy, #atelierBlueprintPath \{ min-height:44px; \}/.test(HTML)
-  &&/#atelierBlueprintPanel \{ top:auto; left:10px; right:10px; bottom:calc\(10px/.test(HTML),
-  '390px Blueprint share controls stay touch-sized inside the existing bounded panel');
+  &&/#atelierBlueprintPanel \{ top:auto; left:10px; right:10px; bottom:calc\(10px/.test(HTML)
+  &&/<div id="atelierBlueprintFiles" hidden>/.test(HTML)
+  &&/#atelierBlueprintFiles \{[^}]*min-height:0;[^}]*overflow-y:auto;[^}]*overscroll-behavior:contain/.test(HTML),
+  'touch-sized actions stay outside the bounded, directly scrollable file list');
 ['blueprintLinkTitle','blueprintLinkFocus','blueprintLinkPublic','blueprintLinkLoad','blueprintLinkOpenGithub',
   'blueprintLinkEnterTown','blueprintLinkInvalid','blueprintLinkMissing','blueprintLinkCopy','blueprintLinkCopied',
   'blueprintLinkCopyFailed','blueprintLinkFallbackAria']
@@ -1594,7 +1596,8 @@ ok(/Issue-to-Code Scout/.test(README_EN)&&/Issue-to-Code Scout/.test(README_KO)
   &&/assets\/issue-code-scout\.js/.test(LLMS_INDEX)&&/Issue-to-Code Scout/.test(AGENTS_GUIDE),
   'Scout boundaries and entry points stay discoverable in public and agent-facing docs');
 
-const townVisuals = ['house-architecture','plaza','town-atmosphere','traveler','village-garden','town-weather','travel-umbrella','atelier-weather'].map(name=>'assets/'+name+'.js');
+const townVisuals = ['house-architecture','plaza','town-atmosphere','traveler','village-garden','town-weather','travel-umbrella',
+  'atelier-weather','atelier-reading','town-night','town-seasons','town-sound'].map(name=>'assets/'+name+'.js');
 const runtimeLocalFiles = [
   ...townVisuals,
   'index.html','repolis.config.js','scholars.js','repos.json','data/city-state.json','assets/contribution-library.json',
@@ -2412,7 +2415,7 @@ const atelierCreateSrc=(atelierSrc.match(/function _createRepositoryAtelier\(\)\
 const atelierBindSrc=(atelierSrc.match(/function _bindRepositoryAtelier\(repo\)\{[\s\S]*?(?=\nfunction _refreshRepositoryAtelierLanguage)/)||[''])[0];
 const blueprintSrc=(atelierSrc.match(/function _repositoryBlueprintTarget\(repo\)\{[\s\S]*?(?=\nfunction _bindRepositoryAtelier)/)||[''])[0];
 const blueprintCreateSrc=(atelierCreateSrc.match(/const blueprintCapacityCompact=[\s\S]*?(?=\n  A\.avatar=model\.clone)/)||[''])[0];
-const blueprintOpenSrc=(blueprintSrc.match(/function _openRepositoryBlueprint\(focusSelected=false\)\{[\s\S]*?(?=\nfunction _closeRepositoryBlueprint)/)||[''])[0];
+const blueprintOpenSrc=(blueprintSrc.match(/function _openRepositoryBlueprint\(\)\{[\s\S]*?(?=\nfunction _closeRepositoryBlueprint)/)||[''])[0];
 const blueprintScanSrc=(blueprintSrc.match(/async function _scanRepositoryBlueprint\(requestedPath=''\)\{[\s\S]*?(?=\nfunction _resetRepositoryBlueprintVisit)/)||[''])[0];
 await runRepositoryAtelierChatTests(ok);
 await runRepositoryBlueprintTests(ok);
@@ -2437,7 +2440,7 @@ ok(/A\.resources=\S*\|\|\{geometries:new Set\(\),materials:new Set\(\),textures:
   && /resources:\{rooms:A\.created\?1:0,geometries:/.test(atelierSrc), 'room geometry, material, and texture resources are explicitly counted');
 {
   const interior=readFileSync(join(ROOT,'assets/atelier-interior.js'),'utf8');
-  const decor=[interior,...['atelier-valley','atelier-library'].map(name=>readFileSync(join(ROOT,'assets',name+'.js'),'utf8'))].join('\n');
+  const decor=[interior,...['atelier-valley','atelier-library','atelier-life','atelier-reading'].map(name=>readFileSync(join(ROOT,'assets',name+'.js'),'utf8'))].join('\n');
   ok(atelierCreateSrc.includes('installAtelierInterior(THREE,A,LOW_END||IS_MOBILE,_atelierMesh)')
     && !atelierBindSrc.includes('installAtelierInterior') && !/requestAnimationFrame|setInterval|addEventListener|fetch\(|new (?:T|THREE)\.\w*Texture|document\./.test(decor),
     'the compact and full workshop share the lazy room, frame loop and existing textures');
@@ -2506,7 +2509,7 @@ ok(/validateRepositoryBlueprintTarget\(\{[\s\S]*?repoName:parsed&&parsed\.slug[\
   &&/createRepositoryBlueprintPathUrl\(B\.target,node\)/.test(blueprintSrc),
   'Blueprint pins the current exact owner/repo, known default branch, and exact GitHub path');
 ok(/atelierBlueprintScan\.addEventListener\('click'[\s\S]*?_scanRepositoryBlueprint\(\)/.test(atelierSrc)
-  &&!/scanRepositoryBlueprint\(/.test(blueprintOpenSrc)
+  &&blueprintOpenSrc.length>0&&!/scanRepositoryBlueprint\(/.test(blueprintOpenSrc)
   &&!/scanRepositoryBlueprint\(/.test((atelierSrc.match(/function enterRepositoryAtelier\(repo,options=\{\}\)\{[\s\S]*?(?=\nfunction _activateRepositoryAtelier)/)||[''])[0])
   &&/await scanRepositoryBlueprint\(B\.target,\{compact:B\.compact,signal:controller\.signal\}\)/.test(blueprintScanSrc)
   &&/if\(!A\.pendingExit&&A\.blueprintDeepLinkPath\)[\s\S]*?_scanRepositoryBlueprint\(path\)/.test(atelierSrc)
@@ -2538,9 +2541,15 @@ ok(/cache:createRepositoryBlueprintMemoryCache\(\)/.test(atelierSrc)
   &&!/localStorage|sessionStorage|indexedDB|track\(/.test(blueprintSrc),
   'Blueprint retains only one current-repository memory entry and emits no path or identity analytics');
 ok(/B\.render=\{nodes:0,edges:0,instancedBatches:0,lineSegments:0,drawCalls:0,atlases:0\}/.test(blueprintSrc)
-  &&/drawCalls:\(folderCount\?1:0\)\+\(fileCount\?1:0\)\+\(edgeCount\?1:0\),atlases:0/.test(blueprintSrc)
+  &&/instancedBatches:\(folderCount\?1:0\)\+\(fileCount\?1:0\),lineSegments:0,drawCalls:0,atlases:0/.test(blueprintSrc)
+  &&/B\.render\.drawCalls=B\.modelView\?B\.render\.instancedBatches\+B\.render\.lineSegments:0/.test(blueprintSrc)
   &&/decodedBytes:REPOSITORY_BLUEPRINT_LIMITS\.maxDecodedBytes/.test(atelierSrc),
   'Blueprint diagnostics expose request, decoded-byte, node, edge, depth, draw, and atlas budgets');
+ok(/B\.outline=createBlueprintOutline\(projection\.nodes\); B\.expanded\.clear\(\); B\.selected=-1/.test(blueprintSrc)
+  &&/if\(!B\?\.panelOpen\|\|!B\.modelView\|\|!B\.projection/.test(blueprintSrc)
+  &&/B\.outline\.ancestors\(index\)/.test(blueprintSrc)
+  &&/atelierBlueprintModel\.addEventListener\('click'/.test(atelierSrc),
+  'the reader opens without a guessed path and frames the 3D table only on request');
 ok(/function _openRepositoryAtelierChat\(kind,repo\)/.test(atelierSrc)
   && /kind==='why'[\s\S]*?_showCardWhyZone\(repo\)/.test(atelierSrc)
   && /_showRepositoryAtelierChat\(\)/.test(atelierSrc)

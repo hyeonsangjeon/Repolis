@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-export async function runDiscoveryBrowserCases({run,ready,click,screenshot,delay,inside,outside}){
+export async function runDiscoveryBrowserCases({run,ready,click,screenshot,delay,inside,outside,ownerRepo}){
   const baseline=process.env.DISCOVERY_BASELINE==='1',prefix=baseline?'before':'after';
   const poseExpression=`({position:__browserGate.camera.position.toArray(),quaternion:__browserGate.camera.quaternion.toArray(),
     near:__browserGate.camera.near,far:__browserGate.camera.far,zoom:__browserGate.camera.zoom,
@@ -13,6 +13,74 @@ export async function runDiscoveryBrowserCases({run,ready,click,screenshot,delay
     return page.evaluate(`(async()=>{const bitmap=await createImageBitmap(new Blob([Uint8Array.from(atob(${JSON.stringify(shot.data)}),c=>c.charCodeAt(0))],{type:'image/png'}));
       const canvas=document.createElement('canvas');canvas.width=canvas.height=7;const ctx=canvas.getContext('2d');
       ctx.drawImage(bitmap,${Math.round(point.x)-3},${Math.round(point.y)-3},7,7,0,0,7,7);bitmap.close();return [...ctx.getImageData(0,0,7,7).data];})()`);
+  }
+  async function exploreFiles(page,mobile){
+    const list=await page.evaluate(`(async()=>{
+      const files=document.getElementById('atelierBlueprintFiles'),outline=document.getElementById('atelierBlueprintOutline');
+      const model=document.getElementById('atelierBlueprintModel');
+      const rect=files.getBoundingClientRect(),row=outline.querySelector('[data-blueprint-index]')?.getBoundingClientRect();
+      const firstVisible=row&&row.top>=rect.top&&row.bottom<=rect.bottom;
+      // The discovery fixture has a single src root with twelve subfolders.
+      for(let i=0;i<4;i++){
+        const folder=[...outline.querySelectorAll('[aria-expanded="false"]')].find(el=>el.getClientRects().length);
+        if(!folder)break;
+        folder.click();await new Promise(requestAnimationFrame);
+      }
+      files.scrollTop=0;await new Promise(requestAnimationFrame);
+      const r=files.getBoundingClientRect();
+      return {firstVisible,modelVisible:!!model?.getClientRects().length,x:r.left+r.width/2,y:r.top,height:r.height,
+        overflow:files.scrollHeight-files.clientHeight};
+    })()`);
+    assert(list.firstVisible&&list.modelVisible,'a scan opens the file tree with an optional model control');
+    assert(list.height>=176&&list.overflow>=180,'the explorer has a usable viewport and a long scrollable list');
+    const x=list.x,y=list.y+list.height-24,travel=Math.min(210,list.height-48);
+    if(mobile){
+      await page.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+      for(let step=1;step<=6;step++){
+        await page.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-travel*step/6}]});
+        await delay(25);
+      }
+      await delay(160); // Release without flinging past the target.
+      await page.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    }else await page.send('Input.dispatchMouseEvent',{type:'mouseWheel',x,y,deltaX:0,deltaY:travel});
+    await page.until("document.getElementById('atelierBlueprintFiles').scrollTop>=88",3000);
+    const selected=await page.evaluate(`(()=>{
+      const files=document.getElementById('atelierBlueprintFiles'),r=files.getBoundingClientRect();
+      const item=[...files.querySelectorAll('[data-blueprint-index]')].find(button=>{
+        const b=button.getBoundingClientRect();
+        return button.title.endsWith('.js')&&b.top>=r.top&&b.bottom<=r.bottom&&button.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+      });
+      if(!item)return null;
+      const path=item.title,scrollTop=files.scrollTop;
+      item.click();
+      return {path,scrollTop,selected:__atelierBlueprint().selectedPath,label:document.getElementById('atelierBlueprintSelected').textContent,
+        href:document.getElementById('atelierBlueprintPath').href};
+    })()`);
+    assert(selected,'a file can be reached after scrolling the tree');
+    assert.equal(selected.selected,selected.path,'selection keeps the original source path after expanding folders');
+    assert(selected.label.includes(selected.path)&&selected.href.endsWith('/'+selected.path),'the path and GitHub link match the visible file');
+    return {height:list.height,overflow:list.overflow,scrollTop:selected.scrollTop,path:selected.path};
+  }
+  async function searchShortViewport(page){
+    // Simulate the remaining space above a keyboard, without claiming native keyboard coverage.
+    await page.send('Emulation.setDeviceMetricsOverride',{width:390,height:340,deviceScaleFactor:1,mobile:true});
+    await page.until("document.documentElement.hasAttribute('data-compact-files')");
+    await page.evaluate("document.getElementById('atelierBlueprintSearch').focus()");
+    await page.send('Input.insertText',{text:'.JS'});
+    const target=await page.evaluate(`(()=>{
+      const files=document.getElementById('atelierBlueprintFiles'),bounds=files.getBoundingClientRect();
+      const results=[...document.querySelectorAll('#atelierBlueprintOutline button')];
+      const item=results.slice(0,3).reverse().find(b=>b.title!==__atelierBlueprint().selectedPath);
+      if(!item)return null;
+      const r=item.getBoundingClientRect();
+      return {x:r.x+r.width/2,y:r.y+r.height/2,path:item.title,visible:r.top>=bounds.top&&r.bottom<=bounds.bottom};
+    })()`);
+    assert(target?.visible&&target.path.endsWith('.js'),'a nested search result fits above the keyboard');
+    await page.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:target.x,y:target.y}]});
+    await page.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await page.until(`__atelierBlueprint().selectedPath===${JSON.stringify(target.path)}&&!document.getElementById('atelierBlueprintSearch').value`,3000);
+    await page.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await page.until("!document.documentElement.hasAttribute('data-compact-files')");
   }
   const layout=page=>page.evaluate(`(()=>{
     const rect=id=>{const e=document.getElementById(id);if(!e||!e.getClientRects().length)return null;const r=e.getBoundingClientRect();
@@ -72,6 +140,17 @@ export async function runDiscoveryBrowserCases({run,ready,click,screenshot,delay
       const before=await page.evaluate(`(()=>{const before=${poseExpression};document.getElementById('atelierBlueprintToggle').click();return before;})()`);
       await click(page,'atelierBlueprintScan');
       await page.until("['ready','partial','truncated'].includes(__atelierBlueprint().status)");await delay(800);
+      let explorer;
+      if(!baseline){
+        assert.deepEqual(await pose(page),before,'loading the file explorer leaves the room camera in place');
+        await screenshot(page,`${prefix}-${name}-blueprint-files`);
+        explorer=await exploreFiles(page,mobile);
+        assert.deepEqual(await pose(page),before,'scrolling and selecting a file do not open the model');
+        await screenshot(page,`${prefix}-${name}-blueprint-scrolled`);
+        if(mobile)await searchShortViewport(page);
+        await page.evaluate('__atelierBlueprintFocus(0)');
+        await click(page,'atelierBlueprintModel');await delay(250);
+      }
       const blueprint=await layout(page),state=await page.evaluate('__repositoryAtelier()');
       await screenshot(page,`${prefix}-${name}-blueprint`);
       if(!baseline){
@@ -85,11 +164,17 @@ export async function runDiscoveryBrowserCases({run,ready,click,screenshot,delay
         await page.evaluate("__browserGate.scene.getObjectByName('RepositoryBlueprintTable').visible=true");
         blueprint.rootPixelDifference=shown.reduce((sum,value,i)=>sum+Math.abs(value-hidden[i]),0)/shown.length;
         assert(blueprint.rootPixelDifference>20,'the selected source node is actually painted, not only projected into view');
-        const framed=await pose(page);await page.evaluate('__atelierBlueprintFocus(1)');assert.deepEqual(await pose(page),framed,'selection does not move the camera');
+        const framed=await pose(page),{x,y,path}=blueprint.nodes[1];
         if(mobile){
-          await page.evaluate("document.querySelector('#atelierBlueprintFiles > summary').click()");await delay(150);
-          await screenshot(page,`${prefix}-${name}-blueprint-files`);
-          assert(await page.evaluate("document.getElementById('atelierBlueprintOutline').clientHeight>20"),'expanded mobile file list has usable scroll space');
+          await page.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+          await page.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        }else for(const type of ['mousePressed','mouseReleased']){
+          await page.send('Input.dispatchMouseEvent',{type,x,y,button:'left',clickCount:1});
+        }
+        await page.until(`__atelierBlueprint().selectedPath===${JSON.stringify(path)}`,3000);
+        assert.equal(await page.evaluate("document.getElementById('atelierBlueprintPin').innerText"),path.split('/').at(-1));
+        assert.deepEqual(await pose(page),framed,'selection does not move the camera');
+        if(mobile){
           await page.send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});await delay(250);
           const landscape=await layout(page);await screenshot(page,`${prefix}-${name}-blueprint-landscape`);
           assert(landscape.nodes.every(p=>p.x>0&&p.x<landscape.blueprint.x&&p.y>60&&p.y<390),'rotation keeps the model outside the file panel');
@@ -98,6 +183,7 @@ export async function runDiscoveryBrowserCases({run,ready,click,screenshot,delay
       }
       const closedPose=await page.evaluate(`document.getElementById('atelierBlueprintClose').click();${poseExpression}`);
       if(!baseline)assert.deepEqual(closedPose,before,'source-map close restores the exact room pose synchronously');
+      if(!baseline)assert(await page.evaluate("document.getElementById('atelierBlueprintPin').hidden"),'the name pin closes with the model');
       await click(page,'atelierExit');await page.until(outside);await delay(400);
       if(await page.evaluate("document.getElementById('modal').classList.contains('show')"))await click(page,'closeBtn');
       await page.evaluate('__sky(.38);__freezeWorldForExposure(false)');
@@ -125,7 +211,54 @@ export async function runDiscoveryBrowserCases({run,ready,click,screenshot,delay
       assert.equal(await page.evaluate("document.getElementById('intro').classList.contains('hidden')"),false,'returning ordinary visits still offer entry');
       await click(page,'startBtn');
       assert.equal(await page.evaluate("__events().filter(e=>e.ev==='town_enter').length"),1,'a returning document records one explicit entry');
-      return {entry,menu,search,card,blueprint,room:state,growth,baseline,returnVisit:true,rideVerified:process.env.DISCOVERY_RIDE==='1'&&lang==='ko'&&!mobile};
+      return {entry,menu,search,card,explorer,blueprint,room:state,growth,baseline,returnVisit:true,rideVerified:process.env.DISCOVERY_RIDE==='1'&&lang==='ko'&&!mobile};
+    });
+  }
+  if(!baseline)for(const mobile of [false,true]){
+    const name='town-life-'+(mobile?'mobile':'desktop');
+    await run({name,group:'discovery',query:'?dbg=1',lang:mobile?'ko':'en',mobile,lowEnd:mobile,reduced:mobile},async({page})=>{
+      await ready(page);await click(page,'startBtn');await delay(600);
+      await page.evaluate("if(document.getElementById('growthSkip').getClientRects().length)document.getElementById('growthSkip').click()");
+      await page.until("!__townGrowth().active");
+      const originalSeason=await page.evaluate('__cityTime().season');
+      assert.equal(await page.evaluate('__townSound().state'),'idle','audio waits for explicit opt-in');
+      for(const season of ['summer','autumn','winter','spring']){
+        await page.evaluate(`document.querySelector('[data-decor="${season}"]').click()`);
+        assert.equal(await page.evaluate('__townDecor().season'),season);
+      }
+      assert.equal(await page.evaluate('__townDecor().variants'),4);
+      assert.equal(await page.evaluate('__cityTime().season'),originalSeason,'decor never changes World Tree facts');
+      await page.evaluate('__sky(0)');
+      await page.until("__browserGate.scene.getObjectByName('ValleyMoon')?.visible");
+      assert.equal(await page.evaluate("__browserGate.scene.getObjectByName('LanternGardenFireflies').visible"),!mobile);
+      await page.evaluate("document.querySelector('[data-weather=rain]').click()");
+      await page.until("__townWeather().active==='rain'&&!__browserGate.scene.getObjectByName('ValleyMoon').visible");
+      const enter=async()=>{
+        assert((await page.evaluate(`__atelierEnter(${JSON.stringify(ownerRepo.repo)},{autoChat:false})`)).ok);
+        await page.until(inside);
+      };
+      await enter();
+      const resources=await page.evaluate('__repositoryAtelier().resources');
+      await click(page,'atelierRest');await page.until("__repositoryAtelier().rest==='read'");
+      await delay(1150);
+      assert.equal(await page.evaluate("__browserGate.scene.getObjectByName('AtelierStorybook').visible"),true);
+      await screenshot(page,name+'-reading');
+      if(!mobile)await page.until('__repositoryAtelier().turningPage',9000);
+      else assert.equal(await page.evaluate('__repositoryAtelier().turningPage'),false);
+      await page.evaluate("document.querySelector('[data-nook=window]').click()");
+      await page.until("__repositoryAtelier().rest==='window'&&__townWeather().window");
+      await delay(1000);await screenshot(page,name+'-window');
+      await page.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+      await page.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+      assert.equal(await page.evaluate("__repositoryAtelier().rest"),'','Escape returns to walking inside');
+      await click(page,'atelierRest');await click(page,'atelierExit');await page.until(outside);
+      await enter();
+      const after=await page.evaluate('__repositoryAtelier()');
+      assert.equal(after.rest,'');assert.deepEqual(after.resources,resources,'the same reading corner survives room reentry');
+      assert.equal(after.resources.canvasTextures,3);assert.equal(after.render.exteriorCalls,0);
+      assert.equal(await page.evaluate('__townSound().state'),'idle');
+      await click(page,'atelierExit');await page.until(outside);
+      return {resources,originalSeason};
     });
   }
   if(!baseline)for(const mobile of [false,true]){

@@ -4,15 +4,16 @@ import { assembly } from './plaza.js?v=2';
 const ginger=0xffaa42, cinnamon=0xc75826, cream=0xffefd0, ink=0x301c2a;
 const red=0xf62b27, ruby=0xb71726, gold=0xffbf37;
 
-// Seated, facing local +Z. The four rigid parts share one cat-owned material.
-// No skinning or per-frame buffer writes, even for the tabby's blink.
-export function createScarfCat(compact, toon){
+// Seated, facing local +Z. The outdoor cat keeps its four rigid parts.
+// Only the napping cat needs independent forelegs and a yawning mouth.
+export function createScarfCat(compact, toon, napping=false){
   const group=new THREE.Group();
   group.name='ScarfCat';
   const coat=toon(0xffffff);
   coat.vertexColors=true;
   const n=compact?8:12;
   const body=assembly(), face=assembly(), ears=assembly(), tail=assembly();
+  const forelegs=napping?assembly():body;
   function oval(part,tint,x,y,z,rx,ry,rz,roll=0,yaw=0,count=n){
     const shape=new THREE.SphereGeometry(1,count,Math.max(4,Math.round(count*.58)));
     shape.scale(rx,ry,rz).rotateZ(roll).rotateY(yaw);
@@ -52,9 +53,9 @@ export function createScarfCat(compact, toon){
   for(const s of [-1,1]){
     oval(body,ginger,.21*s,.188,-.112,.145,.185,.199);
     oval(body,cream,.255*s,.063,.035,.108,.063,.118);
-    oval(body,ginger,.115*s,.302,.143,.094,.222,.106,-s*.066);
-    oval(body,cream,.107*s,.109,.177,.089,.108,.101);
-    oval(body,cream,.107*s,.067,.231,.098,.067,.113);
+    oval(forelegs,ginger,.115*s,.302,.143,.094,.222,.106,-s*.066);
+    oval(forelegs,cream,.107*s,.109,.177,.089,.108,.101);
+    oval(forelegs,cream,.107*s,.067,.231,.098,.067,.113);
   }
 
   // Tucked scarf, loose ends and a brass bell.
@@ -67,7 +68,7 @@ export function createScarfCat(compact, toon){
   oval(body,0xe9941d,0,.451,.295,.072,.012,.068,0,0,8);
   oval(body,0x813819,0,.436,.357,.013,.014,.007,0,0,6);
   oval(body,0xfff1ac,-.026,.48,.35,.014,.012,.009,0,0,6);
-  joint(body,'Scarf',group,0,0,0);
+  const torso=joint(body,'Scarf',group,0,0,0);
 
   // Broad cheeks, pointed ears with salmon linings, and the three tabby marks.
   oval(face,ginger,0,0,0,.409,.313,.33,0,0,compact?14:22);
@@ -132,9 +133,48 @@ export function createScarfCat(compact, toon){
     plume.rotation.z=.062*Math.sin(t*1.53);
   }
   pose(0,0,0,true);
+  let nap;
+  if(napping){
+    const paws=joint(forelegs,'Forelegs',group,0,.067,.231);
+    // Pivot at the little white socks so they stay on the seat as they reach.
+    paws.geometry.translate(0,-.067,-.231);
+    const jaw=assembly();
+    oval(jaw,0x561e2d,0,0,0,.083,.093,.019);
+    oval(jaw,0xff8493,0,-.044,.012,.055,.031,.011);
+    const mouth=joint(jaw,'Yawn',head,0,-.157,.339);
+    nap=napPose(torso,paws,head,mouth,earPair,plume,full,openCount);
+    nap(0);
+  }
   function dispose(){
     group.traverse(mesh=>{ if(mesh.isMesh) mesh.geometry.dispose(); });
     coat.dispose(); // The gradient map belongs to the town.
   }
-  return {group,pose,dispose};
+  return {group,pose,nap,dispose};
+}
+
+// A breath, two sleepy blinks, a wide yawn and a stretch into the cushion.
+// Each joint has an absolute pose, so leaving the room never accumulates drift.
+function napPose(torso,paws,head,mouth,ears,tail,full,openCount){
+  const smooth=THREE.MathUtils.smoothstep;
+  return time=>{
+    const t=time%23, breath=Math.sin(t*Math.PI*2*8/23);
+    const wake=smooth(t,5,6.46)-smooth(t,10.8,13.1);
+    const yawn=smooth(t,6.88,7.99)-smooth(t,8.24,9.07);
+    const reach=smooth(t,8.35,9.54)-smooth(t,9.82,11.2);
+    const alert=wake>.62&&yawn<.17&&reach<.26&&!(t>6.53&&t<6.76)&&!(t>11.4&&t<11.61);
+    const flick=smooth(t,4.64,4.77)-smooth(t,4.77,5.09);
+    torso.scale.y=.93+.07*wake+.048*yawn-.19*reach+.015*breath;
+    paws.position.set(0,.067+.018*yawn,.231+.257*reach);
+    paws.scale.y=1+.21*reach;
+    paws.rotation.x=-.58*reach;
+    head.position.set(0,.823+.088*wake+.055*yawn-.239*reach+.009*breath,.136-.067*wake+.185*reach);
+    head.rotation.set(.205-.261*wake-.415*yawn+.341*reach,.16*wake,.107-.15*wake+.057*yawn);
+    head.geometry.setDrawRange(0,alert?full:full-openCount);
+    mouth.visible=yawn>.025;
+    mouth.scale.set(.74+.26*yawn,yawn,1);
+    mouth.position.y=-.112-.045*yawn;
+    ears.rotation.x=-.31+.36*wake-.24*reach+.29*flick;
+    tail.rotation.y=.14+.34*wake+.28*Math.sin(t*3.4)*wake;
+    tail.rotation.z=-.26+.33*wake+.028*breath;
+  };
 }

@@ -1,8 +1,10 @@
 // The room keeps its three existing atlases. The static view and the woven runner
 // share the right side of the actions sheet, outside the re-localized text.
-import { createScarfCat } from './scarf-cat.js?v=1';
+import { createScarfCat } from './scarf-cat.js?v=2';
 import { drawAtelierValley } from './atelier-valley.js?v=1';
 import { bookcase, plant } from './atelier-library.js?v=1';
+import { installReadingChair } from './atelier-reading.js?v=1';
+import { coffeeTable, createAtelierLife } from './atelier-life.js?v=1';
 
 export const ACTION_WIDTH=864;
 const glass=[872,4,660,410], runner=[872,422,660,150];
@@ -50,8 +52,8 @@ export function atelierUV(geometry,[x,y,w,h]){
   return geometry;
 }
 
-// Pack static furniture once on first entry. No furniture Object3Ds, shadows or
-// per-frame traversal per book. The three buffers use the room's resource ledger.
+// Pack furniture once on first entry. No Object3Ds or per-frame traversal per
+// book. Only the hems and pendant spans need to move inside the three batches.
 function furnitureKit(T,compact,install){
   const cubes=new T.BoxGeometry(),round=new T.SphereGeometry(1,compact?6:8,compact?4:5);
   const opaque=[],lit=[],wash=[],shapes=new Map(),dummy=new T.Object3D(),color=new T.Color();
@@ -71,6 +73,16 @@ function furnitureKit(T,compact,install){
   // is vertex alpha, so no offscreen targets, transparent textures or lights.
   function pool(x,y,z,w,h,tint,alpha,rx=0,ry=0){
     wash.push([x,y,z,w,h,tint,alpha,rx,ry]);
+  }
+  const swings=[],steps=compact?10:16;
+  function vertexCounts(){
+    const count=list=>list.reduce((n,[shape])=>n+shape.attributes.position.count,0);
+    return [count(opaque),count(lit),wash.length*(2*steps+1)];
+  }
+  function swing(x,y,hem,add){
+    const start=vertexCounts();
+    add();
+    swings.push({x,y,hem,start,end:vertexCounts()});
   }
   function bake(list,material,name){
     let vertices=0,indices=0;
@@ -104,11 +116,11 @@ function furnitureKit(T,compact,install){
   // A projected source map needs the bare tabletop and a clear overhead view.
   function finish(addDeskProps){
     const cut=list=>list.reduce((n,[shape])=>n+shape.index.count,0);
-    const counts=[cut(opaque),cut(lit),wash.length*(compact?10:16)*9];
+    const counts=[cut(opaque),cut(lit),wash.length*steps*9];
     addDeskProps();
     const wood=bake(opaque,new T.MeshLambertMaterial({vertexColors:true}),'AtelierJoinery');
     const light=bake(lit,new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),'AtelierLamplight');
-    const pos=[],rgba=[],index=[],steps=compact?10:16;
+    const pos=[],rgba=[],index=[];
     for(const [x,y,z,w,h,tint,a,rx,ry] of wash){
       const first=pos.length/3;color.setHex(tint);dummy.rotation.set(rx,ry,0);
       pos.push(x,y,z);rgba.push(color.r,color.g,color.b,a);
@@ -126,7 +138,7 @@ function furnitureKit(T,compact,install){
     const pools=install('AtelierLightPools',geo,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,toneMapped:false,side:T.DoubleSide,forceSinglePass:true}));
     return [wood.geometry,light.geometry,pools.geometry].map((geometry,i)=>({geometry,cutoff:counts[i]}));
   }
-  return {box,oval,tube,pool,compact,finish};
+  return {box,oval,tube,pool,compact,finish,swing,swings};
 }
 
 const beam=0x5f3024, oak=0xa65830, honey=0xce8346, dark=0x402124, brass=0xf0b651, copper=0xb56835;
@@ -213,9 +225,15 @@ function pictureWindow(kit){
       const x=4.28+(i-2.5)*.095,z=-10.11+.08*(i%2);
       const angle=s*(i-3.5)*.055;
       tube(s*x-1.51*angle,5.84,z,.216,.112,3.29,folds[i],angle);
-      tube(s*x-.97*angle,3.24,z,.106,.177,2.06,folds[i],-angle);
-      tube(s*x-1.94*angle,2.23,z,.181,.182,.08,brass,-angle);
     }
+    kit.swing(s*4.28,4.22,true,()=>{
+      for(let i=0;i<folds.length;i++){
+        const x=4.28+(i-2.5)*.095,z=-10.11+.08*(i%2);
+        const angle=s*(i-3.5)*.055;
+        tube(s*x-.97*angle,3.24,z,.106,.177,2.06,folds[i],-angle);
+        tube(s*x-1.94*angle,2.23,z,.181,.182,.08,brass,-angle);
+      }
+    });
     tube(4.28*s,4.22,-10.11,.401,.39,.16,brass);
     oval(4.28*s,4.2,-9.72,.092,.095,.076,brass);
     tube(4.28*s,3.92,-9.72,.028,.092,.36,brass);
@@ -228,13 +246,15 @@ function pictureWindow(kit){
 function lamps(kit){
   const {box,tube,oval,pool,compact}=kit;
   function shade(x,y,z,scale){
-    tube(x,(y+8)/2,z,.026,.026,8-y,beam);
-    tube(x,y+.46*scale,z,.095*scale,.16*scale,.29*scale,brass);
-    tube(x,y+.17*scale,z,.28*scale,.72*scale,.49*scale,pine);
-    tube(x,y-.076*scale,z,.725*scale,.74*scale,.075*scale,brass);
-    tube(x,y-.13*scale,z,.685*scale,.57*scale,.064*scale,glow(0xffce6a));
-    oval(x,y-.16*scale,z,.38*scale,.27*scale,.38*scale,glow(0xfff6bf));
-    pool(x,y-.25*scale,z+.28*scale,1.67*scale,1.58*scale,0xffb034,.44);
+    kit.swing(x,8,false,()=>{
+      tube(x,(y+8)/2,z,.026,.026,8-y,beam);
+      tube(x,y+.46*scale,z,.095*scale,.16*scale,.29*scale,brass);
+      tube(x,y+.17*scale,z,.28*scale,.72*scale,.49*scale,pine);
+      tube(x,y-.076*scale,z,.725*scale,.74*scale,.075*scale,brass);
+      tube(x,y-.13*scale,z,.685*scale,.57*scale,.064*scale,glow(0xffce6a));
+      oval(x,y-.16*scale,z,.38*scale,.27*scale,.38*scale,glow(0xfff6bf));
+      pool(x,y-.25*scale,z+.28*scale,1.67*scale,1.58*scale,0xffb034,.44);
+    });
     pool(x,.026,z,3.6*scale,4*scale,0xffb546,.20,-PI/2);
   }
   for(const s of [-1,1]){
@@ -465,13 +485,13 @@ export function installAtelierInterior(T,A,compact,mesh){
   const rug=install('AtelierCarpet',atelierUV(new T.PlaneGeometry(15.84,4.84),runner),new T.MeshLambertMaterial({map:A.actionsCanvas.texture}));
   rug.rotation.set(-PI/2,0,PI/2);rug.position.set(0,.021,.17);
   const kit=furnitureKit(T,compact,install);
-  timber(kit);pictureWindow(kit);threshold(kit);readingCorner(kit,A);brasswork(kit,A);
+  timber(kit);pictureWindow(kit);threshold(kit);readingCorner(kit,A);installReadingChair(kit,A);brasswork(kit,A);
+  coffeeTable(kit,A);
   const pendant=lamps(kit),paperwork=worktables(kit);
   A.deskRanges=kit.finish(()=>{pendant();paperwork();});
   // Use the same tabby sculpt with an independent sleepy pose. Its eye index
   // range and joints must not follow the live cat left outside in the plaza.
-  const cat=createScarfCat(true,()=>new T.MeshLambertMaterial());
-  cat.pose(0,0,.5,true);
+  const cat=createScarfCat(true,()=>new T.MeshLambertMaterial(),true);
   cat.group.traverse(part=>{
     if(part.isMesh){A.resources.geometries.add(part.geometry);A.resources.materials.add(part.material);}
   });
@@ -479,4 +499,5 @@ export function installAtelierInterior(T,A,compact,mesh){
   cat.group.position.set(A.chair.x-.18,1.003,A.chair.z+.17);
   cat.group.rotation.y=-.52;cat.group.scale.setScalar(1.06);
   A.group.add(cat.group);A.nappingCat=cat;
+  A.life=createAtelierLife(T,A,compact,kit.swings,install);
 }

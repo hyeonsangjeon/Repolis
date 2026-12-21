@@ -91,6 +91,20 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   #weatherPicker button:hover { background:#fffbf2; }
   #weatherPicker button[aria-pressed="true"] { background:#12494d; color:#fff9e8; box-shadow:0 2px 5px #2e211b20; }
   #weatherPicker button[aria-pressed="true"] svg { color:#ffda83; }
+  #decorLabel { margin:3px 0 -5px 4px; color:#805f43; font-size:12px; }
+  #decorPicker { display:grid; width:100%; grid-template-columns:repeat(4,1fr); gap:4px; }
+  #decorPicker button { min-height:46px; display:flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;
+    background:#f6ecdb; color:#685039; border-radius:12px; font:inherit; font-size:12px; border:2px solid transparent; }
+  #decorPicker button[aria-pressed=true] { background:#12494d; color:#fff9e8; }
+  @media(max-width:420px){ #decorPicker button { flex-direction:column; gap:2px; padding:4px 0; } }
+  #townToolsPanel #townSound { display:flex; width:100%; min-height:44px; align-items:center; gap:9px; border-radius:14px;
+    border:0; cursor:pointer; color:#604126; font:inherit; font-weight:700; }
+  #townSound::after { content:''; width:36px; height:22px; border-radius:18px; margin-left:auto;
+    background:radial-gradient(circle at 11px 50%,#fff 8px,transparent 8.7px),#947d66; }
+  #townToolsPanel #townSound[aria-pressed=true] { background:#deefe4; color:#15574d; }
+  #townSound[aria-pressed=true]::after { background:radial-gradient(circle at 25px 50%,#fff 8px,transparent 8.7px),#167262; }
+  [data-sound][aria-pressed=true] .mute, [data-sound][aria-pressed=false] .waves { display:none; }
+  #atelierNook [data-sound] { min-width:44px; padding:0; }
   #townToolsPanel #liveBadge { width: 100%; line-height: 1.8; white-space: normal; font-variant-numeric: tabular-nums; }
   #townToolsPanel #liveBadge > span { white-space: normal; }
   #townToolsPanel .hudShort { display: none; }
@@ -724,6 +738,25 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
     left: calc(14px + env(safe-area-inset-left,0px)); width: 48px; height: 48px; border: 1px solid rgba(255,255,255,.24);
     border-radius: 50%; background: rgba(16,24,27,.88); color: #fff; font-size: 23px; cursor: pointer;
     box-shadow: 0 8px 26px rgba(0,0,0,.3); pointer-events: auto; }
+  #atelierRest { position:absolute; top:calc(14px + env(safe-area-inset-top,0px)); right:calc(14px + env(safe-area-inset-right,0px));
+    width:48px; height:48px; pointer-events:auto; display:grid; place-items:center; border-radius:50%;
+    border:1px solid #eac477; background:#143538f5; color:#ffda90; box-shadow:0 7px 18px #200f094d; cursor:pointer; }
+  #atelierRest svg { width:24px; height:24px; }
+  #atelierRest:hover { background:#295653; }
+  #atelierNook { display:none; position:absolute; bottom:calc(18px + env(safe-area-inset-bottom,0px)); left:50%;
+    transform:translateX(-50%); gap:4px; padding:5px; max-width:calc(100vw - 16px); border-radius:24px;
+    border:1px solid #cead70; background:#102d30f5; pointer-events:auto; box-shadow:0 8px 24px #230c0759; }
+  #atelierNook button { flex:auto; display:flex; justify-content:center; gap:7px; align-items:center; min-height:44px; border:0;
+    background:transparent; color:#ffeacc; border-radius:19px; padding:6px 14px; font:700 13px/1.2 system-ui,sans-serif; cursor:pointer; white-space:nowrap; }
+  #atelierNook button[aria-pressed=true] { color:#3a2012; background:#ffda90; }
+  body.atelier-resting #atelierNook { display:flex; }
+  body:is(.atelier-chat-open,.atelier-exhibit-open,.atelier-blueprint-open,.atelier-resting) #atelierRest,
+  body.atelier-resting :is(#atelierIdentity,#atelierPortalActions,#actBtn,#prompt) { display:none !important; }
+  @media (max-width:520px) {
+    #atelierRest { right:calc(10px + env(safe-area-inset-right,0px)); top:calc(10px + env(safe-area-inset-top,0px)); }
+    body.atelier-active:not(.atelier-blueprint-open):not(.atelier-chat-open) #atelierIdentity { left:64px; width:calc(100vw - 128px); }
+    #atelierNook button { padding:5px clamp(5px,2vw,10px); font-size:12px; }
+  }
   #atelierPortalActions { position:absolute; bottom:calc(88px + env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%);
     display:flex; flex-wrap:wrap; justify-content:center; gap:6px; width:min(900px,calc(100vw - 28px)); pointer-events:auto; }
   #atelierPortalActions[hidden] { display:none; }
@@ -761,44 +794,97 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   #atelierPortalStatus { flex:1 0 100%; min-height:14px; color:#b8d5d5; font-size:10px; text-align:right; }
   #atelierPortalStatus[data-tone="success"] { color:#9fe0bf; }
   #atelierPortalStatus[data-tone="error"] { color:#ffc0ae; }
-  #atelierBlueprintPanel { position:absolute; top:calc(84px + env(safe-area-inset-top,0px)); right:14px; bottom:14px;
-    display:flex; width:min(340px,calc(100vw - 28px)); flex-direction:column; overflow:hidden; border:1px solid rgba(143,214,221,.4);
-    border-radius:18px; color:#e8f4f3; background:rgba(11,24,28,.97); box-shadow:0 18px 56px rgba(0,0,0,.48);
-    backdrop-filter:blur(10px); pointer-events:auto; }
-  #atelierBlueprintPanel[hidden] { display:none; }
-  #atelierBlueprintFiles { min-height:0; display:flex; flex-direction:column; flex:1; overflow:hidden; }
-  #atelierBlueprintFiles:not([open]) { flex:0 0 auto; }
-  #atelierBlueprintFiles > summary { cursor:pointer; min-height:44px; padding:12px 14px; font-size:12px; font-weight:700; }
-  #atelierBlueprintFiles:not([open]) > :not(summary) { display:none; }
-  .atelierBlueprintHead { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:14px 14px 10px;
-    border-bottom:1px solid rgba(143,214,221,.2); }
-  .atelierBlueprintHead h2 { margin:0; color:#f6efe2; font:800 18px/1.2 Georgia,serif; }
-  .atelierBlueprintHead p { margin:5px 0 0; color:#a9c7c9; font-size:10.5px; line-height:1.42; }
-  #atelierBlueprintClose { flex:0 0 42px; width:42px; height:42px; border:1px solid rgba(143,214,221,.3); border-radius:50%;
-    color:#dceced; background:#1b3338; font:800 21px/1 inherit; cursor:pointer; }
-  .atelierBlueprintControls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; align-items:center; padding:10px 14px; }
-  #atelierBlueprintScan, #atelierBlueprintCopy, #atelierBlueprintPath { display:flex; min-height:42px; align-items:center; justify-content:center; border:1px solid rgba(143,214,221,.34);
-    border-radius:11px; padding:8px 11px; color:#10272b; background:#8fd6dd; font:850 11px/1.3 system-ui,sans-serif; text-align:center; text-decoration:none; cursor:pointer; }
-  #atelierBlueprintScan { grid-column:1 / -1; }
-  #atelierBlueprintScan:disabled { cursor:wait; opacity:.58; }
-  #atelierBlueprintScan[hidden] { display:none; }
-  #atelierBlueprintCopy { color:#10272b; background:#8fc9aa; }
-  #atelierBlueprintCopy[hidden] { display:none; }
-  #atelierBlueprintPath { color:#f4e8cf; background:#29484e; }
-  #atelierBlueprintPath[hidden] { display:none; }
-  #atelierBlueprintLinkFallback { grid-column:1 / -1; width:100%; min-width:0; border:1px solid rgba(228,189,104,.55);
-    border-radius:9px; padding:9px 10px; color:#fff2ce; background:#14282d; font:600 10px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace; }
-  #atelierBlueprintLinkFallback[hidden] { display:none; }
-  #atelierBlueprintShareStatus { grid-column:1 / -1; min-height:0; color:#bad2d2; font-size:10px; line-height:1.35; }
+  #atelierBlueprintPin { position:absolute; width:14px; height:14px; transform:translate(-50%,-50%); pointer-events:none;
+    border:2px solid #ffe5a2; border-radius:50%; box-shadow:0 0 0 2px #102629ad,0 0 12px #ffce61aa; }
+  #atelierBlueprintPin span { position:absolute; top:calc(100% + 7px); left:50%; transform:translateX(-50%);
+    width:max-content; max-width:min(180px,44vw); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    padding:4px 9px; background:#0b2528; border:1px solid #e2b566; color:#ffe4a6; border-radius:7px;
+    font:650 12px/1.4 ui-monospace,monospace; box-shadow:0 3px 10px #1118; }
+  #atelierBlueprintPin[data-above] span { top:auto; bottom:calc(100% + 7px); }
+  /* A stable frame around a single native scroll region. The tree is never clipped inside <details>. */
+  #atelierBlueprintPanel {
+    --bp-bottom:calc(100dvh - var(--town-ui-top,0px) - var(--town-ui-height,100dvh) + 14px + env(safe-area-inset-bottom,0px));
+    position:absolute; right:16px; bottom:var(--bp-bottom); width:min(428px,calc(100vw - 32px));
+    display:flex; flex-direction:column; overflow:hidden; pointer-events:auto; border:1px solid #b49c6d;
+    max-height:calc(var(--town-ui-height,100dvh) - 110px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px));
+    color:#f7f0df; background:#102629; border-radius:19px; box-shadow:0 16px 60px #120c0a80;
+    font:500 14px/1.4 system-ui,sans-serif; color-scheme:dark; }
+  #atelierBlueprintPanel[hidden], #atelierBlueprintPanel [hidden] { display:none !important; }
+  #atelierBlueprintPanel[data-loaded] { height:100%; }
+  #atelierBlueprintPanel button, #atelierBlueprintPath { cursor:pointer; font:inherit; }
+  #atelierBlueprintPanel :focus-visible { outline:2px solid #ffda90; outline-offset:-3px; }
+  .atelierBlueprintHead { flex:none; display:flex; align-items:center; gap:8px; padding:13px 12px 12px 18px;
+    background:linear-gradient(120deg,#1d4040,#153031); border-bottom:1px solid #ffffff18; }
+  .atelierBlueprintHead > div { flex:1; min-width:0; }
+  #atelierBlueprintTitle { margin:0; font-size:18px; line-height:1.3; font-weight:750; letter-spacing:-.025em; }
+  #atelierBlueprintSummary { margin:4px 0 0; color:#b1cec6; font:500 12px/1.4 system-ui,sans-serif; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #atelierBlueprintPanel .townIcon { width:17px; height:17px; }
+  #atelierBlueprintModel, #atelierBlueprintClose { min-height:44px; display:flex; align-items:center; justify-content:center;
+    color:#fae3ae; background:#ffffff08; border:1px solid #e8d89a57; border-radius:12px; }
+  #atelierBlueprintModel { padding:0 11px; gap:6px; }
+  #atelierBlueprintModel span { font-size:12px; font-weight:750; }
+  #atelierBlueprintPanel[data-model] #atelierBlueprintModel svg:first-child,
+  #atelierBlueprintPanel:not([data-model]) #atelierBlueprintModel svg:nth-child(2) { display:none; }
+  #atelierBlueprintClose { flex:0 0 44px; color:#f6f1e3; border-color:#ffffff38; border-radius:50%; }
+  #atelierBlueprintClose .townIcon { width:22px; height:22px; }
+  #atelierBlueprintClose:hover, #atelierBlueprintModel:hover { background:#ffffff16; }
+  #atelierBlueprintStatus { flex:0 1 auto; margin:0; padding:14px 18px; color:#c9ddd7; font-size:13px; line-height:1.55; overflow-y:auto; }
+  #atelierBlueprintStatus:empty, #atelierBlueprintResults:empty { display:none; }
+  #atelierBlueprintStatus[data-tone="error"] { color:#ffc4ad; }
+  #atelierBlueprintStatus[data-tone="limited"] { color:#ffda90; }
+  #atelierBlueprintPanel[data-loaded] #atelierBlueprintStatus { padding:7px 15px; font-size:12px; max-height:18%; }
+  #atelierBlueprintLegend { padding:12px 16px; color:#d6e3df; font-size:13px; }
+  #atelierBlueprintLegend > div { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  #atelierBlueprintLegend > div > span { display:flex; gap:7px; align-items:center; }
+  #atelierBlueprintLegend i { display:block; width:14px; height:10px; border-radius:2px; background:#72cad1; }
+  #atelierBlueprintLegend span:nth-child(2) i { width:9px; height:9px; background:#f1c66d; transform:rotate(45deg); }
+  #atelierBlueprintLegend span:nth-child(3) i { height:2px; width:19px; background:#ffdd97; }
+  #atelierBlueprintLegend p { color:#b2d0ca; font-size:12px; line-height:1.5; margin:7px 0 0; }
+  #atelierBlueprintSearchBar { flex:none; display:flex; align-items:center; gap:9px; margin:12px 13px 8px; padding:0 12px; min-height:44px;
+    color:#a4c7bf; border:1px solid #41605e; background:#0a1c1e; border-radius:11px; }
+  #atelierBlueprintSearchBar:focus-within { border-color:#efc77c; }
+  #atelierBlueprintSearch { width:100%; padding:8px 0; min-width:0; font:inherit; color:#fff4df; background:none; border:0; }
+  #atelierBlueprintPanel #atelierBlueprintSearch:focus { outline:none; }
+  #atelierBlueprintSearch::placeholder { color:#a2bcb6; }
+  #atelierBlueprintFiles { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
+    touch-action:pan-y pinch-zoom; scrollbar-color:#6b9990 #102629; scrollbar-width:thin; scroll-padding-block:6px; }
+  #atelierBlueprintResults { padding:7px 18px; color:#acd0c8; font-size:13px; margin:0; }
+  #atelierBlueprintOutline { margin:0; padding:0 10px 10px; list-style:none; }
+  #atelierBlueprintOutline li { padding:0; margin:0; }
+  #atelierBlueprintOutline button { position:relative; display:flex; align-items:center; gap:9px; width:100%; min-height:46px;
+    padding:7px 10px 7px calc(8px + (var(--depth,1) - 1) * 19px); text-align:left;
+    background:none; color:#e5eeeb; border:1px solid transparent; border-radius:9px; }
+  #atelierBlueprintOutline button:hover { background:#ffffff0b; }
+  #atelierBlueprintOutline button[aria-current="true"] { background:#294b46; border-color:#8bc5ad80; color:#fff9eb; }
+  #atelierBlueprintOutline button[aria-level]:not([aria-level="1"])::before { content:""; position:absolute; top:0; bottom:0;
+    left:calc((var(--depth) - 1) * 19px - 5px); border-left:1px solid #739f955c; }
+  .bpCaret { width:12px; height:13px; flex:none; color:#a4c9bf; }
+  [aria-expanded="true"] .bpCaret { transform:rotate(90deg); }
+  .bpIcon { width:20px; height:20px; flex:none; color:#9bd4cd; }
+  .bpFolder { color:#efc37a; }
+  .bpName { flex:1; min-width:0; overflow-wrap:anywhere; font:550 13.5px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace; }
+  .bpName small { display:block; color:#acccc5; font-size:11.5px; font-weight:400; margin-top:2px; }
+  .bpCount { color:#a6c9c1; margin-left:auto; font:600 12px system-ui,sans-serif; font-variant-numeric:tabular-nums; }
+  .atelierBlueprintScope { border-top:1px solid #ffffff21; color:#a8c6bf; padding:11px 18px 16px; font-size:12px; }
+  .atelierBlueprintScope p { margin:3px 0; line-height:1.55; }
+  .atelierBlueprintControls { flex:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:8px;
+    border-top:1px solid #88bbb347; padding:10px 13px 13px; background:#183537; }
+  #atelierBlueprintSelected { grid-column:1/-1; margin:0; color:#ffdc9b; font:600 12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
+    overflow-wrap:anywhere; max-height:3em; overflow-y:auto; overscroll-behavior:contain; }
+  #atelierBlueprintScan, #atelierBlueprintCopy, #atelierBlueprintPath { min-height:44px; }
+  #atelierBlueprintPanel :is(#atelierBlueprintScan,#atelierBlueprintCopy,#atelierBlueprintPath) { display:flex; flex:none; align-items:center;
+    justify-content:center; gap:7px; border:1px solid #99d7be; border-radius:11px; padding:8px; color:#122e2b; background:#a2dfc2;
+    font-size:13px; font-weight:750; text-align:center; text-decoration:none; }
+  #atelierBlueprintScan { margin:0 16px 16px; }
+  #atelierBlueprintScan:disabled { cursor:wait; opacity:.65; }
+  #atelierBlueprintPanel #atelierBlueprintCopy { color:#f4eedc; background:#244747; border-color:#76988f; }
+  #atelierBlueprintCopy[hidden] + #atelierBlueprintPath { grid-column:1/-1; }
+  #atelierBlueprintLinkFallback { grid-column:1 / -1; width:100%; min-width:0; border:1px solid #e4bd68;
+    border-radius:9px; padding:9px 10px; color:#fff2ce; background:#14282d; font:600 12px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  #atelierBlueprintShareStatus { grid-column:1 / -1; color:#bad2d2; font-size:12px; line-height:1.35; }
   #atelierBlueprintShareStatus:empty { display:none; }
   #atelierBlueprintShareStatus[data-tone="success"] { color:#9fe0bf; }
   #atelierBlueprintShareStatus[data-tone="error"] { color:#ffc0ae; }
-  #atelierBlueprintStatus { min-height:34px; margin:0; padding:0 14px 9px; color:#bad2d2; font-size:11px; line-height:1.45; }
-  #atelierBlueprintStatus[data-tone="error"] { color:#ffc0ae; }
-  #atelierBlueprintStatus[data-tone="limited"] { color:#f1cd85; }
-  #atelierBlueprintSelected { min-height:42px; margin:0 14px 9px; padding:9px 10px; border:1px solid rgba(255,255,255,.1);
-    border-radius:11px; color:#dce9e7; background:rgba(255,255,255,.045); font:650 10.5px/1.42 ui-monospace,SFMono-Regular,Menlo,monospace;
-    overflow-wrap:anywhere; }
   #issueCodeScout { margin:0 14px 9px; padding:9px 10px 10px; border:1px solid rgba(228,189,104,.3);
     border-radius:11px; background:rgba(228,189,104,.065); }
   #issueCodeScout[hidden] { display:none; }
@@ -814,16 +900,50 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
     text-align:left; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
   #issueCodeScoutList button:hover, #issueCodeScoutList button:focus-visible { border-color:#8fd6dd; outline:none; }
   #issueCodeScoutList button[aria-current="true"] { border-color:#e4bd68; color:#fff2ce; background:#314038; }
-  #atelierBlueprintOutline { flex:1; min-height:0; margin:0; padding:0 10px 12px 14px; overflow:auto; list-style:none; }
-  #atelierBlueprintOutline li { margin:0; padding:0; }
-  #atelierBlueprintOutline button { display:flex; width:100%; min-height:38px; align-items:center; gap:8px; margin:2px 0; padding:7px 9px;
-    padding-left:calc(9px + (var(--depth,1) - 1) * 12px); border:1px solid transparent; border-radius:9px; color:#d7e7e5;
-    background:transparent; font:650 10.5px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace; text-align:left; cursor:pointer; overflow-wrap:anywhere; }
-  #atelierBlueprintOutline button:hover, #atelierBlueprintOutline button:focus-visible { border-color:rgba(143,214,221,.4); background:rgba(143,214,221,.1); outline:none; }
-  #atelierBlueprintOutline button[aria-current="true"] { border-color:#e4bd68; color:#fff2ce; background:rgba(228,189,104,.13); }
-  .atelierBlueprintType { flex:0 0 18px; color:#8fd6dd; text-align:center; }
-  .atelierBlueprintBudget { margin:0; padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px)); border-top:1px solid rgba(143,214,221,.16);
-    color:#829fa1; font-size:9.5px; line-height:1.4; }
+  @media (max-width: 680px) and (orientation:portrait), (max-width:520px) {
+    #atelierBlueprintPanel { top:auto; left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom,0px) + 100dvh - var(--town-ui-top,0px) - var(--town-ui-height,100dvh));
+      max-height:calc(var(--town-ui-height,100dvh) - 92px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)); width:auto; }
+    #atelierBlueprintPanel[data-loaded] { height:80dvh; }
+    #atelierBlueprintPanel[data-model] { height:236px; max-height:43dvh; }
+    #atelierBlueprintPanel[data-model] :is(#atelierBlueprintFiles,#atelierBlueprintSearchBar) { display:none; }
+    #atelierBlueprintPanel[data-model] #atelierBlueprintLegend { flex:1; min-height:0; overflow:auto; padding-block:8px; }
+    #atelierBlueprintPanel[data-model] #atelierBlueprintSummary { display:none; }
+    #atelierBlueprintPanel[data-model] .atelierBlueprintHead { padding-block:7px; }
+    #atelierBlueprintSearch { font-size:16px; }
+    .atelierBlueprintHead { padding:11px 10px 10px 14px; gap:6px; }
+    #atelierBlueprintModel { padding:0 9px; }
+    #atelierBlueprintTitle { font-size:17px; }
+    #atelierBlueprintSummary { font-size:11.5px; }
+    #issueCodeScout { margin:0 12px 8px; }
+    #issueCodeScoutList button { width:240px; min-height:44px; }
+  }
+  @media (min-width:521px) and (max-height:520px) and (orientation:landscape) {
+    #atelierBlueprintPanel { right:8px; width:min(400px,48vw); bottom:calc(var(--bp-bottom) - 6px); max-height:calc(var(--town-ui-height,100dvh) - 16px); }
+    body.atelier-blueprint-open #atelierIdentity { display:none; }
+    #atelierBlueprintPanel .atelierBlueprintHead { padding:4px 8px 4px 12px; }
+    #atelierBlueprintSummary { display:none; }
+    #atelierBlueprintSearchBar { margin:5px 10px; }
+    .atelierBlueprintControls { padding:5px 10px 8px; gap:4px; }
+    #atelierBlueprintLegend { padding:7px 12px; font-size:12px; }
+    #atelierBlueprintLegend p { margin-top:3px; }
+    #atelierBlueprintPanel[data-model] #atelierBlueprintSearchBar { display:none; }
+  }
+  @media (max-width:350px) {
+    #atelierBlueprintModel .townIcon, #atelierBlueprintPath .townIcon { display:none; }
+    #atelierBlueprintTitle { font-size:15px; }
+    #atelierBlueprintPanel .atelierBlueprintControls > :is(button,a) { gap:4px; font-size:12px; }
+  }
+  /* Leave room for search results when the on-screen keyboard shrinks the visual viewport. */
+  html[data-compact-files] #atelierBlueprintPanel:not([data-model]) {
+    max-height:calc(var(--town-ui-height,100dvh) - 22px - env(safe-area-inset-bottom,0px)); }
+  html[data-compact-files] #atelierBlueprintPanel[data-loaded]:not([data-model]) { height:100%; }
+  html[data-compact-files] #atelierBlueprintPanel .atelierBlueprintHead { padding-block:4px; }
+  html[data-compact-files] #atelierBlueprintSummary { display:none; }
+  html[data-compact-files] #atelierBlueprintSearchBar { margin-block:5px; }
+  /* Keep results in place between pointerdown, input blur and click. */
+  html[data-compact-files] #atelierBlueprintPanel:not([data-model]):has(#atelierBlueprintSearch:not(:placeholder-shown)) .atelierBlueprintControls { display:none; }
+  html[data-short-chat] #atelierBlueprintPanel { overflow-y:auto; overscroll-behavior:contain; }
+  html[data-short-chat] #atelierBlueprintPanel #atelierBlueprintFiles { flex:none; overflow:visible; }
   body.atelier-active #topbar, body.atelier-active #menuBtn, body.atelier-active #panel,
   body.atelier-active #passport, body.atelier-active #mapWrap, body.atelier-active #station,
   body.atelier-active #taxiBtn, body.atelier-active #emoteBtn, body.atelier-active #emoteBar,
@@ -873,15 +993,6 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
     #atelierExhibitPanel { top:calc(82px + env(safe-area-inset-top,0px)); right:10px; width:calc(100vw - 20px); bottom:calc(10px + env(safe-area-inset-bottom,0px)); }
     #atelierExhibitContent { padding:4px 14px 16px; }
     #atelierPortalStatus { text-align:center; }
-    #atelierBlueprintPanel { top:auto; left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom,0px)); width:auto; max-height:48dvh; }
-    .atelierBlueprintHead { padding:12px 12px 9px; }
-    .atelierBlueprintControls { grid-template-columns:1fr; padding:9px 12px; }
-    #atelierBlueprintScan, #atelierBlueprintCopy, #atelierBlueprintPath { min-height:44px; }
-    #atelierBlueprintStatus { padding:0 12px 8px; }
-    #atelierBlueprintSelected { margin:0 12px 8px; }
-    #issueCodeScout { margin:0 12px 8px; }
-    #issueCodeScoutList button { width:240px; min-height:44px; }
-    #atelierBlueprintOutline button { min-height:44px; }
     body.atelier-active #prompt { left: 12px; right: 94px; bottom: calc(18px + env(safe-area-inset-bottom,0px));
       max-width: none; transform: translateY(20px); font-size: 12.5px; padding: 10px 12px; }
     body.atelier-active #prompt.show { transform: translateY(0); }
@@ -1976,10 +2087,21 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   <button id="dayBtn" class="badge" title="Time of day" aria-label="Time of day" style="border:none;cursor:pointer;font-family:inherit;color:#4a2f1e;">🌙</button>
   <div class="badge"><span data-i18n="visited">탐험</span> <b id="visitCount">0</b>/<span id="totalCount">0</span></div>
   <button id="passBtn" class="badge" title="Explorer Passport" style="border:none;cursor:pointer;font-family:inherit;color:#4a2f1e;">🛂 <span data-i18n="passport">여권</span></button>
+  <button id="townSound" class="badge" type="button" aria-pressed="false" data-sound>
+    <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="m16 10 5 5m0-5-5 5"/></svg>
+    <span data-i18n="ambientSound">환경음</span>
+  </button>
   <div id="weatherPicker" role="group" aria-label="마을 날씨" data-i18n-aria="weatherTitle">
     <button type="button" data-weather="clear" aria-pressed="true"><svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg><span data-i18n="weatherClear">맑음</span></button>
     <button type="button" data-weather="rain" aria-pressed="false"><svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14a4 4 0 0 1 1-7.9 6 6 0 0 1 11.4 1A3.5 3.5 0 0 1 19 14M9 13l-2 4m7-4-4 8m7-4-2 4"/></svg><span data-i18n="weatherRain">보슬비</span></button>
     <button type="button" data-weather="snow" aria-pressed="false"><svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5M4 10l3-1-.6-3.6M4 14l3 1-.6 3.6M20 10l-3-1 .6-3.6M20 14l-3 1 .6 3.6"/></svg><span data-i18n="weatherSnow">눈</span></button>
+  </div>
+  <div id="decorLabel" data-i18n="decorTitle">계절 장식</div>
+  <div id="decorPicker" role="group" aria-labelledby="decorLabel">
+    <button type="button" data-decor="spring"><span aria-hidden="true">🌸</span><span data-i18n="seasonSpring">봄</span></button>
+    <button type="button" data-decor="summer"><span aria-hidden="true">🌿</span><span data-i18n="seasonSummer">여름</span></button>
+    <button type="button" data-decor="autumn"><span aria-hidden="true">🍁</span><span data-i18n="seasonAutumn">가을</span></button>
+    <button type="button" data-decor="winter"><span aria-hidden="true">🎄</span><span data-i18n="seasonWinter">겨울</span></button>
   </div>
   <div class="badge" id="liveBadge" title="online now · entries today · total entries · all-time unique guests · UTC">🟢 <b id="liveCount">1</b><span id="entryWrap" style="display:none;"> · <span class="hudFull" data-i18n="entriesTodayWord">오늘 입장</span><span class="hudShort" data-i18n="entriesTodayShort">입장</span> <b id="entryCount">0</b><span data-i18n="entriesUnit">회</span></span><span id="entryTotalWrap" style="display:none;"> · <span class="hudFull" data-i18n="entriesTotalWord">누적 입장</span><span class="hudShort" data-i18n="entriesTotalShort">누적</span> <b id="entryTotalCount">0</b><span data-i18n="entriesUnit">회</span></span><span id="allWrap" style="display:none;"> · <span data-i18n="uniqueWord">고유</span> <b id="allCount">0</b><span data-i18n="peopleUnit">명</span></span></div>
   </div>
@@ -2292,6 +2414,15 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
 <div id="atelierFade" aria-hidden="true"></div>
 <div id="atelierHud" class="hidden">
   <button id="atelierExit" type="button" data-i18n-aria="atelierExit" aria-label="마을로 나가기">↩</button>
+  <button id="atelierRest" type="button" data-i18n-aria="atelierRead" aria-label="책 읽기" aria-controls="atelierNook" aria-expanded="false">
+    <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14M17 5v7l-2-1-2 1V6"/></svg>
+  </button>
+  <div id="atelierNook" role="group" data-i18n-aria="atelierNookTitle" aria-label="독서 공간">
+    <button type="button" data-sound aria-pressed="false" data-i18n-aria="ambientSound" aria-label="환경음"><svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="m16 10 5 5m0-5-5 5"/></svg></button>
+    <button type="button" data-nook="read" data-i18n="atelierRead" aria-pressed="false">책 읽기</button>
+    <button type="button" data-nook="window" data-i18n="atelierWindow" aria-pressed="false">창밖 보기</button>
+    <button type="button" data-nook="" data-i18n="atelierResume">일어나기</button>
+  </div>
   <div id="atelierIdentity">
     <span class="k" data-i18n="atelierTitle">REPOSITORY ATELIER</span>
     <span class="repo" id="atelierRepoName"></span>
@@ -2303,7 +2434,7 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
     <button id="atelierPortalCopy" type="button" data-i18n="portalCopy">🔗 Repo Portal 복사</button>
     <a id="atelierPortalGithub" target="_blank" rel="noopener" data-i18n="atelierGithub">GitHub 열기</a>
     <button id="atelierExhibitAsk" type="button" data-i18n="exhibitAsk">깃버에게 질문</button>
-    <button id="atelierBlueprintToggle" type="button" aria-expanded="false" aria-controls="atelierBlueprintPanel" data-i18n="atelierBlueprintToggle">🗺 Repository Blueprint</button>
+    <button id="atelierBlueprintToggle" type="button" aria-expanded="false" aria-controls="atelierBlueprintPanel" data-i18n="atelierBlueprintToggle">📂 Repository files</button>
     <button id="atelierPortalExplore" type="button"></button>
     <span id="atelierPortalStatus" role="status" aria-live="polite" aria-atomic="true"></span>
   </div>
@@ -2314,38 +2445,56 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
     </div>
     <div id="atelierExhibitContent" tabindex="0" data-i18n-aria="exhibitContent" aria-label="README 원문 발췌"></div>
     <div class="atelierExhibitFoot">
-      <button id="atelierExhibitBlueprint" type="button" data-i18n="atelierBlueprintToggle">🗺 Repository Blueprint</button>
+      <button id="atelierExhibitBlueprint" type="button" data-i18n="atelierBlueprintToggle">📂 Repository files</button>
       <button id="atelierExhibitQuestion" type="button" data-i18n="exhibitAsk">깃버에게 질문</button>
       <p id="atelierExhibitStatus" role="status" aria-live="polite" aria-atomic="true"></p>
     </div>
   </section>
+  <div id="atelierBlueprintPin" hidden aria-hidden="true"><span></span></div>
   <section id="atelierBlueprintPanel" hidden aria-labelledby="atelierBlueprintTitle">
     <div class="atelierBlueprintHead">
       <div>
-        <h2 id="atelierBlueprintTitle" data-i18n="atelierBlueprintTitle">Repository Blueprint</h2>
+        <h2 id="atelierBlueprintTitle" data-i18n="atelierBlueprintTitle">Repository files</h2>
+        <p id="atelierBlueprintSummary"></p>
+      </div>
+      <button id="atelierBlueprintModel" type="button" hidden>
+        <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>
+        <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13"/></svg>
+        <span></span>
+      </button>
+      <button id="atelierBlueprintClose" type="button" data-i18n-aria="atelierBlueprintClose" aria-label="Close repository files"><svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+    </div>
+    <p id="atelierBlueprintStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+    <button id="atelierBlueprintScan" type="button" data-i18n="atelierBlueprintScan">Load files and folders</button>
+    <div id="atelierBlueprintLegend" hidden>
+      <div><span><i></i><span data-i18n="atelierBlueprintFolder">Folder</span></span><span><i></i><span data-i18n="atelierBlueprintFile">File</span></span><span><i></i><span data-i18n="atelierBlueprintLine">Parent path</span></span></div>
+      <p data-i18n="atelierBlueprintGuide">Select a shape to trace its path to the parent folders.</p>
+    </div>
+    <div id="atelierBlueprintSearchBar" hidden>
+      <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+      <input id="atelierBlueprintSearch" type="search" maxlength="512" autocapitalize="off" autocomplete="off" spellcheck="false" data-i18n-ph="atelierBlueprintSearch" data-i18n-aria="atelierBlueprintSearch" placeholder="Find a name or path" aria-label="Find a name or path" aria-controls="atelierBlueprintOutline" />
+    </div>
+    <div id="atelierBlueprintFiles" hidden>
+      <section id="issueCodeScout" hidden aria-labelledby="issueCodeScoutTitle">
+        <h3 id="issueCodeScoutTitle" data-i18n="issueCodeScoutTitle">먼저 살펴볼 후보 경로</h3>
+        <p id="issueCodeScoutIssue"></p>
+        <p id="issueCodeScoutStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+        <ol id="issueCodeScoutList" role="list" data-i18n-aria="issueCodeScoutListAria" aria-label="먼저 살펴볼 후보 경로"></ol>
+      </section>
+      <p id="atelierBlueprintResults" role="status" aria-live="polite"></p>
+      <ol id="atelierBlueprintOutline" role="tree" data-i18n-aria="atelierBlueprintOutlineAria" aria-label="Repository folders and files"></ol>
+      <div class="atelierBlueprintScope">
+        <p id="atelierBlueprintBudget"></p>
         <p data-i18n="atelierBlueprintBoundary">Current public source tree — not a call graph or runtime architecture.</p>
       </div>
-      <button id="atelierBlueprintClose" type="button" data-i18n-aria="atelierBlueprintClose" aria-label="Close Repository Blueprint">×</button>
     </div>
-    <div class="atelierBlueprintControls">
-      <button id="atelierBlueprintScan" type="button" data-i18n="atelierBlueprintScan">Scan public source map</button>
-      <button id="atelierBlueprintCopy" type="button" hidden data-i18n="blueprintLinkCopy">Copy Blueprint Link</button>
-      <a id="atelierBlueprintPath" target="_blank" rel="noopener" hidden data-i18n="atelierBlueprintOpenPath">Open exact path on GitHub</a>
+    <div class="atelierBlueprintControls" hidden>
+      <p id="atelierBlueprintSelected" aria-live="polite" dir="auto"></p>
+      <button id="atelierBlueprintCopy" type="button" hidden><svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6m-4-1 3-3a4 4 0 0 1 6 6l-3 3m-4 2-3 3a4 4 0 0 1-6-6l3-3"/></svg><span data-i18n="blueprintLinkCopy">Share path</span></button>
+      <a id="atelierBlueprintPath" target="_blank" rel="noopener" hidden><span data-i18n="atelierBlueprintOpenPath">Open on GitHub</span><svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6L9 15m1-10H5v14h14v-5"/></svg></a>
       <input id="atelierBlueprintLinkFallback" type="text" readonly hidden data-i18n-aria="blueprintLinkFallbackAria" aria-label="Selectable Blueprint link" />
       <span id="atelierBlueprintShareStatus" role="status" aria-live="polite" aria-atomic="true"></span>
     </div>
-    <p id="atelierBlueprintStatus" role="status" aria-live="polite" aria-atomic="true"></p>
-    <p id="atelierBlueprintSelected" aria-live="polite"></p>
-    <details id="atelierBlueprintFiles" open><summary data-i18n="atelierBlueprintFiles">Files and folders</summary>
-    <section id="issueCodeScout" hidden aria-labelledby="issueCodeScoutTitle">
-      <h3 id="issueCodeScoutTitle" data-i18n="issueCodeScoutTitle">먼저 살펴볼 후보 경로</h3>
-      <p id="issueCodeScoutIssue"></p>
-      <p id="issueCodeScoutStatus" role="status" aria-live="polite" aria-atomic="true"></p>
-      <ol id="issueCodeScoutList" role="list" data-i18n-aria="issueCodeScoutListAria" aria-label="먼저 살펴볼 후보 경로"></ol>
-    </section>
-    <ol id="atelierBlueprintOutline" role="tree" data-i18n-aria="atelierBlueprintOutlineAria" aria-label="Projected public source tree"></ol>
-    </details>
-    <p id="atelierBlueprintBudget" class="atelierBlueprintBudget"></p>
   </section>
 </div>
 <div id="undercroftFade" aria-hidden="true"></div>
@@ -2581,7 +2730,7 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
           <button id="introGrowth" type="button" data-i18n="introGrowth">⏳ 내 도시가 자라는 장면 보기</button>
           <button id="introCompare" type="button" data-i18n="introCompare">↔ 친구 마을과 연결하기</button>
           <button id="introTryAnother" type="button" data-i18n="introTryAnother">↻ 다른 GitHub 계정 보기</button>
-          <button id="introBlueprintLoad" type="button" hidden data-i18n="blueprintLinkLoad">공개 Blueprint 불러오기</button>
+          <button id="introBlueprintLoad" type="button" hidden data-i18n="blueprintLinkLoad">파일과 폴더 불러오기</button>
           <a id="introBlueprintGithub" target="_blank" rel="noopener" hidden data-i18n="blueprintLinkOpenGithub">GitHub에서 열기</a>
           <button id="introBlueprintTown" type="button" hidden data-i18n="blueprintLinkEnterTown">대신 마을 입장</button>
         </div>
@@ -2607,7 +2756,7 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   <div id="intentCardCity" class="intentCardCity"></div>
   <h2 id="intentCardTitle" data-i18n="intentLensTitle">무엇을 하러 왔나요?</h2>
   <div class="intentCardChoices">
-    <button class="intentCardChoice" type="button" data-card-intent="understand"><span class="icon" aria-hidden="true"><svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg></span><span class="copy"><b data-i18n="intentUnderstand">레포 하나 이해하기</b><small data-i18n="pathUnderstandSub">집 하나를 골라 전시실에서 원문과 소스 지도 보기</small></span></button>
+    <button class="intentCardChoice" type="button" data-card-intent="understand"><span class="icon" aria-hidden="true"><svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg></span><span class="copy"><b data-i18n="intentUnderstand">레포 하나 이해하기</b><small data-i18n="pathUnderstandSub">전시실에서 README와 파일 구조 살펴보기</small></span></button>
     <button class="intentCardChoice" type="button" data-card-intent="explore"><span class="icon" aria-hidden="true"><svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="m2.5 5 6-2 7 2 6-2v16l-6 2-7-2-6 2zm6-2v16m7-14v16"/></svg></span><span class="copy"><b data-i18n="intentExplore">이 개발자의 도시 둘러보기</b><small data-i18n="pathExploreSub">구역 안내자가 이 도시의 집 세 곳을 소개해요</small></span></button>
     <button class="intentCardChoice" type="button" data-card-intent="contribute"><span class="icon" aria-hidden="true"><svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M6 9v6m0 0c4-4 12 1 12-4"/></svg></span><span class="copy"><b data-i18n="intentContribute">기여할 일 찾기</b><small data-i18n="pathContributeSub">지금 열린 공개 이슈를 실제 집 앞까지</small></span></button>
   </div>
@@ -2770,12 +2919,15 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
 <script type="module">
 import * as THREE from 'three';
 import { movingShadows, compassFountain, piazzaMap, streetFurniture, pave } from './assets/plaza.js?v=2';
-import { installAtelierInterior, atelierUV, ACTION_WIDTH } from './assets/atelier-interior.js?v=1';
-import { createStreetLife } from './assets/street-life.js?v=2';
+import { installAtelierInterior, atelierUV, ACTION_WIDTH } from './assets/atelier-interior.js?v=2';
+import { createReadingNook } from './assets/atelier-reading.js?v=1';
+import { createStreetLife } from './assets/street-life.js?v=3';
+import { createTownSound } from './assets/town-sound.js?v=1';
 import { createTownWeather } from './assets/town-weather.js?v=1';
 import { createTravelUmbrella } from './assets/travel-umbrella.js?v=1';
 import { createAtelierWeather } from './assets/atelier-weather.js?v=1';
 import { createValley, skyFragment, contactShading } from './assets/town-atmosphere.js?v=1';
+import { createMoon, lanternLight, createFireflies, createMeteor } from './assets/town-night.js?v=1';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createTraveler, placeTravelerBag, poseTraveler, resetTravelerPose, scholarBoot, TRAVELER_COAT } from './assets/traveler.js?v=compass-v3';
 import { gableRoofGeometry, houseTrimGeometry } from './assets/house-architecture.js?v=1';
@@ -2788,7 +2940,8 @@ import { createRepolisHero, REPOLIS_FACTORY_REVISION } from './assets/world-tree
 import { CAMERA_OBSTRUCTION_DEFAULTS, CAMERA_ARRIVAL_OFFSETS, resolveCameraObstruction, stepCameraResolvedDistance, chooseCameraArrivalYaw } from './assets/camera-obstruction.js?v=clearsight-v1';
 import { CANAL_FERRY_DEFAULTS, sampleCanalFerryRoute } from './assets/canal-ferry.js?v=petite-venise-ferry-v1';
 import { RAIN_GARDEN_DEFAULTS, sampleRainGarden, seedRainDrop, wrapRainDropY } from './assets/rain-garden.js?v=weather-bell-v1';
-import { createVillageGarden, gardenPart, plantAvenues } from './assets/village-garden.js?v=grove-v1';
+import { createVillageGarden, gardenPart, plantAvenues } from './assets/village-garden.js?v=grove-v2';
+import { createSeasonDecor } from './assets/town-seasons.js?v=1';
 import { CITY_STATE_SCHEMA, CITY_STATE_VERSION, REPO_NEWCOMER_DAYS, cityReferenceTimestamp, constructionScaffoldPlan, projectCityTime, resolveCitySeason, seasonPalette } from './assets/city-time.js?v=world-tree-phase4-v1';
 import { PORTABLE_TOWN_LIMITS, SAP_FLOW_LIMITS, UNDERCROFT_LIMITS, bindPortableResidentSlots, projectPortableTown, projectUndercroftArchive, projectWorldTreeChronicle, projectWorldTreeGrowth, resolveSapFlowMode } from './assets/world-tree/world-tree-state.js?v=undercroft-v1';
 import { analyzeTownFrame, composeTownPostcard, createCardShareUrl, createTownPostcardIdentity, createTownReadmePortal, flipPixelRows, postcardCanvasToBlob, postcardCaptureSize, postcardFormatForViewport, summarizeTownRepos } from './assets/town-postcard.js?v=town-postcard-v3';
@@ -2807,7 +2960,7 @@ import { taxiHouseholdHandoff, taxiRideObservation, taxiSharedResponse } from '.
 import { clearSessionFootprints, createSessionFootprintState, sessionFootprintScale, sessionFootprintSnapshot, stepSessionFootprints, teardownSessionFootprints } from './assets/session-footprints.js?v=world-tree-phase5-footprints-v1';
 import { FORK_LINEAGE_PALETTE, projectForkLineage } from './assets/fork-lineage.js?v=world-tree-phase5-lineage-v1';
 import { REPOSITORY_ATELIER_CHAT_LIMIT, REPOSITORY_ATELIER_CHAT_TIMEOUT_MS, appendRepositoryAtelierChatTurn, beginRepositoryAtelierChatCall, createRepositoryAtelierChatVisit, formatRepositoryAtelierChatMessage, repositoryAtelierCardFacts, repositoryAtelierChatPayload, repositoryAtelierChatResponseFailure, repositoryAtelierChatSnapshot, setRepositoryAtelierChatPanel } from './assets/repository-atelier-chat.js?v=atelier-documents-v4';
-import { REPOSITORY_BLUEPRINT_LIMITS, createRepositoryBlueprintMemoryCache, createRepositoryBlueprintPathUrl, projectRepositoryBlueprint, resolveRepositoryBlueprintFocus, scanRepositoryBlueprint, validateRepositoryBlueprintTarget } from './assets/repository-blueprint.js?v=repository-blueprint-v2';
+import { REPOSITORY_BLUEPRINT_LIMITS, createBlueprintOutline, createRepositoryBlueprintMemoryCache, createRepositoryBlueprintPathUrl, projectRepositoryBlueprint, resolveRepositoryBlueprintFocus, scanRepositoryBlueprint, validateRepositoryBlueprintTarget } from './assets/repository-blueprint.js?v=repository-blueprint-v3';
 import { REPOSITORY_EXHIBIT_LIMITS, projectRepositoryExhibit, repositoryExhibitLink, createRepositoryExhibitVisit, loadRepositoryExhibitVisit, cancelRepositoryExhibitVisit } from './assets/repository-exhibit.js?v=repository-exhibit-v1';
 import { ISSUE_CODE_SCOUT_LIMITS, scoutIssueCodePaths } from './assets/issue-code-scout.js?v=issue-code-scout-v1';
 import { TOWN_LABEL_LIMITS, createTownLabelLayout, handleTownPanelKey, layoutTownLabels, readableCardForeground, stableTownLabelFocus } from './assets/town-labels.js?v=readable-town-v1';
@@ -3202,6 +3355,7 @@ const I18N = {
     loading:'레포 도시를 짓는 중…',
     visited:'탐험', wayfinding:'길찾기', searchPh:'레포·언어·주제 검색…', todayWord:'오늘', totalWord:'누적',
     weatherTitle:'마을 날씨', weatherClear:'맑음', weatherRain:'보슬비', weatherSnow:'눈',
+    decorTitle:'계절 장식', ambientSound:'환경음', soundUnavailable:'이 브라우저에서 소리를 재생할 수 없어요.',
     townTools:'마을 · 방문', nearbySpeech:'주변 대화 읽기', nearbySpeechEmpty:'지금 가까이에서 들리는 대화가 없어요.',
     nearbyPeople:'가까운 인물 선택', nearbyPeopleEmpty:'가까운 인물에게 다가가 보세요.', nearbyPersonTalk:'{name} · {role} — 대화하기',
     firstRepoTitle:'이 마을의 레포 하나 고르기', firstRepoBasis:'현재 불러온 공개 목록 순서입니다. 선택하면 자동 질문 없이 전시실에 들어가요.',
@@ -3355,7 +3509,7 @@ const I18N = {
     introControls:'조작',
     homecomingLaunchLabel:'GitHub 아이디로 내 마을을 열어 보세요.', homecomingSampleCity:'샘플 도시 보기 · {user}',
     homecomingSkip:'건너뛰기 ⏭', homecomingPlaqueKicker:'당신의 커밋이 지은 도시', homecomingPlaqueFacts:'공개 레포 집 {count}채 · {first}년부터',
-    intentCardSkip:'건너뛰고 직접 걷기', pathUnderstandSub:'집 하나를 골라 전시실에서 원문과 소스 지도 보기',
+    intentCardSkip:'건너뛰고 직접 걷기', pathUnderstandSub:'전시실에서 README와 파일 구조 살펴보기',
     pathExploreSub:'구역 안내자가 이 도시의 집 세 곳을 소개해요', pathContributeSub:'지금 열린 공개 이슈를 실제 집 앞까지',
     guideToast:'안내자가 세 곳을 안내할게요 — 🚕 눌러서 출발', exploreRide:'{title}으로 가요 · {repo}', exploreGuideRole:'안내자',
     exploreGitberName:'깃버', exploreTownWord:'이 마을', explorePassport:'둘러본 집이 여권의 여정에 순서대로 남았어요.',
@@ -3548,13 +3702,18 @@ const I18N = {
     atelierChatOversized:'{repo} 문서가 64KiB를 넘어 전체 내용을 확인하지 못했어요.',
     atelierChatWait:'진행 중인 대화가 끝난 뒤 전시실에 입장해 주세요.',
     atelierDoor:'출구 · 마을로 돌아가기', atelierWalk:'WASD / 터치로 전시실을 걸어 보세요',
+    atelierRead:'책 읽기', atelierWindow:'창밖 보기', atelierResume:'다시 걷기', atelierNookTitle:'독서 공간',
     atelierUse:'Enter / 버튼으로 {action}', atelierCoreHint:'★ 크기 · 활동 빛 · score 구조',
-    atelierBlueprintToggle:'🗺 소스 지도', atelierBlueprintTitle:'소스 지도', atelierBlueprintFiles:'파일과 폴더',
+    atelierBlueprintToggle:'📂 파일 탐색기', atelierBlueprintTitle:'파일 탐색기',
+    atelierBlueprintModel:'3D 보기', atelierBlueprintList:'목록 보기', atelierBlueprintSearch:'이름이나 경로로 찾기',
+    atelierBlueprintSummary:'폴더 {folders}개 · 파일 {files}개', atelierBlueprintResults:'검색 결과 {count}개',
+    atelierBlueprintNoResults:'불러온 항목 중 일치하는 경로가 없어요.', atelierBlueprintLine:'상위 경로',
+    atelierBlueprintGuide:'항목을 누르면 상위 폴더까지 선으로 이어져요.',
     atelierBlueprintBoundary:'현재 공개 소스 트리 · 호출 그래프나 런타임 아키텍처가 아닙니다.',
-    atelierBlueprintClose:'소스 지도 닫기', atelierBlueprintScan:'공개 소스 지도 보기',
-    atelierBlueprintOpenPath:'GitHub에서 정확한 경로 열기', atelierBlueprintOutlineAria:'투영된 공개 소스 트리',
-    atelierBlueprintIdle:'요청하지 않았습니다. 이 버튼을 눌러 현재 레포의 공개 트리만 한 번 읽습니다.',
-    atelierBlueprintScanning:'현재 레포의 공개 트리를 읽는 중…', atelierBlueprintReady:'공개 소스 지도를 불러왔습니다.',
+    atelierBlueprintClose:'파일 탐색기 닫기', atelierBlueprintScan:'파일과 폴더 불러오기',
+    atelierBlueprintOpenPath:'GitHub에서 열기', atelierBlueprintOutlineAria:'공개 저장소의 파일과 폴더',
+    atelierBlueprintIdle:'GitHub에서 기본 브랜치의 폴더와 주요 파일 이름을 최대 4단계까지 불러옵니다. 파일 내용은 GitHub에서 열어 볼 수 있어요.',
+    atelierBlueprintScanning:'파일과 폴더를 불러오는 중…',
     atelierBlueprintTruncated:'GitHub가 잘린 트리를 반환했습니다. 추가 요청 없이 받은 범위만 표시합니다.',
     atelierBlueprintPartial:'GitHub가 부분 응답을 반환했습니다. 추가 요청 없이 받은 범위만 표시합니다.',
     atelierBlueprintForbidden:'GitHub가 이 공개 트리 요청을 허용하지 않았습니다.',
@@ -3564,21 +3723,21 @@ const I18N = {
     atelierBlueprintOversized:'디코딩된 응답이 2 MiB 한도를 넘어 표시하지 않습니다.',
     atelierBlueprintMalformed:'응답의 범위나 경로를 검증할 수 없어 표시하지 않습니다.',
     atelierBlueprintUnavailable:'공개 소스 트리를 불러오지 못했습니다. 자동 재시도하지 않습니다.',
-    atelierBlueprintEmpty:'표시할 수 있는 폴더나 소스·문서 랜드마크가 없습니다.',
-    blueprintLinkTitle:'레포 소스 지도', blueprintLinkFocus:'초점 · {path}',
+    atelierBlueprintEmpty:'표시할 수 있는 폴더나 주요 파일이 없어요.',
+    blueprintLinkTitle:'저장소 파일 탐색기', blueprintLinkFocus:'선택한 경로 · {path}',
     blueprintLinkPublic:'이 링크에는 공개 저장소 경로만 들어 있습니다.',
-    blueprintLinkLoad:'공개 소스 지도 불러오기', blueprintLinkOpenGithub:'GitHub에서 열기', blueprintLinkEnterTown:'대신 마을 입장',
-    blueprintLinkInvalid:'소스 지도 링크의 경로나 형식이 올바르지 않습니다. 일반 레포 전시실로 계속할 수 있습니다.',
-    blueprintLinkMissing:'공유된 경로를 제한된 공개 소스 지도에서 찾지 못했습니다. 다른 경로를 선택하지 않았습니다.',
-    blueprintLinkCopy:'이 경로 공유', blueprintLinkCopied:'소스 지도 링크를 복사했습니다.',
-    blueprintLinkCopyFailed:'복사하지 못했습니다. 아래 URL을 선택해 직접 복사하세요.', blueprintLinkFallbackAria:'선택 가능한 소스 지도 링크',
+    blueprintLinkLoad:'파일과 폴더 불러오기', blueprintLinkOpenGithub:'GitHub에서 열기', blueprintLinkEnterTown:'대신 마을 입장',
+    blueprintLinkInvalid:'공유 링크의 경로나 형식이 올바르지 않습니다. 일반 레포 전시실로 계속할 수 있습니다.',
+    blueprintLinkMissing:'불러온 항목에서 공유된 경로를 찾지 못했습니다. 다른 경로를 선택하지 않았습니다.',
+    blueprintLinkCopy:'경로 공유', blueprintLinkCopied:'선택한 경로의 링크를 복사했습니다.',
+    blueprintLinkCopyFailed:'복사하지 못했습니다. 아래 URL을 선택해 직접 복사하세요.', blueprintLinkFallbackAria:'선택해서 복사할 경로 링크',
     issueCodeScoutTitle:'먼저 살펴볼 후보 경로', issueCodeScoutListAria:'먼저 살펴볼 후보 경로',
     issueCodeScoutReady:'제목·라벨과 실제 경로 메타데이터의 보수적 어휘 일치 {count}개입니다. 먼저 확인할 후보일 뿐입니다.',
-    issueCodeScoutNone:'현재 Blueprint에서 보수적으로 일치하는 후보가 없습니다. Scout는 경로를 선택하지 않았습니다.',
+    issueCodeScoutNone:'불러온 파일과 폴더에서 일치하는 후보 경로를 찾지 못했어요.',
     issueCodeScoutCandidateAria:'후보 경로에 초점 이동: {path}',
     atelierBlueprintFolder:'폴더', atelierBlueprintFile:'파일',
-    atelierBlueprintSelected:'{type} · {path}', atelierBlueprintCounts:'노드 {nodes}/{nodeCap} · 엣지 {edges}/{edgeCap} · 깊이 {depth}/4 · {bytes}',
-    atelierBlueprintOmitted:' · 한도 밖 노드 {count}개', atelierBlueprintTable:'공개 소스 지도',
+    atelierBlueprintSelected:'{type} · {path}', atelierBlueprintCounts:'기본 브랜치 {branch}에서 폴더와 주요 파일을 최대 4단계까지 표시합니다.',
+    atelierBlueprintOmitted:' 표시 한도로 {count}개 항목을 생략했습니다.', atelierBlueprintTable:'파일 탐색기',
     portalActionsAria:'레포 전시실 작업', portalCopy:'🔗 전시실 링크 복사', portalCopied:'전시실 링크를 복사했어요.',
     portalCopyFailed:'주소를 복사하지 못했어요. 브라우저의 클립보드 권한을 확인해 주세요.', portalExplore:'@{user}의 마을 전체 보기',
     atelierTrafficUnavailable:'트래픽 비공개 · 공개 stars, forks, 최근 업데이트로 건축',
@@ -3660,6 +3819,7 @@ const I18N = {
     loading:'Building Repolis…',
     visited:'Explored', wayfinding:'Wayfinding', searchPh:'Search repo · language · topic…', todayWord:'today', totalWord:'total',
     weatherTitle:'Town weather', weatherClear:'Clear', weatherRain:'Drizzle', weatherSnow:'Snow',
+    decorTitle:'Seasonal decorations', ambientSound:'Ambient sounds', soundUnavailable:'This browser could not play audio.',
     townTools:'Town · visits', nearbySpeech:'Read nearby dialogue', nearbySpeechEmpty:'No nearby dialogue right now.',
     nearbyPeople:'Choose someone nearby', nearbyPeopleEmpty:'Walk closer to someone to talk.', nearbyPersonTalk:'{name} · {role} — talk',
     firstRepoTitle:'Choose a repository in this town', firstRepoBasis:'Current loaded public-catalog order. Select a repository to enter its Atelier without an automatic question.',
@@ -3813,7 +3973,7 @@ const I18N = {
     introControls:'Controls',
     homecomingLaunchLabel:'Enter a GitHub username to visit its town.', homecomingSampleCity:'See the sample city · {user}',
     homecomingSkip:'Skip ⏭', homecomingPlaqueKicker:'A city your commits built', homecomingPlaqueFacts:'{count} public repo houses since {first}',
-    intentCardSkip:'Skip and walk freely', pathUnderstandSub:'Pick one house and read its source in the exhibition',
+    intentCardSkip:'Skip and walk freely', pathUnderstandSub:'Explore a README and folders in the exhibition',
     pathExploreSub:'District guides introduce three houses in this city', pathContributeSub:'Take a current public issue to its real house',
     guideToast:'A guide will show you three places — tap 🚕 to start', exploreRide:'Heading to {title} · {repo}', exploreGuideRole:'guide',
     exploreGitberName:'Gitber', exploreTownWord:'this town', explorePassport:'The houses you toured are now in your passport’s Journey, in order.',
@@ -4006,13 +4166,18 @@ const I18N = {
     atelierChatOversized:'The document for {repo} exceeds 64 KiB, so I could not verify the full text.',
     atelierChatWait:'Wait for the current conversation to finish before entering the Atelier.',
     atelierDoor:'Exit · return to town', atelierWalk:'Walk the exhibition with WASD / touch',
+    atelierRead:'Read a book', atelierWindow:'Look outside', atelierResume:'Walk', atelierNookTitle:'Reading nook',
     atelierUse:'Enter / button to {action}', atelierCoreHint:'★ size · activity light · score structure',
-    atelierBlueprintToggle:'🗺 Source map', atelierBlueprintTitle:'Source map', atelierBlueprintFiles:'Files and folders',
+    atelierBlueprintToggle:'📂 Files', atelierBlueprintTitle:'Repository files',
+    atelierBlueprintModel:'3D view', atelierBlueprintList:'List view', atelierBlueprintSearch:'Find a name or path',
+    atelierBlueprintSummary:'Folders {folders} · Files {files}', atelierBlueprintResults:'Matches · {count}',
+    atelierBlueprintNoResults:'No matching paths in the loaded files.', atelierBlueprintLine:'Parent path',
+    atelierBlueprintGuide:'Select a shape on the table to see its path. Lines connect it to its parent folders.',
     atelierBlueprintBoundary:'Current public source tree — not a call graph or runtime architecture.',
-    atelierBlueprintClose:'Close source map', atelierBlueprintScan:'View public source map',
-    atelierBlueprintOpenPath:'Open exact path on GitHub', atelierBlueprintOutlineAria:'Projected public source tree',
-    atelierBlueprintIdle:'No request yet. Use this button to read this repository’s public tree once.',
-    atelierBlueprintScanning:'Reading this repository’s public tree…', atelierBlueprintReady:'Public source map loaded.',
+    atelierBlueprintClose:'Close repository files', atelierBlueprintScan:'Load files and folders',
+    atelierBlueprintOpenPath:'Open on GitHub', atelierBlueprintOutlineAria:'Public repository folders and files',
+    atelierBlueprintIdle:'Load folders and selected file names from the default branch on GitHub, up to four levels deep. Open a file on GitHub to read it.',
+    atelierBlueprintScanning:'Loading files and folders…',
     atelierBlueprintTruncated:'GitHub returned a truncated tree. Showing only that bounded response with no follow-up request.',
     atelierBlueprintPartial:'GitHub returned a partial response. Showing only that bounded response with no follow-up request.',
     atelierBlueprintForbidden:'GitHub did not allow this public tree request.',
@@ -4022,21 +4187,21 @@ const I18N = {
     atelierBlueprintOversized:'The decoded response exceeded the 2 MiB limit and was not displayed.',
     atelierBlueprintMalformed:'The response scope or paths could not be verified, so nothing was displayed.',
     atelierBlueprintUnavailable:'The public source tree could not be loaded. It was not retried automatically.',
-    atelierBlueprintEmpty:'No eligible folders or source/document landmarks were found.',
-    blueprintLinkTitle:'Repository source map', blueprintLinkFocus:'Focus: {path}',
+    atelierBlueprintEmpty:'No folders or eligible files to show.',
+    blueprintLinkTitle:'Repository files', blueprintLinkFocus:'Selected path · {path}',
     blueprintLinkPublic:'This link contains a public repository path.',
-    blueprintLinkLoad:'Load public source map', blueprintLinkOpenGithub:'Open on GitHub', blueprintLinkEnterTown:'Enter town instead',
-    blueprintLinkInvalid:'The source map link path or format is invalid. You can continue to the ordinary repository exhibition.',
-    blueprintLinkMissing:'The shared path was not found in the bounded public source map. No nearby path was selected.',
-    blueprintLinkCopy:'Share this path', blueprintLinkCopied:'Source map link copied.',
-    blueprintLinkCopyFailed:'Copy failed. Select the URL below and copy it directly.', blueprintLinkFallbackAria:'Selectable source map link',
+    blueprintLinkLoad:'Load files and folders', blueprintLinkOpenGithub:'Open on GitHub', blueprintLinkEnterTown:'Enter town instead',
+    blueprintLinkInvalid:'The shared path or link format is invalid. You can continue to the ordinary repository exhibition.',
+    blueprintLinkMissing:'The shared path was missing from the loaded files. No other path was selected.',
+    blueprintLinkCopy:'Share path', blueprintLinkCopied:'Link to this path copied.',
+    blueprintLinkCopyFailed:'Copy failed. Select the URL below and copy it directly.', blueprintLinkFallbackAria:'Selectable link to this path',
     issueCodeScoutTitle:'Candidate paths to inspect first', issueCodeScoutListAria:'Candidate paths to inspect first',
     issueCodeScoutReady:'{count} conservative lexical matches from the title, labels, and actual path metadata. Inspect these candidates first.',
-    issueCodeScoutNone:'No conservative match was found in this Blueprint. Scout did not select a path.',
+    issueCodeScoutNone:'No matching path was found in the loaded files and folders.',
     issueCodeScoutCandidateAria:'Focus candidate path: {path}',
     atelierBlueprintFolder:'Folder', atelierBlueprintFile:'File',
-    atelierBlueprintSelected:'{type} · {path}', atelierBlueprintCounts:'Nodes {nodes}/{nodeCap} · edges {edges}/{edgeCap} · depth {depth}/4 · {bytes}',
-    atelierBlueprintOmitted:' · {count} nodes outside the cap', atelierBlueprintTable:'Public source map',
+    atelierBlueprintSelected:'{type} · {path}', atelierBlueprintCounts:'Showing folders and selected files from {branch}, up to four levels deep.',
+    atelierBlueprintOmitted:' {count} additional items omitted at the display limit.', atelierBlueprintTable:'Repository files',
     portalActionsAria:'Repository exhibition actions', portalCopy:'🔗 Copy exhibition link', portalCopied:'Exhibition link copied.',
     portalCopyFailed:"Couldn't copy the address. Check this browser's clipboard permission.", portalExplore:"Explore @{user}'s full town",
     atelierTrafficUnavailable:'Traffic unavailable · architecture uses public stars, forks, and recent updates',
@@ -4916,12 +5081,7 @@ scene.add(new THREE.Mesh(new THREE.SphereGeometry(470,32,16), skyMat));
 scene.add(_surfacePrivateUuid('valley',()=>createValley(THREE,skyMat.uniforms,LOW_END,scene.fog.color)));
 
 /* ---- moon + galaxy night sky (a Milky Way to light the path of knowledge) ---- */
-const moon=new THREE.Group();
-const moonDisc=new THREE.Mesh(new THREE.CircleGeometry(8.5,40), new THREE.MeshBasicMaterial({color:0xfdf6df,fog:false}));
-const moonGlow=new THREE.Mesh(new THREE.CircleGeometry(15,40), new THREE.MeshBasicMaterial({color:0xeaf2ff,transparent:true,opacity:0.13,fog:false,depthWrite:false,blending:THREE.AdditiveBlending}));
-const moonHalo=new THREE.Mesh(new THREE.CircleGeometry(26,40), new THREE.MeshBasicMaterial({color:0xcfe0ff,transparent:true,opacity:0.06,fog:false,depthWrite:false,blending:THREE.AdditiveBlending}));
-moonGlow.position.z=-0.1; moonHalo.position.z=-0.2; moon.add(moonHalo,moonGlow,moonDisc);
-moon.position.set(-150,150,-260); moon.visible=false; scene.add(moon);
+reserveTownUuids(10); // the old moon group and three layered discs
 
 /* ---- sun disc: defined just below, after the soft radial textures it needs (see SUN_TEX) ---- */
 let sunSky, sunDisc, sunGlow, sunHalo;
@@ -4940,6 +5100,8 @@ sunGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW_TEX,color:0xffd98f,t
 sunDisc=new THREE.Sprite(new THREE.SpriteMaterial({map:SUN_TEX,color:0xfff6da,transparent:true,opacity:1,fog:false,depthWrite:false}));
 sunHalo.scale.set(150,150,1); sunGlow.scale.set(74,74,1); sunDisc.scale.set(27,27,1);
 sunSky.add(sunHalo,sunGlow,sunDisc); sunSky.position.set(0,361,-118); scene.add(sunSky);
+const moon=_surfacePrivateUuid('valley-moon',()=>createMoon(THREE,GLOW_TEX));
+scene.add(moon);
 // sparkling star with a bright core + 4-point diffraction spikes (hero stars)
 const GLINT_TEX=(function(){ const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'); const C=64;
   let g=x.createRadialGradient(C,C,0,C,C,30); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(0.28,'rgba(255,255,255,0.6)'); g.addColorStop(1,'rgba(255,255,255,0)');
@@ -5015,7 +5177,7 @@ const mwT=[0xbcd0ff,0xdfe8ff,0xffffff,0xf1e8ff,0xffe9cf,0xcdbfff];
   [[150,0x24376f,0.10],[104,0x5a3f9e,0.13],[66,0xcfe0ff,0.17]]
     .forEach(([s,c,o])=>{ const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW_TEX,color:c,transparent:true,opacity:o,depthWrite:false,fog:false,blending:THREE.AdditiveBlending})); gl.scale.set(s,s,1); gl.position.copy(cp); starsGroup.add(gl); }); }
 // --- aurora borealis: luminous curtains rippling across the night sky (added to starsGroup → night-only) ---
-const AURORA_TIME={value:0}, AURORA_OP={value:0};
+const AURORA_TIME={value:0}, AURORA_OP={value:REDUCED?.48:0};
 (function buildAurora(){
   const mat=new THREE.ShaderMaterial({
     uniforms:{ uT:AURORA_TIME, uOp:AURORA_OP },
@@ -5028,16 +5190,17 @@ const AURORA_TIME={value:0}, AURORA_OP={value:0};
       '  return mix(mix(h(n),h(n+1.0),f.x),mix(h(n+57.0),h(n+58.0),f.x),f.y); }',
       'void main(){ float x=vUv.x, y=vUv.y; float d=uT*0.035;',
       '  float band=nz(vec2(x*6.0+d,y*2.0))*0.6 + nz(vec2(x*14.0-d*1.6,y*1.4))*0.4;',
-      '  float streak=0.5+0.5*sin(x*46.0+band*6.2+uT*0.5); streak=pow(streak,2.2);',
-      '  float env=smoothstep(0.0,0.28,y)*(1.0-smoothstep(0.5,1.0,y));',
-      '  float a=streak*env*(0.35+band*0.85);',
-      '  vec3 col=mix(vec3(0.20,1.0,0.66), vec3(0.58,0.42,1.0), y);',
-      '  col=mix(col, vec3(0.55,1.0,0.82), streak*0.35);',
-      '  gl_FragColor=vec4(col*a*1.5, a*uOp); }'
+      '  float ripple=x*26.+band*5.+uT*.29;',
+      '  float h=y-(.23+.23*band+.088*sin(ripple)+.03*cos(2.4*ripple));',
+      '  float beam=.68+.23*sin(x*273.+ripple)+.09*cos(x*628.+uT*.48);',
+      '  float edge=smoothstep(0.,.07,min(x,1.-x));',
+      '  float veil=smoothstep(-.04,.025,h)*(1.-smoothstep(.03,.39,h));',
+      '  vec3 col=mix(vec3(.07,.78,.61),vec3(.44,.19,.85),smoothstep(.01,.28,h));',
+      '  gl_FragColor=vec4(col,edge*veil*beam*(.29+.18*sin(ripple))*uOp); }'
     ].join('\n')
   });
   const geo=new THREE.CylinderGeometry(295,295,150,LOW_END?36:48,1,true, -Math.PI*0.55, Math.PI*1.5);
-  const m=new THREE.Mesh(geo,mat); m.position.y=46; m.renderOrder=-1; starsGroup.add(m);
+  const m=new THREE.Mesh(geo,mat); m.position.y=82; m.renderOrder=-1; starsGroup.add(m);
 })();
 // --- scholar constellations: each active scholar's myth-constellation + its own bright star, on the night dome ---
 const scholarStars=[];   // {scholar, mat, dir} → twinkled in animate(); also anchors sky-label/aura color
@@ -5065,43 +5228,27 @@ const scholarStars=[];   // {scholar, mat, dir} → twinkled in animate(); also 
   });
 })();
 
-// shooting stars — occasional glowing comet streaks lighting the path of knowledge
-const METEOR_N=16, mSprites=[], _mCol=i=>i===0?0xffffff:i<3?0xeaf3ff:i<7?0xc2d4ff:0x93acff;
-for(let i=0;i<METEOR_N;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW_TEX,color:_mCol(i),transparent:true,opacity:0,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));
-  s.scale.setScalar(14*(1-i/METEOR_N)+2.0); starsGroup.add(s); mSprites.push(s); }
-let _mWait=2+Math.random()*4, _mClock=0, _mAge=0, _mDur=0;
-const _mP0=new THREE.Vector3(), _mV=new THREE.Vector3(), _mN=new THREE.Vector3(), _mH=new THREE.Vector3();
-function spawnMeteor(forceAz){ const az=(forceAz!=null?forceAz:Math.random()*Math.PI*2), el=0.16+Math.random()*0.34;
-  _mP0.set(Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el)).multiplyScalar(STAR_R-30); _mP0.y+=18;
-  const t2=az+Math.PI*0.5+(Math.random()-0.5)*0.9;
-  _mV.set(Math.cos(t2),-0.5-Math.random()*0.5,Math.sin(t2)).normalize().multiplyScalar(190);
-  _mN.copy(_mV).normalize(); _mDur=1.2+Math.random()*0.7; _mAge=0; }
-function updateMeteor(dt){ if(!isNight){ if(_mDur>0){ _mDur=0; mSprites.forEach(s=>s.material.opacity=0); } return; }
-  if(_mDur<=0){ _mClock+=dt; if(_mClock>=_mWait){ _mClock=0; _mWait=3.5+Math.random()*5.5; spawnMeteor(); } return; }
-  _mAge+=dt; const k=_mAge/_mDur;
-  if(k>=1){ _mDur=0; mSprites.forEach(s=>s.material.opacity=0); return; }
-  _mH.copy(_mP0).addScaledVector(_mV,_mAge); const env=Math.sin(k*Math.PI);
-  for(let i=0;i<METEOR_N;i++){ const s=mSprites[i]; s.position.copy(_mH).addScaledVector(_mN,-i*3.5); s.material.opacity=Math.min(1,env*(1.18-i/METEOR_N)); } }
+// Keep the town's seeded random stream stable when batching the old sprites.
+reserveTownUuids(16*2);
+const firstMeteorWait=2+Math.random()*4;
+const meteor=_surfacePrivateUuid('shooting-star',()=>createMeteor(THREE,firstMeteorWait));
+scene.add(meteor.streak);
+function spawnMeteor(az){ if(!REDUCED&&starsGroup.visible) meteor.launch(camera,az); }
+function updateMeteor(dt){ if(starsGroup.visible&&!REDUCED) meteor.update(dt,camera); }
 
-// fireflies — drifting glow motes that wake at night, a little living magic in the dark
-const fireflyGroup=new THREE.Group(); fireflyGroup.visible=false; scene.add(fireflyGroup);
 const fireflies=[];
 for(let i=0;i<70;i++){
-  const col=Math.random()<0.68?0xbdff7e:0xffe27a;
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW_TEX,color:col,transparent:true,opacity:0,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));
-  const a=Math.random()*Math.PI*2, r=7+Math.random()*132;
-  s.scale.setScalar(0.5+Math.random()*0.45);
-  s.userData={ bx:Math.cos(a)*r, bz:Math.sin(a)*r, by:0.7+Math.random()*4.2, ph:Math.random()*Math.PI*2, sp:0.35+Math.random()*0.8, rad:1.1+Math.random()*2.6, bl:0.55+Math.random()*1.7 };
-  s.position.set(s.userData.bx,s.userData.by,s.userData.bz);
-  fireflyGroup.add(s); fireflies.push(s);
+  const gold=Math.random()<.6?1:0;
+  reserveTownUuids(2);
+  // Disperse the first few motes among the near hedges on every quality tier.
+  const a=Math.random()*Math.PI*2, garden=i%3===0, r=garden?7+Math.random()*6:14+Math.random()*106;
+  const pulse=Math.random(), y=.53+Math.random()*(garden?1.6:3.1);
+  fireflies.push({visible:true,gold,x:Math.cos(a)*r,z:Math.sin(a)*r,y,
+    phase:Math.random()*Math.PI*2,speed:.29+Math.random()*.46,radius:.56+Math.random()*1.7,
+    blink:.82+Math.random()*1.04+pulse*.25});
 }
-function updateFireflies(t){ if(!fireflyGroup.visible) return;
-  const count=VISUAL_GOVERNOR_RUNTIME.fireflyCount??fireflies.length;
-  for(let i=0;i<count;i++){ const f=fireflies[i],u=f.userData;
-    f.position.x=u.bx+Math.cos(t*u.sp+u.ph)*u.rad;
-    f.position.z=u.bz+Math.sin(t*u.sp*0.8+u.ph)*u.rad;
-    f.position.y=u.by+Math.sin(t*u.sp*1.3+u.ph)*0.7;
-    f.material.opacity=0.25+Math.abs(Math.sin(t*u.bl+u.ph))*0.75; } }
+const {lights:fireflyGroup,update:updateFireflies}=_surfacePrivateUuid('garden-fireflies',()=>createFireflies(THREE,fireflies,IS_MOBILE||LOW_END));
+scene.add(fireflyGroup);
 
 // --- fireworks: celebratory bursts over the city when you hit a milestone (triggered, not ambient) ---
 const FW=[], FW_COLORS=[0xffd86b,0xff6b8a,0x6be0ff,0xb892ff,0x8affc8,0xffffff,0xffa04d];
@@ -5222,17 +5369,30 @@ function updateButterflies(t){ if(!butterflyGroup.visible) return;
     const f=Math.sin(t*u.fl+u.ph); g._wl.rotation.y=0.3+f*0.95; g._wr.rotation.y=-(0.3+f*0.95); } }
 
 const smokeStacks=[];
-function addSmoke(parent, lx, ly, lz, busy){ busy=busy||0; const puffs=[];
+function addSmoke(parent, lx, ly, lz, repo){ const busy=repo._busy||0,puffs=[];
   const n=3+Math.round(busy*4);                                   // busier repos (more open issues) → more chimney puffs
   const col=new THREE.Color(0xe9ece8).lerp(new THREE.Color(0x8f897e), busy);  // and sootier, working-workshop smoke
   for(let i=0;i<n;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW_TEX,color:col.getHex(),transparent:true,opacity:0,depthWrite:false}));
-    s.position.set(lx,ly,lz); s.userData={off:i/n,buildingLodActive:true}; parent.add(s); puffs.push(s); }
-  smokeStacks.push({puffs,lx,ly,lz,busy,rate:0.3+busy*0.34,op:0.5+busy*0.32}); }
-function updateSmoke(t){ const day=isNight?0:1;
-  for(const st of smokeStacks){ for(const s of st.puffs){ const p=((t*st.rate+s.userData.off)%1);
-    s.position.y=st.ly+p*3.6; s.position.x=st.lx+Math.sin(p*5+s.userData.off*8)*0.4;
-    s.scale.setScalar(0.5+p*1.7);
-    s.material.opacity=day*Math.sin(Math.min(1,p)*Math.PI)*st.op; } } }
+    s.position.set(lx,ly,lz); s.visible=!REDUCED; s.userData={off:i/n,buildingLodActive:true}; parent.add(s); puffs.push(s); }
+  smokeStacks.push({repo,puffs,lx,ly,col,rate:0.3+busy*0.34,op:0.5+busy*0.32}); }
+function updateSmoke(t){
+  // Moonlit wisps curl above nearby working chimneys. Reuse their daytime puffs.
+  const reach=(IS_MOBILE||LOW_END?74:112)*Math.sqrt(VISUAL_GOVERNOR_RUNTIME.policy.particleScale);
+  for(const st of smokeStacks){
+    const distance=camera.position.distanceTo(st.repo._group.position);
+    const fade=st.repo._lodPrototype?.tier==='culled'?0:1-THREE.MathUtils.smoothstep(distance,reach*.72,reach);
+    const wind=activeWeather==='rain'?2:1;
+    for(const s of st.puffs){
+      s.visible=fade>0;
+      if(!s.visible) continue;
+      const p=(t*st.rate*(isNight?.58:1)+s.userData.off)%1;
+      const curl=isNight?Math.sin(p*6.3+st.ly+t*.62)*p*.58+p*p*1.42*wind:Math.sin(p*5+s.userData.off*8)*.4;
+      s.position.y=st.ly+p*(isNight?4.4:3.6); s.position.x=st.lx+curl;
+      s.scale.setScalar(.5+p*(isNight?2.35:1.7));
+      s.material.opacity=fade*Math.sin(p*Math.PI)*st.op*(isNight?.68:1);
+    }
+  }
+}
 
 /* ---- procedural ground / road textures (seamless tiling noise) ---- */
 function _noiseTex(base, layers, size=256, opts={}){
@@ -5769,6 +5929,7 @@ reserveTownUuids(3*streetInlay.count-4); // the old dash meshes, minus the inlay
 /* ---- street lamps + plaza benches (pretty townhouse street feel) ---- */
 const FURNITURE=_surfacePrivateUuid('lantern',streetFurniture);
 const lanternGlass=_surfacePrivateUuid('lantern-glass',()=>basic(0xffecb3));
+const lamplight=_surfacePrivateUuid('lantern-light',()=>lanternLight(THREE,GLOW_TEX));
 outlineMat(.03); // preserve the shared outline cache entry formerly created by the lantern
 const LAMP_BULBS=[]; const LAMP_GLOWS=[];
 const streetLamps=[];
@@ -5779,10 +5940,11 @@ function makeLamp(x,z){
   post.castShadow=true; post.receiveShadow=true; g.add(post);
   const bulb=new THREE.Mesh(FURNITURE.glass,lanternGlass);
   bulb.position.y=3.3; g.add(bulb); LAMP_BULBS.push(bulb);
-  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW_TEX,color:0xffe0a0,transparent:true,opacity:0,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));
-  halo.scale.set(3.25,3.25,1); halo.position.set(0,3.3,0); halo._nightOp=.68; g.add(halo); LAMP_GLOWS.push(halo); _registerEffectLod(halo,'street-lamp-halo',0.18);
-  const pool=new THREE.Mesh(new THREE.CircleGeometry(4.8,28), new THREE.MeshBasicMaterial({map:GLOW_TEX,color:0xffc878,transparent:true,opacity:0,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));
-  pool.rotation.x=-Math.PI/2; pool.position.set(0,0.08,0); pool._nightOp=.38; g.add(pool); LAMP_GLOWS.push(pool); _registerEffectLod(pool,'street-lamp-pool',0.30);
+  reserveTownUuids(3); // shared halo material, pool geometry and pool material
+  const halo=new THREE.Sprite(lamplight.halo);
+  halo.scale.set(3.8,3.8,1); halo.position.set(0,3.3,0); halo._nightOp=.92; g.add(halo); LAMP_GLOWS.push(halo); _registerEffectLod(halo,'street-lamp-halo',0.18);
+  const pool=new THREE.Mesh(lamplight.disc,lamplight.pool);
+  pool.rotation.x=-Math.PI/2; pool.position.set(0,.08,0); pool._nightOp=.44; g.add(pool); LAMP_GLOWS.push(pool); _registerEffectLod(pool,'street-lamp-pool',0.30);
   g.position.set(x,0,z); scene.add(g);
 }
 for(let a=0;a<6;a++){ const ang=a/6*Math.PI*2, nx=Math.cos(ang+Math.PI/2), nz=Math.sin(ang+Math.PI/2);
@@ -6878,9 +7040,9 @@ function makeBuilding(repo){
   const roof=makeRoof(typ.roof, topW, topH, repo.roof,`${repo.repo}:principal-roof`); g.add(roof); repo._roof=roof;
   const flatTop = (typ.roof==='flat');
   if(typ.roof!=='flat' && typ.roof!=='aframe'){ const chim=rbox(0.55,1.2,0.55,0x6e4a32,0.08); chim.position.set(w*0.32,topH+1.4,d*0.22); outline(chim,0.04); g.add(chim);
-    if(!repo._ruin&&(rich>0.18 || repo._busy>0)) addSmoke(g, w*0.32, topH+2.3, d*0.22, repo._busy); }
+    if(!repo._ruin&&(rich>0.18 || repo._busy>0)) addSmoke(g, w*0.32, topH+2.3, d*0.22, repo); }
   else if(!repo._ruin&&repo._busy>0){ const chim=rbox(0.55,1.2,0.55,0x6e4a32,0.08); chim.position.set(w*0.32,topH+0.9,d*0.22); outline(chim,0.04); g.add(chim);
-    addSmoke(g, w*0.32, topH+1.8, d*0.22, repo._busy); }   // busy workshop still smokes even under a flat/aframe roof
+    addSmoke(g, w*0.32, topH+1.8, d*0.22, repo); }   // busy workshop still smokes even under a flat/aframe roof
   if(kind==='tower'){ const tank=new THREE.Mesh(new THREE.CylinderGeometry(w*0.16,w*0.16,0.9,10), toon(0x8a98a6)); tank.position.set(w*0.2,h+1.0,-d*0.18); outline(tank,0.04); g.add(tank); }
   if(kind==='house' && typ.roof!=='shed' && typ.roof!=='aframe'){ addDormer(g,d,topH+0.55); }
   if(kind==='mansion'){ addCupola(g, topH, repo.roof); }
@@ -8559,7 +8721,7 @@ const _cDark=new THREE.Color(0x140a03), _cWarm=new THREE.Color(0xffcf86), _cRoom
 
 // keyframes around the day: t = 0 midnight · 0.25 sunrise · 0.5 noon · 0.75 sunset (sun arc via sunUp/sunA)
 const SKY_KEYS=[
-  {t:0.00, top:0x081129,mid:0x233678,bot:0x544782, sunI:.76,sunC:0x9cb9ff, hemiI:1.15,hemiC:0x768ed7,hemiG:0x584971, fog:0x3e477b, exp:1.03, rimC:0x96aeff,rimS:.21,rimP:3.0, sunUp:-.55,sunA:-2.55, sunOp:0},
+  {t:0.00, top:0x060e2e,mid:0x213b83,bot:0x9a6794, sunI:.78,sunC:0xa3c5ff, hemiI:1.09,hemiC:0x7894e5,hemiG:0x654766, fog:0x3a4a88, exp:1.03, rimC:0x92bcff,rimS:.19,rimP:3.0, sunUp:-.55,sunA:-2.55, sunOp:0},
   {t:0.25, top:0x5267bc,mid:0xf2a5ae,bot:0xffdd9c, sunI:2.25,sunC:0xffc095, hemiI:1.38,hemiC:0xdac9e9,hemiG:0xb58073, fog:0xedbca5, exp:1.05, rimC:0xffcdaa,rimS:.14,rimP:3.2, sunUp:.15,sunA:-1.35, sunOp:.85},
   {t:0.50, top:0x1476cc,mid:0x56b8ee,bot:0xffeacc, sunI:2.52,sunC:0xffe3bb, hemiI:1.34,hemiC:0xc4e5ff,hemiG:0xe9c0a0, fog:0xa1c9d9, exp:1.04, rimC:0xffedc9,rimS:.074,rimP:3.6, sunUp:.68,sunA:.94, sunOp:1},
   {t:0.75, top:0x433f93,mid:0xe97a7e,bot:0xffba5e, sunI:2.22,sunC:0xff9350, hemiI:1.12,hemiC:0xc4aad7,hemiG:0xa36263, fog:0xe8987c, exp:1.06, rimC:0xffb088,rimS:.18,rimP:3., sunUp:.12,sunA:1.76, sunOp:.91},
@@ -8568,6 +8730,9 @@ const _seasonSky=new THREE.Color(CITY_SEASON_STYLE.sky),_seasonFog=new THREE.Col
 SKY_KEYS.forEach(k=>{ k.cTop=new THREE.Color(k.top).lerp(_seasonSky,CITY_SEASON_STYLE.skyMix); k.cMid=new THREE.Color(k.mid).lerp(_seasonSky,CITY_SEASON_STYLE.skyMix*.72); k.cBot=new THREE.Color(k.bot).lerp(_seasonSky,CITY_SEASON_STYLE.skyMix*.48);
   k.cSun=new THREE.Color(k.sunC).lerp(_seasonLight,CITY_SEASON_STYLE.lightMix); k.cHemi=new THREE.Color(k.hemiC).lerp(_seasonLight,CITY_SEASON_STYLE.lightMix);
   k.cHemiG=new THREE.Color(k.hemiG).lerp(_seasonFog,CITY_SEASON_STYLE.fogMix*.45); k.cFog=new THREE.Color(k.fog).lerp(_seasonFog,CITY_SEASON_STYLE.fogMix); k.cRim=new THREE.Color(k.rimC); });
+// Keep the zenith deep indigo even during seasons with a warm daylight tint.
+SKY_KEYS[0].cTop.lerp(new THREE.Color(SKY_KEYS[0].top),.94);
+SKY_KEYS[0].cMid.lerp(new THREE.Color(SKY_KEYS[0].mid),.7);
 
 let selectedWeather='clear',activeWeather='clear',weatherFx=null,travelUmbrella=null;
 const overcastTint=new THREE.Color();
@@ -8609,6 +8774,13 @@ function applySky(t,forceShadow=false){
   if(sunSky.visible){ sunSky.position.set(380*sh*Math.sin(sA), 380*sUp, -380*sh*Math.cos(sA));
     sunDisc.material.opacity=sOp; sunGlow.material.opacity=0.5*sOp; sunHalo.material.opacity=0.2*sOp; }
   if(activeWeather!=='clear') shadeOvercast(sOp);
+  syncNightSky();
+}
+function syncNightSky(){
+  const clear=isNight&&activeWeather==='clear'&&!rainGardenActive;
+  moon.visible=starsGroup.visible=clear;
+  fireflyGroup.visible=clear&&!REDUCED;
+  if(!clear) meteor.streak.visible=false;
 }
 
 // flip the discrete night assets (stars/moon/fireflies/lit windows/glows) — only when crossing the day↔night threshold
@@ -8623,11 +8795,16 @@ function setNightState(night){
   worldBloom.strength=night?1.35:0.04; worldBloom.radius=night?0.58:0.18; worldBloom.threshold=night?0.06:0.96;
   invalidateTownShadows('night-state'); lastAct=performance.now();   // 밤낮 전환만 그림자를 무효화; 입력/이동은 고정 태양·도시 shadow와 무관
   cloudMesh.visible=!night;
-  moon.visible=night; starsGroup.visible=night; fireflyGroup.visible=night;
+  syncNightSky();
+  for(const stack of smokeStacks) for(const puff of stack.puffs){
+    if(night) puff.material.color.setHex(0xc0b6e1);
+    else puff.material.color.copy(stack.col);
+  }
   birdFlock.visible=!night; butterflyGroup.visible=!night;
   starDust.material.opacity=night?0.72:0.26;
   for(const r of RUNE_MATS) r.m.opacity=r.base*(night?1.5:0.5);
-  LAMP_BULBS.forEach(b=>b.material.color.setHex(night?0xfff0c2:0xffe6a8));
+  LAMP_BULBS.forEach(b=>b.material.color.setHex(night?0xffd884:0xffe6a8));
+  lamplight.halo.visible=lamplight.pool.visible=night;
   LAMP_GLOWS.forEach(o=>{ o.material.opacity = night? o._nightOp : 0; });
   WATER_NIGHT.value = night?1:0;
   NIGHT_GLOWS.forEach(o=>{ o.material.opacity = night? o._n : 0; });
@@ -10293,6 +10470,25 @@ const streetLife=_surfacePrivateUuid('street-life',()=>createStreetLife({
   scene,player,traveler,material:plazaStone,toon,compact:LOW_END,reduced:REDUCED,colliders:COLLIDERS
 }));
 if(_DBG) window.__streetLife=streetLife.inspect;
+// Decoration choice lasts one visit. The World Tree, repo wear, and city facts keep their original season.
+const seasonDecor=_surfacePrivateUuid('town-decor',()=>createSeasonDecor({
+  batches:avenueBatches,material:GARDEN.material,compact:SURFACE_COMPACT,reduced:REDUCED
+}));
+scene.add(seasonDecor.group);
+const decorButtons=document.querySelectorAll('#decorPicker button');
+function setTownDecor(value){
+  _surfacePrivateUuid('decor:'+value,()=>seasonDecor.set(value));
+  for(const button of decorButtons)button.setAttribute('aria-pressed',String(button.dataset.decor===value));
+  invalidateTownShadows('season-decor');
+}
+setTownDecor(CITY_SEASON);
+for(const button of decorButtons) button.addEventListener('click',()=>{
+  setTownDecor(button.dataset.decor);
+  townTools.open=false;
+  townTools.querySelector('summary').focus({preventScroll:true});
+  lastAct=performance.now();
+});
+if(_DBG)window.__townDecor=seasonDecor.snapshot;
 /*TOWN_WEATHER:START*/
 // The garden bell keeps its own timer and stamp. Temporarily yield the sky,
 // resident umbrellas and particles to it, then resume the visitor's selection.
@@ -10333,13 +10529,33 @@ for(const button of weatherButtons) button.addEventListener('click',()=>{
   lastAct=performance.now();
 });
 addEventListener('pagehide',event=>{
-  if(!event.persisted){ travelUmbrella?.dispose(); weatherFx?.dispose(); REPOSITORY_ATELIER?.windowWeather?.object.material.dispose(); }
+  if(!event.persisted){ seasonDecor.dispose(); travelUmbrella?.dispose(); weatherFx?.dispose(); REPOSITORY_ATELIER?.windowWeather?.object.material.dispose(); }
 });
 if(_DBG) window.__townWeather=()=>({
   selected:selectedWeather,active:activeWeather,bell:rainGardenActive,umbrella:!!travelUmbrella?.mesh.visible,
   particles:weatherFx?.particles||0,window:!!REPOSITORY_ATELIER?.windowWeather?.object.visible,compact:SURFACE_COMPACT,reduced:REDUCED
 });
 /*TOWN_WEATHER:END*/
+const townSound=createTownSound(),soundButtons=document.querySelectorAll('button[data-sound]');
+const soundFrame={room:'town',weather:'clear',night:false,fountainDistance:0,fountainPan:0};
+function updateTownSound(){
+  const {x,z}=player.position,e=camera.matrixWorld.elements;
+  soundFrame.room=REPOSITORY_ATELIER?.renderInterior?'atelier':undercroftActive()||GROWTH_REPLAY.active?'quiet':'town';
+  soundFrame.weather=rainGardenActive?'rain':selectedWeather;
+  soundFrame.night=isNight;
+  soundFrame.fountainDistance=Math.hypot(x,z);
+  soundFrame.fountainPan=-(x*e[0]+z*e[2])/Math.max(1,soundFrame.fountainDistance);
+  townSound.update(soundFrame);
+}
+for(const control of soundButtons) control.addEventListener('click',async()=>{
+  const want=!townSound.enabled;
+  if(want)updateTownSound();
+  const pending=townSound.setEnabled(want);
+  for(const button of soundButtons)button.setAttribute('aria-pressed',String(townSound.enabled));
+  if(!await pending&&want&&!townSound.enabled)showWave(t('soundUnavailable'),2400);
+  for(const button of soundButtons)button.setAttribute('aria-pressed',String(townSound.enabled));
+});
+if(_DBG)window.__townSound=townSound.snapshot;
 addEventListener('pagehide',event=>{ if(!event.persisted) streetLife.dispose(); });
 const actorShade=_surfacePrivateUuid('actor-shadows',()=>movingShadows(3+NPCS.length+RESIDENTS_LIVE.length+CHOWS.length));
 scene.add(actorShade.mesh);
@@ -10412,6 +10628,7 @@ if(_DBG){
 // r160 can retain its dispose listeners and try to delete stale handles on
 // the next effect expiry or page exit. Leave CPU data and cache keys intact.
 renderer.domElement.addEventListener('webglcontextlost',()=>{
+  seasonDecor.releaseGpu();
   streetLife.releaseGpu();
   weatherFx?.releaseGpu();
   travelUmbrella?.mesh.geometry.dispose();
@@ -10445,7 +10662,7 @@ const MOVE=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft
 const clearKeys=()=>{ for(const k in keys) keys[k]=false; };   /* drop every held key — stops walking instantly when focus/keyup is lost */
 const TOWN_UI={active:null,previousFocus:null,mousePointer:null};
 function townInputBlocked(){
-  return !!TOWN_UI.active||modalOpen||repositoryExhibitOpen()||document.getElementById('townTools').open
+  return !!TOWN_UI.active||modalOpen||repositoryExhibitOpen()||repositoryBlueprintOpen()||document.getElementById('townTools').open
     ||!document.getElementById('intro').classList.contains('hidden')
     ||!document.getElementById('cityError').classList.contains('hidden')
     ||document.getElementById('loading').style.display!=='none';
@@ -13028,6 +13245,7 @@ function _growthSuspendScenery(saved){
   const roots=[],seen=new Set(),add=object=>{ if(!object||seen.has(object)) return; seen.add(object); roots.push({object,visible:object.visible}); object.visible=false; };
   for(const group of SWAY) add(group);
   for(const batch of avenueBatches) add(batch);
+  add(seasonDecor.group);
   add(streetLife.group);
   add(weatherFx?.group); add(travelUmbrella?.mesh);
   add(RAIN_GARDEN?.rain); add(RAIN_GARDEN?.ripples);
@@ -14193,7 +14411,12 @@ function townKeyboardOwner(){
   }
   if(owner) return owner;
   if(repositoryExhibitOpen()) return {element:atelierExhibitPanel,close:_closeRepositoryExhibit};
-  if(repositoryBlueprintOpen()) return {element:atelierBlueprintPanel,close:_closeRepositoryBlueprint};
+  if(REPOSITORY_ATELIER?.nook?.mode) return {element:atelierHud,close:()=>_setAtelierRest('')};
+  if(repositoryBlueprintOpen()) return {element:atelierBlueprintPanel,close:()=>{
+    if(REPOSITORY_ATELIER.blueprint.modelView) _setBlueprintModel(false);
+    else if(atelierBlueprintSearch.value){ atelierBlueprintSearch.value=''; atelierBlueprintSearch.dispatchEvent(new Event('input')); }
+    else _closeRepositoryBlueprint();
+  }};
   if(TOWN_UI.active&&!TOWN_UI.active.element.inert) return TOWN_UI.active.element===chatEl?{element:chatEl,close:closeChat}:TOWN_UI.active;
   if(townTools.open) return {element:townTools,close:()=>{townTools.open=false;townTools.querySelector('summary').focus();}};
   return null;
@@ -14280,6 +14503,7 @@ function syncTownViewport(){
   const height=viewport?.height||innerHeight;
   document.documentElement.style.setProperty('--town-ui-height',height+'px');
   document.documentElement.style.setProperty('--town-ui-top',(viewport?.offsetTop||0)+'px');
+  document.documentElement.toggleAttribute('data-compact-files',height<460);
   document.documentElement.toggleAttribute('data-short-chat',height<270&&matchMedia('(orientation:landscape) and (pointer:coarse)').matches);
   _cacheTownLabelViewport();
 }
@@ -14869,6 +15093,11 @@ const atelierFade=document.getElementById('atelierFade'),atelierHud=document.get
   atelierBlueprintPath=document.getElementById('atelierBlueprintPath'),atelierBlueprintLinkFallback=document.getElementById('atelierBlueprintLinkFallback'),
   atelierBlueprintShareStatus=document.getElementById('atelierBlueprintShareStatus'),
   atelierBlueprintStatus=document.getElementById('atelierBlueprintStatus'),atelierBlueprintSelected=document.getElementById('atelierBlueprintSelected'),
+  atelierBlueprintFiles=document.getElementById('atelierBlueprintFiles'),atelierBlueprintModel=document.getElementById('atelierBlueprintModel'),
+  atelierBlueprintSummary=document.getElementById('atelierBlueprintSummary'),atelierBlueprintLegend=document.getElementById('atelierBlueprintLegend'),
+  atelierBlueprintPin=document.getElementById('atelierBlueprintPin'),
+  atelierBlueprintSearch=document.getElementById('atelierBlueprintSearch'),atelierBlueprintResults=document.getElementById('atelierBlueprintResults'),
+  atelierBlueprintControls=atelierBlueprintPanel.querySelector('.atelierBlueprintControls'),
   atelierBlueprintOutline=document.getElementById('atelierBlueprintOutline'),atelierBlueprintBudget=document.getElementById('atelierBlueprintBudget'),
   issueCodeScout=document.getElementById('issueCodeScout'),issueCodeScoutIssue=document.getElementById('issueCodeScoutIssue'),
   issueCodeScoutStatus=document.getElementById('issueCodeScoutStatus'),issueCodeScoutList=document.getElementById('issueCodeScoutList');
@@ -14912,7 +15141,7 @@ function _atelierTrackMaterial(material){ REPOSITORY_ATELIER.resources.materials
 function _atelierMesh(geometry,material){ return new THREE.Mesh(_atelierTrackGeometry(geometry),_atelierTrackMaterial(material)); }
 function _repositoryBlueprintState(){
   return {cache:createRepositoryBlueprintMemoryCache(),target:null,status:'idle',projection:null,selected:-1,panelOpen:false,
-    previousFocus:null,controller:null,scanId:0,requestsStarted:0,decodedBytes:0,lastResult:null,cameraOnOpen:null,cameraUnchanged:null,framingKey:null,
+    previousFocus:null,outline:null,expanded:new Set(),modelView:false,controller:null,scanId:0,requestsStarted:0,decodedBytes:0,lastResult:null,cameraOnOpen:null,cameraUnchanged:null,framingKey:null,
     deepLink:null,shareUrl:'',shareStatus:null,scout:null};
 }
 function _atelierCanvas(width,height,name){
@@ -15039,7 +15268,7 @@ function _createRepositoryAtelier(){
   const blueprintEdgeGeometry=_atelierTrackGeometry(new THREE.BufferGeometry()),
     blueprintEdgePositions=new Float32Array(blueprintEdgeCapacity*6);
   blueprintEdgeGeometry.setAttribute('position',new THREE.BufferAttribute(blueprintEdgePositions,3)); blueprintEdgeGeometry.setDrawRange(0,0);
-  A.blueprintEdges=new THREE.LineSegments(blueprintEdgeGeometry,_atelierTrackMaterial(new THREE.LineBasicMaterial({color:0x8fb7bc,transparent:true,opacity:.5})));
+  A.blueprintEdges=new THREE.LineSegments(blueprintEdgeGeometry,_atelierTrackMaterial(new THREE.LineBasicMaterial({color:0xffdd97,transparent:true,opacity:.94})));
   A.blueprintEdges.name='RepositoryBlueprintEdges'; A.blueprintGroup.add(A.blueprintFolders,A.blueprintFiles,A.blueprintEdges);
   A.blueprintGroup.visible=false; A.blueprintEdgePositions=blueprintEdgePositions;
   A.blueprintTablePosition=new THREE.Vector3(-2.65,0,3.25);
@@ -15063,6 +15292,8 @@ function _createRepositoryAtelier(){
   const key=new THREE.PointLight(0xffe4b4,50,19,2); key.position.set(2.8,5.5,3.35); A.group.add(key);
   const fill=new THREE.PointLight(0xffcc85,59,21,2); fill.position.set(-3.5,5.2,-5.8); A.group.add(fill); A.roomLights={key,fill};
   installAtelierInterior(THREE,A,LOW_END||IS_MOBILE,_atelierMesh);
+  A.nook=createReadingNook(THREE,A,_atelierMesh);
+  A.lifeTime=0;
   _atelierLayer(A.group); A.group.visible=false; A.created=true; A.createCount++; A.texturesAtCreate=A.resources.textures.size;
   return A;
 }
@@ -15151,14 +15382,9 @@ function _repositoryBlueprintTarget(repo){
     deleted:repo&&repo.deleted===true
   });
 }
-function _repositoryBlueprintByteLabel(value){
-  const bytes=Math.max(0,Number(value)||0);
-  if(bytes<1024) return `${Math.round(bytes)} B`;
-  return bytes<1048576?`${(bytes/1024).toFixed(1)} KiB`:`${(bytes/1048576).toFixed(2)} MiB`;
-}
 function _repositoryBlueprintStatusKey(status){
   return {
-    idle:'atelierBlueprintIdle',scanning:'atelierBlueprintScanning',ready:'atelierBlueprintReady',
+    idle:'atelierBlueprintIdle',scanning:'atelierBlueprintScanning',
     truncated:'atelierBlueprintTruncated',partial:'atelierBlueprintPartial',forbidden:'atelierBlueprintForbidden',
     rate_limited:'atelierBlueprintRateLimited',not_found:'atelierBlueprintNotFound',private:'atelierBlueprintNotFound',
     deleted:'atelierBlueprintNotFound',timeout:'atelierBlueprintTimeout',oversized:'atelierBlueprintOversized',
@@ -15168,20 +15394,71 @@ function _repositoryBlueprintStatusKey(status){
     unavailable:'atelierBlueprintUnavailable',cancelled:'atelierBlueprintIdle',path_missing:'blueprintLinkMissing'
   }[status]||'atelierBlueprintUnavailable';
 }
+function _blueprintIcon(kind){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');
+  const folder=kind==='folder',caret=kind==='caret';
+  svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('class',caret?'bpCaret':folder?'bpIcon bpFolder':'bpIcon');
+  path.setAttribute('d',caret?'M8 4l8 8-8 8':folder?'M2 6a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z M2 10h20':
+    'M5 3h9l5 5v13H5zM13 3v6h6M9 13h6M9 17h4');
+  path.setAttribute('fill',folder?'currentColor':'none'); path.setAttribute('fill-opacity','.23');
+  path.setAttribute('stroke','currentColor'); path.setAttribute('stroke-width',caret?'2.6':'1.65');
+  path.setAttribute('stroke-linejoin','round'); path.setAttribute('stroke-linecap','round'); svg.append(path);
+  return svg;
+}
 function _repositoryBlueprintRenderOutline(){
-  const A=REPOSITORY_ATELIER,B=A&&A.blueprint,projection=B&&B.projection;
-  atelierBlueprintOutline.replaceChildren();
-  if(!projection) return;
-  const fragment=document.createDocumentFragment();
-  projection.nodes.forEach((node,index)=>{
+  const B=REPOSITORY_ATELIER.blueprint;
+  atelierBlueprintOutline.replaceChildren(); atelierBlueprintResults.textContent='';
+  if(!B.outline) return;
+  const query=atelierBlueprintSearch.value.trim(),rows=B.outline.visible(B.expanded,query);
+  const fragment=document.createDocumentFragment(),tabStop=rows.find(row=>row.index===B.selected)||rows[0];
+  if(query) atelierBlueprintResults.textContent=rows.length?tf('atelierBlueprintResults',{count:rows.length}):t('atelierBlueprintNoResults');
+  for(const row of rows){
+    const {node,index,children}=row;
     const item=document.createElement('li'); item.setAttribute('role','none');
     const button=document.createElement('button'); button.type='button'; button.dataset.blueprintIndex=String(index);
-    button.setAttribute('role','treeitem'); button.setAttribute('aria-level',String(node.depth)); button.style.setProperty('--depth',String(node.depth));
+    const depth=query?1:row.depth;
+    button.setAttribute('role','treeitem'); button.setAttribute('aria-level',String(depth)); button.style.setProperty('--depth',String(depth));
     button.setAttribute('aria-label',tf('atelierBlueprintSelected',{type:t(node.type==='folder'?'atelierBlueprintFolder':'atelierBlueprintFile'),path:node.path}));
-    const type=document.createElement('span'); type.className='atelierBlueprintType'; type.setAttribute('aria-hidden','true'); type.textContent=node.type==='folder'?'▰':'◆';
-    const path=document.createElement('span'); path.textContent=node.path; button.append(type,path); item.appendChild(button); fragment.appendChild(item);
-  });
-  atelierBlueprintOutline.appendChild(fragment);
+    button.setAttribute('aria-current',String(B.selected===index)); button.tabIndex=tabStop===row?0:-1; button.title=node.path;
+    if(!query&&children.length) button.setAttribute('aria-expanded',String(B.expanded.has(index)));
+    const caret=_blueprintIcon('caret'); if(query||!children.length) caret.style.visibility='hidden';
+    const name=document.createElement('span'); name.className='bpName'; name.textContent=node.label;
+    if(node.parent&&(query||row.parent===-1)){
+      const parent=document.createElement('small'); parent.textContent=node.parent+'/'; name.append(parent);
+    }
+    button.append(caret,_blueprintIcon(node.type),name);
+    if(children.length){
+      const count=document.createElement('span'); count.className='bpCount'; count.textContent=String(children.length);
+      count.setAttribute('aria-hidden','true'); button.append(count);
+    }
+    item.append(button); fragment.append(item);
+  }
+  atelierBlueprintOutline.append(fragment);
+}
+function _revealBlueprintRow(index,focus=false){
+  const B=REPOSITORY_ATELIER.blueprint;
+  if(!B.panelOpen||!B.outline?.rows[index]) return;
+  const parents=B.outline.ancestors(index);
+  if(atelierBlueprintSearch.value||parents.some(parent=>!B.expanded.has(parent))){
+    atelierBlueprintSearch.value='';
+    for(const parent of parents) B.expanded.add(parent);
+    _repositoryBlueprintRenderOutline();
+  }
+  const button=atelierBlueprintOutline.querySelector('[data-blueprint-index="'+index+'"]');
+  if(!button||!button.getClientRects().length) return;
+  if(focus) button.focus({preventScroll:true});
+  button.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function _expandBlueprintRow(index,open){
+  const B=REPOSITORY_ATELIER.blueprint;
+  if(open) B.expanded.add(index); else B.expanded.delete(index);
+  // The list is short and bounded. Preserve the user's scroll anchor across
+  // replacement, even when the last visible folder was just expanded.
+  const top=atelierBlueprintFiles.scrollTop;
+  atelierBlueprintSearch.value=''; _repositoryBlueprintRenderOutline();
+  atelierBlueprintFiles.scrollTop=top;
+  _revealBlueprintRow(index,true);
 }
 function _repositoryBlueprintPaintNode(index,selected){
   const A=REPOSITORY_ATELIER,B=A&&A.blueprint,visual=B&&B.visuals&&B.visuals[index]; if(!visual) return;
@@ -15202,7 +15479,10 @@ function _setRepositoryBlueprintShareStatus(key='',tone=''){
 }
 function _syncRepositoryBlueprintSelection(focusDom=false){
   const A=REPOSITORY_ATELIER,B=A&&A.blueprint,projection=B&&B.projection;
+  atelierBlueprintControls.hidden=!projection||B.selected<0;
+  _traceBlueprintSelection();
   if(!projection||!projection.nodes.length||B.selected<0){
+    atelierBlueprintSelected.textContent=''; atelierBlueprintPath.removeAttribute('href');
     atelierBlueprintSelected.hidden=true; atelierBlueprintPath.hidden=true; _resetRepositoryBlueprintShare();
     atelierBlueprintOutline.querySelectorAll('[data-blueprint-index]').forEach(button=>button.setAttribute('aria-current','false'));
     _syncIssueCodeScoutSelection(''); return;
@@ -15217,12 +15497,11 @@ function _syncRepositoryBlueprintSelection(focusDom=false){
   if(B.shareUrl!==shareUrl){ _resetRepositoryBlueprintShare(); B.shareUrl=shareUrl; }
   atelierBlueprintCopy.hidden=!shareUrl;
   atelierBlueprintOutline.querySelectorAll('[data-blueprint-index]').forEach(button=>{
-    button.setAttribute('aria-current',button.dataset.blueprintIndex===String(index)?'true':'false');
+    const current=button.dataset.blueprintIndex===String(index);
+    button.setAttribute('aria-current',String(current)); button.tabIndex=current?0:-1;
   });
   _syncIssueCodeScoutSelection(node.path);
-  if(focusDom){ requestAnimationFrame(()=>{ const button=atelierBlueprintOutline.querySelector(`[data-blueprint-index="${index}"]`);
-    if(!document.getElementById('atelierBlueprintFiles').open){ atelierBlueprintSelected.tabIndex=-1; atelierBlueprintSelected.focus({preventScroll:true}); }
-    else if(button){ button.focus({preventScroll:true}); button.scrollIntoView({block:'nearest'}); } }); }
+  if(focusDom) _revealBlueprintRow(index,true);
 }
 function _focusRepositoryBlueprintNode(index,focusDom=false){
   const A=REPOSITORY_ATELIER,B=A&&A.blueprint,projection=B&&B.projection;
@@ -15231,6 +15510,7 @@ function _focusRepositoryBlueprintNode(index,focusDom=false){
   const clearedMissing=B.status==='path_missing'; B.selected=index; _repositoryBlueprintPaintNode(index,true);
   if(clearedMissing){ B.status=projection.status; B.deepLink=null; _renderRepositoryBlueprintChrome(false); }
   else _syncRepositoryBlueprintSelection(focusDom);
+  if(clearedMissing&&focusDom) _revealBlueprintRow(index,true);
   return true;
 }
 function _restoreRepositoryBlueprintDeepLinkFocus(path){
@@ -15243,7 +15523,9 @@ function _restoreRepositoryBlueprintDeepLinkFocus(path){
 }
 async function _copyRepositoryBlueprintDeepLink(){
   const B=REPOSITORY_ATELIER&&REPOSITORY_ATELIER.blueprint;if(!B||!B.shareUrl) return false;
-  let copied=false; try{ copied=await _copyPostcardText(B.shareUrl); }catch(_){ copied=false; }
+  const url=B.shareUrl;
+  let copied=false; try{ copied=await _copyPostcardText(url); }catch(_){ copied=false; }
+  if(B!==REPOSITORY_ATELIER?.blueprint||!B.panelOpen||url!==B.shareUrl) return false;
   if(copied){ atelierBlueprintLinkFallback.hidden=true; _setRepositoryBlueprintShareStatus('blueprintLinkCopied','success'); return true; }
   atelierBlueprintLinkFallback.value=B.shareUrl; atelierBlueprintLinkFallback.hidden=false;
   _setRepositoryBlueprintShareStatus('blueprintLinkCopyFailed','error');
@@ -15288,28 +15570,26 @@ function _renderRepositoryBlueprintChrome(rebuildOutline=false){
   const projection=B.projection,status=projection&&projection.nodes.length===0?'empty':B.status;
   atelierBlueprintPanel.setAttribute('aria-busy',String(status==='scanning'));
   atelierBlueprintScan.disabled=status==='scanning'; atelierBlueprintScan.hidden=!!projection;
-  atelierBlueprintStatus.textContent=t(status==='empty'?'atelierBlueprintEmpty':_repositoryBlueprintStatusKey(status));
+  const loaded=!!projection?.nodes.length;
+  atelierBlueprintPanel.toggleAttribute('data-loaded',loaded);
+  atelierBlueprintFiles.hidden=atelierBlueprintSearch.parentElement.hidden=atelierBlueprintModel.hidden=!loaded;
+  atelierBlueprintModel.querySelector('span').textContent=t(B.modelView?'atelierBlueprintList':'atelierBlueprintModel');
+  atelierBlueprintSummary.textContent=loaded?tf('atelierBlueprintSummary',{folders:B.outline.folderCount,files:projection.nodes.length-B.outline.folderCount}):B.target?.defaultBranch||'';
+  atelierBlueprintStatus.textContent=status==='ready'?'':t(status==='empty'?'atelierBlueprintEmpty':_repositoryBlueprintStatusKey(status));
   atelierBlueprintStatus.dataset.tone=['truncated','partial'].includes(status)?'limited':
     (!['idle','scanning','ready','empty'].includes(status)?'error':'');
   if(B.shareStatus) _setRepositoryBlueprintShareStatus(B.shareStatus.key,B.shareStatus.tone);
   if(rebuildOutline) _repositoryBlueprintRenderOutline();
-  atelierBlueprintOutline.hidden=!projection; atelierBlueprintBudget.hidden=!projection;
-  if(projection){
-    const counts=projection.counts,limits=projection.limits;
-    atelierBlueprintBudget.textContent=tf('atelierBlueprintCounts',{
-      nodes:counts.nodes,nodeCap:limits.nodes,edges:counts.edges,edgeCap:limits.edges,depth:counts.maxDepth,bytes:_repositoryBlueprintByteLabel(counts.decodedBytes)
-    })+(counts.omittedNodes?tf('atelierBlueprintOmitted',{count:counts.omittedNodes}):'');
-    _syncRepositoryBlueprintSelection(false);
-  } else {
-    atelierBlueprintBudget.textContent=''; atelierBlueprintSelected.hidden=true; atelierBlueprintPath.hidden=true; _resetRepositoryBlueprintShare();
-  }
+  atelierBlueprintBudget.textContent=loaded?tf('atelierBlueprintCounts',{branch:B.target.defaultBranch})+
+    (projection.counts.omittedNodes?tf('atelierBlueprintOmitted',{count:projection.counts.omittedNodes}):''):'';
+  _syncRepositoryBlueprintSelection(false);
   _renderIssueCodeScout();
 }
 function _repositoryBlueprintWorldPosition(node){
   return {x:-4.75+node.layout.x*1.55,y:.83+(4-node.depth)*.018,z:1.45+node.layout.z*2.72};
 }
 function _applyRepositoryBlueprintProjection(projection){
-  const A=REPOSITORY_ATELIER,B=A.blueprint,folderIndexes=[],fileIndexes=[],visuals=new Array(projection.nodes.length),positions=new Map();
+  const A=REPOSITORY_ATELIER,B=A.blueprint,folderIndexes=[],fileIndexes=[],visuals=new Array(projection.nodes.length);
   let folderCount=0,fileCount=0;
   projection.nodes.forEach((node,index)=>{
     const position=_repositoryBlueprintWorldPosition(node),size=Math.max(.035,node.layout.size*1.8),folder=node.type==='folder',
@@ -15317,32 +15597,75 @@ function _applyRepositoryBlueprintProjection(projection){
       mesh=folder?A.blueprintFolders:A.blueprintFiles;
     _atelierSetInstance(mesh,instance,position.x,position.y,position.z,sx,sy,sz);
     A.color.set(folder?(node.depth===1?0x75cbd0:0x4f9299):0xe4bd68); mesh.setColorAt(instance,A.color);
-    (folder?folderIndexes:fileIndexes).push(index); visuals[index]={kind:folder?'folder':'file',instance,depth:node.depth,...position,sx,sy,sz}; positions.set(node.path,position);
+    (folder?folderIndexes:fileIndexes).push(index); visuals[index]={kind:folder?'folder':'file',instance,depth:node.depth,...position,sx,sy,sz};
   });
   A.blueprintFolders.count=folderCount; A.blueprintFiles.count=fileCount;
   A.blueprintFolders.instanceMatrix.needsUpdate=true; A.blueprintFiles.instanceMatrix.needsUpdate=true;
   if(A.blueprintFolders.instanceColor) A.blueprintFolders.instanceColor.needsUpdate=true;
   if(A.blueprintFiles.instanceColor) A.blueprintFiles.instanceColor.needsUpdate=true;
   A.blueprintFolders.computeBoundingSphere(); A.blueprintFiles.computeBoundingSphere();
-  let edgeCount=0,offset=0;
-  for(const edge of projection.edges){ const from=positions.get(edge.from),to=positions.get(edge.to); if(!from||!to||edgeCount>=B.edgeCap) continue;
-    A.blueprintEdgePositions[offset++]=from.x; A.blueprintEdgePositions[offset++]=from.y+.035; A.blueprintEdgePositions[offset++]=from.z;
-    A.blueprintEdgePositions[offset++]=to.x; A.blueprintEdgePositions[offset++]=to.y+.035; A.blueprintEdgePositions[offset++]=to.z; edgeCount++; }
-  A.blueprintEdges.geometry.setDrawRange(0,edgeCount*2); A.blueprintEdges.geometry.attributes.position.needsUpdate=true;
-  A.blueprintEdges.geometry.computeBoundingSphere();
-  B.projection=projection; B.folderNodeIndexes=folderIndexes; B.fileNodeIndexes=fileIndexes; B.visuals=visuals; B.selected=projection.nodes.length?0:-1;
-  B.render={nodes:projection.nodes.length,edges:edgeCount,instancedBatches:(folderCount?1:0)+(fileCount?1:0),
-    lineSegments:edgeCount?1:0,drawCalls:(folderCount?1:0)+(fileCount?1:0)+(edgeCount?1:0),atlases:0};
-  for(const {geometry,cutoff} of A.deskRanges) geometry.setDrawRange(0,cutoff);
-  A.blueprintGroup.visible=true; if(B.selected>=0) _repositoryBlueprintPaintNode(B.selected,true);
+  B.projection=projection; B.folderNodeIndexes=folderIndexes; B.fileNodeIndexes=fileIndexes; B.visuals=visuals;
+  B.outline=createBlueprintOutline(projection.nodes); B.expanded.clear(); B.selected=-1;
+  atelierBlueprintSearch.value=''; atelierBlueprintFiles.scrollTop=0;
+  B.render={nodes:projection.nodes.length,edges:0,instancedBatches:(folderCount?1:0)+(fileCount?1:0),lineSegments:0,drawCalls:0,atlases:0};
 }
 function _clearRepositoryBlueprintVisuals(){
   const A=REPOSITORY_ATELIER,B=A&&A.blueprint;if(!A||!B||!A.blueprintGroup) return;
   A.blueprintFolders.count=0; A.blueprintFiles.count=0; A.blueprintEdges.geometry.setDrawRange(0,0); A.blueprintGroup.visible=false;
   for(const {geometry} of A.deskRanges) geometry.setDrawRange(0,Infinity);
-  B.projection=null; B.selected=-1; B.visuals=[]; B.folderNodeIndexes=[]; B.fileNodeIndexes=[];
+  B.projection=null; B.selected=-1; B.outline=null; B.expanded.clear(); B.visuals=[]; B.folderNodeIndexes=[]; B.fileNodeIndexes=[];
+  B.modelView=false; atelierBlueprintPanel.removeAttribute('data-model'); atelierBlueprintLegend.hidden=atelierBlueprintPin.hidden=true; atelierBlueprintSearch.value='';
   B.render={nodes:0,edges:0,instancedBatches:0,lineSegments:0,drawCalls:0,atlases:0};
   _resetIssueCodeScout();
+}
+// A path on the drafting table is optional. Trace only actual ancestors of
+// the selected item, reusing the single line buffer even for a large tree.
+function _traceBlueprintSelection(){
+  const A=REPOSITORY_ATELIER,B=A.blueprint;
+  _positionBlueprintPin(B);
+  let offset=0,index=B.selected;
+  if(B.modelView) for(const parent of B.outline.ancestors(index)){
+    for(const node of [B.visuals[index],B.visuals[parent]]){
+      A.blueprintEdgePositions.set([node.x,node.y+.046,node.z],offset); offset+=3;
+    }
+    index=parent;
+  }
+  A.blueprintEdges.geometry.setDrawRange(0,offset/3);
+  if(offset){
+    A.blueprintEdges.geometry.attributes.position.needsUpdate=true;
+    A.blueprintEdges.geometry.computeBoundingSphere();
+  }
+  if(B.render){
+    B.render.edges=offset/6; B.render.lineSegments=offset?1:0;
+    B.render.drawCalls=B.modelView?B.render.instancedBatches+B.render.lineSegments:0;
+  }
+}
+function _setBlueprintModel(show){
+  const A=REPOSITORY_ATELIER,B=A.blueprint;
+  B.modelView=show; B.framingKey=null;
+  A.blueprintGroup.visible=show;
+  for(const {geometry,cutoff} of A.deskRanges){
+    if(show) geometry.setDrawRange(0,cutoff); else geometry.setDrawRange(0,Infinity);
+  }
+  atelierBlueprintPanel.toggleAttribute('data-model',show);
+  atelierBlueprintLegend.hidden=!show;
+  atelierBlueprintModel.querySelector('span').textContent=t(show?'atelierBlueprintList':'atelierBlueprintModel');
+  _traceBlueprintSelection();
+  if(!show){
+    _restoreRepositoryBlueprintCamera();
+    if(B.selected>=0) _revealBlueprintRow(B.selected);
+  }
+}
+function _positionBlueprintPin(B){
+  const v=B.visuals?.[B.selected];
+  atelierBlueprintPin.hidden=!B.modelView||!B.framingKey||!v;
+  if(atelierBlueprintPin.hidden) return;
+  atelierBlueprintPin.style.left=v.screenX+'px';
+  atelierBlueprintPin.style.top=v.screenY+'px';
+  atelierBlueprintPin.toggleAttribute('data-above',v.labelAbove);
+  const label=atelierBlueprintPin.firstElementChild;
+  label.textContent=B.projection.nodes[B.selected].label;
+  label.style.marginLeft=v.labelShift+'px';
 }
 function _repositoryBlueprintCameraSnapshot(){
   return {position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),yaw:camYaw,pitch:camPitch,distance:camDist,
@@ -15350,21 +15673,31 @@ function _repositoryBlueprintCameraSnapshot(){
 }
 function _frameRepositoryBlueprint(){
   const B=REPOSITORY_ATELIER?.blueprint;
-  if(!B?.panelOpen||!B.projection?.nodes.length) return;
+  if(!B?.panelOpen||!B.modelView||!B.projection?.nodes.length) return;
   const rect=atelierBlueprintPanel.getBoundingClientRect(),portrait=rect.width>innerWidth*.7,
     free={x:16,y:90,width:portrait?innerWidth-32:Math.max(100,rect.left-32),height:Math.max(100,(portrait?rect.top:innerHeight-16)-90)};
   const key=[innerWidth,innerHeight,rect.x,rect.y,rect.height,B.scanId].join(':');
   if(B.framingKey===key) return; B.framingKey=key;
   // This camera stays below the room ceiling. Projection zoom fits the table into the unobscured viewport.
   camera.position.set(-4.75,6.8,5.7); camera.lookAt(-4.75,.85,1.45); camera.zoom=1; camera.clearViewOffset(); camera.updateMatrixWorld(true);
+  const point=new THREE.Vector3();
   let halfWidth=1,halfHeight=1;
   for(const v of B.visuals) for(const x of [v.x-v.sx,v.x+v.sx]) for(const z of [v.z-v.sz,v.z+v.sz]){
-    const p=new THREE.Vector3(x,v.y+v.sy,z).project(camera);
+    const p=point.set(x,v.y+v.sy,z).project(camera);
     halfWidth=Math.max(halfWidth,Math.abs(p.x)*innerWidth/2); halfHeight=Math.max(halfHeight,Math.abs(p.y)*innerHeight/2);
   }
   camera.zoom=Math.min(1,(free.width-40)/(2*halfWidth),(free.height-40)/(2*halfHeight));
   camera.setViewOffset(innerWidth,innerHeight,innerWidth/2-(free.x+free.width/2),innerHeight/2-(free.y+free.height/2),innerWidth,innerHeight);
   camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
+  // Cache screen positions only when the fixed table camera is reframed.
+  const pad=Math.min(90,innerWidth*.22,free.width/2);
+  for(const v of B.visuals){
+    const p=point.set(v.x,v.y,v.z).project(camera);
+    v.screenX=(p.x+1)*innerWidth/2; v.screenY=(1-p.y)*innerHeight/2;
+    v.labelAbove=v.screenY>free.y+free.height-50;
+    v.labelShift=Math.max(free.x+pad,Math.min(free.x+free.width-pad,v.screenX))-v.screenX;
+  }
+  _positionBlueprintPin(B);
 }
 function _restoreRepositoryBlueprintCamera(){
   const B=REPOSITORY_ATELIER?.blueprint,saved=B?.cameraOnOpen;if(!saved)return;
@@ -15372,20 +15705,24 @@ function _restoreRepositoryBlueprintCamera(){
   camYaw=saved.yaw; camPitch=saved.pitch; camDist=saved.distance; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); B.framingKey=null;
 }
 function repositoryBlueprintOpen(){ return !!REPOSITORY_ATELIER?.blueprint?.panelOpen; }
-function _openRepositoryBlueprint(focusSelected=false){
+function _openRepositoryBlueprint(){
   const A=REPOSITORY_ATELIER,B=A&&A.blueprint;if(!A||A.state!=='inside'||!B||repositoryAtelierChatActive()) return false;
   const fromExhibit=repositoryExhibitOpen();
   _closeRepositoryExhibit(false);
   if(!B.panelOpen){ B.panelOpen=true; B.previousFocus=fromExhibit?atelierBlueprintToggle:document.activeElement; B.cameraOnOpen=_repositoryBlueprintCameraSnapshot();
-    document.getElementById('atelierBlueprintFiles').open=innerWidth>620;
     document.body.classList.add('atelier-blueprint-open'); atelierBlueprintPanel.hidden=false; atelierBlueprintToggle.setAttribute('aria-expanded','true'); clearKeys(); }
   _renderRepositoryBlueprintChrome(true);
-  requestAnimationFrame(()=>{ if(focusSelected&&B.selected>=0) _syncRepositoryBlueprintSelection(true); else atelierBlueprintScan.focus(); });
+  requestAnimationFrame(()=>{
+    if(!B.panelOpen) return;
+    if(B.selected>=0) _syncRepositoryBlueprintSelection(true);
+    else (atelierBlueprintScan.hidden||atelierBlueprintScan.disabled?atelierBlueprintClose:atelierBlueprintScan).focus({preventScroll:true});
+  });
   return true;
 }
 function _closeRepositoryBlueprint(restoreFocus=true){
   const A=REPOSITORY_ATELIER,B=A&&A.blueprint;if(!B||!B.panelOpen) return false;
-  _restoreRepositoryBlueprintCamera();
+  if(B.modelView) _setBlueprintModel(false);
+  else _restoreRepositoryBlueprintCamera();
   B.panelOpen=false; B.cameraUnchanged=JSON.stringify(B.cameraOnOpen)===JSON.stringify(_repositoryBlueprintCameraSnapshot());
   document.body.classList.remove('atelier-blueprint-open'); atelierBlueprintPanel.hidden=true; atelierBlueprintToggle.setAttribute('aria-expanded','false'); clearKeys();
   const previous=B.previousFocus; B.previousFocus=null;
@@ -15434,13 +15771,26 @@ function _resolveRepositoryBlueprintTableCollision(position){
   if(edge===0) position.x=bounds.minX; else if(edge===1) position.x=bounds.maxX; else if(edge===2) position.z=bounds.minZ; else position.z=bounds.maxZ;
 }
 function _repositoryBlueprintAtScreen(cx,cy){
-  const A=REPOSITORY_ATELIER,B=A&&A.blueprint;if(!A||A.state!=='inside'||!B?.projection||!A.blueprintGroup.visible) return false;
+  const A=REPOSITORY_ATELIER,B=A&&A.blueprint;if(!B?.panelOpen||!B.modelView||!B.framingKey) return false;
   const rect=dom.getBoundingClientRect(),layerMask=_ray.layers.mask; _ndc.x=((cx-rect.left)/rect.width)*2-1; _ndc.y=-((cy-rect.top)/rect.height)*2+1;
   _ray.layers.set(REPOSITORY_ATELIER_LAYER); _ray.setFromCamera(_ndc,camera);
-  const hit=_ray.intersectObjects([A.blueprintFolders,A.blueprintFiles],false)[0]; _ray.layers.mask=layerMask; if(!hit||hit.instanceId==null) return false;
-  const indexes=hit.object===A.blueprintFolders?B.folderNodeIndexes:B.fileNodeIndexes,index=indexes[hit.instanceId];
-  if(!Number.isInteger(index)) return false; _openRepositoryBlueprint(false); _focusRepositoryBlueprintNode(index,true); return true;
+  const hit=_ray.intersectObjects([A.blueprintFolders,A.blueprintFiles],false)[0]; _ray.layers.mask=layerMask;
+  let index;
+  if(hit?.instanceId!=null) index=(hit.object===A.blueprintFolders?B.folderNodeIndexes:B.fileNodeIndexes)[hit.instanceId];
+  else {
+    // A file diamond can be only a few pixels wide on a phone.
+    let radius=IS_MOBILE?16:7;
+    B.visuals.forEach((v,i)=>{
+      const distance=Math.hypot(v.screenX-cx,v.screenY-cy);
+      if(distance<radius){ radius=distance; index=i; }
+    });
+  }
+  if(!Number.isInteger(index)) return false;
+  _focusRepositoryBlueprintNode(index,true); return true;
 }
+dom.addEventListener('click',event=>{
+  if(repositoryBlueprintOpen()) _repositoryBlueprintAtScreen(event.clientX,event.clientY);
+});
 function _exhibitStatusKey(status){
   return {loading:'exhibitLoading',ready:'exhibitReady',not_found:'exhibitNotFound',private:'exhibitNotFound',deleted:'exhibitNotFound',
     forbidden:'exhibitForbidden',rate_limited:'exhibitRateLimited',timeout:'exhibitTimeout',oversized:'exhibitOversized',
@@ -15792,6 +16142,7 @@ function exitRepositoryAtelier(action=null){
   if(action) A.afterExit=action;
   if(A.state==='entering'){ A.pendingExit=true; return true; }
   if(A.state==='exiting') return true;
+  if(A.nook.mode) _setAtelierRest('');
   _resetRepositoryExhibit();
   _resetRepositoryBlueprintVisit();
   if(A.chat){ A.chat.cancelled=true; if(A.chat.controller) A.chat.controller.abort(); }
@@ -15834,7 +16185,7 @@ function _repositoryAtelierTransition(dt){
     atelierFade.style.opacity=String(Math.max(0,1-A.t/REPOSITORY_ATELIER_FADE));
     if(A.t>=REPOSITORY_ATELIER_FADE){ A.state='inside'; A.phase=null; A.t=0; atelierFade.style.opacity='0'; atelierFade.classList.remove('blocking');
       if(!A.pendingExit&&A.blueprintDeepLinkPath){ const path=A.blueprintDeepLinkPath; A.blueprintDeepLinkPath=null;
-        _openRepositoryBlueprint(false); _scanRepositoryBlueprint(path); }
+        _openRepositoryBlueprint(); _scanRepositoryBlueprint(path); }
       homecomingSpoke('atelier');
       if(repoPortalRequested&&!A.ahaTracked){ A.ahaTracked=true;
         const portalEntry={entry:'link',device:_repoPortalDevice(),lang:LANG,result:repoPortalResult?.result||'local',
@@ -15871,6 +16222,28 @@ function _updateRepositoryAtelierTerminalHighlight(index){
   for(let i=0;i<3;i++){ const x=A.terminalPositions[i].x,scale=i===index?1.12:1; _atelierSetInstance(A.terminalScreens,i,x,1.56,-8.355,scale,scale,1); }
   A.terminalScreens.instanceMatrix.needsUpdate=true;
 }
+const atelierRest=document.getElementById('atelierRest'),atelierNook=document.getElementById('atelierNook');
+function _setAtelierRest(mode){
+  const A=REPOSITORY_ATELIER;
+  if(A?.state!=='inside'||repositoryBlueprintOpen()||repositoryExhibitOpen()||repositoryAtelierChatActive())return false;
+  const keyboard=document.activeElement?.matches(':focus-visible');
+  clearTownInput();
+  A.near=null;
+  A.nook.set(mode,camera);
+  document.body.classList.toggle('atelier-resting',!!mode);
+  atelierRest.setAttribute('aria-expanded',String(!!mode));
+  for(const button of atelierNook.querySelectorAll('[data-nook][aria-pressed]')){
+    button.setAttribute('aria-pressed',String(button.dataset.nook===mode));
+  }
+  if(keyboard)(mode?atelierNook.querySelector('[data-nook][aria-pressed=true]'):atelierRest).focus({preventScroll:true});
+  else document.activeElement?.blur();
+  return true;
+}
+atelierRest.addEventListener('click',()=>_setAtelierRest('read'));
+atelierNook.addEventListener('click',event=>{
+  const button=event.target.closest('[data-nook]');
+  if(button)_setAtelierRest(button.dataset.nook);
+});
 function _atelierAvoid(position,center,radius){
   const x=position.x-center.x,z=position.z-center.z,d=Math.hypot(x,z);
   if(d>=radius)return;
@@ -15886,6 +16259,14 @@ function _updateRepositoryAtelier(dt){
     _atelierLayer(A.windowWeather.object);
   }
   A.windowWeather?.update(outside,clock.elapsedTime,REDUCED);
+  A.lifeTime=(A.lifeTime+dt)%2300;
+  A.life.update(A.lifeTime,REDUCED);
+  if(!REDUCED) A.core.rotation.y+=dt*(.22+A.activity*.38);
+  A.coreLight.intensity=(3+A.activity*5+A.score*2)*(REDUCED?1:1+Math.sin(performance.now()*.0025)*.08);
+  if(A.nook.mode){
+    if(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight||stickVec.x||stickVec.y) _setAtelierRest('');
+    else { A.nook.update(dt,camera,REDUCED); return; }
+  }
   const zoom=Math.min(1,Math.max(.57,camera.aspect*1.5),Math.max(.78,innerHeight/812));
   if(camera.zoom!==zoom){ camera.zoom=zoom; camera.updateProjectionMatrix(); }
   A.moveForward.subVectors(player.position,camera.position); A.moveForward.y=0;
@@ -15901,6 +16282,8 @@ function _updateRepositoryAtelier(dt){
     A.moveDelta.normalize(); player.position.addScaledVector(A.moveDelta,7.2*dt);
     _atelierAvoid(player.position,A.core.position,2.26);
     _atelierAvoid(player.position,A.chair,A.chair.radius);
+    _atelierAvoid(player.position,A.readingChair,A.readingChair.radius);
+    _atelierAvoid(player.position,A.sideTable,A.sideTable.radius);
     for(const stand of A.metricPositions)_atelierAvoid(player.position,stand,.99);
     player.position.x=THREE.MathUtils.clamp(player.position.x,-7.06,6.89);
     player.position.z=THREE.MathUtils.clamp(player.position.z,-7.77,9.51);
@@ -15911,15 +16294,14 @@ function _updateRepositoryAtelier(dt){
   A.cameraTarget.set(player.position.x+ox,player.position.y+oy+1.5,player.position.z+oz);
   A.cameraTarget.x=THREE.MathUtils.clamp(A.cameraTarget.x,-7.45,7.45); A.cameraTarget.y=THREE.MathUtils.clamp(A.cameraTarget.y,.6,7.5); A.cameraTarget.z=THREE.MathUtils.clamp(A.cameraTarget.z,-9.81,10.01);
   camera.position.lerp(A.cameraTarget,.16); camera.lookAt(player.position.x,player.position.y+2.6,player.position.z);
-  if(!REDUCED){
-    A.core.rotation.y+=dt*(.22+A.activity*.38);
-    A.nappingCat.pose(A.core.rotation.y*.64,0,.5,false);
-  }
-  A.coreLight.intensity=(3+A.activity*5+A.score*2)*(REDUCED?1:1+Math.sin(performance.now()*.0025)*.08);
   let near=null,distance=2.15; const exitDistance=player.position.distanceTo(A.exitPosition); if(exitDistance<distance){ near={kind:'exit',label:t('atelierDoor'),icon:'↩'}; distance=exitDistance; }
   A.terminalPositions.forEach((position,index)=>{ const d=player.position.distanceTo(position); if(d<distance){ const kind=A.terminalKinds[index]; near={kind,label:t(kind==='github'?'atelierGithub':kind==='ask'?'atelierAsk':'atelierWhy'),icon:kind==='github'?'〈/〉':kind==='ask'?'?':'⌖',index}; distance=d; } });
   const blueprintDistance=player.position.distanceTo(A.blueprintTablePosition); if(blueprintDistance<2.4&&blueprintDistance<distance){
     near={kind:'blueprint',label:t('atelierBlueprintTable'),icon:'▦'}; distance=blueprintDistance; }
+  if(!near&&Math.hypot(player.position.x-A.readingChair.x,player.position.z-A.readingChair.z)<2.55)
+    near={kind:'read',label:t('atelierRead'),icon:'📖'};
+  if(!near&&Math.abs(player.position.x)<2.9&&player.position.z< -5.72)
+    near={kind:'window',label:t('atelierWindow'),icon:'☾'};
   if(!near&&Math.hypot(player.position.x-A.core.position.x,player.position.z-A.core.position.z)<3.2) near={kind:'core',label:`${t('atelierCore')} · ${t('atelierCoreHint')}`,passive:true};
   A.near=near; _updateRepositoryAtelierTerminalHighlight(near&&near.index!=null?near.index:-1);
   if(near&&!near.passive) _renderActionHud(tf('atelierUse',{action:`<b>${near.label}</b>`}),true,near.icon);
@@ -15949,6 +16331,7 @@ function _repositoryAtelierFrame(dt){
 function _performRepositoryAtelierAction(kind){
   const A=REPOSITORY_ATELIER,repo=A&&A.repo;if(!A||A.state!=='inside'||!repo) return false;
   if(kind==='exit') return exitRepositoryAtelier();
+  if(kind==='read'||kind==='window') return _setAtelierRest(kind);
   if(kind==='readme') return _openRepositoryExhibit();
   if(kind==='blueprint') return _openRepositoryBlueprint();
   if(kind!=='github'&&kind!=='ask'&&kind!=='why') return false;
@@ -15976,14 +16359,52 @@ atelierBlueprintScan.addEventListener('click',event=>{ event.stopPropagation(); 
 atelierBlueprintCopy.addEventListener('click',event=>{ event.stopPropagation(); _copyRepositoryBlueprintDeepLink(); });
 issueCodeScoutList.addEventListener('click',event=>{ const button=event.target.closest?.('[data-scout-path]');
   if(button){ event.stopPropagation(); _focusIssueCodeScoutPath(button.dataset.scoutPath); } });
-atelierBlueprintOutline.addEventListener('focusin',event=>{ const button=event.target.closest?.('[data-blueprint-index]');
-  if(button) _focusRepositoryBlueprintNode(Number(button.dataset.blueprintIndex),false); });
-atelierBlueprintOutline.addEventListener('click',event=>{ const button=event.target.closest?.('[data-blueprint-index]');
-  if(button) _focusRepositoryBlueprintNode(Number(button.dataset.blueprintIndex),false); });
+atelierBlueprintModel.addEventListener('click',()=>{
+  const B=REPOSITORY_ATELIER?.blueprint;
+  if(B?.projection?.nodes.length) _setBlueprintModel(!B.modelView);
+});
+atelierBlueprintSearch.addEventListener('input',()=>{
+  const B=REPOSITORY_ATELIER.blueprint;
+  if(!B.outline) return;
+  if(B.selected>=0&&!B.projection.nodes[B.selected].path.toLowerCase().includes(atelierBlueprintSearch.value.trim().toLowerCase())){
+    _repositoryBlueprintPaintNode(B.selected,false); B.selected=-1; _syncRepositoryBlueprintSelection();
+  }
+  _repositoryBlueprintRenderOutline(); atelierBlueprintFiles.scrollTop=0;
+});
+atelierBlueprintSearch.addEventListener('keydown',event=>{
+  if(event.isComposing||event.keyCode===229||!['ArrowDown','Enter'].includes(event.key)) return;
+  event.preventDefault();
+  atelierBlueprintOutline.querySelector('button')?.focus();
+});
+atelierBlueprintOutline.addEventListener('focusin',event=>{
+  const button=event.target.closest?.('[data-blueprint-index]');
+  if(!button||!button.matches(':focus-visible')) return;
+  const index=Number(button.dataset.blueprintIndex);
+  if(REPOSITORY_ATELIER.blueprint.selected!==index) _focusRepositoryBlueprintNode(index,false);
+});
+atelierBlueprintOutline.addEventListener('click',event=>{
+  const button=event.target.closest?.('[data-blueprint-index]'); if(!button) return;
+  const B=REPOSITORY_ATELIER.blueprint,index=Number(button.dataset.blueprintIndex);
+  _focusRepositoryBlueprintNode(index,false);
+  if(B.outline.rows[index].children.length) _expandBlueprintRow(index,button.getAttribute('aria-expanded')!=='true');
+  else _revealBlueprintRow(index,true);
+});
 atelierBlueprintPanel.addEventListener('keydown',event=>{
   if(event.isComposing||event.keyCode===229)return;
   if(event.key==='Escape'){ event.preventDefault(); event.stopPropagation(); _closeRepositoryBlueprint(); return; }
-  if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key)||!atelierBlueprintOutline.contains(event.target)) return;
+  if(!atelierBlueprintOutline.contains(event.target)) return;
+  if(['ArrowLeft','ArrowRight'].includes(event.key)&&!atelierBlueprintSearch.value){
+    const B=REPOSITORY_ATELIER.blueprint,index=Number(event.target.dataset.blueprintIndex),row=B.outline.rows[index];
+    if(!row) return;
+    event.preventDefault();
+    if(event.key==='ArrowRight'){
+      if(B.expanded.has(index)&&row.children.length) _focusRepositoryBlueprintNode(row.children[0].index,true);
+      else if(row.children.length) _expandBlueprintRow(index,true);
+    }else if(B.expanded.has(index)) _expandBlueprintRow(index,false);
+    else if(row.parent>=0) _focusRepositoryBlueprintNode(row.parent,true);
+    return;
+  }
+  if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
   const buttons=[...atelierBlueprintOutline.querySelectorAll('[data-blueprint-index]')]; if(!buttons.length) return;
   const current=Math.max(0,buttons.indexOf(document.activeElement)),next=event.key==='Home'?0:event.key==='End'?buttons.length-1:
     event.key==='ArrowDown'?Math.min(buttons.length-1,current+1):Math.max(0,current-1);
@@ -16000,7 +16421,8 @@ function _repositoryAtelierDebug(){
     render:{calls:interior.calls,triangles:interior.triangles,peakCalls:peak.calls,peakTriangles:peak.triangles,exteriorCalls:A.renderInterior?0:null},
     style:A.created?{roomId:A.group.uuid.slice(0,8),seed:A.hash,shape:A.hash%3,language:A.materials.core.color.getHexString(),district:A.materials.ring.color.getHexString()}:null,
     bindings:A.bindings||null,portal:A.portal||null,near:A.near&&A.near.kind||null,lastAction:A.lastAction,inRoomChat:!!A.inRoomChat,roomPanel:A.roomPanel,
-    blueprint:A.blueprint?{status:A.blueprint.status,panelOpen:A.blueprint.panelOpen,target:A.blueprint.target&&A.blueprint.target.repoName||null,
+    rest:A.nook?.mode||'',turningPage:!!A.nook?.turning,
+    blueprint:A.blueprint?{status:A.blueprint.status,panelOpen:A.blueprint.panelOpen,modelView:A.blueprint.modelView,target:A.blueprint.target&&A.blueprint.target.repoName||null,
       requestsStarted:A.blueprint.requestsStarted,retries:A.blueprint.lastResult?.retries||0,decodedBytes:A.blueprint.decodedBytes,
       nodes:A.blueprint.projection?.counts.nodes||0,edges:A.blueprint.projection?.counts.edges||0,maxDepth:A.blueprint.projection?.counts.maxDepth||0,
       omittedNodes:A.blueprint.projection?.counts.omittedNodes||0,selectedPath:A.blueprint.projection?.nodes[A.blueprint.selected]?.path||null,
@@ -16040,7 +16462,7 @@ if(_DIAGNOSTICS){
     return {x:rect.left+(point.x+1)*rect.width/2,y:rect.top+(1-point.y)*rect.height/2,path:A.blueprint.projection.nodes[Number(index)].path}; };
   window.__atelierBlueprintFixture=(kind='ready')=>{
     const A=REPOSITORY_ATELIER,B=A&&A.blueprint;if(!A||A.state!=='inside'||!B?.target) return null;
-    _openRepositoryBlueprint(false); _clearRepositoryBlueprintVisuals();
+    _openRepositoryBlueprint(); _clearRepositoryBlueprintVisuals();
     if(kind==='error'){ B.cache.clear(); B.status='rate_limited'; B.decodedBytes=0; B.lastResult={ok:false,status:'rate_limited',requestsStarted:1,retries:0}; B.requestsStarted=1; _renderRepositoryBlueprintChrome(true); return _repositoryAtelierDebug().blueprint; }
     const sha='0123456789abcdef0123456789abcdef01234567',base=`https://api.github.com/repos/${B.target.owner}/${B.target.repo}`,
       entry=(path,type='blob')=>({path,type,mode:type==='tree'?'040000':'100644',sha,url:`${base}/git/${type==='tree'?'trees':'blobs'}/${sha}`}),
@@ -16171,6 +16593,7 @@ function animate(){
   if(_idleCapped && _now-lastFrame<33) return;   // perf: idle → cap ~30fps (festival/visit-pops/guided-tour/ferry/growth replay keep full fps)
   lastFrame=_now; renderedFrame++;
   const dt=Math.min(clock.getDelta(),0.05);
+  if(townSound.enabled)updateTownSound();
   _visualGovernorTick(_now,_idleCapped);
   if(_undercroftFrame(dt)) return;
   if(_repositoryAtelierFrame(dt)) return;   // one explicit gate: room or frozen transition, never the exterior simulation too
@@ -16324,6 +16747,7 @@ function animate(){
   const sheltering=rainGardenActive||selectedWeather==='rain';
   streetLife.update(dt,clock.elapsedTime,canRest,!!sitting,moving,ambientDue,sheltering);
   if(ambientDue){
+    if(!GROWTH_REPLAY.active) seasonDecor.update(ambientDt,VISUAL_GOVERNOR_RUNTIME.policy.particleScale,!rainGardenActive&&selectedWeather==='clear',player.position);
     updateClouds(ambientDt);
     WATER_TIME.value=clock.elapsedTime;
     updateKoi(clock.elapsedTime);
@@ -16340,7 +16764,7 @@ function animate(){
   if(ambientDue){
     if(obsScope) obsScope.rotation.y+=ambientDt*0.05;   // the great telescope slowly sweeps the sky
     if(!isNight){ updateBirds(clock.elapsedTime); updateButterflies(clock.elapsedTime); }
-    if(isNight){ bigStars.material.opacity=0.62+Math.sin(clock.elapsedTime*2.6)*0.38; starsGroup.rotation.y+=ambientDt*0.0016; updateFireflies(clock.elapsedTime);
+    if(starsGroup.visible){ bigStars.material.opacity=0.62+Math.sin(clock.elapsedTime*2.6)*0.38; starsGroup.rotation.y+=ambientDt*0.0016; updateFireflies(clock.elapsedTime);
       for(let i=0;i<scholarStars.length;i++) scholarStars[i].mat.opacity=0.55+Math.sin(clock.elapsedTime*2.1+i*1.9)*0.45;
       AURORA_TIME.value=clock.elapsedTime; AURORA_OP.value=Math.min(0.55+(_auroraBoost>0?0.45:0), AURORA_OP.value+ambientDt*0.5); }
     { const _ap=0.5+0.5*Math.sin(clock.elapsedTime*1.6), _nf=isNight?1.6:0.8;
@@ -16360,6 +16784,7 @@ function animate(){
   updateNpcs(dt);
   updateResidents(dt);
   updateRainGarden(dt);
+  if(isNight&&starsGroup.visible!==(activeWeather==='clear'&&!rainGardenActive)) syncNightSky();
   updateTownWeather(dt,walkingCamera);
   updateActorShade();
   updateTownSpeech();
@@ -16517,7 +16942,7 @@ function worldTreeAtScreen(ray){
 function greetPeer(id,p){ emoteT=EMOTES.wave.dur; emoteKind='wave'; if(p) emoteBubble(p.group,'wave'); rtSend({t:'wave',id:guestId(),to:id}); showWave(LANG==='ko'?`${(p&&p.name)||'방문자'}에게 인사했어요 👋`:`Waved at ${(p&&p.name)||'visitor'} 👋`); }
 function tapAt(cx,cy){
   if(undercroftActive()){ undercroftAct(); return; }
-  if(repositoryAtelierActive()){ if(_repositoryBlueprintAtScreen(cx,cy)) return; repositoryAtelierAct(); return; }
+  if(repositoryAtelierActive()){ if(repositoryBlueprintOpen()) return; repositoryAtelierAct(); return; }
   const ray=townPointerRay(cx,cy),g=peerAtScreen(ray);
   if(g){ greetPeer(g.id,g.p); return; }
   if(streetLife.tap(ray)) return;

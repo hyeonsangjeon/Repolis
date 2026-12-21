@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { alleyPropGeometry } from './alley-props.js?v=1';
-import { createScarfCat } from './scarf-cat.js?v=1';
+import { createScarfCat } from './scarf-cat.js?v=2';
 import { createGestures } from './traveler-gestures.js?v=2';
 
 // Small lawns between the six avenues, inside the first ring of repo lots.
