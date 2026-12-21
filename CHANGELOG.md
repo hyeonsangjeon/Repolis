@@ -8,24 +8,41 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
-### Fixed
-
-- **Repository Atelier:** Gitber can now read complete READMEs up to 64 KiB and follow up on license questions.
-  Long conversations retain recent turns within the request limit. When AI is off, the exhibit can still answer
-  basic questions from its public card and link to the README viewer.
-
-### Added
-
-- **Gallery:** A repository name or URL now opens its exact exhibit in the selected language, with the owner's city walk and card sharing still available.
+## [1.100.0] — 2026-12-21
 
 ### Changed
 
-- **World Tree:** The tree rises higher above the rooftops without widening the root island or its walking path.
-  The park sign stands to one side of the plaza approach. Buildings now hide the Chronicle button when they
-  block its anchor, but you can still tap a visible branch above a roof.
-- **Plaza fountain:** Radial limestone paving, a wet stone band and a brighter lip make the basin easier to read from the arrival path.
-- **Night windows:** Up close, up to three houses show bookshelves, terminal screens or an audio waveform based on their public topics. Unlit windows, daytime glass and distant houses keep their previous appearance.
-- **Outdoor action prompt:** Standing beside the same house no longer rewrites the prompt and action button every frame. Walking to a different target still updates the action immediately.
+- **Arrival and characters.** The opening screen looks out over the square. The traveler wears a red beret and
+  carries a compass satchel that moves aside when they sit down. The same character walks through the town and
+  its interiors. Residents and the taxi driver have new outfits and faces.
+- **Repository houses.** Roof shapes, shutters, timber frames, shop awnings and flower boxes give the houses
+  distinct silhouettes. Building colors still reflect the repository's language.
+- **Plaza and gardens.** A compass mosaic surrounds a two-tier fountain with six streams, a wet stone band and
+  a gilded rim. Lanterns, benches, citrus trees, cypresses, olive trees and lavender line the paths.
+- **Sky and light.** Layered hills and clouds frame the skyline. Moving characters share one shadow batch.
+  Full-detail desktop scenes also draw contact shadows. The town still runs from static files without a build step.
+- **World Tree.** The tree rises higher above the rooftops without widening the root island or its walking path.
+  The park sign stands to one side of the plaza approach. Buildings hide the Chronicle button when they block
+  its anchor, but you can still tap a visible branch above a roof.
+- **Outdoor action prompt.** Standing beside the same house no longer rewrites the prompt and action button
+  every frame. Walking to a different target still updates the action immediately.
+
+### Added
+
+- **Night windows.** Up close, up to three houses show bookshelves, terminal screens or an audio waveform
+  based on their public topics. The scenes appear only in lit windows at night.
+- **Gallery.** A repository name or URL opens its exact exhibit in the selected language. You can still walk
+  the owner's city and share its card.
+
+### Fixed
+
+- **Multiplayer memory.** When visitors leave, the town releases their avatar geometry, materials and name tag
+  textures. Shared textures stay available to everyone else. In Chrome, 100 simulated joins and departures
+  previously left 3,200 extra WebGL buffers. The count returned to baseline on desktop and in a 390 × 844
+  mobile viewport after the fix.
+- **Repository Atelier.** Gitber can read complete READMEs up to 64 KiB and follow up on license questions.
+  Long conversations retain recent turns within the request limit. When AI is off, the exhibit can still answer
+  basic questions from its public card and link to the README viewer.
 
 ## [1.99.1] — 2026-11-27
 
