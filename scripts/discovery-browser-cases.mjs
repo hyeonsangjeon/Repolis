@@ -239,6 +239,23 @@ export async function runDiscoveryBrowserCases({run,ready,click,screenshot,delay
       assert.equal(await page.evaluate("__browserGate.scene.getObjectByName('LanternGardenFireflies').visible"),!mobile);
       await page.evaluate("document.querySelector('[data-weather=rain]').click()");
       await page.until("__townWeather().active==='rain'&&!__browserGate.scene.getObjectByName('ValleyMoon').visible");
+      // Face away from the default heading in both directions. The first walking
+      // poses after an exit used to rotate the still-visible traveler underground.
+      const yaw=mobile?.35:2*Math.PI-.35;
+      await page.evaluate(`__tp(2.6,-3.2,${yaw},.37,11)`);
+      const checkTraveler=async()=>{
+        const draws=await page.evaluate('__browserGate.draws');
+        await page.until(`__browserGate.draws>=${draws+4}`);
+        const pose=await page.evaluate(`(()=>{
+          const {scene,camera}=__browserGate,model=scene.getObjectByName('Satchel').parent;
+          const face=model.getObjectByName('Face').getWorldPosition(model.position.clone()),height=face.y;
+          face.project(camera);
+          return {height,yaw:model.rotation.y,visible:model.visible&&model.parent.visible,inFrame:face.toArray().every(n=>Math.abs(n)<1)};
+        })()`);
+        assert(pose.visible&&pose.inFrame&&pose.height>1.5,'the traveler is upright and in view after outdoor animation resumes');
+        assert.equal(pose.yaw,Math.PI-yaw,'the original facing direction survives an interior visit');
+      };
+      await checkTraveler();
       const enter=async()=>{
         assert((await page.evaluate(`__atelierEnter(${JSON.stringify(ownerRepo.repo)},{autoChat:false})`)).ok);
         await page.until(inside);
@@ -257,13 +274,31 @@ export async function runDiscoveryBrowserCases({run,ready,click,screenshot,delay
       await page.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
       await page.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
       assert.equal(await page.evaluate("__repositoryAtelier().rest"),'','Escape returns to walking inside');
-      await click(page,'atelierRest');await click(page,'atelierExit');await page.until(outside);
+      await click(page,'atelierRest');await page.until("__repositoryAtelier().rest==='read'");
+      await page.evaluate('__peerSim(2.6,-3.2)');
+      await delay(1100);
+      if(mobile){
+        const point=await page.evaluate("(()=>{const r=document.getElementById('atelierExit').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");
+        await page.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+        await page.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      }else await click(page,'atelierExit');
+      await page.until(outside);await checkTraveler();
+      const guestVisible="__peers().find(p=>p.id==='gSIM')?.visible";
+      assert.equal(await page.evaluate(guestVisible),false,'a guest joining at the same spot cannot cover the traveler');
+      await screenshot(page,name+'-return');
       await enter();
       const after=await page.evaluate('__repositoryAtelier()');
       assert.equal(after.rest,'');assert.deepEqual(after.resources,resources,'the same reading corner survives room reentry');
       assert.equal(after.resources.canvasTextures,3);assert.equal(after.render.exteriorCalls,0);
       assert.equal(await page.evaluate('__townSound().state'),'idle');
-      await click(page,'atelierExit');await page.until(outside);
+      await click(page,'atelierExit');await page.until(outside);await checkTraveler();
+      assert(await page.evaluate('__undercroftEnter().ok'));
+      await page.until("__undercroft().state==='inside'");
+      await click(page,'undercroftExit');await page.until("__undercroft().state==='outside'");
+      await checkTraveler();
+      await page.evaluate(`__tp(7,-3.2,${yaw},.37,11)`);
+      await page.until(guestVisible);
+      await page.evaluate("__kickGhost('gSIM')");
       return {resources,originalSeason};
     });
   }

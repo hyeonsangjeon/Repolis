@@ -8,6 +8,14 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
+### Fixed
+
+- The traveler stays upright when leaving the Repository Atelier or the Undercroft,
+  including after reading on the bench. Facing certain directions could previously
+  flip the traveler below the plaza on return.
+- Other visitors and their nameplates briefly disappear when they overlap your
+  traveler or block the camera. They reappear as you move apart or turn the camera.
+
 ## [1.104.0] — 2026-12-21
 
 ### Changed

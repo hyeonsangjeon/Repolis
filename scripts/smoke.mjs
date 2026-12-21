@@ -2611,6 +2611,8 @@ ok(/player\.position\.copy\(s\.playerPosition\)/.test(atelierSrc)
   && /navTarget=s\.navTarget; navHolder\.visible=s\.navVisible/.test(atelierSrc)
   && /document\.getElementById\('intro'\)\.inert=s\.introInert/.test(atelierSrc)
   && /if\(!s\|\|s\.restored\) return/.test(atelierSrc), 'exit restore is exact and idempotent');
+ok([atelierSrc,undercroftSrc].every(src=>src.includes('modelRotation:model.rotation.clone()')&&src.includes('model.rotation.copy(s.modelRotation)')),
+  'both interiors retain the Euler angles used by the outdoor walking animation');
 ok(/_resetRepositoryAtelierInput\(\)/.test(atelierSrc) && /clearKeys\(\); stickVec=\{x:0,y:0\}/.test(atelierSrc)
   && /moveTid=null; lookTid=null/.test(atelierSrc), 'entry and exit clear keyboard and touch ownership so movement cannot stick');
 ok(/if\(e\.code==='Enter'&&e\.repeat\)\{ e\.preventDefault\(\); return; \}/.test(HTML), 'held Enter cannot repeatedly fire a room terminal');
@@ -2652,7 +2654,7 @@ ok(/renderer\.render\(A\.scene,camera\)/.test(atelierSrc) && !/renderer\.render\
   && /exteriorCalls:A\.renderInterior\?0:null/.test(atelierSrc), 'inside frames issue zero exterior scene renders');
 ok(/rtSock\?rtSock\.readyState:-1/.test(atelierSrc) && !/rtSock\.close|rtConnect\(|clearPeers\(/.test(atelierSrc), 'atelier leaves realtime connection and counters intact while exterior avatar work is paused');
 ok(/function _realtimeExteriorPose\(\)/.test(HTML)
-  && /snapshot\?\{x:snapshot\.playerPosition\.x,z:snapshot\.playerPosition\.z,yaw:snapshot\.modelYaw\}/.test(HTML)
+  && /snapshot\?\{x:snapshot\.playerPosition\.x,z:snapshot\.playerPosition\.z,yaw:snapshot\.modelRotation\.y\}/.test(HTML)
   && /rtSock\.onopen=\(\)=>\{ const pose=_realtimeExteriorPose\(\)/.test(HTML), 'a realtime reconnect publishes the saved exterior pose, never room-local coordinates');
 ok(/\(LOW_END\|\|IS_MOBILE\)\?1024:1536/.test(atelierCreateSrc) && /LOW_END\?2:3/.test(atelierBindSrc)
   && /A\.rods\.count=LOW_END\?4/.test(atelierBindSrc), 'LOW_END reduces atlas and core detail without removing any exhibit');

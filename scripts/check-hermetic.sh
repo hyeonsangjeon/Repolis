@@ -9,6 +9,7 @@ node council/test-live.mjs
 node scripts/smoke.mjs
 node scripts/test-visual-governor.mjs
 node scripts/test-town-sound.mjs
+node scripts/test-peer-visibility.mjs
 node scripts/test-portable-town.mjs
 node scripts/test-homecoming.mjs
 node scripts/test-journey.mjs

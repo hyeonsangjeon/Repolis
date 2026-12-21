@@ -4716,7 +4716,7 @@ function _captureWorldTreeBloomProjection(){
 }
 function _prepareWorldTreeBloom(){
   _ensureWorldTreeOccluders(); const mesh=MEMORIAL_TREE.dynamicProxy,p=WORLD_TREE_BLOOM_POSITION; let count=0;
-  for(const group of MEMORIAL_TREE.dynamicOccluderGroups){ if(!group.parent||count>=mesh.instanceMatrix.count) continue; group.getWorldPosition(p);
+  for(const group of MEMORIAL_TREE.dynamicOccluderGroups){ if(!group.parent||!group.visible||count>=mesh.instanceMatrix.count) continue; group.getWorldPosition(p);
     if(Math.hypot(p.x-MEMORIAL_TREE.collider.x,p.z-MEMORIAL_TREE.collider.z)>26) continue; p.y+=2.6; WORLD_TREE_BLOOM_SCALE.set(1.7,5.2,1.7);
     WORLD_TREE_BLOOM_MATRIX.compose(p,WORLD_TREE_BLOOM_ROTATION,WORLD_TREE_BLOOM_SCALE); mesh.setMatrixAt(count++,WORLD_TREE_BLOOM_MATRIX); }
   mesh.count=count; mesh.instanceMatrix.needsUpdate=true;
@@ -14965,9 +14965,11 @@ function _createUndercroft(){
   A.avatarShadow.rotation.x=-Math.PI/2; A.avatarShadow.position.y=.025; A.group.add(A.avatarShadow);
   _undercroftLayer(A.group); A.group.visible=false; A.created=true; A.lastNight=null; _syncUndercroftLighting(isNight); _syncUndercroftDustBudget(); return A;
 }
+// Preserve the traveler's Euler angles across both interiors. A quaternion round trip
+// can add half-turns on X and Z for a backward yaw, then poseTraveler resets only Z.
 function _snapshotUndercroft(){
   const A=UNDERCROFT; A.snapshot={restored:false,previousFocus:document.activeElement,playerPosition:player.position.clone(),playerQuaternion:player.quaternion.clone(),
-    modelPosition:model.position.clone(),modelQuaternion:model.quaternion.clone(),modelVisible:model.visible,cameraPosition:camera.position.clone(),cameraQuaternion:camera.quaternion.clone(),
+    modelPosition:model.position.clone(),modelRotation:model.rotation.clone(),modelVisible:model.visible,cameraPosition:camera.position.clone(),cameraQuaternion:camera.quaternion.clone(),
     cameraLayerMask:camera.layers.mask,camYaw,camPitch,camDist,freeLook,walk,navTarget,navVisible:navHolder.visible,
     navBadgeDisplay:document.getElementById('navBadge').style.display,introInert:document.getElementById('intro').inert,modalOpen,tourPause:_pauseTourForAtelier()};
 }
@@ -14996,7 +14998,7 @@ function exitUndercroft(){
 }
 function _restoreUndercroft(){
   const A=UNDERCROFT,s=A.snapshot;if(!s||s.restored) return; A.group.visible=false;
-  player.position.copy(s.playerPosition); player.quaternion.copy(s.playerQuaternion); model.position.copy(s.modelPosition); model.quaternion.copy(s.modelQuaternion); model.visible=s.modelVisible;
+  player.position.copy(s.playerPosition); player.quaternion.copy(s.playerQuaternion); model.position.copy(s.modelPosition); model.rotation.copy(s.modelRotation); model.visible=s.modelVisible;
   camera.position.copy(s.cameraPosition); camera.quaternion.copy(s.cameraQuaternion); camera.layers.mask=s.cameraLayerMask;
   camYaw=s.camYaw; camPitch=s.camPitch; camDist=s.camDist; freeLook=s.freeLook; walk=s.walk; navTarget=s.navTarget; navHolder.visible=s.navVisible;
   document.getElementById('navBadge').style.display=s.navBadgeDisplay; document.getElementById('intro').inert=s.introInert; modalOpen=s.modalOpen;
@@ -16106,7 +16108,7 @@ function _repositoryAtelierPose(){
 function _snapshotRepositoryAtelier(repo){
   const A=REPOSITORY_ATELIER,snapshot={id:(A.snapshotId||0)+1,repo:repo.repo,restored:false,
     playerPosition:player.position.clone(),playerQuaternion:player.quaternion.clone(),modelPosition:model.position.clone(),
-    modelQuaternion:model.quaternion.clone(),modelYaw:model.rotation.y,modelVisible:model.visible,cameraPosition:camera.position.clone(),cameraQuaternion:camera.quaternion.clone(),
+    modelRotation:model.rotation.clone(),modelVisible:model.visible,cameraPosition:camera.position.clone(),cameraQuaternion:camera.quaternion.clone(),
     cameraLayerMask:camera.layers.mask,camYaw,camPitch,camDist,freeLook,dragging,dragBtn,walk,cameraZoom:camera.zoom,
     navTarget,navVisible:navHolder.visible,navBadgeDisplay:document.getElementById('navBadge').style.display,
     sitting,ride,ferris,carousel,modalOpen,modalShown:modal.classList.contains('show'),modalKey:modal._repoKey||null,
@@ -16163,7 +16165,7 @@ function exitRepositoryAtelier(action=null){
 function _restoreRepositoryAtelier(){
   const A=REPOSITORY_ATELIER,s=A.snapshot; if(!s||s.restored) return;
   A.group.visible=false; player.position.copy(s.playerPosition); player.quaternion.copy(s.playerQuaternion);
-  model.position.copy(s.modelPosition); model.quaternion.copy(s.modelQuaternion); model.visible=s.modelVisible;
+  model.position.copy(s.modelPosition); model.rotation.copy(s.modelRotation); model.visible=s.modelVisible;
   camera.position.copy(s.cameraPosition); camera.quaternion.copy(s.cameraQuaternion); camera.layers.mask=s.cameraLayerMask;
   camera.zoom=s.cameraZoom; camera.updateProjectionMatrix();
   camYaw=s.camYaw; camPitch=s.camPitch; camDist=s.camDist; freeLook=s.freeLook; dragging=false; dragBtn=s.dragBtn; walk=s.walk;
@@ -16899,9 +16901,30 @@ function updateLiveTitle(){ const lb=document.getElementById('liveBadge'); if(!l
 }
 window.__updateLiveTitle=updateLiveTitle;
 updateLiveTitle();
+// Test the interpolated avatar, not the last network target. Keep a small
+// release margin so two travelers walking together don't flicker in and out.
+function peerObscuresTraveler(peer,local,eye,hidden){
+  const pad=hidden?.2:0,dx=peer.x-local.x,dz=peer.z-local.z;
+  if(dx*dx+dz*dz<(1.4+pad)**2&&Math.abs(peer.y-local.y)<3.2) return true;
+  // Taper the sight line from the traveler's silhouette to the camera.
+  // A steep overhead view can see over the visitor and their nameplate.
+  const vx=eye.x-local.x,vz=eye.z-local.z,along=dx*vx+dz*vz;
+  if(along<=0) return false;
+  const t=Math.min(1,along/(vx*vx+vz*vz));
+  if(local.y+(eye.y-local.y)*t>peer.y+4+pad) return false;
+  const sideX=dx-t*vx,sideZ=dz-t*vz,radius=.64+.76*(1-t)+pad;
+  return sideX*sideX+sideZ*sideZ<radius*radius;
+}
+function syncPeerVisibility(group){
+  group.visible=!GROWTH_REPLAY.active&&(!player.visible||!model.visible||
+    !peerObscuresTraveler(group.position,player.position,camera.position,!group.visible));
+}
 function addPeer(p){ if(!p||p.id===guestId()||peers.has(p.id)) return;
   const color=p.color!=null?p.color:PEER_COLORS[hashStr(p.id)%PEER_COLORS.length];
   const g=makePeerAvatar(p.name,color); g.position.set(p.x||0,0,p.z||0); g.rotation.y=p.yaw||0; scene.add(g);
+  // A join during an interior visit must wait for the exterior pose to return.
+  if(repositoryAtelierActive()||undercroftActive()) g.visible=false;
+  else syncPeerVisibility(g);
   _registerWorldTreeOccluderGroup(g);
   if(isNight&&g._faceMat) g._faceMat.emissive.setHex(0x4a3a24);
   peers.set(p.id,{group:g,name:p.name||'Guest',tx:p.x||0,tz:p.z||0,tyaw:p.yaw||0,emoteT:0,emoteKind:'wave'}); }
@@ -16940,6 +16963,7 @@ function townPointerRay(cx,cy){
 function peerAtScreen(ray){
   let best=null,bd=Infinity;
   for(const [id,p] of peers){
+    if(!p.group.visible) continue;
     const hit=ray.intersectObject(p.group,true);
     if(hit.length&&hit[0].distance<bd){ bd=hit[0].distance; best={id,p}; }
   }
@@ -16975,8 +16999,8 @@ function rtHandle(m){
 }
 let _lastRealtimeJoinPose=null;
 function _realtimeExteriorPose(){
-  const snapshot=repositoryAtelierActive()&&REPOSITORY_ATELIER&&REPOSITORY_ATELIER.snapshot;
-  return snapshot?{x:snapshot.playerPosition.x,z:snapshot.playerPosition.z,yaw:snapshot.modelYaw}
+  const snapshot=repositoryAtelierActive()?REPOSITORY_ATELIER.snapshot:undercroftActive()?UNDERCROFT.snapshot:null;
+  return snapshot?{x:snapshot.playerPosition.x,z:snapshot.playerPosition.z,yaw:snapshot.modelRotation.y}
     :{x:player.position.x,z:player.position.z,yaw:model.rotation.y};
 }
 function rtConnect(){
@@ -16999,6 +17023,7 @@ function rtTick(dt){
     p.group.position.y=d>0.05?Math.abs(Math.sin(clock.elapsedTime*9))*0.12:0;
     if(p.emoteT>0){ p.emoteT-=dt; const E=EMOTES[p.emoteKind]||EMOTES.wave; if(p.group._armR) E.anim(E.dur-p.emoteT, p.group._armL, p.group._armR, p.group); }
     else if(p.group._armR&&(p.group._armR.rotation.x||p.group._armL.rotation.x||p.group.rotation.z)){ p.group._armR.rotation.set(0,0,0); p.group._armL.rotation.set(0,0,0); p.group.rotation.z=0; }
+    syncPeerVisibility(p.group);
   }
   rtSendT+=dt;
   if(rtSock&&rtSock.readyState===1&&rtSendT>0.1){ rtSendT=0;
@@ -17284,7 +17309,7 @@ if(_DIAGNOSTICS){ const _debugVec=v=>[+v.x.toFixed(5),+v.y.toFixed(5),+v.z.toFix
   window.__modal=()=>modalOpen;
   window.__rt=()=>({peers:peers.size, live:liveCountEl.textContent, total:allCountEl.textContent, entriesToday:entryCountEl?entryCountEl.textContent:null, entriesTotal:entryTotalCountEl?entryTotalCountEl.textContent:null, ws:rtSock?rtSock.readyState:-1,join:_lastRealtimeJoinPose});
   window.__rtPause=()=>{ if(rtSock){ rtSock.onclose=null; rtSock.close(); rtSock=null; } clearPeers(); return window.__rt(); };
-  window.__peers=()=>[...peers.entries()].map(([id,p])=>({id, name:p.name, x:+p.group.position.x.toFixed(1), z:+p.group.position.z.toFixed(1)}));   // live remote avatars I'm rendering
+  window.__peers=()=>[...peers.entries()].map(([id,p])=>({id, name:p.name, visible:p.group.visible, x:+p.group.position.x.toFixed(1), z:+p.group.position.z.toFixed(1)}));
   window.__kickGhost=(q)=>{ let n=0; for(const [id,p] of [...peers]){ if(q==null||id===q||p.name===q){ removePeer(id); n++; } } return {removed:n};};   // locally drop a lingering avatar by id/name (or all if no arg); server roster keeps real peers
   window.__peerSim=(x=4,z=-2)=>{ rtHandle({t:'join',peer:{id:'gSIM',name:'Tester',x,z,yaw:0,color:0x6fa8ef}}); const p=peers.get('gSIM'); p.group.updateMatrixWorld(true); const v=new THREE.Vector3(0,2.2,0).applyMatrix4(p.group.matrixWorld).project(camera); return {sx:Math.round((v.x*0.5+0.5)*innerWidth), sy:Math.round((-v.y*0.5+0.5)*innerHeight), armR:!!p.group._armR}; };
   window.__greet=(cx,cy)=>{ const g=peerAtScreen(townPointerRay(cx,cy)); if(g){ greetPeer(g.id,g.p); return {id:g.id, myEmoteT:+emoteT.toFixed(2), kind:emoteKind}; } return null; };
