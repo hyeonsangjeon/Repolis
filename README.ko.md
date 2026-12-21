@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://hyeonsangjeon.github.io/Repolis/"><img src="assets/banner.svg" alt="Repolis — 레포들의 도시" width="80%"></a>
+<a href="https://hyeonsangjeon.github.io/Repolis/?lang=ko"><img src="assets/readme-plaza.ko.jpg" alt="Repolis · 빨간 베레모를 쓴 여행자와 나침반 광장의 분수" width="100%"></a>
 
 # Repolis — 레포들의 도시
 
@@ -19,9 +19,9 @@
   <sub>만든 사람의 라이브 마을 걷기 · 도시 카드 구경 · 또는 템플릿을 복제해 내 Repolis 운영</sub>
 </p>
 
-<a href="https://hyeonsangjeon.github.io/Repolis/"><img src="assets/demo.ko.gif" alt="Repolis 데모: 트래픽으로 지은 살아 있는 GitHub 마을, 깃버 검색과 택시 이동, 실제 레포 카드" width="92%"></a>
+<a href="https://hyeonsangjeon.github.io/Repolis/?lang=ko"><img src="assets/demo.ko.gif" alt="꽃 아치와 분수, 노을이 내려앉은 지붕, 해 질 무렵의 관람차와 밤에 빛나는 세계수" width="92%"></a>
 
-<sub>🎬 <strong>15초 데모:</strong> 트래픽 → 건물 · 깃버에게 질문 → 택시 이동 → 실제 레포 카드</sub><br>
+<sub><strong>15초로 보는 마을의 하루</strong> · 한낮의 분수 광장에서 별빛 아래 세계수까지</sub><br>
 <sub><code>WASD</code> / 터치로 걷기 · 깃버에게 묻기 · <code>Enter</code> / 탭으로 열기 · 가입이나 빌드 없음 · <strong><a href="#60초-로컬-실행">로컬 실행</a></strong> · ⭐ <strong><a href="https://github.com/hyeonsangjeon/Repolis">Star 남기기</a></strong></sub><br>
 <sub>첫 화면에 GitHub username, <code>owner/repo</code>, 또는 레포 URL을 입력하세요. 공개 메타데이터만 사용합니다.</sub>
 
@@ -32,9 +32,9 @@
 
 </div>
 
-## 이 데모가 보여 주는 것
+## 마을이 만들어지는 방식
 
-| 데모에서 보이는 장면 | 내 저장소에 적용하면 |
+| 마을의 요소 | 내 저장소에 적용하면 |
 |---|---|
 | 트래픽·스타·포크·클론·활동이 건축으로 바뀝니다 | 포트폴리오 신호를 대시보드 없이 한눈에 설명할 수 있습니다 |
 | 깃버가 자연어로 찾고 실제 결과까지 운전합니다 | 저장소 탐색이 또 하나의 목록이 아니라 상호작용이 됩니다 |
@@ -44,9 +44,9 @@
 
 <div align="center">
 
-<a href="https://hyeonsangjeon.github.io/Repolis/?launch=1"><img src="assets/launch.ko.gif" alt="Repolis 첫 화면에 GitHub username을 입력하면 그 계정의 공개 레포로 지은 마을을 걸어 다니는 흐름" width="86%"></a>
+<a href="https://hyeonsangjeon.github.io/Repolis/?user=mrdoob&amp;lang=ko"><img src="assets/launch.ko.gif" alt="mrdoob의 마을 풍경. 주황색 지붕과 과일나무가 있는 집, 저녁 광장과 가로등 아래 분수" width="86%"></a>
 
-<sub>⌨️ <strong>username → 내 마을:</strong> <code>mrdoob</code> 입력 → 그의 공개 레포 58채가 걸어 다닐 수 있는 도시로</sub>
+<sub><strong>mrdoob의 마을</strong> · 공개 레포로 지은 집들 사이로 저녁이 내려옵니다.</sub>
 
 </div>
 

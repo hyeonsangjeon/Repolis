@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://hyeonsangjeon.github.io/Repolis/"><img src="assets/banner.svg" alt="Repolis — the City of Repos" width="80%"></a>
+<a href="https://hyeonsangjeon.github.io/Repolis/?lang=en"><img src="assets/readme-plaza.jpg" alt="Repolis · A traveler in a red beret beside the fountain in Compass Plaza" width="100%"></a>
 
 # Repolis — the City of Repos
 
@@ -19,9 +19,9 @@
   <sub>Walk the author's live town · see city cards · or copy the template to run your own Repolis.</sub>
 </p>
 
-<a href="https://hyeonsangjeon.github.io/Repolis/"><img src="assets/demo.gif" alt="Repolis demo: a living traffic-shaped GitHub town, Gitber search, taxi ride, and real repository card" width="92%"></a>
+<a href="https://hyeonsangjeon.github.io/Repolis/?lang=en"><img src="assets/demo.gif" alt="Flower arches around the fountain, sunlit rooftops, the Ferris wheel at dusk and the glowing World Tree at night" width="92%"></a>
 
-<sub>🎬 <strong>15-second demo:</strong> traffic → buildings · ask Gitber → taxi ride → real repo card</sub><br>
+<sub><strong>15 seconds in Repolis</strong> · From the fountain at noon to the World Tree under the stars</sub><br>
 <sub><code>WASD</code> / touch to walk · ask Gitber · <code>Enter</code> / tap to open · no sign-up or build · <strong><a href="#run-in-60-seconds">Run locally</a></strong> · ⭐ <strong><a href="https://github.com/hyeonsangjeon/Repolis">Star Repolis</a></strong></sub><br>
 <sub>Type a GitHub username, <code>owner/repo</code>, or repository URL on the first screen. Repolis uses public metadata only.</sub>
 
@@ -32,9 +32,9 @@
 
 </div>
 
-## What the demo proves
+## How the town works
 
-| In the demo | What it means for your repositories |
+| In the town | What it means for your repositories |
 |---|---|
 | traffic, stars, forks, clones, and activity shape the architecture | people can understand your portfolio signals without opening a dashboard |
 | Gitber searches in natural language, then drives to the result | repository discovery becomes an interaction rather than another list |
@@ -44,9 +44,9 @@
 
 <div align="center">
 
-<a href="https://hyeonsangjeon.github.io/Repolis/?launch=1"><img src="assets/launch.gif" alt="Typing a GitHub username on the Repolis launchpad and walking into a town built from that account's public repositories" width="86%"></a>
+<a href="https://hyeonsangjeon.github.io/Repolis/?user=mrdoob&amp;lang=en"><img src="assets/launch.gif" alt="A cottage beside a citrus tree, rooftops at sunset and the lamplit fountain in mrdoob’s town" width="86%"></a>
 
-<sub>⌨️ <strong>Username → your own town:</strong> type <code>mrdoob</code> → his 58 public repos become a walkable city</sub>
+<sub><strong>Evening in mrdoob’s town</strong> · The last light catches the rooftops of a town built from public GitHub repositories.</sub>
 
 </div>
 

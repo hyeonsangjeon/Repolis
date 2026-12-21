@@ -206,16 +206,23 @@ group('README hero leads with one current story, CTA, and bounded media');
 const heroCopy = 'Public GitHub repos become a walkable 3D town. Traffic shapes the buildings, residents live there, and Gitber drives you to the right project.';
 const heroCopyKo = 'Repolis는 공개 GitHub 레포를 직접 걸어 다니는 3D 마을로 바꿉니다. 트래픽이 건물을 만들고, 주민이 살아가며, 깃버가 원하는 프로젝트까지 데려갑니다.';
 ok(README_EN.includes(`**${heroCopy}**`) && README_KO.includes(`**${heroCopyKo}**`), 'EN/KO heroes carry one copyable product sentence');
+for(const [readme,lang,suffix] of [[README_EN,'en',''],[README_KO,'ko','.ko']]){
+  const banner='assets/readme-plaza'+suffix+'.jpg', photo=readFileSync(join(ROOT,banner));
+  ok(readme.includes(`?lang=${lang}"><img src="${banner}"`) && photo.readUInt16BE(0)===0xffd8
+    && photo.readUInt16BE(photo.length-2)===0xffd9, lang+' opens with the localized plaza photograph');
+  ok(readme.includes(`?user=mrdoob&amp;lang=${lang}"><img src="assets/launch${suffix}.gif"`),
+    lang+' example links to the town shown in the capture');
+}
 const heroOrderEn = [README_EN.indexOf(`**${heroCopy}**`), README_EN.indexOf('alt="Build my GitHub city in Repolis" height="40"'),
-  README_EN.indexOf('assets/demo.gif'), README_EN.indexOf('🎬 <strong>15-second demo:</strong>'),
+  README_EN.indexOf('assets/demo.gif'), README_EN.indexOf('<strong>15 seconds in Repolis</strong>'),
   README_EN.indexOf('<code>WASD</code> / touch to walk'), README_EN.indexOf('>Star Repolis</a>'), README_EN.indexOf('daily%20refresh')];
 const heroOrderKo = [README_KO.indexOf(`**${heroCopyKo}**`), README_KO.indexOf('alt="내 GitHub 도시 만들기" height="40"'),
-  README_KO.indexOf('assets/demo.ko.gif'), README_KO.indexOf('🎬 <strong>15초 데모:</strong>'),
+  README_KO.indexOf('assets/demo.ko.gif'), README_KO.indexOf('<strong>15초로 보는 마을의 하루</strong>'),
   README_KO.indexOf('<code>WASD</code> / 터치로 걷기'), README_KO.indexOf('>Star 남기기</a>'), README_KO.indexOf('daily%20refresh')];
 ok(heroOrderEn.every(i => i >= 0) && heroOrderEn.every((i, n) => n === 0 || heroOrderEn[n - 1] < i), 'English hero orders story → own-city CTA → demo → caption → controls → Star → utility proof');
 ok(heroOrderKo.every(i => i >= 0) && heroOrderKo.every((i, n) => n === 0 || heroOrderKo[n - 1] < i), 'Korean hero orders story → own-city CTA → demo → caption → controls → Star → utility proof');
-ok(/traffic → buildings · ask Gitber → taxi ride → real repo card/.test(README_EN)
-  &&/트래픽 → 건물 · 깃버에게 질문 → 택시 이동 → 실제 레포 카드/.test(README_KO), 'visible EN/KO captions describe what the existing demo proves');
+ok(README_EN.includes('From the fountain at noon to the World Tree under the stars')
+  && README_KO.includes('한낮의 분수 광장에서 별빛 아래 세계수까지'), 'EN/KO captions follow the scenic reel from noon to night');
 ok(/<code>Enter<\/code> \/ tap to open · no sign-up or build/.test(README_EN)
   &&/<code>Enter<\/code> \/ 탭으로 열기 · 가입이나 빌드 없음/.test(README_KO), 'visible controls state the exact first interaction and friction-free setup');
 ok((README_EN.match(/href="https:\/\/github\.com\/hyeonsangjeon\/Repolis">Star Repolis<\/a>/g)||[]).length===1
@@ -237,13 +244,14 @@ ok(cardSectionEn > README_EN.indexOf('assets/launch.gif') && cardSectionEn < REA
   && /opt-in/.test(README_EN.slice(cardSectionEn, README_EN.indexOf('## From preview to your own city')))
   && /본인 동의제/.test(README_KO.slice(cardSectionKo, README_KO.indexOf('## 미리보기에서 내 도시까지'))),
   'the live city card and the opt-in gallery come right after the username proof and before the adoption table');
-ok(README_EN.indexOf('## What the demo proves') < README_EN.indexOf('## A village that lives')
-  && README_KO.indexOf('## 이 데모가 보여 주는 것') < README_KO.indexOf('## 실제로 살아가는 마을'), 'proof and adoption appear before the long feature narrative');
+const overviewEn=README_EN.indexOf('## How the town works'), overviewKo=README_KO.indexOf('## 마을이 만들어지는 방식');
+ok(overviewEn>0 && overviewEn<README_EN.indexOf('## A village that lives')
+  && overviewKo>0 && overviewKo<README_KO.indexOf('## 실제로 살아가는 마을'), 'the town overview precedes the long feature narrative');
 ok(/No token, account connection, or fork is required/.test(README_EN)
   &&/토큰·계정 연결·포크가 필요 없습니다/.test(README_KO), 'personal preview states its real zero-auth boundary');
 ok(/assets\/launch\.gif/.test(README_EN) && /assets\/launch\.ko\.gif/.test(README_KO)
   && README_EN.indexOf('assets/launch.gif') > README_EN.indexOf('**Fastest proof:**')
-  && README_KO.indexOf('assets/launch.ko.gif') > README_KO.indexOf('**가장 빠른 확인:**'), 'each proof section shows the username→own-town capture right after its claim');
+  && README_KO.indexOf('assets/launch.ko.gif') > README_KO.indexOf('**가장 빠른 확인:**'), 'each preview section shows the example town after the entry instructions');
 ok(LAUNCH_GIF_EN.subarray(0, 6).toString() === 'GIF89a' && LAUNCH_GIF_EN.readUInt16LE(6) === 520 && LAUNCH_GIF_EN.readUInt16LE(8) === 360
   && LAUNCH_GIF_KO.subarray(0, 6).toString() === 'GIF89a' && LAUNCH_GIF_KO.readUInt16LE(6) === 520 && LAUNCH_GIF_KO.readUInt16LE(8) === 360, 'EN/KO launch captures stay 520×360 GIF89a assets');
 ok(LAUNCH_GIF_EN.length < 1.6 * 1024 * 1024 && LAUNCH_GIF_KO.length < 1.6 * 1024 * 1024, 'each launch capture stays inside its mobile weight budget');
