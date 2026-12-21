@@ -4,7 +4,7 @@
 
 # Repolis — 레포들의 도시
 
-[English](README.md) · [한국어](README.ko.md)
+<sub>[English](README.md) · [한국어](README.ko.md) &ensp; <a href="https://hyeonsangjeon.com/" title="전현상 홈페이지"><img src="assets/icons/favicon-48.png" width="22" align="absmiddle" alt="">&nbsp;hyeonsangjeon.com&nbsp;↗</a></sub>
 
 **Repolis는 공개 GitHub 레포를 직접 걸어 다니는 3D 마을로 바꿉니다. 트래픽이 건물을 만들고, 주민이 살아가며, 깃버가 원하는 프로젝트까지 데려갑니다.**
 

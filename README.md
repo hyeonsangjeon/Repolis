@@ -4,7 +4,7 @@
 
 # Repolis — the City of Repos
 
-[English](README.md) · [한국어](README.ko.md)
+<sub>[English](README.md) · [한국어](README.ko.md) &ensp; <a href="https://hyeonsangjeon.com/" title="Hyeonsang Jeon’s website"><img src="assets/icons/favicon-48.png" width="22" align="absmiddle" alt="">&nbsp;hyeonsangjeon.com&nbsp;↗</a></sub>
 
 **Public GitHub repos become a walkable 3D town. Traffic shapes the buildings, residents live there, and Gitber drives you to the right project.**
 
