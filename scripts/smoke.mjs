@@ -28,6 +28,7 @@ import { runIssueCodeScoutTests } from './test-issue-code-scout.mjs';
 import { runTaxiBoundaryTests } from './test-taxi-boundary.mjs';
 import { runTaxiVoiceTests } from './test-taxi-voice.mjs';
 import { JOURNEY_COPY_KEYS } from '../assets/journey.js';
+import { gableRoofGeometry, houseTrimGeometry } from '../assets/house-architecture.js';
 import {
   CAMERA_OBSTRUCTION_DEFAULTS,
   CAMERA_ARRIVAL_OFFSETS,
@@ -1566,7 +1567,9 @@ ok(/Issue-to-Code Scout/.test(README_EN)&&/Issue-to-Code Scout/.test(README_KO)
   &&/assets\/issue-code-scout\.js/.test(LLMS_INDEX)&&/Issue-to-Code Scout/.test(AGENTS_GUIDE),
   'Scout boundaries and entry points stay discoverable in public and agent-facing docs');
 
+const townVisuals = ['house-architecture','plaza','town-atmosphere','traveler','village-garden'].map(name=>'assets/'+name+'.js');
 const runtimeLocalFiles = [
+  ...townVisuals,
   'index.html','repolis.config.js','scholars.js','repos.json','data/city-state.json','assets/contribution-library.json',
   'assets/world-tree/createRepolisHero.js','assets/camera-obstruction.js','assets/canal-ferry.js',
   'assets/public-town-proof.js','assets/rain-garden.js','assets/town-postcard.js','assets/twin-towns.js','assets/town-creator.js','assets/town-growth.js','assets/repo-portal.js','assets/repo-route.js','assets/contribution-quests.js','assets/issue-code-scout.js','assets/city-time.js',
@@ -1574,6 +1577,44 @@ const runtimeLocalFiles = [
 ];
 const runtimeLocalBytes = runtimeLocalFiles.reduce((sum,file)=>sum+readFileSync(join(ROOT,file)).length,0);
 ok(runtimeLocalBytes < 5*1024*1024, 'the complete uncompressed local runtime remains below the 5 MiB transfer ceiling');
+
+group('town visuals — local procedural meshes, compact silhouettes and bounded shading');
+for(const file of townVisuals){
+  const source=readFileSync(join(ROOT,file),'utf8');
+  execFileSync(process.execPath,['--check',join(ROOT,file)]);
+  ok(HTML.includes('./'+file+'?v=')&&!/\bfetch\s*\(|\b\w+Loader\s*\(|\brequestAnimationFrame\s*\(/.test(source),
+    file+' uses the shared scene and loads no external model or image');
+}
+ok(/TOWN_CONTACTS=renderer\.capabilities\.isWebGL2&&!LOW_END&&!IS_MOBILE/.test(HTML)
+  &&/if\(TOWN_CONTACTS\) baseTarget\.depthTexture=/.test(HTML)
+  &&/shadeContacts\.value=VISUAL_GOVERNOR_STATE\.tier===0/.test(HTML),
+  'the existing composite samples contact shadows only at full desktop detail');
+{
+  // Inspect actual vertex/index output without a WebGL context or a Three.js install.
+  class Geometry {
+    setAttribute(name,attribute){ this[name]=attribute; }
+    setIndex(indices){ this.indices=indices; }
+    computeBoundingSphere(){}
+    computeVertexNormals(){}
+  }
+  class Attribute { constructor(array){ this.array=array; } }
+  const three={BufferGeometry:Geometry,Float32BufferAttribute:Attribute,Int8BufferAttribute:Attribute,
+    Uint8BufferAttribute:Attribute,Color:class { set(hex){ this.r=(hex>>16&255)/255; this.g=(hex>>8&255)/255; this.b=(hex&255)/255; } }};
+  const roof=gableRoofGeometry(three,6,2.6,3);
+  ok(roof.position.array.length===8*9&&roof.uv.array.length===8*6&&roof.uv.array.every(v=>v>=0&&v<=1)
+    &&roof.position.array.every((v,i)=>i%3===1?v===0||v===2.6:Math.abs(v)<=3),
+    'a closed gable stays inside the roof volume and maps both slopes to a single tile');
+  for(const [kind,roof] of Object.entries({cabin:'aframe',cottage:'gable',house:'hip',shop:'flat',tower:'shed',villa:'barrel',manor:'mansard',mansion:'gambrel'})){
+    const spec={kind,roof,w:6,h:9,d:6,topW:6,topH:11,tier:1,flags:true,yardRadius:7,
+      accent:0x175658,roofColor:0xc56c48,entranceColor:0xae4534,windows:{xs:[-1.5,0,1.5],rows:[4,6,8],scaleX:1,scaleY:1}};
+    const variants=[false,true].map(compact=>houseTrimGeometry(three,new Geometry(),spec,compact));
+    ok(variants[0].indices.length>variants[1].indices.length&&variants.every(g=>{
+      const n=g.position.array.length;
+      return n>0&&g.position.array.every(Number.isFinite)&&g.normal.array.length===n&&g.color.array.length===n
+        &&g.indices.length%3===0&&g.indices.every(i=>Number.isInteger(i)&&i>=0&&i<n/3);
+    }),kind+' has finite, indexed trim with a lighter compact mesh');
+  }
+}
 
 group('star funnel — earned invitation + the events that show where visitors drop');
 ok(/id="starNudge"/.test(HTML) && /id="starNudgeGo"/.test(HTML) && /id="starNudgeX"/.test(HTML), 'the town carries a dismissible star invitation with its own close control');
@@ -3349,6 +3390,22 @@ ok(/window\.__handoffKind=/.test(HTML) && /window\.__handoffStart=/.test(HTML), 
 // 13 — realtime ghost cleanup: client reconciles against the server's authoritative roster
 ok(/m\.t==='sync'/.test(HTML) && /for\(const id of \[\.\.\.peers\.keys\(\)\]\) if\(!ids\.has\(id\)\) removePeer\(id\)/.test(HTML), "client drops any avatar missing from the server's authoritative sync roster (self-healing ghost cleanup)");
 ok(/window\.__peers=\(\)=>/.test(HTML) && /window\.__kickGhost=\(q\)=>/.test(HTML), 'realtime debug helpers (__peers / __kickGhost) are present for inspecting and dropping stray avatars');
+
+{
+  const cleanup=HTML.slice(HTML.indexOf('function removePeer(id)'),HTML.indexOf('/* ---- click-to-greet:'));
+  const resource=()=>({releases:0,dispose(){ this.releases++; }});
+  const leg={isMesh:true,geometry:resource(),material:{...resource(),gradientMap:resource()}};
+  const tag={isSprite:true,geometry:resource(),material:{...resource(),map:resource()}};
+  const emote={isSprite:true,geometry:tag.geometry,material:{...resource(),map:resource()}};
+  const avatar={_faceMat:leg.material,_nameTag:tag,traverse(fn){ [leg,{...leg},tag,emote].forEach(fn); }};
+  const peers=new Map([['guest',{group:avatar}]]),faces=new Set([leg.material]),occluders=new Set([avatar]),world=new Set([avatar]);
+  runInNewContext(cleanup+"\nclearPeers(); removePeer('guest');",{
+    peers,npcFaces:faces,scene:{remove:g=>world.delete(g)},_unregisterWorldTreeOccluderGroup:g=>occluders.delete(g)
+  });
+  ok(!peers.size&&!faces.size&&!occluders.size&&!world.size, 'departed peers leave the scene, face registry and occluders');
+  ok([leg.geometry,leg.material,tag.material,tag.material.map].every(r=>r.releases===1), 'peer cleanup releases cloned mesh resources and the name tag exactly once');
+  ok([leg.material.gradientMap,tag.geometry,emote.material.map,emote.material].every(r=>!r.releases), 'peer cleanup preserves shared assets and lets the bubble animation dispose its own material');
+}
 
 // 14 — first-entry time-of-day: skyPhaseForHour maps the visitor's local hour to the right SKY_PHASES bucket
 group('first-entry time-of-day (browser clock → sky phase)');
