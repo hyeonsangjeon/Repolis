@@ -263,6 +263,23 @@ ok(DEMO_EN.length < 3 * 1024 * 1024 && DEMO_KO.length < 3 * 1024 * 1024, 'each h
 ok(SOCIAL_PREVIEW.subarray(1, 4).toString() === 'PNG' && SOCIAL_PREVIEW.readUInt32BE(16) === 1280
   && SOCIAL_PREVIEW.readUInt32BE(20) === 640, 'social preview remains an Open Graph-ready 1280×640 PNG');
 
+group('traveler icons for the town and gallery');
+const iconPages = [HTML, readFileSync(join(ROOT, 'gallery.html'), 'utf8')];
+const siteManifest = JSON.parse(readFileSync(join(ROOT, 'site.webmanifest'), 'utf8'));
+ok(iconPages.every(page=>page.includes('rel="manifest" href="site.webmanifest"'))
+  && [siteManifest.id, siteManifest.start_url, siteManifest.scope].every(path=>path==='./'),
+  'both pages install the same app under the current deployment path');
+for(const [name,size] of [['favicon-16',16],['favicon-32',32],['favicon-48',48],['apple-touch-icon',180],
+  ['app-192',192],['app-512',512],['maskable-512',512]]){
+  const src=`assets/icons/${name}.png`, sizes=`${size}x${size}`, png=readFileSync(join(ROOT,src));
+  const linked=size<192
+    ? iconPages.every(page=>page.includes(`sizes="${sizes}" href="${src}"`))
+    : siteManifest.icons.some(icon=>icon.src===src && icon.sizes===sizes && icon.type==='image/png'
+      && (icon.purpose||'any')===(name.startsWith('maskable')?'maskable':'any'));
+  ok(linked && png.subarray(1,4).toString()==='PNG' && png.readUInt32BE(16)===size && png.readUInt32BE(20)===size,
+    `${name} is linked and matches its declared ${sizes} dimensions`);
+}
+
 /* ── 2) #introTour secondary CTA: legible, not the washed-out purple ── */
 group('#introTour secondary CTA contrast sanity');
 ok(introTour.length > 0, '#introTour rule exists');
@@ -1654,6 +1671,10 @@ ok(/libLoadState/.test(HTML), 'libLoadState flag present');
 ok(/fetch\(['"]assets\/contribution-library\.json['"][\s\S]{0,120}\.then\(/.test(HTML), 'library fetch resolves via .then');
 ok(/contribution-library[\s\S]{0,300}\.catch\(/.test(HTML), 'library fetch has a .catch fallback');
 ok(!/await\s+fetch\(['"]assets\/contribution-library/.test(HTML), 'library fetch is not top-level awaited');
+const libraryHeader = HTML.slice(HTML.indexOf('<div id="libModal">'), HTML.indexOf('id="libBody"'));
+ok(libraryHeader.includes('href="https://hyeonsangjeon.com/" target="_blank" rel="noopener noreferrer"')
+  && libraryHeader.includes('data-i18n-aria="libWebsite"') && (HTML.match(/^\s*libWebsite:\s*['"]/gm)||[]).length===2,
+  'the library header keeps the author website accessible in both languages even without library data');
 
 /* ── 5) Train Network v0: station landmark-stop single-hop travel ──
  *    NOTE: these are LANDMARK fast-travel stops (plaza/library/chrono/…), a separate namespace

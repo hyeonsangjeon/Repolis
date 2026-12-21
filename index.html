@@ -39,7 +39,12 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   document.documentElement.lang=bootLang;
 })();
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%98%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="48x48" href="assets/icons/favicon-48.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-title" content="Repolis" />
+<link rel="manifest" href="site.webmanifest" />
 <title>Repolis · 레포들의 도시 · hyeonsangjeon</title>
 <meta name="description" content="Public GitHub repos become a walkable 3D town. Traffic shapes the buildings, residents live there, and Gitber drives you to the right project." />
 <!-- Optional anonymous-aggregate analytics endpoint. Empty = OFF (no network). Set to your collector URL to enable. -->
@@ -1002,6 +1007,13 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   #libModal { position: fixed; inset: 0; z-index: 22; display: none; align-items: center; justify-content: center;
     background: rgba(24,14,6,.55); backdrop-filter: blur(5px); padding: 18px; }
   #libModal.show { display: flex; }
+  #libModal .libhead { padding: 10px 20px 16px; }
+  .libIdentity { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-right: 41px; }
+  .libWebsite { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border-radius: 10px;
+    color: #ffe2a9; font-size: 13px; font-weight: 700; text-decoration: none; }
+  .libWebsite .townIcon { width: 16px; height: 16px; }
+  .libWebsite:hover, .libWebsite:focus-visible { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+  .libWebsite:focus-visible { outline: 2px solid #ffd98a; outline-offset: 3px; }
   /* 👤 Creator Hall — the current town owner's public GitHub identity */
   #creatorModal { position: fixed; inset: 0; z-index: 75; display: none; align-items: center; justify-content: center;
     background: rgba(18,12,8,.66); backdrop-filter: blur(7px); padding: 18px; }
@@ -2394,7 +2406,13 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   <div class="libcard">
     <div class="libhead">
       <button class="x" id="libClose" aria-label="close">✕</button>
-      <div class="ic">📚</div>
+      <div class="libIdentity">
+        <div class="ic">📚</div>
+        <a class="libWebsite" href="https://hyeonsangjeon.com/" target="_blank" rel="noopener noreferrer" data-i18n-aria="libWebsite">
+          <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
+          hyeonsangjeon.com <span aria-hidden="true">↗</span>
+        </a>
+      </div>
       <h2 id="libTitle">기여 도서관</h2>
       <div class="sub" id="libSubEl"></div>
       <div class="cnt" id="libCnt"></div>
@@ -3602,6 +3620,7 @@ const I18N = {
     libName:'기여 도서관', libSign:'LIBRARY 도서관',
     libReached:'에 도착! <span class="key">Enter</span> 또는 클릭으로 입장',
     libSub:'전현상의 논문 · 발표 · 오픈소스 기여 · 수상 아카이브',
+    libWebsite:'전현상 홈페이지 hyeonsangjeon.com (새 탭에서 열기)',
     libIntro:'핀 6개에는 다 담기지 않는 그동안의 글·강연·오픈소스 기여를 한곳에 모았어요. 제목을 누르면 원문으로 이동합니다.',
     libRepoBtn:'GitHub에서 전체 보기 ↗', libCountWord:'개',
     libUnavailable:'도서관 목록을 불러오지 못했어요. GitHub에서 전체 기여를 확인할 수 있어요.',
@@ -4058,6 +4077,7 @@ const I18N = {
     libName:'Contribution Library', libSign:'LIBRARY 도서관',
     libReached:' reached! <span class="key">Enter</span> or click to enter',
     libSub:"Hyeonsang Jeon's papers · talks · open-source contributions · awards",
+    libWebsite:"Hyeonsang Jeon's website hyeonsangjeon.com (opens in a new tab)",
     libIntro:"Everything that doesn't fit in six pins — articles, talks and open-source work, gathered in one hall. Tap a title to open the source.",
     libRepoBtn:'View all on GitHub ↗', libCountWord:'',
     libUnavailable:'Could not load the library list. You can browse all contributions on GitHub.',
