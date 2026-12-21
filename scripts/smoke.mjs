@@ -221,8 +221,8 @@ const heroOrderKo = [README_KO.indexOf(`**${heroCopyKo}**`), README_KO.indexOf('
   README_KO.indexOf('<code>WASD</code> / 터치로 걷기'), README_KO.indexOf('>Star 남기기</a>'), README_KO.indexOf('daily%20refresh')];
 ok(heroOrderEn.every(i => i >= 0) && heroOrderEn.every((i, n) => n === 0 || heroOrderEn[n - 1] < i), 'English hero orders story → own-city CTA → demo → caption → controls → Star → utility proof');
 ok(heroOrderKo.every(i => i >= 0) && heroOrderKo.every((i, n) => n === 0 || heroOrderKo[n - 1] < i), 'Korean hero orders story → own-city CTA → demo → caption → controls → Star → utility proof');
-ok(README_EN.includes('From the fountain at noon to the World Tree under the stars')
-  && README_KO.includes('한낮의 분수 광장에서 별빛 아래 세계수까지'), 'EN/KO captions follow the scenic reel from noon to night');
+ok(README_EN.includes('A ginger cat and a flower-lined lane')
+  && README_KO.includes('분수 옆 치즈 고양이와 노을이 물든 꽃길'), 'EN/KO captions feature the ginger cat and the flower-lined lane');
 ok(/<code>Enter<\/code> \/ tap to open · no sign-up or build/.test(README_EN)
   &&/<code>Enter<\/code> \/ 탭으로 열기 · 가입이나 빌드 없음/.test(README_KO), 'visible controls state the exact first interaction and friction-free setup');
 ok((README_EN.match(/href="https:\/\/github\.com\/hyeonsangjeon\/Repolis">Star Repolis<\/a>/g)||[]).length===1

@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://hyeonsangjeon.github.io/Repolis/?lang=ko"><img src="assets/readme-plaza.ko.jpg" alt="Repolis · 빨간 베레모를 쓴 여행자와 나침반 광장의 분수" width="100%"></a>
+<a href="https://hyeonsangjeon.github.io/Repolis/?lang=ko"><img src="assets/readme-plaza.ko.jpg" alt="Repolis · 나침반 광장 분수 옆에서 빨간 베레모를 쓴 여행자가 빨간 목도리를 두른 치즈 고양이를 쓰다듬는 모습" width="100%"></a>
 
 # Repolis — 레포들의 도시
 
@@ -19,9 +19,9 @@
   <sub>만든 사람의 라이브 마을 걷기 · 도시 카드 구경 · 또는 템플릿을 복제해 내 Repolis 운영</sub>
 </p>
 
-<a href="https://hyeonsangjeon.github.io/Repolis/?lang=ko"><img src="assets/demo.ko.gif" alt="꽃 아치와 분수, 노을이 내려앉은 지붕, 해 질 무렵의 관람차와 밤에 빛나는 세계수" width="92%"></a>
+<a href="https://hyeonsangjeon.github.io/Repolis/?lang=ko"><img src="assets/demo.ko.gif" alt="여행자가 머리를 쓰다듬자 치즈 고양이가 눈을 감습니다. 빵집 앞에 자전거가 서 있고, 꽃 아치 너머로 해가 지면 세계수가 빛납니다." width="92%"></a>
 
-<sub><strong>15초로 보는 마을의 하루</strong> · 한낮의 분수 광장에서 별빛 아래 세계수까지</sub><br>
+<sub><strong>15초로 보는 마을의 하루</strong> · 분수 옆 치즈 고양이와 노을이 물든 꽃길</sub><br>
 <sub><code>WASD</code> / 터치로 걷기 · 깃버에게 묻기 · <code>Enter</code> / 탭으로 열기 · 가입이나 빌드 없음 · <strong><a href="#60초-로컬-실행">로컬 실행</a></strong> · ⭐ <strong><a href="https://github.com/hyeonsangjeon/Repolis">Star 남기기</a></strong></sub><br>
 <sub>첫 화면에 GitHub username, <code>owner/repo</code>, 또는 레포 URL을 입력하세요. 공개 메타데이터만 사용합니다.</sub>
 
@@ -44,9 +44,9 @@
 
 <div align="center">
 
-<a href="https://hyeonsangjeon.github.io/Repolis/?user=mrdoob&amp;lang=ko"><img src="assets/launch.ko.gif" alt="mrdoob의 마을 풍경. 주황색 지붕과 과일나무가 있는 집, 저녁 광장과 가로등 아래 분수" width="86%"></a>
+<a href="https://hyeonsangjeon.github.io/Repolis/?user=mrdoob&amp;lang=ko"><img src="assets/launch.ko.gif" alt="mrdoob의 마을에 놓인 꽃바구니 자전거와 빨간 우체통, 노을 진 꽃 아치. 해 질 무렵 여행자가 분수 옆에서 치즈 고양이를 쓰다듬습니다." width="86%"></a>
 
-<sub><strong>mrdoob의 마을</strong> · 공개 레포로 지은 집들 사이로 저녁이 내려옵니다.</sub>
+<sub><strong>mrdoob의 마을</strong> · 빵집에서 고양이가 기다리는 분수까지</sub>
 
 </div>
 

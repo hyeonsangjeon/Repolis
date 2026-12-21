@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://hyeonsangjeon.github.io/Repolis/?lang=en"><img src="assets/readme-plaza.jpg" alt="Repolis · A traveler in a red beret beside the fountain in Compass Plaza" width="100%"></a>
+<a href="https://hyeonsangjeon.github.io/Repolis/?lang=en"><img src="assets/readme-plaza.jpg" alt="Repolis · A traveler in a red beret pets a ginger cat in a red scarf beside the fountain in Compass Plaza" width="100%"></a>
 
 # Repolis — the City of Repos
 
@@ -19,9 +19,9 @@
   <sub>Walk the author's live town · see city cards · or copy the template to run your own Repolis.</sub>
 </p>
 
-<a href="https://hyeonsangjeon.github.io/Repolis/?lang=en"><img src="assets/demo.gif" alt="Flower arches around the fountain, sunlit rooftops, the Ferris wheel at dusk and the glowing World Tree at night" width="92%"></a>
+<a href="https://hyeonsangjeon.github.io/Repolis/?lang=en"><img src="assets/demo.gif" alt="The ginger cat closes its eyes as the traveler strokes its head. A bicycle rests by the bakery, the sun sets over a flower arch, and the World Tree lights up." width="92%"></a>
 
-<sub><strong>15 seconds in Repolis</strong> · From the fountain at noon to the World Tree under the stars</sub><br>
+<sub><strong>15 seconds in Repolis</strong> · A ginger cat and a flower-lined lane</sub><br>
 <sub><code>WASD</code> / touch to walk · ask Gitber · <code>Enter</code> / tap to open · no sign-up or build · <strong><a href="#run-in-60-seconds">Run locally</a></strong> · ⭐ <strong><a href="https://github.com/hyeonsangjeon/Repolis">Star Repolis</a></strong></sub><br>
 <sub>Type a GitHub username, <code>owner/repo</code>, or repository URL on the first screen. Repolis uses public metadata only.</sub>
 
@@ -44,9 +44,9 @@
 
 <div align="center">
 
-<a href="https://hyeonsangjeon.github.io/Repolis/?user=mrdoob&amp;lang=en"><img src="assets/launch.gif" alt="A cottage beside a citrus tree, rooftops at sunset and the lamplit fountain in mrdoob’s town" width="86%"></a>
+<a href="https://hyeonsangjeon.github.io/Repolis/?user=mrdoob&amp;lang=en"><img src="assets/launch.gif" alt="A bicycle with a basket of flowers, a red postbox and a flower arch in mrdoob’s town. At dusk the traveler pets the ginger cat by the fountain." width="86%"></a>
 
-<sub><strong>Evening in mrdoob’s town</strong> · The last light catches the rooftops of a town built from public GitHub repositories.</sub>
+<sub><strong>mrdoob’s town</strong> · From the bakery to the cat by the fountain</sub>
 
 </div>
 
