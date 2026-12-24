@@ -1597,9 +1597,9 @@ ok(/Issue-to-Code Scout/.test(README_EN)&&/Issue-to-Code Scout/.test(README_KO)
   'Scout boundaries and entry points stay discoverable in public and agent-facing docs');
 
 const townVisuals = ['house-architecture','plaza','town-atmosphere','traveler','village-garden','town-weather','travel-umbrella',
-  'atelier-weather','atelier-reading','town-night','town-seasons','town-sound'].map(name=>'assets/'+name+'.js');
+  'atelier-weather','atelier-reading','town-night','town-seasons','town-sound','christmas-plaza'].map(name=>'assets/'+name+'.js');
 const runtimeLocalFiles = [
-  ...townVisuals,
+  ...townVisuals,'assets/christmas-crafts.js',
   'index.html','repolis.config.js','scholars.js','repos.json','data/city-state.json','assets/contribution-library.json',
   'assets/world-tree/createRepolisHero.js','assets/camera-obstruction.js','assets/canal-ferry.js',
   'assets/public-town-proof.js','assets/rain-garden.js','assets/town-postcard.js','assets/twin-towns.js','assets/town-creator.js','assets/town-growth.js','assets/repo-portal.js','assets/repo-route.js','assets/contribution-quests.js','assets/issue-code-scout.js','assets/city-time.js',
@@ -3261,6 +3261,18 @@ group('Street life — local scenery and traveler gestures');
     && /cat\.dispose\(\)/.test(sources) && /gestures\?\.releaseGpu\(\)/.test(sources)
     && /webglcontextlost',[\s\S]*?streetLife\.releaseGpu\(\)/.test(HTML),
     'growth replay hides the group and permanent page exit releases the shared props, cat and gestures');
+}
+
+group('Christmas week — optional winter decoration');
+{
+  const lights=readFileSync(join(ROOT,'assets/christmas-plaza.js'),'utf8');
+  const crafts=readFileSync(join(ROOT,'assets/christmas-crafts.js'),'utf8');
+  execFileSync(process.execPath,['--check',join(ROOT,'assets/christmas-crafts.js')]);
+  ok(/VISIT_DEFAULTS\.christmasWeek\s*\? await import\('\.\/assets\/christmas-plaza\.js\?v=/.test(HTML)
+    && lights.includes('./christmas-crafts.js?v='), 'only Christmas visits request the two decoration modules');
+  ok(!/requestAnimationFrame|setInterval|setTimeout|addEventListener|localStorage|fetch\(|new THREE\.\w*(?:Texture|Light)\(/.test(lights+crafts)
+    && /lights\.mesh\.geometry\.dispose\(\)/.test(lights) && /lights\.mesh\.material\.dispose\(\)/.test(lights),
+    'Christmas uses the outdoor clock, no additional light or texture, and releases the instanced light batch');
 }
 
 group('Town weather — visitor choice, fixed budgets and the Atelier window');

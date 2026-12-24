@@ -8,6 +8,17 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
+## [1.105.0] — 2026-12-24
+
+### Added
+
+- **A Christmas wish at the fountain.** From December 21 through 27 each year,
+  Compass Plaza lights up with star lanterns. A snowman stands beside the presents
+  under a ribboned fir, and sparks gather into a heart above the fountain.
+  The town checks your device's local date when the page opens. Choose another
+  season to hide the decorations. With reduced motion on, the lanterns glow
+  steadily and the fountain skips the sparks.
+
 ### Fixed
 
 - The traveler stays upright when leaving the Repository Atelier or the Undercroft,

@@ -105,6 +105,7 @@ export async function runDiscoveryBrowserCases({run,ready,click,screenshot,delay
     const name=`discovery-${lang}-${mobile?'mobile':'desktop'}`;
     await run({name,group:'discovery',query:'?dbg=1',lang,mobile,lowEnd:mobile,reduced:mobile},async s=>{
       const {page}=s;await ready(page);await delay(350);
+      if(!baseline)assert.equal(await page.evaluate('__townDecor().christmas'),false,'ordinary visits have no Christmas decorations');
       await screenshot(page,`${prefix}-${name}-entry`);
       const entry=await page.evaluate("({ready:document.getElementById('loading').dataset.ready,intro:getComputedStyle(document.getElementById('intro')).backgroundColor,draws:__browserGate.draws})");
       await click(page,'startBtn');await delay(700);
@@ -223,6 +224,17 @@ export async function runDiscoveryBrowserCases({run,ready,click,screenshot,delay
       const originalSeason=await page.evaluate('__cityTime().season');
       await page.until("__townWeather().active==='snow'");
       assert.equal(await page.evaluate('__townDecor().season'),'winter');
+      const holiday=await page.evaluate(`(()=>{
+        const group=__browserGate.scene.getObjectByName('ChristmasPlaza');
+        const light=group.getObjectByName('ChristmasStarlight');
+        return {visible:group.visible,id:group.uuid,draws:group.children.length,sparks:light.material.uniforms.count.value,
+          triangles:group.getObjectByName('ChristmasCrafts').geometry.index.count/3};
+      })()`);
+      assert(holiday.visible&&holiday.draws===2&&holiday.triangles<5000,'Christmas crafts and lights stay in two batches');
+      assert.equal(holiday.sparks>0,!mobile,'reduced motion keeps the bulbs and skips the floating sparks');
+      const clock="__browserGate.scene.getObjectByName('ChristmasStarlight').material.uniforms.seconds.value";
+      if(mobile)assert.equal(await page.evaluate(clock),0);
+      else await page.until(clock+'>0');
       assert.equal(await page.evaluate("__townWeather().particles>0"),!mobile,'reduced motion keeps the snow still');
       assert.deepEqual(await page.evaluate(`[...document.querySelectorAll('#decorPicker [aria-pressed=true],#weatherPicker [aria-pressed=true]')].map(b=>b.dataset.weather||b.dataset.decor)`),['snow','winter']);
       await screenshot(page,name+'-winter');
@@ -230,6 +242,8 @@ export async function runDiscoveryBrowserCases({run,ready,click,screenshot,delay
       for(const season of ['summer','autumn','winter','spring']){
         await page.evaluate(`document.querySelector('[data-decor="${season}"]').click()`);
         assert.equal(await page.evaluate('__townDecor().season'),season);
+        assert.equal(await page.evaluate('__townDecor().christmas'),season==='winter');
+        assert.equal(await page.evaluate("__browserGate.scene.getObjectByName('ChristmasPlaza').uuid"),holiday.id,'reuse the same holiday meshes');
       }
       assert.equal(await page.evaluate('__townDecor().variants'),4);
       assert.equal(await page.evaluate('__cityTime().season'),originalSeason,'decor never changes World Tree facts');

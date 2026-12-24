@@ -2941,8 +2941,8 @@ import { CAMERA_OBSTRUCTION_DEFAULTS, CAMERA_ARRIVAL_OFFSETS, resolveCameraObstr
 import { CANAL_FERRY_DEFAULTS, sampleCanalFerryRoute } from './assets/canal-ferry.js?v=petite-venise-ferry-v1';
 import { RAIN_GARDEN_DEFAULTS, sampleRainGarden, seedRainDrop, wrapRainDropY } from './assets/rain-garden.js?v=weather-bell-v1';
 import { createVillageGarden, gardenPart, plantAvenues } from './assets/village-garden.js?v=grove-v2';
-import { createSeasonDecor } from './assets/town-seasons.js?v=2';
-import { CITY_STATE_SCHEMA, CITY_STATE_VERSION, REPO_NEWCOMER_DAYS, cityReferenceTimestamp, constructionScaffoldPlan, projectCityTime, resolveCitySeason, seasonPalette, visitSeasonDefaults } from './assets/city-time.js?v=calendar-v1';
+import { createSeasonDecor } from './assets/town-seasons.js?v=3';
+import { CITY_STATE_SCHEMA, CITY_STATE_VERSION, REPO_NEWCOMER_DAYS, cityReferenceTimestamp, constructionScaffoldPlan, projectCityTime, resolveCitySeason, seasonPalette, visitSeasonDefaults } from './assets/city-time.js?v=calendar-v2';
 import { PORTABLE_TOWN_LIMITS, SAP_FLOW_LIMITS, UNDERCROFT_LIMITS, bindPortableResidentSlots, projectPortableTown, projectUndercroftArchive, projectWorldTreeChronicle, projectWorldTreeGrowth, resolveSapFlowMode } from './assets/world-tree/world-tree-state.js?v=undercroft-v1';
 import { analyzeTownFrame, composeTownPostcard, createCardShareUrl, createTownPostcardIdentity, createTownReadmePortal, flipPixelRows, postcardCanvasToBlob, postcardCaptureSize, postcardFormatForViewport, summarizeTownRepos } from './assets/town-postcard.js?v=town-postcard-v3';
 import { summarizePublicTown } from './assets/public-town-proof.js?v=personal-ready-v1';
@@ -4329,6 +4329,9 @@ const _CITY_TIME_FIXTURES=_DBG&&_QUERY.get('cityTimeFixtures')==='1';
 const _PHASE4_FIXTURES=_DBG&&_QUERY.get('phase4Fixtures')==='1';
 const CITY_SEASON=resolveCitySeason(CITY_STATE,_CITY_SEASON_OVERRIDE);
 const VISIT_DEFAULTS=visitSeasonDefaults(new Date(),_CITY_SEASON_OVERRIDE);
+// Only Christmas visits need the extra geometry. A missing decoration must never block entry.
+const christmasModule=VISIT_DEFAULTS.christmasWeek
+  ? await import('./assets/christmas-plaza.js?v=1').catch(()=>null) : null;
 let scenerySeason=VISIT_DEFAULTS.season;
 const CITY_SEASON_STYLE=seasonPalette(scenerySeason);
 const _now=CITY_STATE?cityReferenceTimestamp(CITY_STATE,REPOS,Date.now()):Date.now();
@@ -10475,7 +10478,8 @@ const streetLife=_surfacePrivateUuid('street-life',()=>createStreetLife({
 if(_DBG) window.__streetLife=streetLife.inspect;
 // Decoration choice lasts one visit. The World Tree, repo wear, and city facts keep their original season.
 const seasonDecor=_surfacePrivateUuid('town-decor',()=>createSeasonDecor({
-  batches:avenueBatches,material:GARDEN.material,compact:SURFACE_COMPACT,reduced:REDUCED
+  batches:avenueBatches,material:GARDEN.material,compact:SURFACE_COMPACT,reduced:REDUCED,
+  lamps:streetLamps,createChristmas:christmasModule?.createChristmasPlaza
 }));
 scene.add(seasonDecor.group);
 const decorButtons=document.querySelectorAll('#decorPicker button');

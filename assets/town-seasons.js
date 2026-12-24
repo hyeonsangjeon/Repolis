@@ -10,7 +10,7 @@ const palettes={
   winter:[0x1b644d,0x30886a,0xd33339,0xffda80]
 };
 
-function evergreen(compact){
+function evergreen(compact,christmas){
   // Keep the gold visible under the snowy evening sky without extra lights.
   const p=new Plant(),gold=color(0xffa220).multiplyScalar(3.4),light=color(0xffce66).multiplyScalar(9);
   const bark=color(0x774228);
@@ -53,6 +53,7 @@ function evergreen(compact){
       p.indices.push(apex,apex+1+j,apex+1+(j+1)%10);
     }
   }
+  christmas?.trimFir(p);
   return p.finish();
 }
 
@@ -103,10 +104,12 @@ function beds(season,compact){
   return p.finish();
 }
 
-export function createSeasonDecor({batches,material,compact,reduced}){
+export function createSeasonDecor({batches,material,compact,reduced,lamps,createChristmas}){
   const orchard=batches.find(batch=>batch.name==='Avenue_citrus'),original=orchard.geometry;
+  const christmas=createChristmas?.({lamps,orchard,material,compact,reduced});
   const group=new THREE.Group(),cache=new Map();
   group.name='CompassSeason';
+  if(christmas)group.add(christmas.group);
   const dummy=new THREE.Object3D(),count=compact?48:114;
   const piece=new Plant(),white=color(0xffffff);
   piece.leaf(-.078,0,0,0,.163,.032,.061,white,white);
@@ -121,8 +124,9 @@ export function createSeasonDecor({batches,material,compact,reduced}){
   function set(value){
     if(!Object.hasOwn(palettes,value)||season===value)return;
     season=value;
+    if(christmas)christmas.group.visible=season==='winter';
     if(!cache.has(value))cache.set(value,{
-      canopy:value==='winter'?evergreen(compact):orchardTree(value,compact),
+      canopy:value==='winter'?evergreen(compact,christmas):orchardTree(value,compact),
       ground:beds(value,compact)
     });
     const {canopy,ground}=cache.get(value);
@@ -138,6 +142,7 @@ export function createSeasonDecor({batches,material,compact,reduced}){
     drift.visible=false;
   }
   function update(dt,scale,clear,position){
+    if(christmas?.group.visible)christmas.update(dt,scale);
     drift.visible=!reduced&&clear&&(season==='spring'||season==='autumn')&&position.x**2+position.z**2<44**2;
     if(!drift.visible)return;
     time=(time+dt)%7200;
@@ -152,11 +157,13 @@ export function createSeasonDecor({batches,material,compact,reduced}){
     drift.instanceMatrix.needsUpdate=true;
   }
   function releaseGpu(){
+    christmas?.releaseGpu();
     for(const {canopy,ground} of cache.values()){canopy.dispose();ground.dispose();}
     drift.dispose();drift.geometry.dispose();
   }
   function dispose(){
     releaseGpu();cache.clear();group.removeFromParent();orchard.geometry=original;
   }
-  return {group,set,update,releaseGpu,dispose,snapshot:()=>({season,variants:cache.size,drifting:drift.visible?drift.count:0})};
+  return {group,set,update,releaseGpu,dispose,snapshot:()=>({season,variants:cache.size,drifting:drift.visible?drift.count:0,
+    christmas:!!christmas?.group.visible})};
 }

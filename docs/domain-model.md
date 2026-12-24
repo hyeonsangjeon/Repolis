@@ -137,6 +137,8 @@ github-traffic-monitor (private, daily)        Repolis (public)
   The World Tree displays this activity record. Separately, `visitSeasonDefaults` uses the
   visitor's local month at page load for the scenery. Winter (December–February) starts with
   snow. Spring (March–May), summer (June–August) and autumn (September–November) start clear.
+  From December 21 through 27 on that same local calendar, winter decorations include
+  the Christmas lights and gifts. Choosing another season hides them until winter returns.
   Manual weather and decoration choices last for the page visit and leave the record unchanged.
 - `silence` is a nested `repolis.silence-ledger` v1 projection scoped only to unarchived public
   repositories. It records the UTC city reference date, fixed `[365, 730]` day thresholds,

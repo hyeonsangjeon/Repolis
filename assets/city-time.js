@@ -33,7 +33,8 @@ export function visitSeasonDefaults(date, override = '') {
     : month <= 2 || month === 12 ? 'winter'
     : month <= 5 ? 'spring'
     : month <= 8 ? 'summer' : 'autumn';
-  return { season, weather: season === 'winter' ? 'snow' : 'clear' };
+  const christmasWeek = month === 12 && date.getDate() >= 21 && date.getDate() <= 27;
+  return { season, weather: season === 'winter' ? 'snow' : 'clear', christmasWeek };
 }
 
 export function seasonPalette(season) {
