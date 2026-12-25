@@ -687,7 +687,9 @@ node --test scripts/test-council-foundry.mjs cloudflare-taxi/test/*.test.mjs
 - `POST {"action":"councilLive","lang":"en","topic":"Who should the plaza serve?","first":"hearsay"}`
   streams SSE. The optional opener can be any of the three sages. Each gets a first turn,
   then speakers may nominate a colleague for a rebuttal or ask the chair to conclude.
-  Tool events carry public facts from the catalog bundled at deployment. The chair sees the
+  Tool events carry public facts from the catalog bundled at deployment. Both practice and
+  live tools exclude archived repositories. A newer Pages snapshot can reach practice before
+  the next Worker deploy. The chair sees the
   exchange and the evidence. Its verdict is explicitly unverified. A failed debate never
   receives a simulated verdict. Send a single line of at most 300 characters without personal data.
 - One global SQLite object enforces **three debates per connecting IP per UTC day**, the existing

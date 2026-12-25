@@ -49,6 +49,8 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
   camera keeps the speaker visible even when the visitor stands in the hall.
 - Moved shelters clear of house plots, kept plantings off footpaths and
   restored the soil color under the World Tree.
+- Live and practice debates count the same open houses. Archived projects
+  stay out of the walking recommendations.
 
 ## [1.107.0] — 2026-12-25
 

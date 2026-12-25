@@ -18,10 +18,25 @@ const notices = {
 };
 
 function valid(ok) { if (!ok) throw Error('council response'); }
-function text(value, limit) {
+// Agents sometimes repeat wire keys verbatim in the spoken explanation.
+// Localize those words only in speech, leaving tool IDs and evidence intact.
+const terms = {
+  ko:{town_census:'마을 통계',archive_entry:'저장소 기록',workshop_examples:'공방 사례',evidence:'확인한 자료',transcript:'회의록'},
+  en:{town_census:'town census',archive_entry:'repository record',workshop_examples:'workshop examples'},
+};
+const particles = {은:'는',는:'은',이:'가',가:'이',을:'를',를:'을',과:'와',와:'과',으로:'로',로:'으로'};
+function spokenTerm(lang,key,particle='') {
+  const label=terms[lang][key]||key;
+  if(lang!=='ko'||!particle)return label+particle;
+  const hasFinal=(label.charCodeAt(label.length-1)-0xac00)%28!==0;
+  return label+(hasFinal===/^(은|이|을|과|으로)$/.test(particle)?particle:particles[particle]);
+}
+function text(value, limit, lang) {
   valid(typeof value === 'string' && value.trim() && value.length <= limit &&
     !/[<>\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(value));
-  return value.trim();
+  const spoken = value.trim().replace(/\b(town_census|archive_entry|workshop_examples|evidence|transcript)\b(?:(은|는|이|가|을|를|과|와|으로|로)(?![가-힣]))?/g,
+    (_,key,particle)=>spokenTerm(lang,key,particle));
+  return spoken.length<=limit ? spoken : value.trim();
 }
 
 async function prepare(body, request, env, resolveFlags) {
@@ -116,7 +131,7 @@ async function debate(input,lang,invoke,emit) {
       }
       const reply = answer(response);
       valid(reply.next==='kronos' || (order.includes(reply.next) && reply.next!==sage));
-      const turn = {round,sage,text:text(reply.text,config.live_free.CLAMP_CHARS)};
+      const turn = {round,sage,text:text(reply.text,config.live_free.CLAMP_CHARS,lang)};
       context.transcript.push(turn);
       emit({phase:'turn',...turn});
       next = reply.next;
@@ -125,8 +140,8 @@ async function debate(input,lang,invoke,emit) {
   }
   const result = answer(await invoke('kronos',JSON.stringify(context),false));
   valid(typeof result.confidence==='number' && result.confidence>=0 && result.confidence<=1);
-  emit({phase:'verdict',verdict:text(result.verdict,600),basis:text(result.basis,600),
-    signature:text(result.signature,180),confidence:result.confidence,unverified:true});
+  emit({phase:'verdict',verdict:text(result.verdict,600,lang),basis:text(result.basis,600,lang),
+    signature:text(result.signature,180,lang),confidence:result.confidence,unverified:true});
   return {phase:'done',endedBy:next==='kronos'?'chair':'round_limit',rounds};
 }
 

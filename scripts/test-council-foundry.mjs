@@ -4,6 +4,8 @@ import {test} from 'node:test';
 import worker,{CouncilGovernor,TrioBudgetGovernor} from '../cloudflare-taxi/src/grounded.js';
 import {definitions,provision} from './council-foundry.mjs';
 import {namedProjects} from '../cloudflare-taxi/src/council-catalog.js';
+import {studyCircle} from '../council/study.js';
+import repos from '../repos.json' with {type:'json'};
 
 test('only exact public names enter the archive hints, including Korean suffixes',()=>{
   assert.deepEqual(namedProjects('Repolis의 기록과 repolis. __not_in_the_public_catalog__'),['Repolis']);
@@ -112,6 +114,26 @@ test('free status + curated examples, no inference or holds, fail closed on miss
   assert.equal(f.env.COUNCIL_GOVERNOR.rows('council_claims').length,0);
   assert.equal(f.requests.length,0);
   assert.equal(f.env.TRIO_BUDGET.rows('trio_ledger').length,0);
+});
+
+test('the live census and practice agree on open houses and Korean speech hides wire keys',async t=>{
+  const f=fixture(t);
+  const open=repos.filter(r=>!r.archived),starless=open.filter(r=>r.stars===0).length;
+  const spoken='확인한 자료의 마을 통계가 회의록과 같아요. 공방 사례는 저장소 기록과 비교해요.';
+  const raw='evidence의 town_census가 transcript와 같아요. workshop_examples는 archive_entry와 비교해요.';
+  f.generate=(id,payload)=>{
+    if(id==='kronos')return {type:'message',role:'assistant',content:[{type:'output_text',
+      text:JSON.stringify({verdict:'산책해요.',basis:raw,signature:'기록을 남겨요.',confidence:0.7})}]};
+    if(id==='hearsay'&&payload.tool_choice==='auto')return call('town_census','');
+    return turn(raw);
+  };
+  const events=await f.send({...live,first:'hearsay',lang:'ko'});
+  const result=events.find(e=>e.phase==='tool');
+  assert.equal(result.tool,'town_census');
+  assert.ok(result.text.startsWith(`열린 집 ${open.length}채 · 별 없는 집 ${starless}채`));
+  assert.ok(studyCircle(repos,'첫 산책','ko','hearsay').turns[0].text.includes(`별이 없는 집은 ${starless}채`));
+  assert.equal(events.find(e=>e.phase==='turn').text,spoken);
+  assert.equal(events.find(e=>e.phase==='verdict').basis,spoken);
 });
 
 test('chosen opener, autonomous nominations, actual local calls, evidence and rebuttals reach the chair',async t=>{
