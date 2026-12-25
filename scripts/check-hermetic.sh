@@ -26,6 +26,7 @@ node scripts/test-traveler-actions.mjs
 node --check scripts/starless-foundry.mjs
 node --check assets/starless-scene.js
 node scripts/test-starless-episode.mjs
+node scripts/test-neighbor-talk.mjs
 node cloudflare-taxi/test/trio-budget.test.mjs
 node cloudflare-taxi/test/starless.test.mjs
 node --check assets/street-life.js

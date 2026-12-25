@@ -15,6 +15,8 @@ import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 import { createHash } from 'crypto';
 import { runInNewContext } from 'vm';
+import { starlightHomeOffset, onStarlightWalk, starlightWalk } from '../assets/starlight-row.js';
+import { createStarlightRoutes } from '../assets/starlight-routes.js';
 import { runNpcBudgetGovernorTests } from './test-npc-budget-governor.mjs';
 import { runVisualGovernorTests } from './test-visual-governor.mjs';
 import { runFirstVisitTests } from './test-first-visit.mjs';
@@ -39,6 +41,8 @@ import {
 import { CANAL_FERRY_DEFAULTS, sampleCanalFerryRoute } from '../assets/canal-ferry.js';
 import { weatherCount } from '../assets/town-weather.js';
 import { createAtelierWeather } from '../assets/atelier-weather.js';
+import { createPromenades } from '../assets/promenades.js';
+import { furnishRootHall } from '../assets/undercroft-craft.js';
 import { RAIN_GARDEN_DEFAULTS, sampleRainGarden, seedRainDrop, wrapRainDropY } from '../assets/rain-garden.js';
 import { summarizePublicTown } from '../assets/public-town-proof.js';
 import {
@@ -662,9 +666,27 @@ ok(/const TOWN_PROJECTION=projectPortableTown\(\{[\s\S]*?repositories:REPOS/.tes
   &&/if\(TOWN_PROJECTION\.kind==='portable'\)\{[\s\S]*?CITY_STATE=TOWN_PROJECTION\.cityState/.test(HTML)
   &&/bindPortableResidentSlots\(RESIDENTS,TOWN_PROJECTION,REPOS,\{lowEnd:LOW_END\}\)/.test(HTML),
   'owner, ?user, Repo Portal, and Station destinations converge on one post-load portable contract');
+function taxiModeFixture({config=canonicalConfig,kind='owner',cityMode='owner',saved=null}={}){
+  const modeSel={},events={},navigator={onLine:true};
+  const source=HTML.split('/*TAXI_MODE:START*/')[1].split('/*TAXI_MODE:END*/')[0];
+  runInNewContext(source,{GROUNDED_DEFAULT:config.services.grounded,window:{REPOLIS_CONFIG:config},modeSel,
+    TOWN_PROJECTION:{kind},cityMode,navigator,localStorage:{getItem:key=>key==='taxiMode'?saved:null},
+    addEventListener:(event,listener)=>{events[event]=listener;}});
+  return {modeSel,setOnline(value){navigator.onLine=value;events[value?'online':'offline']();}};
+}
+const liveTaxi=taxiModeFixture(),localTaxi=taxiModeFixture({saved:'local'});
+ok(liveTaxi.modeSel.value==='grounded'&&!liveTaxi.modeSel.disabled&&localTaxi.modeSel.value==='local'
+  &&['proxy','webllm'].every(saved=>taxiModeFixture({saved}).modeSel.value===saved),
+  'Gitber defaults to Foundry Live on the canonical town, respecting explicit visitor choices');
+liveTaxi.setOnline(false);localTaxi.setOnline(false);
+ok(liveTaxi.modeSel.value==='local'&&liveTaxi.modeSel.disabled&&localTaxi.modeSel.value==='local'
+  &&HTML.includes("if(llmMode!=='local'&&isGeneralChat(q))"),'offline and explicit Local taxi modes skip live general chat');
+liveTaxi.setOnline(true);localTaxi.setOnline(true);
+ok(liveTaxi.modeSel.value==='grounded'&&localTaxi.modeSel.value==='local','a network change does not erase the taxi preference');
 ok(/function groundedUrl\(\)\{[\s\S]*?if\(TOWN_PROJECTION\.kind==='portable'\) return ''/.test(HTML)
   &&/const RT_URL=TOWN_PROJECTION\.kind==='portable'\?''/.test(HTML)
-  &&/let llmMode=TOWN_PROJECTION\.kind==='portable'\?'local'/.test(HTML),
+  &&[{kind:'portable'},{cityMode:'portal'},{cityMode:'public'},{config:forkConfig},{config:localConfig},{config:customConfig}]
+    .every(options=>taxiModeFixture({...options,saved:'grounded'}).modeSel.value==='local'),
   'foreign towns stay local, solo, and no-cost without borrowing canonical grounded or realtime services');
 ok((HTML.match(/worldTreePortableRecord:/g)||[]).length===2
   &&(HTML.match(/worldTreePortableUnknown:/g)||[]).length===2
@@ -1596,7 +1618,7 @@ ok(/Issue-to-Code Scout/.test(README_EN)&&/Issue-to-Code Scout/.test(README_KO)
   &&/assets\/issue-code-scout\.js/.test(LLMS_INDEX)&&/Issue-to-Code Scout/.test(AGENTS_GUIDE),
   'Scout boundaries and entry points stay discoverable in public and agent-facing docs');
 
-const townVisuals = ['house-architecture','plaza','town-atmosphere','traveler','village-garden','town-weather','travel-umbrella',
+const townVisuals = ['house-architecture','plaza','town-atmosphere','traveler','chow','village-garden','town-weather','travel-umbrella',
   'atelier-weather','atelier-reading','town-night','town-seasons','town-sound','christmas-plaza'].map(name=>'assets/'+name+'.js');
 const runtimeLocalFiles = [
   ...townVisuals,'assets/christmas-crafts.js',
@@ -1889,10 +1911,10 @@ resolveCameraObstruction(cameraQuery([2, 1.7, -3], [11, 7, 4], 13), [], clear);
 ok(clear.valid && !clear.blocked && clear.distance === 13 && clear.fraction === 1,
   'clear space preserves the requested camDist and the existing desired pose exactly');
 
-const starlightBlockers = [], starlightX = 130, starlightZ = 130;
+const starlightBlockers = [], starlightX = 81, starlightZ = 81, starlightRadius = 17.5;
 for (let i = 0; i < 9; i++) {
-  const angle = i / 9 * Math.PI * 2 + Math.PI / 36;
-  const x = starlightX + Math.cos(angle) * 13, z = starlightZ + Math.sin(angle) * 13;
+  const angle = i / 9 * Math.PI * 2 + starlightHomeOffset(9);
+  const x = starlightX + Math.cos(angle) * starlightRadius, z = starlightZ + Math.sin(angle) * starlightRadius;
   starlightBlockers.push(
     { x, z, r: 3.15, minY: 0, maxY: 3.3, cameraId: 'home-' + i },
     { x, z, r: 3.9, minY: 3.05, maxY: 6.15, cameraId: 'home-' + i + '-roof' }
@@ -1914,14 +1936,20 @@ const arrivalResult = {
 };
 const arrivalScratch = { query: {}, hard: {}, soft: {} };
 chooseCameraArrivalYaw(arrivalQuery, starlightBlockers, [{
-  x: starlightX - 8 / Math.sqrt(2), z: starlightZ - 8 / Math.sqrt(2),
+  x: starlightX - 23.9 / Math.sqrt(2), z: starlightZ - 17.7 / Math.sqrt(2),
   r: .45, cameraR: 1.4, minY: 0, maxY: 2.9, cameraId: 'starlight-row-sign'
 }], CAMERA_ARRIVAL_OFFSETS, arrivalResult, arrivalScratch);
-ok(arrivalResult.valid && arrivalResult.index === 10
-  && nearNumber(arrivalResult.yaw - arrivalBaseYaw, Math.PI * 5 / 12)
-  && arrivalResult.softHits[0] === 1 && !arrivalResult.softBlocked
-  && arrivalResult.clearDistance > 7.5,
-  'deterministic Starlight arrival turns off the sign/roof axis and settles before the cottage ring');
+ok(arrivalResult.valid && arrivalResult.index === 0
+  && nearNumber(arrivalResult.yaw, arrivalBaseYaw)
+  && arrivalResult.softHits[0] === 0 && !arrivalResult.softBlocked
+  && nearNumber(arrivalResult.clearDistance, arrivalQuery.requestedDistance),
+  'Starlight arrival looks straight into the green at full distance with no sign or roof obstruction');
+chooseCameraArrivalYaw(arrivalQuery, starlightBlockers, [{
+  x: starlightX - 8 / Math.sqrt(2), z: starlightZ - 8 / Math.sqrt(2),
+  r: .45, cameraR: 1.4, minY: 0, maxY: 2.9, cameraId: 'old-sign'
+}], CAMERA_ARRIVAL_OFFSETS, arrivalResult, arrivalScratch);
+ok(arrivalResult.valid && arrivalResult.index !== 0 && arrivalResult.softHits[0] === 1 && !arrivalResult.softBlocked,
+  'placing the old sign back on the arrival axis still triggers the camera fallback');
 
 const resizeA = {}, resizeB = {};
 resolveCameraObstruction(cameraQuery([0, 1, 0], [10, 4, 0], 10, { padding: .4 }),
@@ -2202,6 +2230,24 @@ ok(/from '\.\/assets\/zone-classifier\.js\?v=zone-classifier-v1'/.test(HTML) && 
   && !/const ZKW = \{|function _zoneHay/.test(HTML), 'keyword weights and the district rule come from the shared module, not an inline copy');
 ok(/const ZONE_SYN\s*=\s*\{/.test(HTML), 'ZONE_SYN travel-synonym namespace exists (separate from repoByKey)');
 ok(/function districtNav\(q\)\{/.test(HTML) && /const dz=districtNav\(q\);/.test(HTML), 'districtNav wired into _coreIntent (every taxi mode)');
+{
+  const homes=[['rin','린'],['nari','나리'],['noa','노아'],['kai','카이']].map(([id,name])=>({id,res:{ko:{name},en:{name:id}}}));
+  const arrival={x:12,z:22},ctx={LANG:'ko',RES_QUARTER:{arrival,homes},RESIDENT_DIRECTORY:[],REPOS:[],t:String,esc:String,
+    taxiHouseholdHandoff:()=>({intent:'household',text:'keep existing routing'})};
+  const code=HTML.slice(HTML.indexOf('function starlightRide(q)'),HTML.indexOf('const OFFTOPIC_FUNNEL='));
+  runInNewContext(code,ctx);
+  const trips=['AI 마을로 가자','AI 주민들이 사는 곳으로 데려다줘','AI 주민 마을로 데려다줘','기버야, AI 주민 마을로 데려다 줘!','별빛 주거지','별빛 주거구역에 가자',
+    '린네 집','나리네 집으로 안내해 줘','베가의 집까지 가주세요','take me to the AI residents’ village','Starlight Row',
+    'please drive me to the resident quarter',"Rin's house","Could you take me to Nari’s home?","visit Vega's cottage"];
+  ok(trips.every(q=>{const route=ctx._coreIntent(q);return route?.repo?._landmark==='homes'&&route.repo._pos===arrival;}),
+    'explicit bilingual requests for Starlight Row and the trio’s cottages win before household redirects');
+  ok(ctx._coreIntent('린네 집').repo._homeId==='rin'&&ctx._coreIntent("Noa's house").repo._homeId==='noa'
+    &&ctx._coreIntent('린이네 집').repo._homeId==='rin'&&ctx._coreIntent('카이네 집에 가').repo._homeId==='kai'
+    &&!ctx._coreIntent('베가네 집').repo._homeId,'named arrivals only face cottages that exist in this town');
+  ok(['AI 연구 구역으로 가자','별빛 전망대','린네 집은 뭘 기억해?','AI 주민 마을 저장소를 찾아줘','AI 에이전트',
+    'star count','take me to polaris-agent','rin-home','what does Rin’s house remember?','starlight row project']
+    .every(q=>ctx._coreIntent(q)?._taxiBoundary==='household'),'other landmarks, repository questions and memories keep their existing routing');
+}
 ok(/function zoneOf\(repo\)/.test(HTML) && /REPOS\.forEach\(r=>\{\s*r\._zone\s*=\s*zoneOf\(r\)/.test(HTML), 'every repo is assigned r._zone at build');
 ok(/function paintDistricts\(\)/.test(HTML) && /function refreshDistrictSigns\(\)/.test(HTML), 'district ground tints + signposts (paintDistricts/refresh) present');
 ok(/if\(repo\._zoneDest\)\{/.test(HTML), 'arriveTaxi has a _zoneDest branch (district arrival, no card)');
@@ -2357,7 +2403,42 @@ ok(/function repoSuggestedQs\(repo\)/.test(HTML), 'repoSuggestedQs() builds cont
 ok(/function similarRepos\(repo,n\)/.test(HTML), 'similarRepos() finds same-district matches');
 ok((HTML.match(/cardAskRepo:\s*['"]/g) || []).length >= 2 && (HTML.match(/cardAskWhy:\s*['"]/g) || []).length >= 2 && (HTML.match(/cardSimilar:\s*['"]/g) || []).length >= 2, 'card-ask i18n keys present in ko + en');
 
+group('Outer town — open arrival rings and local greetings');
+{
+  const sites={
+    library:{_pos:{x:0,z:157.1},_group:{position:{x:0,z:192}}},
+    observatory:{_pos:{x:193.5,z:21},_group:{position:{x:203,z:22}}},
+    wheel:{_pos:{x:148.8,z:-53.9},root:{position:{x:160,z:-58}}}
+  };
+  const colliders=[];
+  // No renderer or model dependencies are available at a distant startup.
+  const walks=createPromenades({T:{Vector3:class {}},sites,colliders,compact:true,reduced:true});
+  const atOrigin={distanceToSquared:p=>p.x*p.x+p.z*p.z};
+  walks.update(.1,1,atOrigin,true,true,false);
+  walks.update(.1,2,{distanceToSquared:()=>0},false,true,true);
+  ok(colliders.length>0&&colliders.length<=12&&colliders.every(c=>Number.isFinite(c.r)&&c.r>0&&
+    Object.values(sites).every(({_pos:p})=>Math.hypot(c.x-p.x,c.z-p.z)-c.r>2.5))&&!walks.tap({},2,atOrigin),
+    'all three arrival rings have a free centre, distant and replay frames build nothing and cannot receive taps');
+  const src=readFileSync(join(ROOT,'assets/promenades.js'),'utf8');
+  ok((src.match(/registerSpeech\(/g)||[]).length===1&&/animate&&!reduced/.test(src)
+    &&HTML.includes('if(promenades.tap(ray,clock.elapsedTime,player.position)) return;')
+    &&!/fetch\s*\(|WebSocket|XMLHttpRequest|localStorage|sessionStorage|setInterval|requestAnimationFrame/.test(src),
+    'the four greeters use the existing town speech and tap path, with reduced motion and no service, storage or parallel loop');
+}
+
 group('The Undercroft — one bounded walkable archive beneath the roots');
+for(const compact of [false,true]){
+  const counts=[];
+  for(const n of [0,UNDERCROFT_LIMITS.maxRecords]){
+    const length=n?49.8:11,positions=Array.from({length:n},(_,i)=>({x:i%2?-5.25:5.25,z:length-5-Math.floor(i/2)*2.8}));
+    let parts=0,finite=true,finishes=0;
+    const part=(...args)=>{parts++;if(!args.every(Number.isFinite))finite=false;};
+    furnishRootHall({compact,box:part,oval:part,tube:part,pool:part,finish:()=>finishes++},length,positions,-length+1.85);
+    counts.push(finite&&finishes===1&&positions.length===n?parts:0);
+  }
+  ok(counts[0]>0&&counts[1]>counts[0]&&counts[1]<4000,
+    'empty and full root halls bake finite detailing once and preserve records ('+(compact?'compact':'desktop')+')');
+}
 const undercroftSrc=(HTML.match(/\/\*UNDERCROFT:START\*\/([\s\S]*?)\/\*UNDERCROFT:END\*\//)||[,''])[1];
 const undercroftCreateSrc=(undercroftSrc.match(/function _createUndercroft\(\)\{[\s\S]*?(?=\nfunction _snapshotUndercroft)/)||[''])[0];
 ok(undercroftSrc.length>0&&undercroftCreateSrc.length>0, 'Undercroft runtime and room construction remain extractable');
@@ -3533,14 +3614,21 @@ ok(/window\.__peers=\(\)=>/.test(HTML) && /window\.__kickGhost=\(q\)=>/.test(HTM
   const leg={isMesh:true,geometry:resource(),material:{...resource(),gradientMap:resource()}};
   const tag={isSprite:true,geometry:resource(),material:{...resource(),map:resource()}};
   const emote={isSprite:true,geometry:tag.geometry,material:{...resource(),map:resource()}};
-  const avatar={_faceMat:leg.material,_nameTag:tag,traverse(fn){ [leg,{...leg},tag,emote].forEach(fn); }};
-  const peers=new Map([['guest',{group:avatar}]]),faces=new Set([leg.material]),occluders=new Set([avatar]),world=new Set([avatar]);
-  runInNewContext(cleanup+"\nclearPeers(); removePeer('guest');",{
-    peers,npcFaces:faces,scene:{remove:g=>world.delete(g)},_unregisterWorldTreeOccluderGroup:g=>occluders.delete(g)
-  });
-  ok(!peers.size&&!faces.size&&!occluders.size&&!world.size, 'departed peers leave the scene, face registry and occluders');
+  const suit={outfit:{},users:2},peerWardrobe=new Map([[suit.outfit,suit]]);
+  const avatar={_suit:suit,_faceMat:leg.material,_nameTag:tag,_body:{traverse(fn){ [leg,{...leg}].forEach(fn); }}};
+  const twin={...avatar,_nameTag:{material:{...resource(),map:resource()}},_dismissEmote(){emote.material.dispose();}};
+  const peers=new Map([['guest',{group:avatar}],['twin',{group:twin}]]),faces=new Set([leg.material]);
+  const occluders=new Set([avatar,twin]),world=new Set([avatar,twin]);
+  const sandbox={peers,peerWardrobe,npcFaces:faces,scene:{remove:g=>world.delete(g)},_unregisterWorldTreeOccluderGroup:g=>occluders.delete(g)};
+  runInNewContext(cleanup+"\nremovePeer('twin'); removePeer('twin');",sandbox);
+  ok(suit.users===1&&faces.size===1&&peers.size===1&&!leg.geometry.releases&&!leg.material.releases,
+    'a matching visitor keeps the shared outfit and night lighting until the last wearer leaves');
+  ok([twin._nameTag.material,twin._nameTag.material.map,emote.material].every(r=>r.releases===1),
+    'visitor disconnect frees the private label and cancels its active emote immediately');
+  runInNewContext("clearPeers(); removePeer('guest');",sandbox);
+  ok(!peers.size&&!faces.size&&!occluders.size&&!world.size&&!peerWardrobe.size, 'departed peers leave the scene, wardrobe, face registry and occluders');
   ok([leg.geometry,leg.material,tag.material,tag.material.map].every(r=>r.releases===1), 'peer cleanup releases cloned mesh resources and the name tag exactly once');
-  ok([leg.material.gradientMap,tag.geometry,emote.material.map,emote.material].every(r=>!r.releases), 'peer cleanup preserves shared assets and lets the bubble animation dispose its own material');
+  ok([leg.material.gradientMap,tag.geometry,emote.material.map].every(r=>!r.releases), 'peer cleanup preserves shared toon ramp, sprite quad and emoji maps');
 }
 
 // 14 — first-entry time-of-day: skyPhaseForHour maps the visitor's local hour to the right SKY_PHASES bucket
@@ -3758,7 +3846,7 @@ ok(/const _OWNER_RES_BONDS=\{[\s\S]*?sol:\['noa'\][\s\S]*?jun:\['tae'\][\s\S]*?n
 ok(/function _isFriend\(a,b\)\{/.test(npcBlock) && /function _bondNoticeLine\(L,P\)\{/.test(npcBlock) && /function _bondReplyLine\(L,P\)\{/.test(npcBlock), 'friends get warmer, personal greeting + reply banks (distinct from the acquaintance lines)');
 ok(/L\.bub\.say\(_isFriend\(L,P\)\?_bondNoticeLine\(L,P\):_peerNoticeLine\(L,P\)/.test(npcBlock), 'a peer-notice uses the warm bond greeting when the neighbour is a close friend');
 ok(/L\.bub\.say\(_isFriend\(L,P\)\?_bondReplyLine\(L,P\):_peerReplyLine\(L,P\)/.test(npcBlock), 'the reply is warmer too when answering a close friend');
-ok(/function _bondSeekTarget\(L\)\{[\s\S]*?_RES_BONDS\[L\.res\.id\]/.test(npcBlock) && /const _bt=\(tt>=\(L\._bondSeekCd\|\|0\) && Math\.random\(\)<0\.22\)\?_bondSeekTarget\(L\):null;/.test(npcBlock), 'now and then a resident wanders off to seek a close friend (cooldown-gated)');
+ok(/function _bondSeekTarget\(L\)\{[\s\S]*?_RES_BONDS\[L\.res\.id\]/.test(npcBlock) && /const _bt=\(tt>=\(L\._bondSeekCd\|\|0\) && Math\.random\(\)<0\.4\)\?_bondSeekTarget\(L\):null;/.test(npcBlock), 'now and then a resident wanders off to seek a close friend (cooldown-gated)');
 ok(/if\(L\._toBond\)\{ L\._toBond=false;[\s\S]*?L\._noticeTryAt=0; L\._noticeCd=0;/.test(npcBlock), 'on arriving beside a friend, the warm hello is primed to fire promptly');
 ok(/window\.__bonds=\(\)=>/.test(HTML) && /window\.__goFriend=\(id\)=>/.test(HTML), '?dbg __bonds/__goFriend list friendships + send a resident to seek their friend');
 
@@ -3786,27 +3874,62 @@ ok(/window\.__coRest=\(id\)=>/.test(HTML), '?dbg __coRest sits two friends down 
 group('Starlight Row — nine resident homes + visible home/work routines');
 const homesBlock=(npcBlock.match(/Starlight Row — one real cottage[\s\S]*?resident visuals/)||[''])[0];
 const homeLandscapeBlock=(homesBlock.match(/function buildResidentQuarterLandscape\(q\)[\s\S]*?function buildResidentQuarter\(\)/)||[''])[0];
-const homeAngles=Array.from({length:9},(_,i)=>i/9*Math.PI*2+Math.PI/36);
-const homeRadii=homeAngles.map(a=>Math.hypot(130+Math.cos(a)*13,130+Math.sin(a)*13));
-const homeEntranceGap=Math.min(...homeAngles.map(a=>{ const d=Math.abs(Math.atan2(Math.sin(a-Math.PI*1.25),Math.cos(a-Math.PI*1.25))); return 2*13*Math.sin(d/2); }));
+const homeAngles=Array.from({length:9},(_,i)=>i/9*Math.PI*2+starlightHomeOffset(9));
+const homeRadii=homeAngles.map(a=>Math.hypot(starlightX+Math.cos(a)*starlightRadius,starlightZ+Math.sin(a)*starlightRadius));
+const homeEntranceGap=Math.min(...homeAngles.map(a=>{ const d=Math.abs(Math.atan2(Math.sin(a-Math.PI*1.25),Math.cos(a-Math.PI*1.25))); return 2*starlightRadius*Math.sin(d/2); }));
 const broadAngles=[0.05,0.66,1.25,1.86,2.48,4.48,5.04,5.58,6.04];
-const broadVisualMax=Math.max(...broadAngles.map((a,i)=>Math.hypot(130+Math.cos(a)*19.2,130+Math.sin(a)*19.2)+1.58*(0.9+(i%3)*0.08)));
+const broadVisualMax=Math.max(...broadAngles.map((a,i)=>Math.hypot(starlightX+Math.cos(a)*23.7,starlightZ+Math.sin(a)*23.7)+1.58*(0.9+(i%3)*0.08)));
 const canopyPostSeatGap=Math.hypot(-1.25-(-0.95),3.2-(2.1*1.04+0.06+0.38));
 const canopyOuterRadius=Math.hypot(2.35/2,2.1*1.04+0.06+0.24+0.82/2);
 const minWindowCanopyGap=(2.92*0.94+0.05-0.14/2)-(2.35*0.94+0.98/2);
 ok(homesBlock.length>0, 'resident-quarter geometry block is extractable');
-ok(/const RES_QUARTER_SITE=Object\.freeze\(\{x:130,z:130,reserve:42\}\)/.test(HTML)
-  &&/RES_HOME_RING=13, RES_HOME_ANGLE_OFFSET=Math\.PI\/36/.test(homesBlock)
-  &&Math.min(...homeRadii)>165&&Math.max(...homeRadii)<205, 'all nine homes occupy the north-east outer clearing inside the 205-unit map radius');
+ok(/const RES_QUARTER_SITE=Object\.freeze\(\{x:81,z:81\}\)/.test(HTML)
+  &&/RES_HOME_RING=17\.5, RES_HOME_ANGLE_OFFSET=starlightHomeOffset\(RESIDENTS\.length\)/.test(homesBlock)
+  &&Math.min(...homeRadii)>96&&Math.max(...homeRadii)<133&&2*starlightRadius*Math.sin(Math.PI/9)>11.9,
+  'all nine homes are closer to the plaza with almost twelve units between neighbours');
 ok(/i\/n\*Math\.PI\*2\+RES_HOME_ANGLE_OFFSET/.test(homesBlock)
   &&/i\/RESIDENTS\.length\*Math\.PI\*2\+RES_HOME_ANGLE_OFFSET/.test(homesBlock)
-  &&homeEntranceGap>3.15, 'the nine-cottage ring leaves the town-facing entrance axis outside every cottage collider');
-ok(/overflow\.some\(s=>Math\.hypot\(s\.x-RES_QUARTER_SITE\.x,s\.z-RES_QUARTER_SITE\.z\)<RES_QUARTER_SITE\.reserve\)/.test(HTML)
-  &&/overflow\.length=0; const qa=Math\.atan2\(RES_QUARTER_SITE\.z,RES_QUARTER_SITE\.x\)/.test(HTML), 'public-town overflow slots redistribute around the reserved residential clearing');
+  &&homeEntranceGap>5.9, 'the nine-cottage ring leaves the town-facing entrance axis outside every cottage collider');
+const starlightSweep=Array.from({length:9},(_,i)=>i+1);
+const [starlightEntryX,starlightEntryZ]=starlightWalk.at(-1);
+const entryRadius=Math.hypot(starlightEntryX-starlightX,starlightEntryZ-starlightZ);
+ok(entryRadius>9.5&&entryRadius<13.6&&homesBlock.includes('const [entryX,entryZ]=starlightWalk.at(-1)')
+  &&homesBlock.includes('arrival:new THREE.Vector3(entryX,0,entryZ)'),
+  'Starlight Row taxis drop visitors where the promenade joins the stone ring outside the flower bed');
+ok(starlightSweep.every(n=>Array.from({length:n},(_,i)=>{
+  const a=i/n*2*Math.PI+starlightHomeOffset(n);
+  return !onStarlightWalk(starlightX+starlightRadius*Math.cos(a),starlightZ+starlightRadius*Math.sin(a),3.15);
+}).every(Boolean)), 'one through nine residents all leave the entrance path clear, including portable towns');
+const starlightLots=Array.from({length:100},(_,rank)=>({_zone:'test',rank}));
+const streetLayout=HTML.slice(HTML.indexOf('const RINGS=['),HTML.indexOf('/* Stone avenues.'));
+runInNewContext(streetLayout,{REPOS:starlightLots,ZONES:[{id:'test'}]});
+ok(starlightLots.every(lot=>Math.hypot(lot._x-starlightX,lot._z-starlightZ)>34&&!onStarlightWalk(lot._x,lot._z,9))
+  &&starlightLots.every((a,i)=>starlightLots.slice(i+1).every(b=>Math.hypot(a._x-b._x,a._z-b._z)>20)),
+  'a full 100-repo layout preserves breathing room around every lot, the cottages and their connecting path');
+// The office and two small decorations formed a pocket that trapped Rin on the old direct commute.
+const rinBarriers=[{x:-29.445,z:-17,r:9.173},{x:-39.187,z:-18.535,r:.7},{x:-38.702,z:-16.639,r:.5},
+  ...starlightBlockers.filter(item=>item.minY===0)];
+const rinWork={x:-39.6,z:-22.8},rinPorch={x:67.5,z:84.6};
+const planRin=createStarlightRoutes([...rinBarriers,{x:starlightX,z:starlightZ,r:5.7}],starlightWalk);
+const walkRin=runInNewContext(HTML.match(/function resolveColliders\(p\)\{[\s\S]*?\n\}/)[0]+'\n'+
+  HTML.slice(HTML.indexOf('function _resWalk('),HTML.indexOf('// ---- next wander waypoint'))+'\n_resWalk',
+  {COLLIDERS:rinBarriers,RES_MOVE:{arrive:.5,gait:2.2},lerpA:(_,v)=>v});
+function tryRin(from,to,via){
+  const actor={group:{position:{...from},rotation:{}},_wk:0,_rt:{...to,via,next:0}};
+  for(let i=0;i<1800;i++) if(walkRin(actor,to.x,to.z,3,.05,true)) return true;
+  return false;
+}
+const rinOutward=planRin(rinWork,rinPorch,true,4);
+ok(!tryRin(rinWork,rinPorch,[]) && tryRin(rinWork,rinPorch,rinOutward)
+  && tryRin(rinPorch,rinWork,planRin(rinPorch,rinWork,false,4))
+  &&rinOutward.some(p=>p.x===56&&p.z===50),
+  'Rin leaves the former collision pocket, walks past the lanterns and returns to work using actual locomotion');
+ok(/overflow\.some\(s=>Math\.hypot\(s\.x-OVERFLOW_GREEN\.x,s\.z-OVERFLOW_GREEN\.z\)<OVERFLOW_GREEN\.reserve\)/.test(HTML)
+  &&/overflow\.length=0; const qa=Math\.atan2\(OVERFLOW_GREEN\.z,OVERFLOW_GREEN\.x\)/.test(HTML), 'public-town overflow slots preserve the original outer-ring clearing');
 ok(/new THREE\.InstancedMesh\(new THREE\.BoxGeometry\(5,3\.2,4\.2\)[\s\S]*?roofHip=new THREE\.InstancedMesh\(new THREE\.ConeGeometry\(3\.8,2\.1,4\)/.test(homesBlock)
   &&/roofGable=new THREE\.InstancedMesh\(_gableHomeRoofGeometry\(\)/.test(homesBlock)
   &&/roofHex=new THREE\.InstancedMesh\(new THREE\.ConeGeometry\(3\.55,2\.3,6\)/.test(homesBlock)
-  &&/new THREE\.InstancedMesh\(new THREE\.PlaneGeometry\(0\.84,0\.98\)/.test(homesBlock), 'walls, roofs, and sixteen windows stay draw-batched');
+  &&/new THREE\.InstancedMesh\(new THREE\.PlaneGeometry\(0\.84,0\.98\)/.test(homesBlock), 'walls, roofs, and eighteen front windows stay draw-batched');
 ok(/const RES_HOME_STYLES=Object\.freeze\(\{[\s\S]*?sol:\{roof:'hip'\}[\s\S]*?jun:\{roof:'gable',chimney:true\}[\s\S]*?nari:\{roof:'hex',canopy:true,boxes:true\}/.test(homesBlock)
   &&/roofCounts=\{hip:0,gable:0,hex:0\}; styles\.forEach\(s=>roofCounts\[s\.roof\]\+\+\)/.test(homesBlock), 'resident IDs deterministically resolve to three bounded roof-style batches');
 ok(/function _gableHomeRoofGeometry\(\)[\s\S]*?g\.setIndex\(\[0,1,2,4,3,5/.test(homesBlock)
@@ -3853,7 +3976,7 @@ ok(/const n=RESIDENTS\.length, perHome=LOW_END\?3:5, commonN=LOW_END\?10:18/.tes
 ok(/side\?-2\.4:2\.4,3\.0/.test(homeLandscapeBlock)&&/seatHedgeGap:0\.6/.test(homeLandscapeBlock), 'front hedges leave a measured clear gap around every porch seat');
 ok(/const broadA=LOW_END\?\[0\.05,1\.28,2\.38,4\.82,5\.82\]/.test(homeLandscapeBlock)
   &&/const cypressA=LOW_END\?\[1\.72,5\.18\]/.test(homeLandscapeBlock)
-  &&/broadA\.forEach\(\(a,i\)=>\{ const r=19\.2/.test(homeLandscapeBlock)
+  &&/broadA\.forEach\(\(a,i\)=>\{ const r=23\.7/.test(homeLandscapeBlock)
   &&/shrubN=LOW_END\?10:18/.test(homeLandscapeBlock)&&broadVisualMax<205, 'LOW_END keeps a reduced tree perimeter and the full broadleaf canopy stays inside the map radius');
 ok(/const entranceA=Math\.PI\*1\.25/.test(homeLandscapeBlock)
   &&/if\(d>0\.48\) shrubAngles\.push\(a\)/.test(homeLandscapeBlock), 'the town-facing entrance remains open through the perimeter hedge');

@@ -47,9 +47,9 @@ The Worker needs **two provider secrets** for the existing live KB/persona path:
   OpenAI **keyless** for in-persona general chat.
 
 The Knowledge Source manages GitHub access for KB retrieval. Direct public reads for the
-Atelier and Starless episode can use the separate Worker secret `ATELIER_GITHUB_TOKEN`.
+Atelier and the Starless episode can use the separate Worker secret `ATELIER_GITHUB_TOKEN`.
 The service principal uses `Cognitive Services OpenAI User` on the Azure OpenAI resource
-for general chat. The episode requires separate Foundry endpoint access. Keep all
+for general chat. The trio scenes require separate Foundry endpoint access. Keep all
 credentials server-side.
 
 MIRA and LYRA work anonymously. For higher third-party quotas you may additionally set
@@ -354,7 +354,7 @@ timestamp so the KB can cite the data it used.
 ## The House Without Stars
 
 Selecting the episode in the original town starts one JSON POST from
-`https://hyeonsangjeon.github.io`. [The Worker](src/starless.js) accepts only
+`https://hyeonsangjeon.github.io`. For the episode, [the Worker](src/starless.js) accepts only
 `{"action":"starless","lang":"en","memory":null}` with language `en` or `ko` and
 memory `null`, `garden`, `record` or `sign`. The keepsake date stays in the browser.
 Opening the town or restoring a keepsake makes no episode request.
@@ -370,6 +370,29 @@ The game animates only allowed actions. The three agent definitions persist in F
 Every play starts a fresh exchange. On a failed check, cancellation or 50-second Worker
 timeout, the browser can play the scripted scene and the same three-letter puzzle.
 
+### Starlight Row street conversations
+
+The same origin can request a short exchange with one JSON POST such as
+`{"action":"starlight","lang":"ko","setting":"rain"}`. The only languages are
+`ko` and `en`. The only settings are `day`, `night`, `snow` and `rain`.
+The Worker rejects extra fields, including visitor text, identity, history and keepsakes.
+The pinned agents receive the setting only for this scene. They meet in the
+Town Square. Rin asks about a detail worth a walk to Starlight Row, Nari responds
+as a gardener and Vega invites the traveler along. Each chooses an action from
+its own list. The Worker limits cleaned lines to 55 Korean or 75 English
+characters and rejects dialogue about the letter puzzle.
+
+The weather and neighborhood details come from the game. The Worker skips
+GitHub and Microsoft Learn reads and disables Nari's search with `tool_choice:"none"`.
+A successful response contains `live:true` and three ordered turns, each with
+`source:"Foundry"` and `citations:[]`. A failed check returns `{"live":false,"turns":[]}`.
+
+Each Worker isolate can reuse a completed exchange for 12 minutes per language
+and setting, with at most eight entries. Concurrent arrivals share a pending
+exchange. Cache hits still check origin, feature switches and configuration.
+They incur no new model calls. A cold isolate may generate its own exchange.
+Failed or interrupted exchanges never populate the cache.
+
 ### Foundry setup
 
 1. Use a separate operator identity to provision the `gpt-5.4-mini` prompt agents.
@@ -379,7 +402,7 @@ timeout, the browser can play the scripted scene and the same three-letter puzzl
    `node scripts/starless-foundry.mjs "$PROJECT_ENDPOINT"` from the repository root.
    The endpoint ends in `/api/projects/repolis-starless`. Use `--create` for missing agents.
    The script checks the latest definition and its pin. Confirm all three report
-   version 2 for the reviewed deployment, with 100% of traffic pinned to each version.
+   version 3 for the reviewed deployment, with 100% of traffic pinned to each version.
 2. Grant the existing Worker identity [Foundry Agent Consumer](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/configure-agent-endpoint-authorization)
    on the `repolis-starless` project. Keep agent editing permissions with the operator.
    Reuse the Worker secrets `AAD_TENANT`, `AAD_CLIENT_ID` and `AAD_CLIENT_SECRET`.
@@ -388,24 +411,25 @@ timeout, the browser can play the scripted scene and the same three-letter puzzl
    Each request targets `/agents/{agent}/endpoint/protocols/openai/responses?api-version=v1`
    under the project endpoint.
 3. Check the deployment and pricing gates in [wrangler.toml](wrangler.toml).
-   The episode expects `AOAI_DEPLOYMENT="gpt-5.4-mini"`,
+   Both scenes expect `AOAI_DEPLOYMENT="gpt-5.4-mini"`,
    `MODEL_PRICE_IN_PER_1M_USD="0.75"` and `MODEL_PRICE_OUT_PER_1M_USD="4.5"`.
    Set `TRIO_ENABLED`, `NPC_AI_ENABLED` and `NPC_AMBIENT_ENABLED` to `"true"`.
    The [live switches](#live-kill-switches) also apply. Set `TRIO_ENABLED="false"`
-   to disable only this episode's live turns.
+   to disable both trio scenes' live turns.
 
 ### Weekly budget
 
 The [SQLite governor](src/trio-budget.js) bound as `TRIO_BUDGET` shares one
-`TRIO_WEEK_CAP_USD` limit across all three agents. The maximum is **$200 per week**
+`TRIO_WEEK_CAP_USD` limit across all three agents and both scenes. The maximum is **$200 per week**
 starting Monday at 00:00 UTC. The daily NPC and visitor dialogue ledgers stay separate.
 The governor allows 30 reservations per UTC minute and 35,000 per week. Optional
 `TRIO_PILOT_MONDAY` and `TRIO_PILOT_MICRO_USD` debit pre-deployment use once at
 the opening of the specified week. Omit both when there was no pilot.
 
 Each call reserves its maximum before dispatch. Valid usage releases the difference.
-Unknown usage and expired five-minute holds retain the full charge. Nari's accounting
-includes a $0.05 search allowance. This limit covers the Worker's estimates only.
+Unknown usage and expired five-minute holds retain the full charge. Nari's episode
+turn includes a $0.05 search allowance. Street turns reserve only model usage.
+This limit covers the Worker's estimates only.
 Azure bills actual usage separately. Verify model and tool rates before enabling live calls.
 
 Run the offline checks from the repository root.

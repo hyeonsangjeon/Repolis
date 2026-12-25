@@ -70,7 +70,7 @@ import {
 } from "./repository-atelier.js";
 import { retrieveRepositoryAtelier } from "./repository-atelier-grounding.js";
 
-import { playTrio } from "./starless.js";
+import { playTrio, TRIO_TIMEOUT_MS } from "./starless.js";
 export { TrioBudgetGovernor } from "./trio-budget.js";
 export { NpcBudgetGovernor };
 
@@ -2018,20 +2018,20 @@ export default {
       return json({ error: "bad body" }, 400, env);
     }
 
-    if (body?.action === "starless") {
+    if (body?.action === "starless" || body?.action === "starlight") {
       const fallback=()=>json({live:false,turns:[]},200,env);
       if (request.headers.get("Origin") !== "https://hyeonsangjeon.github.io" ||
-          !request.headers.get("Content-Type")?.startsWith("application/json")) return fallback();
+          !/^application\/json(?:\s*;|$)/i.test(request.headers.get("Content-Type") || "")) return fallback();
       const ctrl = new AbortController();
       const cancel = () => ctrl.abort();
-      const timeout = setTimeout(cancel, 50000);
+      const timeout = setTimeout(cancel, TRIO_TIMEOUT_MS);
       request.signal.addEventListener("abort",cancel,{once:true});
       try {
         const flags=await npcResolveFlags(env);
         if (!flags.ambientEnabled || request.signal.aborted) return fallback();
         return json(await playTrio(body,env,ctrl.signal),200,env);
       } catch (err) {
-        console.warn("starless", /^(starless_|trio_budget_)[a-z0-9_]+$/.test(err?.message) ? err.message : "unavailable");
+        console.warn(body.action, /^(starless_|trio_budget_)[a-z0-9_]+$/.test(err?.message) ? err.message : "unavailable");
         return fallback();
       } finally {
         clearTimeout(timeout);

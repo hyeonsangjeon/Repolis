@@ -9,10 +9,11 @@ const point=(x=0,y=0,z=0)=>({x,y,z,set(x,y,z){ Object.assign(this,{x,y,z}); }});
 const peers=new Map(),player={position:point(),visible:true},camera={position:point(0,3,10)};
 let inside=false,underground=false;
 const context={
-  peers,player,camera,model:{visible:true},GROWTH_REPLAY:{active:false},isNight:false,
+  peers,player,camera,model:{visible:true},GROWTH_REPLAY:{active:false},STARLESS:{session:null},isNight:false,
   makePeerAvatar:()=>({position:point(),rotation:point(),visible:true}),scene:{add(){}},
   repositoryAtelierActive:()=>inside,undercroftActive:()=>underground,guestId:()=>'self',
-  _registerWorldTreeOccluderGroup(){},lerpA:a=>a,clock:{elapsedTime:0},rtSock:null,rtSendT:0
+  _registerWorldTreeOccluderGroup(){},lerpA:a=>a,clock:{elapsedTime:0},rtSock:null,rtSendT:0,
+  REDUCED:false,poseTraveler(_model,_l,_r,_ll,_lr,stride){assert.ok(Number.isFinite(stride));}
 };
 runInNewContext([
   block('function peerObscuresTraveler(','function removePeer('),
@@ -48,14 +49,24 @@ assert.equal(late.group.visible,false,'join while indoors waits for exterior coo
 inside=false; late.tx=4; tick();
 assert.equal(late.group.visible,false,'interpolated guest still overlaps despite a clear target');
 assert.equal(late.group.position.x,.72);
+assert.ok(late.stride>0,'an approaching visitor takes a step while hidden');
 for(let i=0;i<20;i++) tick();
 assert.equal(late.group.visible,true,'moving away restores the guest without rejoining');
+for(let i=0;i<50;i++) tick();
+assert.equal(late.stride,0,'a stopped visitor returns to rest');
 context.GROWTH_REPLAY.active=true; player.visible=false; tick();
 assert.equal(late.group.visible,false,'replay keeps visitors hidden');
 context.GROWTH_REPLAY.active=false; player.visible=true; tick();
 assert.equal(late.group.visible,true);
 assert.equal(peers.size,2);
 assert.equal(late.tx,4);
+context.STARLESS.session={}; player.visible=false;
+context.syncPeerVisibility(group);
+context.addPeer({id:'story',x:9,z:0});
+assert.equal(group.visible,false,'the episode camera does not pick up an existing guest');
+assert.equal(peers.get('story').group.visible,false,'joins during the episode also stay off stage');
+context.STARLESS.session=null; player.visible=true; tick();
+assert.equal(peers.get('story').group.visible,true,'the same guest is restored after the story');
 // A reconnect must not place the traveler at indoor coordinates in other townspeople's views.
 context.model.rotation=point(0,.1);
 context.REPOSITORY_ATELIER={snapshot:{playerPosition:point(3,0,7),modelRotation:point(0,2.8)}};

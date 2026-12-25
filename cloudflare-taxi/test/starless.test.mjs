@@ -45,11 +45,12 @@ function completion(i) {
 }
 
 function setup(t) {
-  const now = Date.UTC(2026,11,24,12);
+  let now = Date.UTC(2026,11,24,12);
   t.mock.method(Date,'now',()=>now);
   const signal = new AbortController().signal;
   const calls = [], ledger = [], warnings = [];
-  const f = {signal,calls,ledger,warnings,provider: i=>Response.json(completion(i))};
+  const f = {signal,calls,ledger,warnings,provider: i=>Response.json(completion(i)),
+    advance:ms=>{now+=ms;}};
   const env = f.env = {
     TRIO_ENABLED:'true',TRIO_WEEK_CAP_USD:'200',TRIO_PROJECT:'repolis-starless',
     AOAI_DEPLOYMENT:'gpt-5.4-mini',AOAI_ENDPOINT:'https://fixture.openai.azure.com/',
@@ -291,4 +292,153 @@ test('only exact GitHub metadata can receive an Atelier credential',async t=>{
     if(url===github) assert.equal(options.headers.Authorization,'Bearer test-atelier');
     else assert.doesNotMatch(JSON.stringify(options),/test-atelier/);
   }
+});
+
+const street={action:'starlight',lang:'ko',setting:'rain'};
+const walkLines={
+  ko:['나리야, 처마 밑에 저 동그란 건 뭘까?', '린아, 빗방울을 모으는 작은 잎사귀야!', '나리야, 여행자도 같이 보러 갈까요?'],
+  en:['Nari, what could I sketch under those eaves?', 'Rin, try that tiny leaf with a bead of rain!', 'Nari, shall we show the traveler too?'],
+};
+function outdoors(i,lang='ko') {
+  const result=completion(i);
+  const part=result.output[0].content[0];
+  result.output.length=1;
+  part.text=intents[i]+'\n'+walkLines[lang][i];
+  part.annotations=[];
+  return result;
+}
+
+test('street uses the three budgeted endpoints in the square without public records, tools or citations',async t=>{
+  const f=setup(t);
+  f.provider=i=>Response.json(outdoors(i));
+  const resp=await f.request(origin,'application/json',street);
+  assert.equal(resp.live,true);
+  assert.deepEqual(resp.turns.map(t=>t.line),walkLines.ko);
+  assert.deepEqual(resp.turns.map(t=>t.speaker),roles);
+  assert.deepEqual(resp.turns.map(t=>t.action),intents);
+  assert.ok(resp.turns.every(t=>t.source==='Foundry' && t.citations.length===0));
+  assert.deepEqual(f.calls.map(c=>c.url),[login,...roles.map(provider)]);
+  assert.deepEqual(f.ledger.map(x=>x.maximum??x.used),[403200,450,403200,450,403200,450]);
+  for(const [i,{options}] of f.calls.slice(1).entries()){
+    const payload=JSON.parse(options.body), input=JSON.parse(payload.input);
+    assert.equal(payload.store,false);
+    assert.equal(payload.max_tool_calls,undefined);
+    assert.equal(payload.include,undefined);
+    assert.equal(payload.tool_choice,i===1?'none':undefined);
+    assert.equal(input.setting,'rain');
+    assert.equal(input.lang,'ko');
+    assert.match(input.scene,/중앙 광장.*별빛 주거구역.*빗방울/);
+    assert.match(input.cue,[/수첩/,/정원사/,/여행자/][i]);
+    assert.ok(input.address.includes(walkLines.ko[i].split(',')[0]));
+    assert.deepEqual(input.earlier,roles.slice(0,i).map((speaker,j)=>({speaker,line:walkLines.ko[j]})));
+    assert.doesNotMatch(payload.input,/record|keepsake|우편|편지|작업대|test-only/);
+  }
+});
+
+test('street cache coalesces simultaneous arrivals, separates locale and setting, expires and never replays the episode',async t=>{
+  const f=setup(t);
+  const day={...street,setting:'day'}, night={...day,setting:'night'};
+  f.provider=i=>Response.json(outdoors(i%3));
+  const [a,b]=await Promise.all([f.play(day),f.play(day)]);
+  assert.deepEqual(a,b);
+  assert.equal(f.ledger.length,6);
+  a.turns[0].line='changed';
+  f.advance(12*60000-1);
+  assert.deepEqual(await f.play(day),b);
+  assert.equal(f.calls.length,3);
+  f.advance(1);
+  assert.deepEqual(await f.play(day),b);
+  assert.equal(f.calls.length,6);
+  await f.play(night);
+  f.provider=i=>Response.json(outdoors(i%3,'en'));
+  assert.deepEqual((await f.play({...night,lang:'en'})).turns.map(t=>t.line),walkLines.en);
+  assert.equal(f.calls.length,12);
+  assert.match(JSON.parse(JSON.parse(f.calls[9].options.body).input).scene,/night/);
+  assert.equal(f.deps.readRecords.mock.callCount(),0);
+  f.provider=i=>Response.json(completion(i%3));
+  await f.play();
+  await f.play();
+  assert.equal(f.calls.length,18);
+  assert.equal(f.ledger.length,36);
+  assert.equal(f.deps.readRecords.mock.callCount(),2);
+  assert.ok(f.calls.slice(-6).every(({options})=>!Object.hasOwn(JSON.parse(JSON.parse(options.body).input),'setting')));
+});
+
+test('a warm street cache never bypasses origin, input, operator or pricing gates',async t=>{
+  const f=setup(t);
+  const snow={...street,setting:'snow',lang:'en'}, fallback={live:false,turns:[]};
+  const request=data=>f.request(origin,'application/json',data);
+  f.provider=i=>Response.json(outdoors(i,'en'));
+  assert.equal((await request(snow)).live,true);
+  assert.match(JSON.parse(JSON.parse(f.calls[1].options.body).input).scene,/Town Square.*Starlight Row.*snow/);
+  assert.equal((await request(snow)).live,true);
+  assert.deepEqual(await f.request('https://other.github.io','application/json',snow),fallback);
+  assert.deepEqual(await f.request(origin,'application/jsonp',snow),fallback);
+  for(const override of [{memory:null},{lang:'fr'},{setting:null},{setting:['snow']},{setting:'constructor'},
+    {setting:'__proto__'},{setting:'fog'},{setting:undefined},{prompt:secret},{history:[]},{tools:[]},{question:secret}]){
+    assert.deepEqual(await request({...snow,...override}),fallback);
+  }
+  for(const [k,v] of Object.entries({NPC_AI_ENABLED:'false',NPC_AMBIENT_ENABLED:'false',NPC_LIVE_TOGGLE:'true',
+    TRIO_ENABLED:'false',TRIO_BUDGET:null,AOAI_DEPLOYMENT:'other',MODEL_PRICE_IN_PER_1M_USD:'0',TRIO_PROJECT:'other'})){
+    const before=f.env[k];
+    f.env[k]=v;
+    assert.deepEqual(await request(snow),fallback);
+    f.env[k]=before;
+  }
+  assert.equal(f.calls.length,4);
+  assert.equal(f.ledger.length,6);
+  assert.doesNotMatch(JSON.stringify(f.warnings),/test-only/);
+});
+
+test('street budget, unexpected searches, puzzle leakage and incomplete invitations fail closed without poisoning retries',async t=>{
+  const f=setup(t), snow={...street,setting:'snow'};
+  f.provider=i=>Response.json(outdoors(i));
+  for(const denyAt of [1,4,6]){
+    f.ledger.length=f.calls.length=0;
+    f.denyAt=denyAt;
+    await assert.rejects(f.play(snow),/trio_budget_(reserve|settle)_denied/);
+    assert.equal(f.calls.length,Math.floor(denyAt/2));
+  }
+  f.denyAt=undefined;
+  for(const [turn,replacement,error] of [
+    [0,'나리야, 편지 세 통을 어떻게 나눌까?',/starless_street/],
+    [0,'나리야, '+ '눈'.repeat(55)+'?',/starless_street/],
+    [0,'나리야, 눈이 오네.',/starless_question/],
+    [1,null,/starless_tool/],
+    [2,'나리야, 우리 둘이만 보러 갈까요?',/starless_invitation/],
+  ]){
+    f.ledger.length=f.calls.length=0;
+    f.provider=i=>{
+      const r=outdoors(i);
+      if(i===turn){
+        if(replacement) r.output[0].content[0].text=intents[i]+'\n'+replacement;
+        else r.output.push(completion(1).output[1]);
+      }
+      return Response.json(r);
+    };
+    await assert.rejects(f.play(snow),error);
+    assert.equal(f.calls.length,turn+1);
+  }
+  f.ledger.length=f.calls.length=0;
+  f.provider=i=>Response.json(outdoors(i));
+  assert.equal((await f.play(snow)).live,true);
+  assert.equal(f.ledger.length,6);
+});
+
+test('street cancellation after a dispatch stops the chain and leaves no partial scene',async t=>{
+  const f=setup(t), rain={...street,lang:'en'};
+  const controller=new AbortController();
+  f.provider=i=>{
+    if(i===1) controller.abort();
+    return Response.json(outdoors(i,'en'));
+  };
+  await assert.rejects(playTrio(rain,f.env,controller.signal,f.deps),/starless_aborted/);
+  assert.equal(f.calls.length,2);
+  assert.deepEqual(f.ledger.map(x=>x.op),['reserve','settle','reserve','settle']);
+  f.calls.length=0;
+  f.provider=i=>Response.json(outdoors(i,'en'));
+  assert.equal((await f.play(rain)).live,true);
+  assert.equal(f.calls.length,3);
+  await assert.rejects(playTrio(rain,f.env,controller.signal,f.deps),/starless_aborted/);
+  assert.equal(f.calls.length,3);
 });

@@ -1577,7 +1577,21 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   #emoteBar { position: fixed; z-index: 13; right: 80px; bottom: 88px; display: flex; gap: 7px;
     background: rgba(255,251,242,.97); backdrop-filter: blur(10px); padding: 7px 9px; border-radius: 30px;
     box-shadow: 0 12px 34px rgba(70,40,15,.3); transform-origin: right center; transition: opacity .16s ease, transform .16s ease; }
-  #emoteBar.hidden { opacity: 0; transform: scale(.88) translateX(10px); pointer-events: none; }
+  @media (max-width: 450px) {
+    #emoteBar { display:grid; grid-template-columns:repeat(3,46px); border-radius:24px; }
+  }
+  #emoteBar #thoughtBtn { background:#cce9d5; color:#153d36; display:grid; place-items:center; }
+  #thoughtForm { position:fixed; z-index:16; bottom:max(18px,calc(100dvh - var(--town-ui-top,0px) - var(--town-ui-height,100dvh) + 12px + env(safe-area-inset-bottom,0px)));
+    left:50%; transform:translateX(-50%); padding:13px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+    box-sizing:border-box; width:min(412px,calc(100vw - 24px)); border-radius:20px; background:#fff9e9; color:#163e35;
+    border:1px solid #d2b98e; box-shadow:0 8px 34px #23192b47; }
+  #thoughtForm.hidden { display:none; }
+  #thoughtForm label { width:100%; padding:0 5px; font-size:13px; font-weight:700; }
+  #thoughtForm input { flex:1; min-width:0; font-size:16px; height:44px; padding:0 10px; color:#243d37; background:#fff;
+    border-radius:12px; border:1px solid #b8c6b8; user-select:text; }
+  #thoughtForm button { border:0; border-radius:12px; padding:0 12px; min-width:44px; height:44px; background:#235848; font:inherit; font-weight:bold; color:#fff; cursor:pointer; }
+  #thoughtForm [type="button"] { background:#ede4d5; color:#453a2a; }
+  #emoteBar.hidden { visibility:hidden; opacity: 0; transform: scale(.88) translateX(10px); pointer-events: none; }
   #emoteBar button { width: 46px; height: 46px; flex: 0 0 auto; border: none; border-radius: 50%; background: #fff4d6;
     font-size: 23px; cursor: pointer; transition: transform .12s, background .12s; line-height: 1; }
   #emoteBar button:hover { background: #ffe9b0; }
@@ -2796,12 +2810,19 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
 <button id="taxiBtn" title="Ask Gitber" aria-label="Ask Gitber"><svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11 7 6h10l2 5M10 3h4M3 10l2 1m16-1-2 1M5 18v2m14-2v2"/><rect x="3" y="11" width="18" height="7" rx="2"/><path d="M6.5 14.5h1m9 0h1"/></svg><span class="pulse"></span></button>
 <button id="emoteBtn" title="Emotes" aria-label="Emotes"><svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8.5 10V9m7 1V9M8 14a4.5 4.5 0 0 0 8 0"/></svg></button>
 <div id="emoteBar" class="hidden" role="group" aria-label="Emotes">
+  <button id="thoughtBtn" aria-label="Think aloud" aria-controls="thoughtForm"><svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H9l-5 2 1-5a8 8 0 1 1 15-5Z"/><path d="M8 11h.2m3.7 0h.2m3.7 0h.2"/></svg></button>
   <button data-emote="wave" title="Wave" aria-label="Wave">👋</button>
   <button data-emote="clap" title="Clap" aria-label="Clap">👏</button>
   <button data-emote="cheer" title="Cheer" aria-label="Cheer">🙌</button>
   <button data-emote="dance" title="Dance" aria-label="Dance">🕺</button>
   <button data-emote="heart" title="Heart" aria-label="Heart">💖</button>
 </div>
+<form id="thoughtForm" class="hidden" role="dialog" aria-labelledby="thoughtLabel" autocomplete="off" inert>
+  <label id="thoughtLabel" for="thoughtText"></label>
+  <input id="thoughtText" maxlength="60" enterkeyhint="done" spellcheck="false" autocomplete="off" required>
+  <button type="submit" id="thoughtShow"></button>
+  <button type="button" id="thoughtClose" data-town-close="thoughtForm">✕</button>
+</form>
 <div id="chat" class="hidden" role="dialog" aria-modal="false" aria-hidden="true" aria-labelledby="chatTitle">
   <div class="chatHead">
     <span class="ttl" id="chatTitle" data-i18n="taxiTitle">🚕 깃버</span>
@@ -2938,7 +2959,9 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
 <script type="module">
 import * as THREE from 'three';
 import { movingShadows, compassFountain, piazzaMap, streetFurniture, pave } from './assets/plaza.js?v=2';
-import { installAtelierInterior, atelierUV, ACTION_WIDTH } from './assets/atelier-interior.js?v=2';
+import { installAtelierInterior, atelierUV, ACTION_WIDTH, furnitureKit } from './assets/atelier-interior.js?v=3';
+import { furnishRootHall } from './assets/undercroft-craft.js?v=1';
+import { createPromenades } from './assets/promenades.js?v=1';
 import { createReadingNook } from './assets/atelier-reading.js?v=1';
 import { createStreetLife } from './assets/street-life.js?v=3';
 import { createTownSound } from './assets/town-sound.js?v=1';
@@ -2948,8 +2971,11 @@ import { createAtelierWeather } from './assets/atelier-weather.js?v=1';
 import { createValley, skyFragment, contactShading } from './assets/town-atmosphere.js?v=1';
 import { createMoon, lanternLight, createFireflies, createMeteor } from './assets/town-night.js?v=1';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { createTraveler, placeTravelerBag, poseTraveler, resetTravelerPose, scholarBoot, TRAVELER_COAT } from './assets/traveler.js?v=compass-v3';
+import { CHOW_COATS, chowFactory, poseChow } from './assets/chow.js?v=ruff-1';
+import { createTraveler, placeTravelerBag, poseTraveler, resetTravelerPose, scholarBoot, TRAVELER_COAT } from './assets/traveler.js?v=compass-v4';
 import { gableRoofGeometry, houseTrimGeometry } from './assets/house-architecture.js?v=1';
+import { createStarlightRoutes } from './assets/starlight-routes.js?v=1';
+import { dressStarlightRow, onStarlightWalk, starlightHomeOffset, starlightWalk } from './assets/starlight-row.js?v=1';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { TexturePass } from 'three/addons/postprocessing/TexturePass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -2973,6 +2999,7 @@ import { JOURNEY_LIMITS, createJourney, recordJourneyHouse, recordJourneyPath, r
 import { DIRECT_ENTRY_LIMITS, PUBLIC_TOWN_CACHE_INDEX_KEY, PUBLIC_TOWN_CACHE_LIMITS, REPO_PORTAL_LIMITS, GITHUB_LOGIN_RE, arrivalRef, compactPublicTown, createPlazaDirectLink, createRepoOwnerTownUrl, createRepoPortalUrl, createRepositoryBlueprintDeepLink, parsePublicTownCacheKey, parseRepoPortalInput, planPublicTownCache, projectPublicRepo, projectPublicRepos, publicTownCacheKey, readPublicTownCache, repoPortalLatencyBucket, resolvePlazaDirectLink, resolveRepoPortalRequest, resolveRepositoryAtelierDirectLink, resolveRepositoryBlueprintDeepLink } from './assets/repo-portal.js?v=repo-portal-v6';
 import { REPO_ROUTE_LIMITS, createRepoRouteUrl, resolveRepoRouteRequest } from './assets/repo-route.js?v=repo-route-v1';
 import { CONTRIBUTION_QUEST_LIMITS, createContributionQuestSearchUrl, selectContributionQuests } from './assets/contribution-quests.js?v=open-source-quests-v1';
+import { streetSetting, localConversation, readConversation, invitation, introduction, ownThought } from './assets/neighbor-talk.js?v=starlight-1';
 import { bindResidentSlots, createResidentProfileStore, loadResidentManifest, residentLocalResponse, residentNewcomerLine } from './assets/resident-profiles.js?v=world-tree-phase4-v1';
 import { allocateElderFragments, createLoreDeliveryState, loadLoreFragments } from './assets/lore-fragments.js?v=world-tree-phase4-v1';
 import { taxiHouseholdHandoff, taxiRideObservation, taxiSharedResponse } from './assets/taxi-voice.js?v=calendar-v1';
@@ -3827,7 +3854,7 @@ const I18N = {
     lmDriveChrono:'⏳ <b>크로노폴리스</b> 회의장으로 모실게요! 시간의 의장 크로노스와 세 현자가 진실을 두고 토론하는 곳이에요. 새로 난 길을 따라 달려요 🚕',
     lmDriveCanal:'🛶 <b>쁘띠베니스 운하</b>로 모실게요! 물길과 꽃다리가 있는 콜마르풍 골목이에요.',
     lmDrivePlaza:'⛲ <b>중앙 광장</b>으로 모실게요! 분수와 별빛 룬서클이 있는 마을 한가운데예요.',
-    lmDriveHomes:'🏘️ <b>별빛 주거구역</b>으로 모실게요! 주민 여덟 명이 하루를 마치고 돌아가는 집들이에요.',
+    lmDriveHomes:'🏘️ <b>별빛 주거구역</b>으로 모실게요! 주민들이 하루를 마치고 돌아오는 동네예요. 가는 길에 별무늬 산책로도 보세요.',
     lmDrivePark:'🌳 <b>쉼터 공원</b>으로 모실게요! 벤치와 라벤더 꽃밭이 있는 조용한 산책 구역이에요.',
     lmArriveChrono:'🚕 <b>크로노폴리스</b>에 도착했어요! 회의장 문을 열어드릴게요 ⏳',
     lmArriveCanal:'🚕 <b>쁘띠베니스 운하</b>에 도착했어요! 물길을 따라 천천히 둘러보세요 🛶',
@@ -4292,7 +4319,7 @@ const I18N = {
     lmDriveChrono:"⏳ Let me take you to the <b>Chronopolis</b> council! Chair KRONOS and three sages argue the truth of time there. We'll follow the new road 🚕",
     lmDriveCanal:"🛶 Let me take you to the <b>Petite-Venise Canal</b> — a Colmar-style nook with water lanes and a flower bridge.",
     lmDrivePlaza:"⛲ Let me take you to the <b>Town Square</b> — the fountain and the starlit rune circle at the heart of town.",
-    lmDriveHomes:"🏘️ Let me take you to <b>Starlight Row</b> — eight homes the residents return to after their day around town.",
+    lmDriveHomes:"🏘️ Let’s follow the starry path to <b>Starlight Row</b>, where the residents come home after work.",
     lmDrivePark:"🌳 Let me take you to the <b>Rest Park</b> — a quiet stroll with benches and lavender beds.",
     lmArriveChrono:"🚕 We've arrived at <b>Chronopolis</b>! Opening the council doors for you ⏳",
     lmArriveCanal:"🚕 We've arrived at the <b>Petite-Venise Canal</b>! Wander the water lanes 🛶",
@@ -5894,11 +5921,11 @@ function zoneReposOf(z){ return (z&&z.repos&&z.repos.length)?z.repos:REPOS.filte
 /* ---- town layout: concentric ring streets; repos grouped into district wedges (downtown→hometown by rank within each) ---- */
 const buildings=[];
 const RINGS=[{r:34,n:6},{r:60,n:9},{r:88,n:12},{r:118,n:13},{r:150,n:13}];
-const RES_QUARTER_SITE=Object.freeze({x:130,z:130,reserve:42});   // overflow-ring slots leave the cottages + perimeter garden open
+const RES_QUARTER_SITE=Object.freeze({x:81,z:81});
+const OVERFLOW_GREEN=Object.freeze({x:130,z:130,reserve:42});   // preserve the original outer ring and its garden clearing
 (function place(){
-  // Identical slot geometry to the classic city (5 ring streets + a faint overflow ring). We keep every
-  // slot position byte-for-byte so the Colmar props/landmarks/colliders threaded around them never collide —
-  // we only choose WHICH repo occupies each slot, grouping districts into contiguous angular wedges.
+  // Keep the five ring streets, overflow spacing and angular ranking. One lot
+  // turns half a slot along its own street to make room for the new green.
   const TWO=Math.PI*2, norm=a=>{ a%=TWO; return a<0?a+TWO:a; };
   const SLOTS=[];
   RINGS.forEach((ring,ri)=>{ for(let k=0;k<ring.n;k++){ const ang=(k/ring.n)*TWO + (ri%2?Math.PI/ring.n:0) - Math.PI/2;
@@ -5906,12 +5933,18 @@ const RES_QUARTER_SITE=Object.freeze({x:130,z:130,reserve:42});   // overflow-ri
   const nOver=Math.max(0, REPOS.length - SLOTS.length);
   const overflow=[]; for(let j=0;j<nOver;j++){ const ang=(j/Math.max(1,nOver))*TWO - Math.PI/2;   // evenly spread (fixes the classic 225° double-up), just past the outer ring
     overflow.push({x:Math.cos(ang)*178,z:Math.sin(ang)*178,ang,r:178}); }
-  if(overflow.some(s=>Math.hypot(s.x-RES_QUARTER_SITE.x,s.z-RES_QUARTER_SITE.z)<RES_QUARTER_SITE.reserve)){
-    overflow.length=0; const qa=Math.atan2(RES_QUARTER_SITE.z,RES_QUARTER_SITE.x),half=Math.asin(RES_QUARTER_SITE.reserve/178)+0.02,span=TWO-half*2;
+  if(overflow.some(s=>Math.hypot(s.x-OVERFLOW_GREEN.x,s.z-OVERFLOW_GREEN.z)<OVERFLOW_GREEN.reserve)){
+    overflow.length=0; const qa=Math.atan2(OVERFLOW_GREEN.z,OVERFLOW_GREEN.x),half=Math.asin(OVERFLOW_GREEN.reserve/178)+0.02,span=TWO-half*2;
     for(let j=0;j<nOver;j++){ const ang=qa+half+(j+0.5)*span/Math.max(1,nOver); overflow.push({x:Math.cos(ang)*178,z:Math.sin(ang)*178,ang,r:178}); } }
   SLOTS.push(...overflow);
   SLOTS.forEach(s=>s.a=norm(s.ang));
   SLOTS.sort((p,q)=> p.a-q.a || p.r-q.r);                    // sweep slots by angle → consecutive runs form pie wedges
+  // Shift after the sweep so the addresses of the other lots stay stable.
+  const fourth=RINGS[3],corner=SLOTS.find(s=>s.r===fourth.r&&Math.hypot(s.x-RES_QUARTER_SITE.x,s.z-RES_QUARTER_SITE.z)<30);
+  if(corner){
+    corner.ang-=Math.PI/fourth.n;
+    corner.x=Math.cos(corner.ang)*fourth.r; corner.z=Math.sin(corner.ang)*fourth.r;
+  }
   ZONES.forEach(z=>{ z.repos = REPOS.filter(r=>r._zone===z.id).sort((a,b)=>(a.rank||0)-(b.rank||0)); });
   let si=0;
   ZONES.forEach(z=>{ const claim=SLOTS.slice(si, si+z.repos.length); si+=z.repos.length;
@@ -6586,7 +6619,8 @@ function placeColmar(){   // invoked after the shared garden geo (GEO_FLOWER) is
   // gentle scatter of small charms across the lawns (마을 중간중간), away from rings & pavilions
   const scR=[44,70,99,126];
   scR.forEach((rr,ri)=>{ for(let k=0;k<5;k++){ const ang=(k/5*Math.PI*2)+(22*D)+(ri*13*D);
-    const px=Math.cos(ang)*rr, pz=Math.sin(ang)*rr, t=(k+ri)%3;
+    const cartOnWalk=ri===2&&k===0;   // out of Mira's cottage and onto the flower path
+    const px=cartOnWalk?54:Math.cos(ang)*rr, pz=cartOnWalk?59:Math.sin(ang)*rr, t=(k+ri)%3;
     if(t===0){ makePlanter(px,pz,1.0); } else if(t===1){ makeBarrel(px,pz,Math.random()<0.6); } else { makeFlowerCart(px,pz,ang); } } });
 }
 
@@ -6704,47 +6738,31 @@ const FLOWER_MATS=[0xff6f91,0xffd23f,0xff8c42,0xb06fe0,0xffffff].map(petalMateri
 const RUIN_MOSS_GEO=new THREE.SphereGeometry(0.32,8,6), RUIN_MOSS_MAT=toon(0x688354),
       RUIN_FLOWER_MAT=new THREE.MeshBasicMaterial({color:0xffffff}),
       YOUNG_SCAFFOLD_MAT=new THREE.MeshLambertMaterial({vertexColors:true});
-// 🐕 chow-chow — clean rounded shape in 3 coat colors (아이보리 / 갈색 / 검정)
-const CHOW_COATS=[
-  { fur:0xe9dcc0, fur2:0xd6c2a0, snout:0xfff3e0, nose:0x2a2018, eye:0x2a2018 },   // ivory
-  { fur:0xb06a38, fur2:0x8f5328, snout:0xe9c89c, nose:0x2b1c12, eye:0x2b1c12 },   // brown
-  { fur:0x34333b, fur2:0x262530, snout:0x4c4a54, nose:0x141318, eye:0x7a6442 },   // black
-];
+// All Chow Chows share painted meshes. Preserve the original town generator's
+// random sequence (one group plus sixteen geometry / material / mesh triples).
+const buildChow=_surfacePrivateUuid('chows',()=>chowFactory(toon,LOW_END));
+const CHOWS=[];
 function makeChow(coat){
-  coat=coat||CHOW_COATS[0]; const fur=coat.fur, fur2=coat.fur2;
-  const c=new THREE.Group();
-  const body=new THREE.Mesh(new THREE.SphereGeometry(0.5,12,10), toon(fur)); body.position.y=0.5; body.scale.set(1.15,0.95,1.35); body.castShadow=true; c.add(body);
-  const mane=new THREE.Mesh(new THREE.SphereGeometry(0.44,12,10), toon(fur2)); mane.position.set(0,0.62,0.4); c.add(mane);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(0.33,12,10), toon(fur)); head.position.set(0,0.74,0.6); head.castShadow=true; c.add(head);
-  const snout=new THREE.Mesh(new THREE.SphereGeometry(0.15,8,8), toon(coat.snout)); snout.position.set(0,0.66,0.86); c.add(snout);
-  const nose=new THREE.Mesh(new THREE.SphereGeometry(0.06,8,8), basic(coat.nose)); nose.position.set(0,0.69,0.99); c.add(nose);
-  [-0.16,0.16].forEach(x=>{ const ear=new THREE.Mesh(new THREE.ConeGeometry(0.13,0.22,7), toon(fur2)); ear.position.set(x,0.99,0.52); c.add(ear);
-    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.045,8,8), basic(coat.eye)); eye.position.set(x*0.7,0.79,0.84); c.add(eye); });
-  const tail=new THREE.Mesh(new THREE.SphereGeometry(0.2,10,8), toon(fur2)); tail.position.set(0,0.78,-0.46); tail.scale.set(0.8,1.15,0.8); tail.rotation.x=0.5; c.add(tail);
-  const legs=[];
-  [[-0.27,0.4],[0.27,0.4],[-0.27,-0.33],[0.27,-0.33]].forEach(([x,z])=>{ const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,0.34,7), toon(fur)); leg.position.set(x,0.17,z); c.add(leg); legs.push(leg); });
-  c.userData.tail=tail; c.userData.legs=legs;
+  for(let i=0;i<49;i++) THREE.MathUtils.generateUUID();
+  const c=_surfacePrivateUuid('chow:'+CHOWS.length,()=>buildChow(coat));
   return disableDynamicShadowCasters(c);
 }
-
-/* ---- chow-chows that playfully roam the plaza, + pond & driveway-garage helpers ---- */
-const CHOWS=[];
 function pickChowTarget(d){ const a=Math.random()*Math.PI*2, rr=12+Math.random()*22; d.userData.tx=Math.cos(a)*rr; d.userData.tz=Math.sin(a)*rr; d.userData.wait=0.3+Math.random()*1.8; }
 function updateChows(t,dt){
   for(const d of CHOWS){ const u=d.userData;
-    if(u.tail) u.tail.rotation.z=Math.sin(t*10+(u.ph||0))*0.55;            // happy tail wag
-    if(u.wld){
-      if((u.wait||0)>0){ u.wait-=dt; d.position.y*=0.8; if(u.legs) u.legs.forEach(l=>l.rotation.x*=0.8); continue; }
-      const dx=u.tx-d.position.x, dz=u.tz-d.position.z, dd=Math.hypot(dx,dz);
-      if(dd<0.5){ pickChowTarget(d); continue; }
-      const step=Math.min(dd,u.spd*dt); d.position.x+=dx/dd*step; d.position.z+=dz/dd*step;
-      d.rotation.y=lerpA(d.rotation.y,Math.atan2(dx,dz),0.18);
-      d.position.y=Math.abs(Math.sin(t*11+(u.ph||0)))*0.12;               // trotting bounce
-      if(u.legs) u.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*11+i*1.6)*0.5);
-      const r=Math.hypot(d.position.x,d.position.z);
-      if(r<9){ d.position.x*=9/r; d.position.z*=9/r; pickChowTarget(d); }
-      else if(r>148){ d.position.x*=148/r; d.position.z*=148/r; pickChowTarget(d); }
-    } else { d.position.y=Math.abs(Math.sin(t*5+(u.ph||0)))*0.05; }        // garden dog idle hop
+    if(!u.wld||u.wait>0){
+      if(u.wld) u.wait-=dt;
+      poseChow(d,t,false,REDUCED);
+      continue;
+    }
+    const dx=u.tx-d.position.x, dz=u.tz-d.position.z, dd=Math.hypot(dx,dz);
+    if(dd<.5){ pickChowTarget(d); continue; }
+    const step=Math.min(dd,u.spd*dt); d.position.x+=dx/dd*step; d.position.z+=dz/dd*step;
+    d.rotation.y=lerpA(d.rotation.y,Math.atan2(dx,dz),.18);
+    poseChow(d,t,true,REDUCED);
+    const r=Math.hypot(d.position.x,d.position.z);
+    if(r<9){ d.position.x*=9/r; d.position.z*=9/r; pickChowTarget(d); }
+    else if(r>148){ d.position.x*=148/r; d.position.z*=148/r; pickChowTarget(d); }
   }
 }
 for(let i=0;i<4;i++){ const d=makeChow(CHOW_COATS[i%3]); const a=(i/4)*Math.PI*2, rr=14+Math.random()*12;
@@ -7595,6 +7613,7 @@ function _hubSpot(z, taken){ const TWO=Math.PI*2;
   for(const thr of [9,7.5,6.2]){ for(const R of RS){ for(const da of DA){   // relax clearance only if a tight wedge can't satisfy 9
     const a=z.angMid+da, x=Math.cos(a)*R, zz=Math.sin(a)*R;
     if(!inBand(a) || x*x+zz*zz < 441) continue;                    // inside the wedge, outside the r=21 plaza core
+    if(onStarlightWalk(x,zz,3.5)) continue;
     if(_hubGap(x,zz) < thr) continue;                              // keep the hub centre off every building's walk-up reach
     let ok=true; for(const p of taken){ if(Math.hypot(p.x-x,p.z-zz) < (p.r||12)){ ok=false; break; } } if(!ok) continue;
     return {x,z:zz};
@@ -7721,7 +7740,7 @@ function makeLibrary(){
     glowSprite(0xffb259, 3.4,4.4, x, 2.8, frontFootZ-1.0, 0.12, 1.0); });
 
   // ---- approach: gold destination ring + warm pools of light on the plaza ----
-  const ring=new THREE.Mesh(new THREE.RingGeometry(5.0,6.2,48), new THREE.MeshBasicMaterial({color:GOLD,transparent:true,opacity:.42,side:THREE.DoubleSide}));
+  const ring=new THREE.Mesh(new THREE.RingGeometry(2.52,2.95,48), new THREE.MeshBasicMaterial({color:GOLD,transparent:true,opacity:.42,side:THREE.DoubleSide}));
   ring.rotation.x=-Math.PI/2; ring.position.set(0,0.06,frontFootZ-3.5); g.add(ring);
   glowDisc(0xffb46a, 11, 0, -halfD+1, 0, 0.5);
   glowDisc(0xffc878, 7, 0, frontFootZ-3.5, 0, 0.4);
@@ -7995,7 +8014,7 @@ function refreshCreatorHallSign(){
   const og=new THREE.Group(); og.position.copy(OBS_POS);
   og.rotation.y=Math.atan2(-OBS_POS.x,-OBS_POS.z);   // local +Z faces the town centre (the arrival side)
   scene.add(og);
-  const WX=(x,z)=>({x:OBS_POS.x+Math.cos(og.rotation.y)*x-Math.sin(og.rotation.y)*z, z:OBS_POS.z+Math.sin(og.rotation.y)*x+Math.cos(og.rotation.y)*z});
+  const WX=(x,z)=>og.localToWorld(new THREE.Vector3(x,0,z));
   const MARBLE=0xe6dcc6, STONE=0xb8ad95, DARK=0x5f5848;
   // a small inlaid star-map for the deck
   function obsRose(){ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'), C=128;
@@ -8055,8 +8074,7 @@ const FERRIS_POS=new THREE.Vector3(160,0,-58);   // clear ESE flank (38u from th
   const root=new THREE.Group(); root.position.copy(FERRIS_POS);
   root.rotation.y=Math.atan2(-FERRIS_POS.x,-FERRIS_POS.z);   // local +Z faces town centre → riders look out over the city
   scene.add(root);
-  const WX=(x,z)=>({ x:FERRIS_POS.x+Math.cos(root.rotation.y)*x-Math.sin(root.rotation.y)*z,
-                     z:FERRIS_POS.z+Math.sin(root.rotation.y)*x+Math.cos(root.rotation.y)*z });   // local→world on the ground
+  const WX=(x,z)=>root.localToWorld(new THREE.Vector3(x,0,z));   // keep taxi drop-off, lights and legs on the visible platform side
   const strut=(a,b,rad,mat)=>{ const dir=new THREE.Vector3().subVectors(b,a), len=dir.length();
     const m=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,len,10), mat);
     m.position.copy(a).addScaledVector(dir,0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir.clone().normalize()); m.castShadow=true; return m; };
@@ -8100,7 +8118,7 @@ const FERRIS_POS=new THREE.Vector3(160,0,-58);   // clear ESE flank (38u from th
   const signG=new THREE.Group(); signG.position.set(-4.4,0,R*0.58); root.add(signG);
   const post=rbox(0.16,2.2,0.16,0x7a5230,0.03); post.position.y=1.1; outline(post,0.03); signG.add(post);
   const board=new THREE.Mesh(new THREE.PlaneGeometry(2.1,0.66), new THREE.MeshBasicMaterial({map:signTexture('Ferris Wheel · 대관람차',0x4aa3c7),transparent:true})); board.position.set(0,1.9,0.08); signG.add(board);
-  signG.rotation.y=Math.atan2(-WX(-4.4,R*0.58).x, -WX(-4.4,R*0.58).z);   // face the sign toward town
+  signG.rotation.y=.16;   // local +Z already points toward town
   [-3.4,3.4].forEach(x=>{ const w=WX(x,R*0.62+1.2); makeGuildLantern(w.x,w.z); });
   // colliders: solid hub base + the four leg footings (boarding platform on +Z stays clear)
   COLLIDERS.push({x:FERRIS_POS.x,z:FERRIS_POS.z, r:4.5});
@@ -9063,10 +9081,10 @@ const engineer=new THREE.Group(); engineer.position.set(-10.5,0,0);
   const hband=rbox(0.22,0.07,0.05,0xbcd0ff,0.01); hband.position.set(0,2.6,0.45); engineer.add(hband);
   { const hs=new THREE.Sprite(new THREE.SpriteMaterial({map:GLINT_TEX,color:0xbcd0ff,transparent:true,opacity:0.95,depthWrite:false,fog:false,blending:THREE.AdditiveBlending})); hs.scale.set(0.62,0.62,1); hs.position.set(0,3.32,-0.02); engineer.add(hs); }                          // glowing star at the hat tip
   [[-0.24,1.5,0.38,0.16],[0.22,1.32,0.36,0.13],[-0.05,1.16,0.36,0.11]].forEach(([rx,ry,rz,s])=>{ const r=new THREE.Sprite(new THREE.SpriteMaterial({map:STAR_TEX,color:0xcfe0ff,transparent:true,opacity:0.8,depthWrite:false,fog:false,blending:THREE.AdditiveBlending})); r.scale.set(s,s,1); r.position.set(rx,ry,rz); engineer.add(r); });   // star runes on the robe
-  engineer._head=hd; engineer._armL=al; engineer._armR=ar; npcFaces.add(hd.material);
+  engineer._head=hd; engineer._legL=ll; engineer._legR=lr; engineer._armL=al; engineer._armR=ar; npcFaces.add(hd.material);
 })();
 engineer.rotation.y=Math.PI/2; disableDynamicShadowCasters(engineer); scene.add(engineer);
-NPCS.push({ group:engineer, pos:engineer.position.clone(), kind:'msdocs', reach:4.6 });
+NPCS.push({ group:engineer, pos:engineer.position, kind:'msdocs', reach:4.6 });
 
 // 🗺️ RIGEL the Cartographer — DeepWiki oracle: maps the inner architecture of any indexed public repo
 const rigel=new THREE.Group(); rigel.position.set(6.5,0,-9.5);
@@ -9148,7 +9166,7 @@ function buildRoamingScholar(kind){ const sc=window.scholarByKind&&window.schola
 const MIRA_NPC=buildRoamingScholar('context7'), LYRA_NPC=buildRoamingScholar('huggingface');
 
 /*TOWN_SPEECH_CORE:START*/
-const TOWN_SPEECH_LIMITS=Object.freeze({count:2,width:272,mobileWidth:224,margin:12,top:84,bottom:120,exitGraceMs:350});
+const TOWN_SPEECH_LIMITS=Object.freeze({count:2,width:272,mobileWidth:254,margin:12,top:84,bottom:120,exitGraceMs:350});
 function wrapTownSpeech(text,measure,maxWidth,maxLines){
   const lines=[]; let line='';
   for(const word of String(text||'').trim().split(/\s+/)){
@@ -9184,7 +9202,7 @@ function layoutTownSpeech(candidates,width,height,now){
 /*TOWN_SPEECH_CORE:END*/
 /*TOWN_SPEECH_RUNTIME:START*/
 const TOWN_SPEECH=[],TOWN_SPEECH_WORLD=new THREE.Vector3(),TOWN_SPEECH_VIEW=new THREE.Vector3();
-let _townSpeechText='';
+let _townSpeechText='',townSpeechBoxes=[];
 function registerTownSpeech(bubble,npc,name){
   const sprite=bubble.sprite;
   TOWN_SPEECH.push({bubble,npc,name,id:npc.id||npc.kind,baseWidth:sprite.scale.x,baseHeight:sprite.scale.y,selected:false,lastVisibleAt:0});
@@ -9201,11 +9219,12 @@ function updateTownSpeech(){
     if(eligible) entry.lastVisibleAt=now;
     const width=Math.min(maxWidth,entry.baseWidth*focal/Math.max(.01,depth));
     return {...entry,depth,distance,eligible,speaking:entry.bubble.speaking||sprite.material.opacity>.08,
-      priority:activeNpc===entry.npc?3:(nearNpc===entry.npc||nearResident===entry.npc?2:0),
+      priority:entry.id==='self'?5:plazaTalk?.cast[plazaTalk.index]?.bub===entry.bubble?4:activeNpc===entry.npc?3:(nearNpc===entry.npc||nearResident===entry.npc?2:0),
       x:(TOWN_SPEECH_WORLD.x+1)*innerWidth/2,y:(1-TOWN_SPEECH_WORLD.y)*innerHeight/2,
       width,height:width*entry.baseHeight/entry.baseWidth};
   });
   const placements=layoutTownSpeech(candidates,innerWidth,innerHeight,now),blocked=townInputBlocked();
+  townSpeechBoxes=blocked?[]:placements;
   for(const entry of TOWN_SPEECH){
     const placement=placements.find(p=>p.id===entry.id),sprite=entry.bubble.sprite;
     entry.selected=!!placement; sprite.visible=!!placement?.visible&&!blocked;
@@ -9238,6 +9257,7 @@ const NPC_LINES={
             en:['Which model shall we forge? 🤗','I find datasets too','Fresh paper sparks ahead','Patrolling the AI district','Let us choose good material'] } };
 function makeNpcBubble(x,z){ const cv=document.createElement('canvas'); cv.width=320; cv.height=140; const c=cv.getContext('2d');
   const tex=new THREE.CanvasTexture(cv); const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,opacity:0,depthWrite:false,depthTest:false,fog:false}));
+  tex.colorSpace=THREE.SRGBColorSpace; sp.material.toneMapped=false;
   sp.scale.set(5.6,2.45,1); sp.position.set(x,3.55,z); sp.renderOrder=18; scene.add(sp);
   let life=0;
   function draw(text,col){ c.clearRect(0,0,320,140); c.fillStyle='rgba(255,251,242,0.96)'; const r=22;
@@ -9252,7 +9272,8 @@ function makeNpcBubble(x,z){ const cv=document.createElement('canvas'); cv.width
       sp.material.opacity += (want - sp.material.opacity)*0.12;
       sp.position.y = 3.55 + Math.sin(clock.elapsedTime*1.6)*0.05; } }; }
 for(const n of NPCS){ const g=n.group; g._baseRot=g.rotation.y; g._ph=Math.random()*6.283; g._bt=4+Math.random()*7; g._gt=0;
-  if(g._head) g._head._baseY=g._head.position.y; g._bub=makeNpcBubble(g.position.x,g.position.z);
+  if(g._head) g._head._baseY=g._head.position.y; g._bub=g===engineer?makeResBubble():makeNpcBubble(g.position.x,g.position.z);
+  if(g===engineer){g._bub.sprite.position.set(g.position.x,4.55,g.position.z);scene.add(g._bub.sprite);}
   registerTownSpeech(g._bub,n,()=>n.scholar?.star||n.kind); }
 function updateNpcs(dt){ const tt=clock.elapsedTime;
   for(const n of NPCS){ const g=n.group;
@@ -9262,12 +9283,12 @@ function updateNpcs(dt){ const tt=clock.elapsedTime;
     if(n.patrol && !chatting && !document.hidden && d>6.2 && tt>=(n.patrol.waitUntil||0)){ const p=n.patrol.points[n.patrol.index], px=p.x-g.position.x, pz=p.z-g.position.z, pd=Math.hypot(px,pz);
       if(pd<0.7){ n.patrol.index=(n.patrol.index+1)%n.patrol.points.length; n.patrol.waitUntil=tt+2.8+n.patrol.index*0.55; }
       else { const step=Math.min(pd,n.patrol.speed*dt); g.position.x+=px/pd*step; g.position.z+=pz/pd*step; walkYaw=Math.atan2(px,pz); walking=true; } }
-    const tgt = walking ? walkYaw : (d<16 ? Math.atan2(dx,dz) : g._baseRot + Math.sin(tt*0.5+g._ph)*0.18);   // patrol, face you when near, else gently look around
+    const tgt = g===engineer&&(plazaTalk||vegaReturn)&&!chatting ? g.rotation.y : walking ? walkYaw : (d<16 ? Math.atan2(dx,dz) : g._baseRot + Math.sin(tt*0.5+g._ph)*0.18);   // patrol, face you when near, else gently look around
     g.rotation.y=lerpA(g.rotation.y,tgt,0.06);
     if(g._head) g._head.position.y = g._head._baseY + Math.sin(tt*1.8+g._ph)*0.03;       // breathing
-    if(g._legL){ const swing=walking?Math.sin(tt*7)*0.55:0; g._legL.rotation.x+=(swing-g._legL.rotation.x)*0.22; g._legR.rotation.x+=(-swing-g._legR.rotation.x)*0.22; }
+    if(g._legL){ const swing=walking||(g===engineer&&vegaReturn&&!chatting)?Math.sin(tt*7)*0.55:0; g._legL.rotation.x+=(swing-g._legL.rotation.x)*0.22; g._legR.rotation.x+=(-swing-g._legR.rotation.x)*0.22; }
     g._bt-=dt;
-    if(g._bt<=0){ if(d<42){ const arr=(NPC_LINES[n.kind]||{})[LANG]||['…']; g._bub.say(arr[(Math.random()*arr.length)|0], n.kind); g._gt=2.6; }
+    if(g._bt<=0){ if(d<42&&(!plazaTalk||d<5)){ const arr=(NPC_LINES[n.kind]||{})[LANG]||['…']; g._bub.say(arr[(Math.random()*arr.length)|0], g===engineer?NPC_COL[n.kind]:n.kind); g._gt=2.6; }
       g._bt=9+Math.random()*9; }
     g._bub.sprite.position.x=g.position.x; g._bub.sprite.position.z=g.position.z; g._bub.update(dt);
     if(g._armL){ if(g._gt>0){ g._gt-=dt; g._armL.rotation.z=1.0-Math.sin(tt*7)*0.3; }    // wave while speaking
@@ -9311,12 +9332,12 @@ const NPC_CFG={ modeEnabled:true, visualEnabled:true,
   aiEnabled:false, ambientAiEnabled:false, playerChatAiEnabled:false,   // AI features: off until the worker's env says otherwise
   scriptedAmbient:true, scriptedPlayerChat:true,                        // the free fallback — always available, no cost
   minTurns:4, maxTurns:6, hardMaxTurns:10, degradeMaxTurns:4,
-  gapMin:5, gapMax:10, pairCooldownMin:20, pairCooldownMax:60, guestCooldownSec:8,
+  gapMin:4.8, gapMax:6.8, pairCooldownMin:20, pairCooldownMax:60, guestCooldownSec:8,
   activeMin:3, activeMax:10, maxConcurrent:1, maxGroup:4, motionEnabled:true, worker:null };
 if(IS_MOBILE){ NPC_CFG.maxTurns=5; NPC_CFG.maxGroup=3; }                 // a smaller circle keeps the phones readable
 if(LOW_END){                                                            // low-end: keep the town ALIVE — movement stays on (slowed), chatter just gets rarer + shorter
   NPC_CFG.minTurns=3; NPC_CFG.maxTurns=4; NPC_CFG.degradeMaxTurns=3;    // shorter conversations
-  NPC_CFG.gapMin=8; NPC_CFG.gapMax=14; NPC_CFG.maxConcurrent=1; NPC_CFG.maxGroup=3;   // slower turn cadence, one gathering at a time, smaller circle
+  NPC_CFG.gapMin=6; NPC_CFG.gapMax=9; NPC_CFG.maxConcurrent=1; NPC_CFG.maxGroup=3;   // slower turn cadence, one gathering at a time, smaller circle
 }                                                                       // NOTE: scriptedAmbient stays TRUE and motionEnabled stays TRUE — residents must still wander
 const RESIDENTS=[
   { id:'sol', zone:'ai', color:0x9ab8ff, accent:0xbcd0ff, tone:'curious·cost-aware',
@@ -9417,8 +9438,8 @@ function _resZone(res){ return res.zone==='plaza'?null:_zoneById(res.zone); }
 function _resReps(res,n){ const z=_resZone(res); return (z&&z.repos)?z.repos.slice(0,n||3):[]; }
 function _hex(c){ return '#'+(c>>>0).toString(16).padStart(6,'0'); }
 
-// 🏘️ Starlight Row — one real cottage per resident around a shared outer green; geometry is draw-batched, signs keep each home personal
-const RES_QUARTER_POS=new THREE.Vector3(RES_QUARTER_SITE.x,0,RES_QUARTER_SITE.z), RES_HOME_RING=13, RES_HOME_ANGLE_OFFSET=Math.PI/36;
+// 🏘️ Starlight Row — one real cottage per resident around a shared garden; geometry is draw-batched, signs keep each home personal
+const RES_QUARTER_POS=new THREE.Vector3(RES_QUARTER_SITE.x,0,RES_QUARTER_SITE.z), RES_HOME_RING=17.5, RES_HOME_ANGLE_OFFSET=starlightHomeOffset(RESIDENTS.length);
 const _RES_HOME_SIGNS=[]; let _RES_QUARTER_SIGN=null;
 const RES_HOME_STYLES=Object.freeze({
   sol:{roof:'hip'}, jun:{roof:'gable',chimney:true}, nari:{roof:'hex',canopy:true,boxes:true}, tae:{roof:'gable',chimney:true},
@@ -9429,6 +9450,9 @@ function _residentHomeStyle(id){ return RES_HOME_STYLES[id]||{roof:'hip'}; }
 function _gableHomeRoofGeometry(){ const w=5.8,d=4.9,h=2.1,g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute([-w/2,0,d/2,w/2,0,d/2,0,h,d/2,-w/2,0,-d/2,w/2,0,-d/2,0,h,-d/2],3));
   g.setIndex([0,1,2,4,3,5,0,2,5,0,5,3,1,4,5,1,5,2,0,3,4,0,4,1]); const hard=g.toNonIndexed(); g.dispose();
+  const p=hard.attributes.position,uv=[];
+  for(let i=0;i<p.count;i++) uv.push(i<6?p.getX(i):p.getZ(i),p.getY(i));
+  hard.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   hard.computeVertexNormals(); hard.computeBoundingSphere(); return hard; }
 function _residentHomeById(id){ return RESIDENT_HOMES.find(h=>h.id===id)||null; }
 function _homeLocal(lx,lz,rot,ox,oz){ const c=Math.cos(rot),s=Math.sin(rot); return {x:lx+c*ox+s*oz,z:lz-s*ox+c*oz}; }
@@ -9486,43 +9510,49 @@ function buildResidentQuarterLandscape(q){
   lampPosts.instanceMatrix.needsUpdate=lampBulbs.instanceMatrix.needsUpdate=true; q.add(lampPosts,lampBulbs);
   const broadA=LOW_END?[0.05,1.28,2.38,4.82,5.82]:[0.05,0.66,1.25,1.86,2.48,4.48,5.04,5.58,6.04];
   const cypressA=LOW_END?[1.72,5.18]:[0.34,1.72,2.82,4.82,5.92];
-  const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.28,0.38,2.7,7),toon(0x76563a),broadA.length);
-  const crowns=new THREE.InstancedMesh(new THREE.SphereGeometry(1.58,10,8),toon(0xffffff),broadA.length);
-  trunks.castShadow=crowns.castShadow=true; let maxVisualWorldR=0;
-  broadA.forEach((a,i)=>{ const r=19.2,x=Math.cos(a)*r,z=Math.sin(a)*r,s=0.9+(i%3)*0.08;
-    _setHomeInstance(trunks,i,x,1.35,z,0,s,1.0+(i%2)*0.08,s); _setHomeInstance(crowns,i,x,3.2+(i%2)*0.18,z,0,s,0.82+(i%3)*0.05,s);
-    crowns.setColorAt(i,new THREE.Color([0x5d994f,0x789f62,0x6eaa58][i%3])); maxVisualWorldR=Math.max(maxVisualWorldR,Math.hypot(RES_QUARTER_POS.x+x,RES_QUARTER_POS.z+z)+1.58*s);
+  // Reuse the town's planted silhouettes, including their forked trunks.
+  // The old trunk/crown pairs allocated ten more geometry, mesh and material UUIDs.
+  reserveTownUuids(10);
+  const broadleaf=new THREE.InstancedMesh(GARDEN.shapes.olive,GARDEN.material,broadA.length);
+  const cypress=new THREE.InstancedMesh(GARDEN.shapes.cypress,GARDEN.material,cypressA.length);
+  broadleaf.castShadow=cypress.castShadow=true; let maxVisualWorldR=0;
+  broadA.forEach((a,i)=>{ const r=23.7,x=Math.cos(a)*r,z=Math.sin(a)*r,s=0.9+(i%3)*0.08;
+    _setHomeInstance(broadleaf,i,x,.022,z,a,s,1.26+(i%2)*.12,s);
+    maxVisualWorldR=Math.max(maxVisualWorldR,Math.hypot(RES_QUARTER_POS.x+x,RES_QUARTER_POS.z+z)+1.58*s);
     _addResidentQuarterCollider({x:RES_QUARTER_POS.x+x,z:RES_QUARTER_POS.z+z,r:1.05,_residentQuarterTree:true}); });
-  const cTrunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2,0.28,1.4,7),toon(0x6b5436),cypressA.length);
-  const cCrowns=new THREE.InstancedMesh(new THREE.ConeGeometry(1.0,4.6,8),toon(0xffffff),cypressA.length);
-  cTrunks.castShadow=cCrowns.castShadow=true;
-  cypressA.forEach((a,i)=>{ const r=19.4,x=Math.cos(a)*r,z=Math.sin(a)*r,s=0.9+(i%2)*0.08;
-    _setHomeInstance(cTrunks,i,x,0.7,z,0,s,1,s); _setHomeInstance(cCrowns,i,x,3.0,z,0,s,1,s);
-    cCrowns.setColorAt(i,new THREE.Color([0x355b3c,0x416a47][i%2])); maxVisualWorldR=Math.max(maxVisualWorldR,Math.hypot(RES_QUARTER_POS.x+x,RES_QUARTER_POS.z+z)+1.0*s);
+  cypressA.forEach((a,i)=>{ const r=23.9,x=Math.cos(a)*r,z=Math.sin(a)*r,s=0.9+(i%2)*0.08;
+    _setHomeInstance(cypress,i,x,.022,z,a,s,1.03,s);
+    maxVisualWorldR=Math.max(maxVisualWorldR,Math.hypot(RES_QUARTER_POS.x+x,RES_QUARTER_POS.z+z)+s);
     _addResidentQuarterCollider({x:RES_QUARTER_POS.x+x,z:RES_QUARTER_POS.z+z,r:0.72,_residentQuarterTree:true}); });
-  trunks.instanceMatrix.needsUpdate=crowns.instanceMatrix.needsUpdate=cTrunks.instanceMatrix.needsUpdate=cCrowns.instanceMatrix.needsUpdate=true;
-  if(crowns.instanceColor) crowns.instanceColor.needsUpdate=true; if(cCrowns.instanceColor) cCrowns.instanceColor.needsUpdate=true; q.add(trunks,crowns,cTrunks,cCrowns);
+  q.add(broadleaf,cypress);
   const entranceA=Math.PI*1.25, shrubAngles=[]; for(let k=0;k<32;k++){ const a=k/32*Math.PI*2,d=Math.abs(Math.atan2(Math.sin(a-entranceA),Math.cos(a-entranceA)));
     if(d>0.48) shrubAngles.push(a); } const shrubN=LOW_END?10:18, shrubs=new THREE.InstancedMesh(new THREE.SphereGeometry(0.78,8,6),toon(0xffffff),shrubN);
-  for(let i=0;i<shrubN;i++){ const a=shrubAngles[Math.floor(i*shrubAngles.length/shrubN)],r=18.25,x=Math.cos(a)*r,z=Math.sin(a)*r;
+  for(let i=0;i<shrubN;i++){ const a=shrubAngles[Math.floor(i*shrubAngles.length/shrubN)],r=22.75,x=Math.cos(a)*r,z=Math.sin(a)*r;
     _setHomeInstance(shrubs,i,x,0.52,z,0,1.0+(i%2)*0.12,0.64+(i%3)*0.05,0.82); shrubs.setColorAt(i,new THREE.Color([0x4f8a49,0x5d9854,0x467b43][i%3])); }
   shrubs.instanceMatrix.needsUpdate=true; if(shrubs.instanceColor) shrubs.instanceColor.needsUpdate=true; q.add(shrubs);
   const landscape={frontGardens:n,homeFlowers:n*perHome,commonFlowers:commonN,broadleaf:broadA.length,cypress:cypressA.length,shrubs:shrubN,lanterns:lampN,
     entranceAngle:entranceA,maxVisualWorldR:+maxVisualWorldR.toFixed(2),seatHedgeGap:0.6};
-  RES_QUARTER_LANDSCAPE.push({hedges,steps,stems,blossoms,soil,rim,lampPosts,lampBulbs,lampGlows,trunks,crowns,cTrunks,cCrowns,shrubs}); q.userData.landscape=landscape; return landscape;
+  RES_QUARTER_LANDSCAPE.push({hedges,steps,stems,blossoms,soil,rim,lampPosts,lampBulbs,lampGlows,broadleaf,cypress,shrubs}); q.userData.landscape=landscape; return landscape;
 }
 function buildResidentQuarter(){
   const q=new THREE.Group(); q.position.copy(RES_QUARTER_POS); q.userData.residentQuarter=true; scene.add(q);
-  const common=new THREE.Mesh(new THREE.CircleGeometry(20,48),new THREE.MeshBasicMaterial({color:0x87b875,transparent:true,opacity:0.55,depthWrite:false}));
-  common.rotation.x=-Math.PI/2; common.position.y=0.012; q.add(common);
-  const lane=new THREE.Mesh(new THREE.RingGeometry(6.4,10.2,48),texMat(SAND_TEX,3,3)); lane.rotation.x=-Math.PI/2; lane.position.y=0.025; lane.receiveShadow=true; q.add(lane);
+  // Carry the meadow's UVs and weather across the old ring street under the green.
+  const meadow=new THREE.CircleGeometry(24.3,64),{position,uv}=meadow.attributes;
+  for(let i=0;i<position.count;i++) uv.setXY(i,.5+(q.position.x+position.getX(i))/(2*GROUND_R),.5+(position.getY(i)-q.position.z)/(2*GROUND_R));
+  bakeRadial(meadow,()=>1); reserveTownUuids(1);
+  const common=new THREE.Mesh(meadow,ground.material);
+  common.rotation.x=-Math.PI/2; common.position.y=0.022; common.receiveShadow=true; q.add(common);
+  const lane=new THREE.Mesh(new THREE.RingGeometry(9.5,13.6,72),texMat(DIRT_TEX,5.5,5.5)); lane.material.color.setHex(0xffe1b4); lane.rotation.x=-Math.PI/2; lane.position.y=0.044; lane.receiveShadow=true; q.add(lane);
   const styles=RESIDENTS.map(r=>_residentHomeStyle(r.id)), roofCounts={hip:0,gable:0,hex:0}; styles.forEach(s=>roofCounts[s.roof]++);
   const body=new THREE.InstancedMesh(new THREE.BoxGeometry(5,3.2,4.2),toon(0xffffff),RESIDENTS.length);
   const roofHip=new THREE.InstancedMesh(new THREE.ConeGeometry(3.8,2.1,4),toon(0xffffff),roofCounts.hip);
   const roofGable=new THREE.InstancedMesh(_gableHomeRoofGeometry(),toon(0xffffff),roofCounts.gable);
   const roofHex=new THREE.InstancedMesh(new THREE.ConeGeometry(3.55,2.3,6),toon(0xffffff),roofCounts.hex);
   const roofs={hip:roofHip,gable:roofGable,hex:roofHex}, roofAt={hip:0,gable:0,hex:0};
-  const yard=new THREE.InstancedMesh(new THREE.CircleGeometry(4.4,24),toon(0x79aa68),RESIDENTS.length);
+  const turf=new THREE.CircleGeometry(4.75,32),turfUV=turf.attributes.uv;
+  for(let i=0;i<turfUV.count;i++) turfUV.setXY(i,turfUV.getX(i)*4.75/GROUND_R,turfUV.getY(i)*4.75/GROUND_R);
+  bakeRadial(turf,r=>.53+.47*r/4.75); reserveTownUuids(1);
+  const yard=new THREE.InstancedMesh(turf,ground.material,RESIDENTS.length);
   const door=new THREE.InstancedMesh(new THREE.BoxGeometry(0.92,1.82,0.18),toon(0x6e4930),RESIDENTS.length);
   const winMat=new THREE.MeshBasicMaterial({map:_winTex,transparent:true,color:DAY_GLASS,depthWrite:true});
   const windows=new THREE.InstancedMesh(new THREE.PlaneGeometry(0.84,0.98),winMat,RESIDENTS.length*2);
@@ -9542,11 +9572,11 @@ function buildResidentQuarter(){
   for(let i=0;i<RESIDENTS.length;i++){ const res=RESIDENTS[i],a=i/RESIDENTS.length*Math.PI*2+RES_HOME_ANGLE_OFFSET, lx=Math.cos(a)*RES_HOME_RING,lz=Math.sin(a)*RES_HOME_RING;
     const style=styles[i],wx=RES_QUARTER_POS.x+lx,wz=RES_QUARTER_POS.z+lz,rot=Math.atan2(-lx,-lz),height=0.94+(i%3)*0.035;
     const wallX=style.roof==='gable'?1.05:style.roof==='hex'?0.97:1,wallZ=style.roof==='hex'?1.04:1,facadeZ=2.1*wallZ+0.06;
-    _setHomeInstance(yard,i,lx,0.014,lz,0,1,1,1,-Math.PI/2);
+    _setHomeInstance(yard,i,lx,0.031,lz,0,1,1,1,-Math.PI/2);
     _setHomeInstance(body,i,lx,1.6*height,lz,rot,wallX,height,wallZ); body.setColorAt(i,new THREE.Color(res.color).lerp(new THREE.Color(0xfff1d6),0.62));
     const roof=roofs[style.roof],ri=roofAt[style.roof]++; if(style.roof==='gable') _setHomeInstance(roof,ri,lx,3.2*height,lz,rot,wallX,1,wallZ);
     else _setHomeInstance(roof,ri,lx,(style.roof==='hex'?4.35:4.25)*height,lz,rot+(style.roof==='hex'?Math.PI/6:Math.PI/4),wallX,1,wallZ);
-    roof.setColorAt(ri,new THREE.Color(res.accent||res.color));
+    roof.setColorAt(ri,new THREE.Color(res.color).multiplyScalar(.76));
     const dp=_homeLocal(lx,lz,rot,0,facadeZ); _setHomeInstance(door,i,dp.x,1.08,dp.z,rot);
     const shutterColor=new THREE.Color(res.color).lerp(new THREE.Color(0x49372e),0.48);
     for(let side=0;side<2;side++){ const wx0=side?-1.28:1.28,wp=_homeLocal(lx,lz,rot,wx0,facadeZ); _setHomeInstance(windows,i*2+side,wp.x,2.35*height,wp.z,rot);
@@ -9565,7 +9595,7 @@ function buildResidentQuarter(){
     const porchL=_homeLocal(lx,lz,rot,0,3.55), seatL=_homeLocal(lx,lz,rot,-1.25,3.2);
     const porch={x:RES_QUARTER_POS.x+porchL.x,z:RES_QUARTER_POS.z+porchL.z}, seat={x:RES_QUARTER_POS.x+seatL.x,z:RES_QUARTER_POS.z+seatL.z};
     const glow=new THREE.Mesh(new THREE.CircleGeometry(3.5,20),new THREE.MeshBasicMaterial({map:GLOW_TEX,color:res.accent||res.color,transparent:true,opacity:0,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));
-    glow.rotation.x=-Math.PI/2; glow.position.set(lx,0.035,lz); q.add(glow);
+    glow.rotation.x=-Math.PI/2; glow.position.set(lx,0.052,lz); q.add(glow);
     const home={id:res.id,res,index:i,style:style.roof,details:{canopy:!LOW_END&&!!style.canopy,boxes:!!style.boxes,chimney:!LOW_END&&!!style.chimney,finial:!LOW_END},x:wx,z:wz,rot,porch,seat,board,glow,occupied:false}; RESIDENT_HOMES.push(home);
     SEATS.push({x:seat.x,z:seat.z,rot:rot+Math.PI,pos:new THREE.Vector3(seat.x,0,seat.z),_residentHome:res.id});
     _addResidentQuarterCollider({x:wx,z:wz,r:3.15,_residentHome:res.id});
@@ -9579,13 +9609,28 @@ function buildResidentQuarter(){
     canopies:LOW_END?0:canopyCount,canopyPosts:LOW_END?0:canopyCount*2,chimneys:LOW_END?0:chimneyCount,finials:LOW_END?0:RESIDENTS.length,batches:LOW_END?6:10};
   q.userData.homeDetails=homeDetails;
   const landscape=buildResidentQuarterLandscape(q);
-  const ua=RES_QUARTER_POS.clone().normalize(), sx=-ua.x*8,sz=-ua.z*8, signG=new THREE.Group(); signG.position.set(sx,0,sz); signG.rotation.y=Math.atan2(-ua.x,-ua.z); q.add(signG);
+  const ua=RES_QUARTER_POS.clone().normalize(), sx=-ua.x*23.9,sz=-ua.z*17.7, signG=new THREE.Group(); signG.position.set(sx,0,sz); signG.rotation.y=Math.atan2(-ua.x,-ua.z); q.add(signG);
   const post=rbox(0.18,2.5,0.18,0x765237,0.03); post.position.y=1.25; signG.add(post);
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(3.2,0.92),new THREE.MeshBasicMaterial({map:signTexture('🏘️ '+t('lmHomes'),0x8d78c9),transparent:true})); sign.position.set(0,2.18,0.12); signG.add(sign); _RES_QUARTER_SIGN=sign;
   _addResidentQuarterCollider({x:RES_QUARTER_POS.x+sx,z:RES_QUARTER_POS.z+sz,r:0.45,_residentQuarterSign:true});
+  const promenade=_surfacePrivateUuid('starlight:walk',()=>{
+    body.material.map=wallTexture('siding','starlight',0xffffff);
+    _surfaceUv(body.geometry,1.5,1,'starlight');
+    const shingles=roofTexture('starlight',0xffffff);
+    for(const roof of Object.values(roofs)) roof.material.map=shingles;
+    _surfaceUv(roofHip.geometry,12,2,'starlight');
+    _surfaceUv(roofHex.geometry,12,2,'starlight');
+    _surfaceUv(roofGable.geometry,.64,.96,'starlight');
+    return dressStarlightRow(THREE,q,{homes:RESIDENT_HOMES,compact:SURFACE_COMPACT,toon,glow:GLOW_TEX,
+      lampGlows:LAMP_GLOWS,night:isNight,paving:lane.material,winMat,plants:GARDEN,addPost:_addResidentQuarterCollider,sign});
+  });
   makeBench(RES_QUARTER_POS.x-4.2,RES_QUARTER_POS.z,Math.PI/2); makeBench(RES_QUARTER_POS.x+4.2,RES_QUARTER_POS.z,-Math.PI/2);
   makeGlowFlowers(RES_QUARTER_POS.x,RES_QUARTER_POS.z-4.7,0xb9a7ff,1.05); if(!LOW_END) makeGlowFlowers(RES_QUARTER_POS.x,RES_QUARTER_POS.z+4.7,0x8fe8d0,0.95);
-  RES_QUARTER={id:'homes',label:t('lmHomes'),pos:RES_QUARTER_POS,_pos:RES_QUARTER_POS.clone(),group:q,homes:RESIDENT_HOMES,arrival:RES_QUARTER_POS.clone(),landscape,homeDetails};
+  // The path ends on the stone ring between two cottages. Reserve the
+  // flower bed at the quarter's centre for the flowers, not taxi arrivals.
+  const [entryX,entryZ]=starlightWalk.at(-1);
+  RES_QUARTER={id:'homes',label:t('lmHomes'),pos:RES_QUARTER_POS,_pos:RES_QUARTER_POS.clone(),group:q,homes:RESIDENT_HOMES,
+    arrival:new THREE.Vector3(entryX,0,entryZ),landscape,homeDetails,promenade};
   _refreshResidentHomeLights(isNight); return RES_QUARTER;
 }
 if(NPC_CFG.modeEnabled&&NPC_CFG.visualEnabled&&RESIDENTS.length) buildResidentQuarter();
@@ -9618,18 +9663,21 @@ function residentTag(res){ const W=256,H=64,c=document.createElement('canvas'); 
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false})); s.scale.set(2.9,.725,1); s.position.y=3.06; s.renderOrder=6; s._res=res; s.userData.redrawName=draw; return s; }
 function makeResBubble(){ const W=448,H=252, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const c=cv.getContext('2d');
   const tex=new THREE.CanvasTexture(cv); const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,opacity:0,depthWrite:false,depthTest:false,fog:false})); sp.scale.set(7.47,4.2,1); sp.renderOrder=19; let life=0;
-  const ML=5, FS=28, LH=34;
-  function draw(text,hex){ c.clearRect(0,0,W,H); c.font='600 '+FS+'px system-ui,sans-serif'; const lines=wrapTownSpeech(text,value=>c.measureText(value).width,W-56,ML);
+  tex.colorSpace=THREE.SRGBColorSpace; tex.minFilter=THREE.LinearFilter; tex.generateMipmaps=false;
+  sp.material.toneMapped=false;
+  const ML=5, FS=29, LH=34;
+  function draw(text,hex){ c.clearRect(0,0,W,H); c.font='600 '+FS+'px system-ui,sans-serif'; let lines=wrapTownSpeech(text,value=>c.measureText(value).width,W-56,ML);
+    if(lines.at(-1)?.endsWith('…')){ c.font='600 25px system-ui,sans-serif'; lines=wrapTownSpeech(text,value=>c.measureText(value).width,W-56,ML); }
     const bh=LH*lines.length+30, top=(H-26)-bh, r=24;
     c.beginPath(); c.moveTo(12+r,top); c.arcTo(W-12,top,W-12,top+bh,r); c.arcTo(W-12,top+bh,12,top+bh,r); c.arcTo(12,top+bh,12,top,r); c.arcTo(12,top,W-12,top,r); c.closePath();
     c.fillStyle='rgba(255,251,242,0.97)'; c.fill(); c.lineWidth=4; c.strokeStyle=hex||'#caa'; c.stroke();
     c.beginPath(); c.moveTo(W/2-14,top+bh-2); c.lineTo(W/2+14,top+bh-2); c.lineTo(W/2-10,top+bh+20); c.closePath(); c.fillStyle='rgba(255,251,242,0.97)'; c.fill();
     c.fillStyle='#33271a'; c.textAlign='center'; c.textBaseline='middle'; lines.forEach((ln,i)=>{ c.fillText(ln, W/2, top+24+i*LH); }); tex.needsUpdate=true; }
   return { sprite:sp, get speaking(){ return life>0; }, say(text,hex){ sp.userData.currentLine=String(text); draw(text,hex); life=Math.min(11, 4.0 + String(text).length*0.035); }, clear(){ life=0; sp.userData.currentLine=''; },
-    update(dt){ life=Math.max(0,life-dt); const want=life>0?1:0; sp.material.opacity+=(want-sp.material.opacity)*0.14; sp.position.y=4.55+Math.sin(clock.elapsedTime*1.5)*0.05; } }; }
+    update(dt){ life=Math.max(0,life-dt); const want=life>0?1:0; sp.material.opacity+=(want-sp.material.opacity)*(1-Math.exp(-dt*(want?15:20))); sp.position.y=4.55+Math.sin(clock.elapsedTime*1.5)*0.05; } }; }
 
 const RES_REACH=3.4; const RESIDENTS_LIVE=[]; let nearResident=null;
-function _residentSpeechLocked(L,tt=clock.elapsedTime){ return !!L && tt<(L._speechLockUntil||0); }
+function _residentSpeechLocked(L,tt=clock.elapsedTime){ return !!L && (L._meeting||tt<(L._speechLockUntil||0)); }
 // ---- wander + rendezvous tuning: townsfolk stroll around home and walk toward one another to actually meet before talking ----
 // LOW_END walks at a lifelike pace (0.9 — only a touch under desktop 1.05) with the SAME roam radius + pauses as desktop; the cost/perf saving on low-end
 // comes ONLY from the conversation side (fewer turns, longer gaps, one at a time, AI off/low-freq) — locomotion and its perceived speed are never throttled.
@@ -9653,6 +9701,8 @@ function _resGreetLine(res){ const nm=(res[LANG]||res.ko).name, ko=LANG==='ko';
                     : (VISITOR.longAway ? ["\uD83D\uDC4B It's been a while \u2014 good to see you again!","\uD83D\uDC4B You're back! Long time no see.","We kept your spot warm \u2014 thanks for coming back! \uD83D\uDC4B"]
                                          : ['\uD83D\uDC4B You came back \u2014 welcome!','Good to see you again! \uD83D\uDC4B','\uD83D\uDC4B A familiar face \u2014 hello!','Thanks for dropping by again! \uD83D\uDC4B']);
     return back[(Math.random()*back.length)|0]; }
+  if(TOWN_PROJECTION.kind!=='portable' && invitation(res.id,LANG) && Math.random()<.6)
+    return (ko?'안녕하세요! '+nm+'입니다. ':`Hi, I’m ${nm}. `)+invitation(res.id,LANG);
   { const tg=_resTodGreet(); if(tg && Math.random()<0.4) return tg; }   // a light morning/evening/night hello
   const bank = ko ? ['\uD83D\uDC4B \uc5b4, \uc548\ub155\ud558\uc138\uc694!', `\uD83D\uDC4B ${nm}\uc608\uc694 \u2014 \ubc18\uac00\uc6cc\uc694!`, '\uc5ec\uae30\uae4c\uc9c0 \uc624\uc168\ub124\uc694, \ud658\uc601\ud574\uc694! \uD83D\uDC4B', '\uc624, \ubc29\ubb38\uc790\ub2e4! \uD83D\uDC4B', '\uD83D\uDC4B \uc88b\uc740 \ud558\ub8e8 \ubcf4\ub0b4\uc694~']
                   : ['\uD83D\uDC4B Oh, hello there!', `\uD83D\uDC4B I'm ${nm} \u2014 nice to meet you!`, 'You made it \u2014 welcome! \uD83D\uDC4B', 'A visitor! \uD83D\uDC4B', '\uD83D\uDC4B Have a lovely day~'];
@@ -9890,14 +9940,23 @@ function _residentCommuteLine(kind){ const b=_RES_COMMUTE_LINES[kind]&&(_RES_COM
 function _setResidentAtHome(L,home){ L._atHome=!!home; if(L.house) L.house.occupied=!!home; _refreshResidentHomeLights(isNight); }
 function _syncResidentRoutine(tt){ const p=_partOfDay(); if(p===_residentRoutinePart) return; const prev=_residentRoutinePart; _residentRoutinePart=p;
   if(p==='night'||prev==='night') RESIDENTS_LIVE.forEach((L,i)=>{ L._routineAt=tt+2+i*(LOW_END?2.0:1.25); }); }
-function _residentCommuteTarget(L,tt){ if(!L.home||!L.work||L._commute||tt<(L._routineAt||0)||tt<(L._routineLock||0)) return null;
+function _residentCommuteTarget(L,tt){
+  // A conversation can release the route before the resident starts walking again.
+  if(L._commute&&!L._rt){ L._commute=null; L._routineAt=tt; }
+  if(!L.home||!L.work||L._commute||tt<(L._routineAt||0)||tt<(L._routineLock||0)) return null;
   const wantHome=_residentRoutinePart==='night', p=wantHome?L.home:L.work, d=Math.hypot(L.group.position.x-p.x,L.group.position.z-p.z), near=d<=(wantHome?22:12);
   if(near){ if(wantHome!==!!L._atHome) _setResidentAtHome(L,wantHome); return null; }
   return {kind:wantHome?'home':'work',x:p.x,z:p.z}; }
+let starlightRoutes=null;
 function _startResidentCommute(L,target,tt,force=false){ if(!L||!target||!NPC_CFG.motionEnabled) return false;
   if(!force&&(L._joy||L._joinWalk||L._stroll||L._pNear||L._rest)) return false;
   if(L._rest){ _resStand(L); _seatRelease(L); } if(L._stroll) _endStroll(L,tt);
   L._toFav=false; L._toBond=false; L._rt={x:target.x,z:target.z}; L._commute=target.kind; L._routineAt=tt+18;
+  if(L.house&&RES_QUARTER){
+    starlightRoutes??=createStarlightRoutes([...COLLIDERS,{x:RES_QUARTER_SITE.x,z:RES_QUARTER_SITE.z,r:5.7}],starlightWalk);
+    L._rt.via=starlightRoutes(L.group.position,target,target.kind==='home',L.house.index);
+    L._rt.next=0;
+  }
   if(target.kind==='work'&&L._atHome) _setResidentAtHome(L,false);
   if(!L._pNear){ L.bub.say(_residentCommuteLine(target.kind),_hex(L.res.color)); L._gt=1.8; }
   _emitMetric('npc_commute_start',{who:L.res.id,to:target.kind}); return true; }
@@ -9907,6 +9966,7 @@ placeHearth();        // 🔥 the residents' cosy campfire nook (needs buildings
 const avenueBatches=_surfacePrivateUuid('avenue-planting',()=>plantAvenues({
   garden:GARDEN,scene,compact:LOW_END,random:_rng(0x63159),glow:GLOW_TEX,
   clear:(x,z,r)=>!RINGS.some(road=>Math.abs(Math.hypot(x,z)-road.r)<2.8+r)
+    &&(!RES_QUARTER||(!onStarlightWalk(x,z,r)&&Math.hypot(x-RES_QUARTER_SITE.x,z-RES_QUARTER_SITE.z)>25+r))
     &&!buildings.some(b=>Math.hypot(x-b._x,z-b._z)<(b._yard||b._cw||3)+r)
     &&!EXTRA_COLLIDERS.some(c=>Math.hypot(x-c.x,z-c.z)<(c.r||.5)+r)
     &&!ZONE_HUBS.some(h=>Math.hypot(x-h.x,z-h.z)<3+r)
@@ -9954,21 +10014,22 @@ function _tryResidentLore(L,tt,force=false,contextOverride=null){
   L._noticeTryAt=Math.max(L._noticeTryAt||0,until); L._routineLock=Math.max(L._routineLock||0,until); _resCd.set(L.res.id,Math.max(_resCd.get(L.res.id)||0,until));
   return {id:picked.fragment.id,context:picked.context,line,hold:+hold.toFixed(2)};
 }
-function _ambientAllowed(){ return NPC_CFG.modeEnabled && !_sharedJoy && !document.hidden && !_resChatActive() && RESIDENTS_LIVE.length>=NPC_CFG.activeMin && (NPC_CFG.scriptedAmbient || (NPC_CFG.aiEnabled&&NPC_CFG.ambientAiEnabled)); }
+function _ambientAllowed(){ return NPC_CFG.modeEnabled && !_sharedJoy && !plazaTalk && !townInputBlocked() && !document.hidden && !_resChatActive() && RESIDENTS_LIVE.length>=NPC_CFG.activeMin && (NPC_CFG.scriptedAmbient || (NPC_CFG.aiEnabled&&NPC_CFG.ambientAiEnabled)); }
 function _endAmb(reason){ const C=_ambConv; _ambConv=null; if(C){ const until=clock.elapsedTime + NPC_CFG.pairCooldownMin + Math.random()*(NPC_CFG.pairCooldownMax-NPC_CFG.pairCooldownMin);
     _pairCd.set(_pairKey(C.a,C.b), until); for(const m of C.members) _resCd.set(m.res.id, until);   // every circle member rests a beat before joining another gathering (not just the seed pair)
-    _emitMetric('npc_ambient_finished',{a:C.a.res.id,b:C.b.res.id,size:C.members.length,turns:C.turns.length,reason}); } _ambNextAt=clock.elapsedTime + 10 + Math.random()*16; }
+    _emitMetric('npc_ambient_finished',{a:C.a.res.id,b:C.b.res.id,size:C.members.length,turns:C.turns.length,reason}); } _ambNextAt=clock.elapsedTime + 5 + Math.random()*6; }
 function _startAmb(a,b){ const now=clock.elapsedTime; let members;
   if(Array.isArray(a)) members=a.slice(); else if(a&&b) members=[a,b];
   else { let best=null,bd=Infinity; const P=RESIDENTS_LIVE.filter(_socialResident);   // 1) closest eligible seed pair (unchanged), 2) grow it into a circle with nearby cooldown-free neighbours so a gathering becomes a group chat, not just 1:1
     for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++){ const A=P[i],B=P[j];
-      if(A._joy||B._joy) continue;
+      if(A._joy||B._joy||A._commute||B._commute) continue;
       if((_pairCd.get(_pairKey(A,B))||0)>now || (_resCd.get(A.res.id)||0)>now || (_resCd.get(B.res.id)||0)>now) continue;
-      const dist=A.group.position.distanceTo(B.group.position); if(dist>RES_MOVE.meetMax) continue; const dd=dist+Math.random()*22; if(dd<bd){ bd=dd; best=[A,B]; } }
+      const dist=A.group.position.distanceTo(B.group.position); if(dist>RES_MOVE.meetMax) continue; const nearby=Math.min(A.group.position.distanceTo(player.position),B.group.position.distanceTo(player.position));
+      const dd=dist+Math.min(50,nearby)*.65+Math.random()*12; if(dd<bd){ bd=dd; best=[A,B]; } }
     if(!best) return false; members=best;
     const cap=Math.max(2, Math.min(NPC_CFG.maxGroup, P.length));
     if(members.length<cap){ const mx=(members[0].group.position.x+members[1].group.position.x)/2, mz=(members[0].group.position.z+members[1].group.position.z)/2;
-      const extra=P.filter(L=>members.indexOf(L)<0 && !L._joy && (_resCd.get(L.res.id)||0)<=now && Math.hypot(L.group.position.x-mx,L.group.position.z-mz)<=RES_MOVE.groupR)
+      const extra=P.filter(L=>members.indexOf(L)<0 && !L._joy && !L._commute && (_resCd.get(L.res.id)||0)<=now && Math.hypot(L.group.position.x-mx,L.group.position.z-mz)<=RES_MOVE.groupR)
         .sort((p,q)=>Math.hypot(p.group.position.x-mx,p.group.position.z-mz)-Math.hypot(q.group.position.x-mx,q.group.position.z-mz));
       for(const L of extra){ if(members.length>=cap) break; members.push(L); } } }
   if(members.length<2) return false;
@@ -9979,7 +10040,7 @@ function _startAmb(a,b){ const now=clock.elapsedTime; let members;
   _ambConv={ members, a:members[0], b:members[1], center:{x:cx,z:cz}, si:0, prevWho:null, i:0, max, topic:(members[0].res.topics&&members[0].res.topics[0])||members[0].res.zone, phase:near?'talk':'approach', approachUntil:now+RES_MOVE.approachMax, nextAt:near?now+0.6:Infinity, turns:[], pending:false };
   _emitMetric('npc_ambient_started',{a:members[0].res.id,b:members[1].res.id,size:members.length,members:members.map(m=>m.res.id),max}); return true; }
 function _advanceAmb(){ const C=_ambConv; if(!C||C.pending) return; const now=clock.elapsedTime; const speaker=C.members[C.si], listener=C.prevWho||C.members[(C.si+1)%C.members.length];
-  const useAI = NPC_CFG.aiEnabled && NPC_CFG.ambientAiEnabled && !_budgetExhausted() && NPC_CFG.worker;
+  const useAI = NPC_CFG.aiEnabled && NPC_CFG.ambientAiEnabled && !_budgetExhausted() && NPC_CFG.worker && llmMode==='grounded';
   function done(line,ai,fb){ if(_ambConv!==C){ C.pending=false; return; } line=_capBub(line); speaker.bub.say(line,_hex(speaker.res.color)); speaker._gt=2.2;
     const turn={ t:Math.round(clock.elapsedTime), a:C.a.res.id, b:C.b.res.id, who:speaker.res.id, text:line, ai:!!ai, fb:!!fb };
     C.turns.push(turn); _pushTranscript(turn); if(fb) _npcBudget.fallbackTurns++; if(ai) _npcBudget.aiTurns++;
@@ -9991,7 +10052,8 @@ function _ambientTick(){ const now=clock.elapsedTime;
   if(_festival) return;                                                                         // no ambient chatter during the festival — everyone's at the bonfire
   if(document.hidden){ if(_ambConv) _endAmb('hidden'); return; }
   if(_ambConv){ const C=_ambConv;
-    if(C.phase==='approach'){ if(C.members.every(m=>Math.hypot(m.group.position.x-C.center.x,m.group.position.z-C.center.z)<=RES_MOVE.talkDist+0.4) || now>=C.approachUntil){ C.phase='talk'; C.nextAt=now+0.5; } return; }
+    if(C.phase==='approach'){ if(C.members.every(m=>Math.hypot(m.group.position.x-C.center.x,m.group.position.z-C.center.z)<=RES_MOVE.talkDist+0.4)){ C.phase='talk'; C.nextAt=now+0.5; }
+      else if(now>=C.approachUntil) _endAmb('missed'); return; }
     if(now>=C.nextAt) _advanceAmb(); return; }
   if(!_ambientAllowed() || now<_guestCdUntil) return;
   if(now>=_ambNextAt) _startAmb(); }
@@ -10064,8 +10126,21 @@ function _residentReactToRepo(repo){ if(!repo||!repo.repo||repo._isLibrary||docu
 // ---- resident locomotion: step toward a target with a simple leg-swing gait; returns true once arrived ----
 function _resolveResidentQuarterColliders(p){ for(const c of RES_QUARTER_COLLIDERS){ const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),r=c.r||0;
     if(d<r){ if(d<1e-3){ p.x=c.x+r; p.z=c.z; } else { const k=r/d; p.x=c.x+dx*k; p.z=c.z+dz*k; } } } }
-function _resWalk(L,tx,tz,spd,dt,avoid=false){ const g=L.group, dx=tx-g.position.x, dz=tz-g.position.z, d=Math.hypot(dx,dz);
-  if(d<=RES_MOVE.arrive) return true;
+function _resWalk(L,tx,tz,spd,dt,avoid=false){ const g=L.group;
+  // Keep the final destination in _rt for debug, greeting and pause/resume.
+  // Only the commuter advances the intermediate steps. An interrupted route
+  // is released automatically with its owner when _rt is replaced.
+  let arrive=RES_MOVE.arrive;
+  if(avoid&&L._rt?.via){
+    const rt=L._rt;
+    while(rt.next<rt.via.length){
+      const p=rt.via[rt.next];
+      if(Math.hypot(p.x-g.position.x,p.z-g.position.z)>.17){ tx=p.x; tz=p.z; arrive=.17; break; }
+      rt.next++;
+    }
+  }
+  const dx=tx-g.position.x, dz=tz-g.position.z, d=Math.hypot(dx,dz);
+  if(d<=arrive) return true;
   const step=Math.min(spd*dt,d), nx=dx/d, nz=dz/d; g.position.x+=nx*step; g.position.z+=nz*step; if(avoid) resolveColliders(g.position); else _resolveResidentQuarterColliders(g.position); L._dist=(L._dist||0)+step;
   g.rotation.y=lerpA(g.rotation.y, Math.atan2(nx,nz), 0.2);
   L._wk+=step*RES_MOVE.gait; const sw=Math.sin(L._wk)*0.5;
@@ -10073,8 +10148,8 @@ function _resWalk(L,tx,tz,spd,dt,avoid=false){ const g=L.group, dx=tx-g.position
   if(g._head) g._head.position.y=2.0+Math.abs(Math.sin(L._wk))*0.05; return false; }
 // ---- next wander waypoint: district folk roam a ring around home; the plaza guide strolls between set plaza spots ----
 function _resRoamTarget(L){
-  if(L._atHome&&RES_QUARTER){ const i=L.house?L.house.index:0,base=i/Math.max(1,RESIDENT_HOMES.length)*Math.PI*2+Math.PI/8,offs=[0,0.22,-0.22,0.42,-0.42];
-    for(let k=0;k<10;k++){ const a=base+offs[(Math.random()*offs.length)|0],r=7.0+(i%2)*1.1,x=RES_QUARTER_POS.x+Math.cos(a)*r,z=RES_QUARTER_POS.z+Math.sin(a)*r;
+  if(L._atHome&&RES_QUARTER){ const i=L.house?L.house.index:0,base=i/Math.max(1,RESIDENT_HOMES.length)*Math.PI*2+RES_HOME_ANGLE_OFFSET,offs=[0,0.22,-0.22,0.42,-0.42];
+    for(let k=0;k<10;k++){ const a=base+offs[(Math.random()*offs.length)|0],r=10.5+(i%2)*1.1,x=RES_QUARTER_POS.x+Math.cos(a)*r,z=RES_QUARTER_POS.z+Math.sin(a)*r;
       if(Math.hypot(x-L.group.position.x,z-L.group.position.z)<1.5) continue;
       if(EXTRA_COLLIDERS.some(c=>Math.hypot(x-c.x,z-c.z)<(c.r||0)+1.1)) continue; return {x,z}; } return {x:L.home.x,z:L.home.z}; }
   if(L.res.zone==='plaza'){ const cands=[[-8,6],[-6,-8],[8,-8],[-10,-2],[9,5],[0,-11],[11,-4],[-11,3],[4,10],[-3,-11],[12,4],[-12,-3]];
@@ -10095,8 +10170,8 @@ function _resSit(L,s){ const g=L.group; g.position.set(s.x,SIT_POSE.y,s.z); g.ro
   if(g._legL){ g._legL.rotation.x=SIT_POSE.leg; g._legR.rotation.x=SIT_POSE.leg; } if(g._head) g._head.position.y=2.0; }
 function _resStand(L){ const g=L.group; g.position.y=0; if(g._legL){ g._legL.rotation.x=0; g._legR.rotation.x=0; } }
 function _seatRelease(L){ if(L._rest&&L._rest.seat) L._rest.seat._occ=null; L._rest=null; L._restMate=null; }
-function updateResidents(dt){ if(!RESIDENTS_LIVE.length) return; const tt=clock.elapsedTime; _syncResidentRoutine(tt); _sharedJoyTick(tt,dt); const C=_ambConv, hidden=document.hidden;
-  for(const L of RESIDENTS_LIVE){ const g=L.group; const mood=_resMood(L,tt);
+function updateResidents(dt){ if(!RESIDENTS_LIVE.length) return; const tt=clock.elapsedTime; _syncResidentRoutine(tt); if(!plazaTalk) _sharedJoyTick(tt,dt); const C=_ambConv, hidden=document.hidden;
+  for(const L of RESIDENTS_LIVE){ if(L._meeting)continue; const g=L.group; const mood=_resMood(L,tt);
     const inConv=C&&C.members.indexOf(L)>=0, speaker=C?C.members[C.si]:null;
     const chatBound=_resChatActive()&&activeNpc&&(activeNpc.res===L.res || (activeGroupMembers&&activeGroupMembers.indexOf(L)>=0)); let moving=false;
     if(L._stroll && (inConv||chatBound||_festival||L._rest||L._pNear)) _endStroll(L,tt);   // a stroll yields the moment the visitor, a gathering, the festival, or a rest claims either friend
@@ -10164,7 +10239,7 @@ function updateResidents(dt){ if(!RESIDENTS_LIVE.length) return; const tt=clock.
         if(!L._rt && tt>=L._rp && !_residentSpeechLocked(L,tt)){
           const commute=_residentCommuteTarget(L,tt);
           if(commute) _startResidentCommute(L,commute,tt);
-          else { const _bt=(tt>=(L._bondSeekCd||0) && Math.random()<0.22)?_bondSeekTarget(L):null;   // now and then, go find a close friend
+          else { const _bt=(tt>=(L._bondSeekCd||0) && Math.random()<0.4)?_bondSeekTarget(L):null;   // now and then, go find a close friend
             if(_bt){ L._rt={x:_bt.x,z:_bt.z}; L._toBond=true; L._bondSeekCd=tt+60+Math.random()*50; }
             else if(!L._atHome && tt>=(L._favCd||0) && Math.random()<0.3){ const f=_resFavSpot(L);   // now and then, slip off to your own cherished haunt
               if(f){ L._rt={x:f.x,z:f.z}; L._toFav=true; L._favCd=tt+42+Math.random()*44; } else L._rt=_resRoamTarget(L); }
@@ -10245,7 +10320,11 @@ async function _aiPlayerChat(res,q,opts){ opts=opts||{}; if(!res||!res.bound||!r
 function _zoneNames(n){ return ZONES.slice(0,n||3).map(z=>LANG==='ko'?z.ko:z.en).join(', '); }
 function residentTitle(res){ const L=res[LANG]||res.ko,repo=res.bound&&res.bound.repo; return esc(L.name)+' \u00b7 '+esc(L.role)+(repo?' \u00b7 <code>'+esc(repo)+'</code>':''); }
 function residentPh(res){ const L=res[LANG]||res.ko; return LANG==='ko'?`${L.name}에게 말 걸기\u2026`:`Say something to ${L.name}\u2026`; }
-function residentGreet(res){ return esc((res.greet&&(res.greet[LANG]||res.greet.ko))||''); }
+function residentGreet(res){
+  const visit=res._introductions||0;
+  res._introductions=visit+1;
+  return esc(introduction(res,LANG,visit,TOWN_PROJECTION.kind==='portable'));
+}
 function residentPromptHtml(L){ const res=L.res, nm=res[LANG]||res.ko, z=_zoneById(res.zone), ic=z?z.icon:'\uD83D\uDE42';
   return (LANG==='ko'?`<b>${ic} ${esc(nm.name)}</b> \u00b7 ${esc(nm.role)} \u00b7 <span class="key">Enter</span>/\ud074\ub9ad\uc73c\ub85c <b>\ub9d0 \uac78\uae30</b> \uD83D\uDCAC`
                      :`<b>${ic} ${esc(nm.name)}</b> \u00b7 ${esc(nm.role)} \u00b7 <span class="key">Enter</span>/click to <b>talk</b> \uD83D\uDCAC`); }
@@ -10373,7 +10452,9 @@ function openGroupChat(members){ if(_ambConv && members.some(m=>_ambConv.members
 function _groupNames(ms){ return ms.map(m=>{ const n=m.res[LANG]||m.res.ko; return `<b style="color:${_hex(m.res.color)}">${esc(n.name)}</b>`; }).join(' \u00b7 '); }
 function _groupChip(res){ const n=res[LANG]||res.ko; return `<b style="color:${_hex(res.color)}">${esc(n.name)}</b> `; }
 function _groupPromptHtml(ms){ return (LANG==='ko'?`<b>\uD83D\uDC65 ${ms.length}\uBA85\uC774 \uBAA8\uC5EC \uC788\uC5B4\uC694</b> \u00b7 <span class="key">Enter</span>/\uD074\uB9AD\uC73C\uB85C <b>\uB300\uD654\uC5D0 \uB07C\uAE30</b> \uD83D\uDCAC`:`<b>\uD83D\uDC65 a gathering of ${ms.length}</b> \u00b7 <span class="key">Enter</span>/click to <b>join in</b> \uD83D\uDCAC`); }
-function groupGreet(wrap){ return _groupNames(wrap.live||[])+' \u2014 '+esc(LANG==='ko'?'\uBB34\uC2A8 \uC774\uC57C\uAE30\uB4E0 \uAC19\uC774 \uB098\uB220\uC694.':"let's talk it over together."); }
+function groupGreet(wrap){
+  return wrap.live.map(({res})=>_groupChip(res)+residentGreet(res)).join('<br><br>');
+}
 // ---- invite another resident by name: say "린도 부를까?" mid-chat and that resident walks over and joins the circle ----
 const _RES_INV_CUE=/(부르|부를|불러|초대|데려|합류|같이|함께|껴|끼(?:워|어|자)|오라|와\s*줘|와서|얘기|이야기|대화|만나|물어|call|invite|join|bring|come|talk|meet|ask)/i;
 function _escRe(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
@@ -10497,6 +10578,12 @@ const streetLife=_surfacePrivateUuid('street-life',()=>createStreetLife({
   scene,player,traveler,material:plazaStone,toon,compact:LOW_END,reduced:REDUCED,colliders:COLLIDERS
 }));
 if(_DBG) window.__streetLife=streetLife.inspect;
+const promenades=createPromenades({
+  T:THREE,scene,camera,sites:{library:LIB,observatory:OBS,wheel:FERRIS},
+  compact:SURFACE_COMPACT,reduced:REDUCED,furnitureKit,createTraveler,toon,colliders:COLLIDERS,
+  privateRandom:_surfacePrivateUuid,makeBubble:makeResBubble,registerSpeech:registerTownSpeech,language:()=>LANG==='ko'?'ko':'en'
+});
+addEventListener('pagehide',event=>{ if(!event.persisted) promenades.releaseGpu(); });
 // Decoration choice lasts one visit. The World Tree, repo wear, and city facts keep their original season.
 const seasonDecor=_surfacePrivateUuid('town-decor',()=>createSeasonDecor({
   batches:avenueBatches,material:GARDEN.material,compact:SURFACE_COMPACT,reduced:REDUCED,
@@ -10663,6 +10750,7 @@ if(_DBG){
 renderer.domElement.addEventListener('webglcontextlost',()=>{
   seasonDecor.releaseGpu();
   streetLife.releaseGpu();
+  promenades.releaseGpu();
   weatherFx?.releaseGpu();
   travelUmbrella?.mesh.geometry.dispose();
   REPOSITORY_ATELIER?.windowWeather?.object.material.dispose();
@@ -11655,6 +11743,11 @@ function _updateWorldTreeTrigger(){
   let x=(WORLD_TREE_TRIGGER_PROJECTED.x*.5+.5)*innerWidth, y=(-WORLD_TREE_TRIGGER_PROJECTED.y*.5+.5)*innerHeight;
   x=Math.min(innerWidth-12-_wtHalfW,Math.max(12+_wtHalfW,x));
   if(x-_wtHalfW<_wtTopbarRight+8) y=Math.max(y,96);   // the labelled pill stays under the top bar when they share columns
+  // The tree remains clickable above a nearby conversation without covering a line.
+  for(const box of townSpeechBoxes){
+    if(box.visible&&x+_wtHalfW>box.x&&x-_wtHalfW<box.x+box.width&&y+28>box.y&&y-28<box.y+box.height)
+      y=Math.max(96,box.y-30);
+  }
   worldTreeTrigger.style.left=x+'px'; worldTreeTrigger.style.top=y+'px'; return true;
 }
 function openWorldTreeChronicle(entry='landmark',source=null){
@@ -13517,7 +13610,28 @@ const residentStatusEl=document.getElementById('residentStatus'),residentStatusT
 const chatCloseBtn=document.getElementById('chatClose'),chatSendBtn=document.getElementById('chatSend'),
   atelierChatCount=document.getElementById('atelierChatCount'); let chatPreviousFocus=null;
 const driveBar=document.getElementById('drivebar'), driveNameEl=document.getElementById('driveName');
-let llmMode=TOWN_PROJECTION.kind==='portable'?'local':(localStorage.getItem('taxiMode')||'local'), chatGreeted=false, busy=false; modeSel.value=llmMode;
+const GROUNDED_DEFAULT=window.REPOLIS_CONFIG?.services?.grounded||'';
+/*TAXI_MODE:START*/
+// An offline tab must not overwrite the visitor's choice when it reconnects.
+const taxiModes=['local','grounded','webllm','proxy'];
+function taxiOnline(){
+  return cityMode==='owner'&&TOWN_PROJECTION.kind==='owner'&&navigator.onLine!==false
+    &&window.REPOLIS_CONFIG?.town?.canonical===true&&!!GROUNDED_DEFAULT;
+}
+let taxiPreference='';
+try{ taxiPreference=localStorage.getItem('taxiMode'); }catch{ taxiPreference='local'; }
+function taxiModeNow(){
+  if(!taxiOnline()) return 'local';
+  return taxiModes.includes(taxiPreference)?taxiPreference:'grounded';
+}
+let llmMode=taxiModeNow(), chatGreeted=false, busy=false;
+function syncTaxiMode(){
+  llmMode=taxiModeNow(); modeSel.value=llmMode; modeSel.disabled=!taxiOnline();
+}
+syncTaxiMode();
+addEventListener('offline',syncTaxiMode);
+addEventListener('online',syncTaxiMode);
+/*TAXI_MODE:END*/
 const CHAT_QUEUE_MAX=4,queuedChatQuestions=[]; let pendingChatNpc=null;
 function setResidentChatStatus(state,res){ if(!res||!activeNpc||!activeNpc.resident||activeNpc.res!==res) return;
   const repo=res.bound&&res.bound.repo||'', keys={loading:'residentProfileLoading',local:'residentProfileLocal',ready:'residentProfileReady',offline:'residentProfileOffline',
@@ -13669,7 +13783,9 @@ function applyNpcChrome(n){ const resident=!!(n&&n.resident); chatEl.classList.t
   if(resident){ if(chatHeadTtl) chatHeadTtl.innerHTML=residentTitle(n.res); modeSel.style.display='none'; chatText.placeholder=residentPh(n.res); setResidentChatStatus(n.res&&n.res._profileState||'loading',n.res); return; }
   const scholar = n && n.kind!=='taxi';
   if(chatHeadTtl) chatHeadTtl.innerHTML = scholar ? (scholarPersona(n.kind,'title')||t('engTitle')) : t('taxiTitle');
-  modeSel.style.display = scholar?'none':''; chatText.placeholder = scholar ? (scholarPersona(n.kind,'ph')||t('engPh')) : t('chatPh');
+  syncTaxiMode();
+  modeSel.style.display = scholar||TOWN_PROJECTION.kind==='portable'||cityMode!=='owner'?'none':'';
+  chatText.placeholder = scholar ? (scholarPersona(n.kind,'ph')||t('engPh')) : t('chatPh');
   if(!repositoryAtelierActive()){ chatText.disabled=false; chatSendBtn.disabled=false; atelierChatCount.textContent=''; } }
 function openChat(npc){ npc=npc||activeNpc||NPCS.find(n=>n.kind==='taxi');
   if(busy&&activeNpc&&npc!==activeNpc){ pendingChatNpc=npc; showWave(t('chatQueued'),1800); return false; }
@@ -13872,7 +13988,6 @@ function landmarkNav(q){
     if(/쁘띠 ?베니스|petite[- ]?venise|운하|canal/i.test(q) && (RIVER_LANDMARK||CANAL_PTS.length)){ const c=RIVER_LANDMARK||CANAL_PTS[0]; return mk('lmDriveCanal', t('lmCanal'), new THREE.Vector3(c.x,0,c.z), 'canal'); }
     if(/대관람차|관람차|ferris|big ?wheel|observation ?wheel/i.test(q) && FERRIS) return mk('lmDriveFerris', t('ferrisName'), FERRIS._pos, 'ferris');
     if(/회전목마|목마|carousel|merry.?go.?round/i.test(q) && CAROUSEL) return mk('lmDriveCarousel', t('carouselName'), CAROUSEL._pos, 'carousel');
-    if(/별빛 ?주거|주거 ?구역|주택가|주민(들)? ?집|resident ?quarter|starlight ?row|resident ?homes?/i.test(q) && RES_QUARTER) return mk('lmDriveHomes',t('lmHomes'),RES_QUARTER.arrival,'homes');
     if(/중앙 ?광장|광장|분수|town ?square|plaza|fountain/i.test(q)) return mk('lmDrivePlaza', t('lmPlaza'), new THREE.Vector3(0,0,0), 'plaza');
     if(/공원|산책로|쉼터|\bpark\b/i.test(q)) return mk('lmDrivePark', t('lmPark'), new THREE.Vector3(-43,0,-15), 'park');
   }
@@ -13901,8 +14016,31 @@ function districtNav(q){ const z=zoneResolve(q); if(!z) return null;
     : `${z.icon} I can drive you to the <b>${name}</b> — ${n} repos are gathered there. Hop in the taxi?`;
   return { repo: zoneDest(z), message: msg, alts: [] };
 }
+// Only a destination or a request for directions takes priority over a repo's
+// household. A question about a resident's work or memories stays a question.
+function starlightRide(q){
+  if(typeof RES_QUARTER==='undefined'||!RES_QUARTER?.arrival)return null;
+  const phrase=q.normalize('NFKC').trim().toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').replace(/[.!?,~。…\s]+$/u,'');
+  const ko=phrase.replace(/\s+/g,'')
+    .replace(/^(?:(?:깃버|기버|택시|기사님)(?:야|님)?[,!]?|저를|나를|우리|좀|혹시)*/,'')
+    .replace(/(?:가|가자|갈래요?|가볼래요?|가고싶어요?|구경|가는길|길찾기|이동하자|(?:가|데려(?:다|가)?|안내해|모셔|이동해)(?:줘요?|주라|주세요|줄래요?|주실래요?|줄수있어요?))$/,'')
+    .replace(/(?:쪽)?(?:으?로|에|까지)(?:좀)?$/,'');
+  const en=phrase.replace(/^(?:hey )?(?:gitber|taxi)[, ]+/,'')
+    .replace(/^(?:(?:please|can you|could you|let's)\s+)?(?:(?:take|drive|guide|bring|walk|show)\s+(?:me |us )?(?:the way )?to |(?:go|navigate|head|directions|way) to |visit )/,'')
+    .replace(/^the /,'').replace(/,? please$/,'');
+  const district=/^(?:별빛(?:주거(?:구역|지|단지)?|주택가|마을|단지)|주거구역|주택가|(?:ai|에이아이)(?:마을|동네|단지)|(?:ai|에이아이)?주민(?:들)?(?:의?(?:마을|동네|주거지|주거구역|단지|집)|이사는(?:곳|마을|동네)))$/.test(ko)
+    ||/^(?:starlight (?:row|village|quarter|neighbou?rhood|homes?)|(?:ai )?residents?'? (?:village|quarter|homes?|houses?|neighbou?rhood)|ai (?:village|neighbou?rhood))$/.test(en);
+  const koName=/^([가-힣]{1,12}?)(?:네|의)?(?:집|오두막)$/.exec(ko)?.[1];
+  const enName=/^([a-z]{1,24})(?:'s)? (?:house|cottage|home)$/.exec(en)?.[1];
+  const home=(koName||enName)&&RES_QUARTER.homes.find(h=>h.res.ko.name===koName
+    ||h.res.ko.name+'이'===koName||h.res.en.name.toLowerCase()===enName);
+  // Vega is a visiting scholar. Offer the common without inventing a cottage.
+  if(!district&&!home&&koName!=='베가'&&enName!=='vega')return null;
+  return {repo:{label:t('lmHomes'),_landmark:'homes',_pos:RES_QUARTER.arrival,_homeId:home?.id},message:t('lmDriveHomes'),alts:[]};
+}
 function _coreIntent(q){
   const ql=q.toLowerCase();
+  const homes=starlightRide(q); if(homes) return homes;
   const household=taxiHouseholdHandoff({question:q,lang:LANG,manifest:RESIDENT_DIRECTORY,repositories:REPOS});
   if(household){ const home=household.targetRepo&&REPOS.find(repo=>repo.repo.toLowerCase()===household.targetRepo.toLowerCase());
     return {repo:home||null,message:esc(household.text),alts:[],_taxiBoundary:household.intent}; }
@@ -14022,9 +14160,6 @@ async function proxyAsk(q){
 }
 
 /* ---- Mode D: live grounding (Vercel → Azure AI Search KB → GitHub hosted MCP) ---- */
-// The deployment-wide grounding default comes from repolis.config.js. Forks receive
-// an empty value and stay Local-default; a visitor can still set a personal backend.
-const GROUNDED_DEFAULT=window.REPOLIS_CONFIG?.services?.grounded||'';
 function groundedUrl(){
   if(TOWN_PROJECTION.kind==='portable') return '';
   const saved=localStorage.getItem('taxiGroundedUrl');
@@ -14035,8 +14170,7 @@ function repositoryAtelierGroundedUrl(){
   if(TOWN_PROJECTION.kind==='portable') return '';
   return GROUNDED_DEFAULT;
 }
-// Worker general-persona chat — no KB, no repo push. POLARIS *and* every scholar use this so
-// smalltalk / general questions get a real in-character LLM answer in ANY search mode (not just grounded).
+// Worker general-persona chat. A local taxi conversation never enters this path.
 async function generalChat(q, npc){
   npc = npc || 'taxi';
   const url=groundedUrl();
@@ -14159,10 +14293,9 @@ function isGeneralChat(q){
 }
 async function askDriver(q){
   if(activeNpc&&activeNpc.kind!=='taxi') return askScholar(q, activeNpc.kind);   // any non-taxi scholar → its own MCP knowledge source
+  syncTaxiMode();
   if(llmMode==='grounded') return groundedAsk(q);                     // self-manages its own 2-phase messaging
-  // local / webllm / proxy: a real repo hit stays in-mode, but a general / off-topic question still
-  // gets a real in-character LLM answer via the worker's general chat — smalltalk works in EVERY mode.
-  if(isGeneralChat(q)){ await generalChat(q,'taxi'); return; }
+  if(llmMode!=='local'&&isGeneralChat(q)){ await generalChat(q,'taxi'); return; }
   const tb=showTyping(addMsg('bot','',{noHist:true}));   // '…' → '' so only the animated dots show
   let r; try{ r = llmMode==='webllm'?await webllmAsk(q) : llmMode==='proxy'?await proxyAsk(q) : localIntent(q); }
   finally{ tb.remove(); }
@@ -14430,6 +14563,7 @@ const townPanels=[
   {element:panel,trigger:menuBtn,close:()=>{ panel.classList.add('hidden'); menuBtn.setAttribute('aria-expanded','false'); }},
   {element:passportEl,trigger:townTools.querySelector('summary'),close:()=>passportEl.classList.add('hidden')},
   {element:document.getElementById('station'),trigger:document.getElementById('stationBtn'),close:()=>document.getElementById('station').classList.add('hidden')},
+  {element:document.getElementById('thoughtForm'),trigger:document.getElementById('emoteBtn'),close:closeThought},
   {element:chatEl,trigger:taxiBtn,close:()=>closeChat(false)},
   {element:mapWrap,trigger:mapBtn,close:closeMap},
 ];
@@ -14852,9 +14986,11 @@ taxiBtn.onclick=()=> chatEl.classList.contains('hidden')?openChat(NPCS.find(n=>n
 document.getElementById('chatClose').onclick=closeChat;
 document.getElementById('chatSend').onclick=sendChat;
 chatText.addEventListener('keydown',e=>{ if(e.code==='Enter'&&!e.isComposing&&e.keyCode!==229){ e.preventDefault(); sendChat(); } e.stopPropagation(); });
-modeSel.onchange=e=>{ llmMode=e.target.value; localStorage.setItem('taxiMode',llmMode);
+modeSel.onchange=e=>{
+  if(!taxiOnline()||!taxiModes.includes(e.target.value)){ syncTaxiMode(); return; }
+  taxiPreference=e.target.value; syncTaxiMode();
+  try{ localStorage.setItem('taxiMode',llmMode); }catch{}
   if(llmMode==='proxy'&&!proxyUrl()){ const u=(prompt(t('proxyPromptUrl'))||'').trim(); if(u) localStorage.setItem('taxiProxyUrl',u); }
-  if(llmMode==='grounded'&&!groundedUrl()){ const u=(prompt(t('groundedPromptUrl'))||'').trim(); if(u) localStorage.setItem('taxiGroundedUrl',u); }
   trackChatEvent('chat_mode_change', { npc:'taxi', mode:llmMode });
   addMsg('bot', llmMode==='local'?t('modeLocalMsg'):llmMode==='webllm'?t('modeWebllmMsg'):llmMode==='grounded'?t('modeGroundedMsg'):t('modeProxyMsg')); };
 /* hold-to-get-off: the cab no longer cancels on a stray key — hold the bar's button ~1s to step out */
@@ -14937,15 +15073,15 @@ function _createUndercroft(){
   A.scene=new THREE.Scene(); A.scene.background=new THREE.Color(0x142326);
   const rows=Math.max(1,Math.ceil(records.length/2)); A.halfLength=Math.min(50,Math.max(11,rows*1.4+5));
   // Empty and small archives still need a positive fog range to keep the visitor visible.
-  A.scene.fog=new THREE.Fog(A.scene.background,18,THREE.MathUtils.clamp(A.halfLength*1.45,25,74));
+  A.scene.fog=new THREE.Fog(A.scene.background,18,A.halfLength*2.92);
   A.group=new THREE.Group(); A.group.name='WorldTree_Undercroft'; A.scene.add(A.group);
   A.materials={
     shell:_undercroftTrackMaterial(new THREE.MeshStandardMaterial({color:0x263632,roughness:.96,metalness:0,side:THREE.BackSide})),
     floor:_undercroftTrackMaterial(new THREE.MeshStandardMaterial({color:0x34413a,roughness:.94,metalness:.02})),
     root:_undercroftTrackMaterial(new THREE.MeshStandardMaterial({color:0x31504c,emissive:0x214a49,emissiveIntensity:.42,roughness:.82,metalness:.02})),
-    frame:_undercroftTrackMaterial(new THREE.MeshStandardMaterial({color:0x5b4933,roughness:.88,metalness:.04,vertexColors:true})),
-    plaque:_undercroftTrackMaterial(new THREE.MeshStandardMaterial({color:0xd5ae67,emissive:0x3c2a13,emissiveIntensity:.32,roughness:.56,metalness:.18,vertexColors:true})),
-    scroll:_undercroftTrackMaterial(new THREE.MeshStandardMaterial({color:0xe1d1ac,roughness:.82,metalness:0,vertexColors:true})),
+    frame:_undercroftTrackMaterial(new THREE.MeshStandardMaterial({color:0xe2bd8e,roughness:.88,metalness:.04})),
+    plaque:_undercroftTrackMaterial(new THREE.MeshStandardMaterial({color:0xffd798,emissive:0x3c2a13,emissiveIntensity:.32,roughness:.56,metalness:.18})),
+    scroll:_undercroftTrackMaterial(new THREE.MeshStandardMaterial({color:0xffefcc,roughness:.82,metalness:0})),
     dust:_undercroftTrackMaterial(new THREE.PointsMaterial({color:0xc9e5dd,size:.055,transparent:true,opacity:.34,depthWrite:false,blending:THREE.AdditiveBlending}))
   };
   const shell=new THREE.Mesh(_undercroftTrackGeometry(new THREE.BoxGeometry(16,7.2,A.halfLength*2)),A.materials.shell); shell.position.y=3.6; A.group.add(shell);
@@ -14968,14 +15104,22 @@ function _createUndercroft(){
   const exitParts=new THREE.InstancedMesh(_undercroftTrackGeometry(new THREE.BoxGeometry(1,1,1)),A.materials.root,3),ez=A.halfLength-.55;
   [[-1.8,2.1,ez,.42,4.2,.5],[1.8,2.1,ez,.42,4.2,.5],[0,4.15,ez,4,.42,.5]].forEach((part,index)=>_undercroftSetInstance(exitParts,index,...part));
   exitParts.instanceMatrix.needsUpdate=true; A.group.add(exitParts); A.exitParts=exitParts; A.exitPosition=new THREE.Vector3(0,0,A.halfLength-1.4);
-  if(!count){ const empty=new THREE.Mesh(_undercroftTrackGeometry(new THREE.CylinderGeometry(1.2,1.5,.55,LOW_END?10:16)),A.materials.frame); empty.position.set(0,.28,0); A.group.add(empty); A.emptyPlinth=empty; }
+  if(!count){ const empty=new THREE.Mesh(_undercroftTrackGeometry(new THREE.CylinderGeometry(1.2,1.5,.55,LOW_END?10:16)),A.materials.frame); empty.position.set(0,.28,-A.halfLength+1.85); A.group.add(empty); A.emptyPlinth=empty; }
   A.dustTotal=LOW_END?UNDERCROFT_LIMITS.lowEndDust:UNDERCROFT_LIMITS.desktopDust;
   const dustPositions=new Float32Array(A.dustTotal*3); A.dustBaseY=new Float32Array(A.dustTotal); A.dustPhase=new Float32Array(A.dustTotal);
   for(let i=0;i<A.dustTotal;i++){ const p=i*3; dustPositions[p]=((i*37)%101)/100*13.4-6.7; dustPositions[p+1]=.35+((i*53)%89)/88*5.5;
     dustPositions[p+2]=((i*71)%103)/102*(A.halfLength*2-2)-A.halfLength+1; A.dustBaseY[i]=dustPositions[p+1]; A.dustPhase[i]=(i*1.618)%6.283; }
   const dustGeometry=_undercroftTrackGeometry(new THREE.BufferGeometry()); dustGeometry.setAttribute('position',new THREE.BufferAttribute(dustPositions,3).setUsage(THREE.DynamicDrawUsage));
   A.dust=new THREE.Points(dustGeometry,A.materials.dust); A.group.add(A.dust);
-  const hemi=new THREE.HemisphereLight(0xb7d8d1,0x2b2117,2.2); hemi.position.y=5; A.group.add(hemi);
+  const hemi=new THREE.HemisphereLight(0xebddd1,0x573828,2.6); hemi.position.y=5; A.group.add(hemi);
+  _surfacePrivateUuid('root-hall',()=>{
+    const install=(name,geometry,material)=>{
+      const mesh=new THREE.Mesh(_undercroftTrackGeometry(geometry),_undercroftTrackMaterial(material));
+      mesh.name=name; A.group.add(mesh); return mesh;
+    };
+    const kit=furnitureKit(THREE,SURFACE_COMPACT,install,{depth:A.halfLength,prefix:'RootHall'});
+    furnishRootHall(kit,A.halfLength,A.recordPositions,A.emptyPlinth?.position.z);
+  });
   A.coolLight=new THREE.PointLight(0x8bc9c2,13,34,2); A.coolLight.position.set(-3.5,4.8,-A.halfLength*.38); A.group.add(A.coolLight);
   A.warmLight=new THREE.PointLight(0xe7b86a,11,32,2); A.warmLight.position.set(3.5,3.8,A.halfLength*.42); A.group.add(A.warmLight);
   A.avatar=model.clone(true); A.avatar.name='UndercroftVisitor_CurrentChibi'; A.avatar.scale.setScalar(.82);
@@ -15012,7 +15156,7 @@ function _activateUndercroft(){
   const A=_createUndercroft(),s=A.snapshot; document.getElementById('intro').inert=true; A.group.visible=true;
   document.body.classList.add('undercroft-active'); undercroftHud.classList.remove('hidden');
   player.position.set(0,0,A.halfLength-9); model.position.set(0,0,0); model.rotation.set(0,Math.PI,0); model.visible=s.modelVisible;
-  camYaw=0; camPitch=IS_MOBILE?.31:.36; camDist=IS_MOBILE?7.2:7; freeLook=false;
+  camYaw=0; camPitch=IS_MOBILE?.08:.20; camDist=IS_MOBILE?8.4:7.75; freeLook=false;
   const ox=Math.sin(camYaw)*Math.cos(camPitch)*camDist,oz=Math.cos(camYaw)*Math.cos(camPitch)*camDist,oy=Math.sin(camPitch)*camDist;
   camera.position.set(player.position.x+ox,oy+1.5,player.position.z+oz); camera.lookAt(player.position.x,1.6,player.position.z);
   camera.layers.set(UNDERCROFT_LAYER); navHolder.visible=false; A.renderInterior=true; A.near=null; A.walk=0; _setUndercroftFocus(-1);
@@ -15067,7 +15211,8 @@ function _updateUndercroft(dt){
   if(stickVec.x||stickVec.y){ A.moveDelta.addScaledVector(A.moveForward,-stickVec.y); A.moveDelta.addScaledVector(A.moveRight,stickVec.x); }
   const moving=A.moveDelta.lengthSq()>.0001;
   if(moving){ A.moveDelta.normalize(); player.position.addScaledVector(A.moveDelta,7.6*dt); player.position.x=THREE.MathUtils.clamp(player.position.x,-6.65,6.65);
-    player.position.z=THREE.MathUtils.clamp(player.position.z,-A.halfLength+1.6,A.halfLength-1.15); model.rotation.y=lerpA(model.rotation.y,Math.atan2(A.moveDelta.x,A.moveDelta.z),.22);
+    const front=A.emptyPlinth?A.emptyPlinth.position.z+2:-A.halfLength+1.6;
+    player.position.z=THREE.MathUtils.clamp(player.position.z,front,A.halfLength-1.15); model.rotation.y=lerpA(model.rotation.y,Math.atan2(A.moveDelta.x,A.moveDelta.z),.22);
     if(!dragging&&!freeLook) camYaw=lerpA(camYaw,model.rotation.y+Math.PI,.055); }
   _updateUndercroftAvatar(dt,moving);
   const ox=Math.sin(camYaw)*Math.cos(camPitch)*camDist,oz=Math.cos(camYaw)*Math.cos(camPitch)*camDist,oy=Math.sin(camPitch)*camDist;
@@ -16524,6 +16669,150 @@ const starlessButton=document.getElementById('starlessBtn');
 const starlessHouse=cityMode==='owner' && OWNER==='hyeonsangjeon' && TOWN_PROJECTION.kind!=='portable'
   ? REPOS.find(r=>r.repo==='foundry-cost-aware-model-routing' && r._group && !r.archived) : null;
 starlessButton.hidden=!starlessHouse;
+// One opening encounter per ordinary owner-town walk. Use the actual actors so
+// clicking a speaker, changing the weather and the commute share the same state.
+function preparePlazaTalk(){
+  if(!starlessHouse || _reqFocus || ['route','growth','repo','user','twin','launch'].some(key=>_QUERY.has(key)))return null;
+  const rin=RESIDENTS_LIVE.find(L=>L.res.id==='rin'),nari=RESIDENTS_LIVE.find(L=>L.res.id==='nari');
+  if(!rin||!nari)return null;
+  const station=engineer.position.clone();
+  // In a portrait winter view the camera looks farther east, toward the tree.
+  const east=winterPortrait?1.5:winterArrival?0:-1.25;
+  const cast=[
+    {live:rin,group:rin.group,bub:rin.bub,x:3.95+east,z:3.1},
+    {live:nari,group:nari.group,bub:nari.bub,x:9.15+east*.5,z:2.2},
+    {group:engineer,bub:engineer._bub,x:6.35+east*.95,z:4.8}
+  ];
+  rin.group.position.set(1.5+east,0,5.1); nari.group.position.set(10+east*.5,0,-.4);
+  engineer.position.set(cast[2].x,0,cast[2].z);
+  for(const {live,group} of cast){
+    group.rotation.y=Math.atan2(6-group.position.x,5.5-group.position.z);
+    if(live){ live._atHome=false; if(live.house)live.house.occupied=false; live._meeting=true; }
+  }
+  _refreshResidentHomeLights(isNight);
+  return {cast,station,elapsed:0,index:-1,next:4.6,waitLines:0,request:null,lines:null,live:false};
+}
+let plazaTalk=preparePlazaTalk(),vegaReturn=null;
+function leavePlaza(invited=false){
+  const meet=plazaTalk;
+  if(!meet)return;
+  plazaTalk=null;
+  meet.request?.abort();
+  for(const {live,group,bub} of meet.cast){
+    bub.clear();
+    if(group._head)group._head.rotation.x=0;
+    if(live){
+      live._meeting=false;
+      live._noticeCd=clock.elapsedTime+10;
+      live._rp=live._routineAt=clock.elapsedTime+1;
+      live._greetCd=clock.elapsedTime+2;
+      live._gt=0;
+      _resCd.set(live.res.id,clock.elapsedTime+12);
+      // Follow the invitation on foot, even before the evening commute.
+      if(invited&&live.house&&_startResidentCommute(live,{kind:'home',...live.home},clock.elapsedTime)){
+        live._routineLock=clock.elapsedTime+100;
+        if(live.res.id==='nari')bub.say(LANG==='ko'?'제가 앞장설게요! 별무늬 길을 따라오세요.':'I’ll lead the way! Follow the stars on the path.','#cd8b47');
+        else bub.clear();
+      }
+    }
+  }
+  engineer._bt=13;
+  engineer._armR.rotation.z=0;
+  vegaReturn=[{x:2,z:5.5},{x:-5,z:5.5},meet.station];
+  _ambNextAt=clock.elapsedTime+2;
+}
+function walkVega(dt){
+  if(!vegaReturn||document.hidden||activeNpc?.group===engineer&&!chatEl.classList.contains('hidden'))return;
+  const p=engineer.position,dest=vegaReturn[0],dx=dest.x-p.x,dz=dest.z-p.z;
+  const distance=Math.hypot(dx,dz),step=Math.min(distance,dt*2.35);
+  if(distance>.01){
+    p.x+=dx*step/distance; p.z+=dz*step/distance;
+    engineer.rotation.y=lerpA(engineer.rotation.y,Math.atan2(dx,dz),.27);
+  }
+  if(distance-step<.01){ vegaReturn.shift(); if(!vegaReturn.length)vegaReturn=null; }
+}
+async function requestPlazaLines(meet){
+  const ctrl=meet.request=new AbortController();
+  const timeout=setTimeout(()=>ctrl.abort(),25000);
+  try{
+    const result=await fetch(GROUNDED_DEFAULT,{method:'POST',redirect:'error',cache:'no-store',credentials:'omit',
+      signal:ctrl.signal,headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({action:'starlight',lang:meet.lang,setting:meet.setting})});
+    const lines=result.ok?readConversation(await result.json(),meet.lang):null;
+    if(meet===plazaTalk&&!ctrl.signal.aborted&&lines&&llmMode==='grounded'){
+      meet.lines=lines; meet.live=true;
+    }
+  }catch{ /* the whole exchange can play offline */ }
+  finally{clearTimeout(timeout);meet.pending=false; if(meet.waitLines)meet.next=Math.min(meet.next,Math.max(meet.elapsed+.4,meet.waitAt+3.4));}
+}
+function updatePlazaTalk(dt){
+  walkVega(dt);
+  const m=plazaTalk;
+  if(!m)return;
+  engineer._bt=9;
+  if(_festival||_ambConv||_resChatActive()||activeNpc?.group===engineer&&!chatEl.classList.contains('hidden')||
+    m.cast.some(c=>c.live?._commute||c.live?._joinWalk)||Math.hypot(player.position.x-6,player.position.z-5)>27)return leavePlaza();
+  if(starlessBusy()||townInputBlocked())return;
+  m.elapsed+=dt;
+  const ko=LANG==='ko', setting=streetSetting(rainGardenActive?'rain':activeWeather,isNight);
+  if(!m.lang){
+    m.lang=LANG; m.setting=setting;
+    m.cast[1].bub.say(ko?'여행자님, 잘 오셨어요! 여기서 잠깐 쉬어 가요.':'Welcome, traveler! Come take a breather with us.','#cd8b47');
+  }
+  if(m.lang!==LANG || m.setting!==setting || (m.request&&!m.request.signal.aborted&&llmMode!=='grounded')){
+    if(m.index>=0)return leavePlaza();
+    m.request?.abort(); m.pending=false; m.live=false;
+    m.lines=localConversation(setting,LANG); m.lang=LANG; m.setting=setting;
+  }
+  if(!m.request&&!m.lines&&llmMode==='grounded'&&NPC_CFG.ambientAiEnabled&&GROUNDED_DEFAULT&&NPC_CFG.worker===GROUNDED_DEFAULT){
+    m.pending=true; requestPlazaLines(m);
+  }
+  if(m.elapsed>=m.next&&(!m.pending||m.waitLines<2)){
+    if(m.pending){
+      const delay=m.waitLines++===0;
+      m.waitAt=m.elapsed;
+      m.cast[delay?0:1].bub.say(delay?(ko?'나리야, 수첩 좀 펼쳐 볼게.':'Nari, let me get my sketchbook.'):(ko?'별빛 길을 같이 걷고 싶어요.':'We could walk the starry lane together.'),'#559389');
+      m.next=m.elapsed+5;
+    }else{
+      m.lines??=localConversation(m.setting,m.lang);
+      const turn=m.lines[++m.index];
+      if(!turn)return leavePlaza(true);
+      for(const member of m.cast)member.bub.clear();
+      const actor=m.cast[m.index];
+      actor.bub.say(turn.line,actor.live?_hex(actor.live.res.color):'#878ecb');
+      actor.act=turn.action;
+      actor.at=m.elapsed;
+      m.next=m.elapsed+4.55+turn.line.length*.035;
+      _pushTranscript({t:Math.round(clock.elapsedTime),a:'rin',b:'nari',who:turn.speaker,text:turn.line,ai:m.live,fb:!m.live});
+    }
+  }
+  for(let i=0;i<m.cast.length;i++){
+    const actor=m.cast[i], {live,group:g,bub}=actor, p=g.position;
+    const speaking=m.index===i, action=speaking?actor.act:'', age=m.elapsed-actor.at;
+    const other=speaking?1-i:m.index;
+    const focus=other<0?player.position:m.cast[other].group.position;
+    const shift=action==='visit'&&age<2.8?(i===0 ? .82 : -.82):0;
+    const walking=live&&!_resWalk(live,actor.x+shift,actor.z,RES_MOVE.meetSpd,dt);
+    if(!walking){
+      const target=action==='home'?RES_QUARTER_POS:focus;
+      g.rotation.y=lerpA(g.rotation.y,Math.atan2(target.x-p.x,target.z-p.z),.14);
+      if(g._legL){g._legL.rotation.x*=.7;g._legR.rotation.x*=.7;}
+    }
+    const bend=action==='garden'||action==='inspect'||action==='record';
+    if(g._head)g._head.rotation.x+=((bend ? .26 : 0)-g._head.rotation.x)*.16;
+    if(g._armL){
+      const wave=action==='visit'||action==='home'||m.index<0&&i===1;
+      const lift=wave?1.14+(REDUCED?0:.22*Math.sin(m.elapsed*6)):action==='record' ? .7 : .1;
+      g._armL.rotation.z+=(lift-g._armL.rotation.z)*.16;
+      g._armR.rotation.z+=((action==='record'?-.65:-.12)-g._armR.rotation.z)*.16;
+    }
+    if(live)bub.update(dt);
+  }
+}
+function cancelPlazaRequest(){ if(plazaTalk?.request)leavePlaza(); }
+document.addEventListener('visibilitychange',()=>{ if(document.hidden)cancelPlazaRequest(); });
+addEventListener('pagehide',cancelPlazaRequest);
+
 function starlessLocation(){
   const house=starlessHouse,front=new THREE.Vector3(0,0,1).applyQuaternion(house._group.quaternion).normalize();
   const anchor=house._pos.clone().addScaledVector(front,house._lodSpec.d/2+3.8);
@@ -16549,6 +16838,7 @@ function exitStarless(){
   s.rig?.dispose();
   for(const [o,v] of s.save) o.visible=v;
   camera.position.copy(s.position); camera.quaternion.copy(s.quaternion); camera.updateMatrixWorld();
+  for(const p of peers.values()) syncPeerVisibility(p.group);
   document.body.classList.remove('starlessPlaying');
   clearTownInput();
   _updateVisualLod(renderedFrame,true); _updateBuildingLodPrototype(renderedFrame,true);
@@ -16586,7 +16876,7 @@ async function prepareStarless(play){
   starlessButton.disabled=true;
   try{
     const [{createStarlessEpisode},{createStarlessScene,createStarlessKeepsake}]=await Promise.all([
-      import('./assets/starless-episode.js?v=starless-1'),import('./assets/starless-scene.js?v=starless-1')
+      import('./assets/starless-episode.js?v=starless-1'),import('./assets/starless-scene.js?v=starless-2')
     ]);
     const place=starlessLocation();
     const showProp=choice=>{
@@ -16616,6 +16906,9 @@ async function prepareStarless(play){
     }
     starlessProp();
     invalidateTownShadows('starless');
+    // The episode pauses rtTick. Leave visitors in the live roster, without
+    // holding references to anyone who disconnects during the story.
+    for(const p of peers.values()) syncPeerVisibility(p.group);
     document.body.classList.add('starlessPlaying');
     if(!story.start({lang:LANG})) exitStarless();
   }catch(e){
@@ -16783,8 +17076,19 @@ function animate(){
         camYaw=lerpA(camYaw,Math.atan2(fx,fz)+Math.PI,0.05);
         if(dd<6.4){ ride.phase='arriving'; ride.t=0; }
       } else if(ride.phase==='arriving'){
-        model.visible=true; player.position.set(taxi.position.x,0,taxi.position.z);
-        const r=ride.repo; arriveTaxi(r);
+        const r=ride.repo;
+        // Leave the cab behind the visitor while it waits to return to the plaza.
+        model.visible=true;
+        if(r._landmark==='homes'){
+          player.position.copy(r._pos);
+          const home=r._homeId&&_residentHomeById(r._homeId);
+          if(home){
+            camYaw=Math.atan2(player.position.x-home.x,player.position.z-home.z);
+            model.rotation.y=camYaw+Math.PI;
+          }
+        }
+        else player.position.set(taxi.position.x,0,taxi.position.z);
+        arriveTaxi(r);
         if(tour&&tour.active&&tour.waiting) tourOnArrive();
         setTimeout(()=>{ taxi.position.copy(TAXI_POS); taxi.rotation.y=TAXI_PARK_YAW; },2500);
       }
@@ -16903,6 +17207,9 @@ function animate(){
     &&intentCard.classList.contains('hidden')&&!document.hidden;
   const sheltering=rainGardenActive||selectedWeather==='rain';
   streetLife.update(dt,clock.elapsedTime,canRest,!!sitting,moving,ambientDue,sheltering);
+  promenades.update(dt,clock.elapsedTime,player.position,walkingCamera&&player.visible&&!inputBlocked&&!document.hidden
+    &&chatEl.classList.contains('hidden')&&intentCard.classList.contains('hidden'),
+    ambientDue,GROWTH_REPLAY.active);
   if(ambientDue){
     if(!GROWTH_REPLAY.active) seasonDecor.update(ambientDt,VISUAL_GOVERNOR_RUNTIME.policy.particleScale,!rainGardenActive&&selectedWeather==='clear',player.position);
     updateClouds(ambientDt);
@@ -16938,12 +17245,17 @@ function animate(){
   updateVisitFx(dt);
   updateStarTrail(clock.elapsedTime);
   updateLanternWatch(clock.elapsedTime);
+  updatePlazaTalk(dt);
   updateNpcs(dt);
   updateResidents(dt);
   updateRainGarden(dt);
   if(isNight&&starsGroup.visible!==(activeWeather==='clear'&&!rainGardenActive)) syncNightSky();
   updateTownWeather(dt,walkingCamera);
   updateActorShade();
+  if(thoughtBubble){
+    thoughtBubble.update(dt);
+    if(!thoughtBubble.speaking && thoughtBubble.sprite.userData.currentLine) thoughtBubble.clear();
+  }
   updateTownSpeech();
   updateHearth(clock.elapsedTime);
   rtTick(dt);
@@ -16988,36 +17300,46 @@ const liveCountEl=document.getElementById('liveCount'), allWrap=document.getElem
 function guestId(){ let id=localStorage.getItem('repolisGuestId'); if(!id){ id='g'+Math.random().toString(36).slice(2,9); localStorage.setItem('repolisGuestId',id); } return id; }
 function guestName(){ let n=localStorage.getItem('repolisGuestName'); if(!n){ n='Guest-'+Math.floor(1000+Math.random()*9000); localStorage.setItem('repolisGuestName',n); } return n; }
 const peers=new Map();
-const PEER_COLORS=[0xef6f6f,0x6fa8ef,0x86d06f,0xe6b34d,0xb887e0,0x4fc4c4,0xe07fb0,0xef9a4d];
+// Stable colors without a new websocket field. A busy square shares at most
+// six suits of vertex-painted clothes. Each traveler gets its own joint pose.
+const PEER_OUTFITS=[
+  {coat:0x316cba, hat:0xee5b42, scarf:0xffb443},
+  {coat:0x36765d, hat:0xeeb135, scarf:0xd74b47},
+  {coat:0x6e4c98, hat:0x287f95, scarf:0xffb45f},
+  {coat:0xc85646, hat:0x324e80, scarf:0x43bda7},
+  {coat:0xd18738, hat:0x1a7972, scarf:0x3d769b},
+  {coat:0x346a83, hat:0xb34778, scarf:0xff9872},
+];
+const peerWardrobe=new Map();
 function nameTag(name){
   const cv=document.createElement('canvas'); cv.width=256; cv.height=72; const x=cv.getContext('2d');
-  x.font='bold 34px system-ui,sans-serif'; x.textAlign='center'; x.textBaseline='middle';
-  const w=Math.min(240,x.measureText(name).width+34), bx=128-w/2;
-  x.fillStyle='rgba(38,28,18,.72)';
-  if(x.roundRect){ x.beginPath(); x.roundRect(bx,14,w,44,16); x.fill(); } else x.fillRect(bx,14,w,44);
-  x.fillStyle='#fff7ec'; x.fillText(name,128,37);
-  const tx=new THREE.CanvasTexture(cv); tx.anisotropy=MAXANISO;
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));
-  sp.scale.set(3.4,0.96,1); sp.position.y=3.55; return sp;
+  x.font='bold 31px system-ui,sans-serif'; x.textAlign='center'; x.textBaseline='middle';
+  const w=Math.min(246,x.measureText(name).width+46), bx=128-w/2;
+  x.fillStyle='rgba(21,48,54,.92)'; x.strokeStyle='#f4d897'; x.lineWidth=3;
+  x.beginPath(); if(x.roundRect) x.roundRect(bx,9,w,54,24); else x.rect(bx,9,w,54);
+  x.fill(); x.stroke();
+  x.fillStyle='#fff7ec'; x.fillText(name,128,37,210);
+  const tx=new THREE.CanvasTexture(cv); tx.anisotropy=MAXANISO; tx.colorSpace=THREE.SRGBColorSpace;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false,depthWrite:false}));
+  sp.scale.set(2.46,.692,1); sp.position.y=3.72; return sp;
 }
-function makePeerAvatar(name,color){
-  const g=new THREE.Group();
-  const b=capsule(0.44,0.44,color); b.position.y=1.34; b.scale.z=0.82; g.add(b);
-  const h=ball(0.54,0xf2cca2,18); h.position.y=2.25; h.scale.set(1.0,0.98,0.96); g.add(h);
-  const hair=ball(0.56,0x2c2521,16); hair.position.set(0,2.6,-0.04); hair.scale.set(1.05,0.52,1.07); g.add(hair);
-  // friendly face so peers match the player's expressiveness
-  [[-0.25],[0.25]].forEach(([ex])=>{
-    const e=new THREE.Mesh(new THREE.SphereGeometry(0.1,12,10), basic(0x2a2320)); e.position.set(ex,2.23,0.49); e.scale.z=0.5; g.add(e);
-    const hl=new THREE.Mesh(new THREE.SphereGeometry(0.03,8,6), basic(0xffffff)); hl.position.set(ex+0.04,2.27,0.54); g.add(hl); });
-  [[-0.25,1],[0.25,-1]].forEach(([ex,s])=>{ const br=rbox(0.24,0.07,0.07,0x2a211a,0.02); br.position.set(ex,2.43,0.47); br.rotation.z=s*0.13; g.add(br); });
-  { const m=new THREE.Mesh(new THREE.TorusGeometry(0.1,0.026,8,16,Math.PI), basic(0x8a4f44)); m.position.set(0,2.04,0.49); m.rotation.z=Math.PI; g.add(m); }
-  const aL=new THREE.Group(); aL.position.set(-0.48,1.7,0); { const a=capsule(0.13,0.36,color); a.position.y=-0.32; aL.add(a); } g.add(aL);
-  const aR=new THREE.Group(); aR.position.set(0.48,1.7,0); { const a=capsule(0.13,0.36,color); a.position.y=-0.32; aR.add(a); } g.add(aR);
-  g._armL=aL; g._armR=aR;
-  const lL=capsule(0.16,0.4,0x33406e); lL.position.set(-0.2,0.46,0); g.add(lL);
-  const lR=lL.clone(); lR.position.x=0.2; g.add(lR);
-  g._faceMat=h.material; npcFaces.add(h.material);
-  g._nameTag=nameTag(name||'Guest'); g.add(g._nameTag); return disableDynamicShadowCasters(g);
+function makePeerAvatar(name,id){
+  const outfit=PEER_OUTFITS[hashStr(id)%PEER_OUTFITS.length];
+  let suit=peerWardrobe.get(outfit);
+  if(!suit){
+    const {model,head}=createTraveler({toon,compact:LOW_END,outfit});
+    suit={model,outfit,users:0}; peerWardrobe.set(outfit,suit);
+    npcFaces.add(head.material);
+  }
+  const g=new THREE.Group(),body=suit.model.clone();
+  g._suit=suit; suit.users++;
+  g._body=body; g._faceMat=body.getObjectByName('Face').material;
+  [g._armL,g._armR]=body.children.filter(m=>m.name==='Sleeve');
+  [g._legL,g._legR]=body.children.filter(m=>m.name==='Boot');
+  g._shadow=travelerShadow.clone();
+  g._nameTag=nameTag(name||'Guest');
+  g.add(body,g._shadow,g._nameTag);
+  return disableDynamicShadowCasters(g);
 }
 let rtSock=null, rtSendT=0, lastSent={x:1e9,z:1e9,y:0};
 function setLive(n){ liveCountEl.textContent=Math.max(1,n|0); }
@@ -17060,42 +17382,62 @@ function peerObscuresTraveler(peer,local,eye,hidden){
   return sideX*sideX+sideZ*sideZ<radius*radius;
 }
 function syncPeerVisibility(group){
-  group.visible=!GROWTH_REPLAY.active&&(!player.visible||!model.visible||
+  group.visible=!STARLESS.session&&!GROWTH_REPLAY.active&&(!player.visible||!model.visible||
     !peerObscuresTraveler(group.position,player.position,camera.position,!group.visible));
 }
 function addPeer(p){ if(!p||p.id===guestId()||peers.has(p.id)) return;
-  const color=p.color!=null?p.color:PEER_COLORS[hashStr(p.id)%PEER_COLORS.length];
-  const g=makePeerAvatar(p.name,color); g.position.set(p.x||0,0,p.z||0); g.rotation.y=p.yaw||0; scene.add(g);
+  const g=makePeerAvatar(p.name,p.id); g.position.set(p.x||0,0,p.z||0); g.rotation.y=p.yaw||0; scene.add(g);
   // A join during an interior visit must wait for the exterior pose to return.
   if(repositoryAtelierActive()||undercroftActive()) g.visible=false;
   else syncPeerVisibility(g);
   _registerWorldTreeOccluderGroup(g);
   if(isNight&&g._faceMat) g._faceMat.emissive.setHex(0x4a3a24);
-  peers.set(p.id,{group:g,name:p.name||'Guest',tx:p.x||0,tz:p.z||0,tyaw:p.yaw||0,emoteT:0,emoteKind:'wave'}); }
+  peers.set(p.id,{group:g,name:p.name||'Guest',tx:p.x||0,tz:p.z||0,tyaw:p.yaw||0,phase:0,stride:0,emoteT:0,emoteKind:'wave'}); }
 function removePeer(id){
   const p=peers.get(id); if(!p) return;
   _unregisterWorldTreeOccluderGroup(p.group);
   const group=p.group;
-  npcFaces.delete(group._faceMat);
+  group._dismissEmote?.();
   scene.remove(group); peers.delete(id);
-  // Each visitor owns its meshes, but the cloned legs share a geometry and material.
-  // Leave the shared toon ramp, Sprite quad and emote maps in place.
+  const label=group._nameTag.material;
+  label.map.dispose(); label.dispose();
+  // All joints share resources with the template. Only the final wearer
+  // releases them. The shadow, toon ramp and sprite quad belong to the town.
+  if(--group._suit.users>0) return;
+  peerWardrobe.delete(group._suit.outfit);
+  npcFaces.delete(group._faceMat);
   const geometries=new Set(),materials=new Set();
-  group.traverse(child=>{
+  group._body.traverse(child=>{
     if(!child.isMesh) return;
     geometries.add(child.geometry); materials.add(child.material);
   });
   for(const geometry of geometries) geometry.dispose();
   for(const material of materials) material.dispose();
-  const label=group._nameTag.material;
-  label.map.dispose(); label.dispose();
 }
 function clearPeers(){ for(const id of [...peers.keys()]) removePeer(id); }
 /* ---- click-to-greet: tap a nearby visitor → wave; relayed so they (and everyone) see it ---- */
 /* ---- emotes & click-to-greet: tap a nearby visitor → wave; emote bar → broadcast emote; relayed so everyone sees it ---- */
 const EMOJI_TEX={};
 function emojiTex(emoji){ if(EMOJI_TEX[emoji]) return EMOJI_TEX[emoji]; const cv=document.createElement('canvas'); cv.width=cv.height=128; const x=cv.getContext('2d'); x.font='100px serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(emoji,64,76); return EMOJI_TEX[emoji]=new THREE.CanvasTexture(cv); }
-function emoteBubble(group,kind){ if(!group) return; const E=EMOTES[kind]||EMOTES.wave; const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:emojiTex(E.emoji),transparent:true,depthTest:false})); sp.scale.set(1.2,1.2,1); sp.position.y=3.9; group.add(sp); let t=0; (function fade(){ t+=0.016; sp.position.y=3.9+t*0.7; sp.material.opacity=Math.max(0,1-t/1.4); if(t<1.4) requestAnimationFrame(fade); else { group.remove(sp); sp.material.dispose(); } })(); }
+function emoteBubble(group,kind){
+  if(!group) return;
+  group._dismissEmote?.();
+  const E=EMOTES[kind]||EMOTES.wave;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:emojiTex(E.emoji),transparent:true,depthTest:false}));
+  sp.scale.set(1.2,1.2,1); group.add(sp);
+  const start=performance.now(),base=group._nameTag?4.47:3.9;
+  let frameId=0;
+  group._dismissEmote=()=>{
+    cancelAnimationFrame(frameId);
+    group.remove(sp); sp.material.dispose(); delete group._dismissEmote;
+  };
+  function fade(){
+    const t=(performance.now()-start)*.001;
+    sp.position.y=base+(REDUCED?0:t*.7); sp.material.opacity=Math.max(0,1-t/1.4);
+    if(t<1.4) frameId=requestAnimationFrame(fade); else group._dismissEmote();
+  }
+  fade();
+}
 function playEmote(kind){ const E=EMOTES[kind]; if(!E||emoteT>0.3) return; emoteT=E.dur; emoteKind=kind; emoteBubble(model,kind); rtSend({t:'emote',id:guestId(),kind}); }
 const _ray=new THREE.Raycaster(), _ndc=new THREE.Vector2();
 function townPointerRay(cx,cy){
@@ -17125,6 +17467,7 @@ function tapAt(cx,cy){
   const ray=townPointerRay(cx,cy),g=peerAtScreen(ray);
   if(g){ greetPeer(g.id,g.p); return; }
   if(streetLife.tap(ray)) return;
+  if(promenades.tap(ray,clock.elapsedTime,player.position)) return;
   if(worldTreeAtScreen(ray)){ openWorldTreeChronicle('pointer',worldTreeTrigger); return; }
   doAct();
 }
@@ -17159,15 +17502,28 @@ function rtConnect(){
   }catch(e){ setLive(1); }
 }
 function rtTick(dt){
+  const follow=Math.min(1,dt*60*.18);
   for(const p of peers.values()){
-    p.group.position.x+=(p.tx-p.group.position.x)*0.18;
-    p.group.position.z+=(p.tz-p.group.position.z)*0.18;
-    p.group.rotation.y=lerpA(p.group.rotation.y,p.tyaw,0.18);
-    const d=Math.hypot(p.tx-p.group.position.x,p.tz-p.group.position.z);
-    p.group.position.y=d>0.05?Math.abs(Math.sin(clock.elapsedTime*9))*0.12:0;
-    if(p.emoteT>0){ p.emoteT-=dt; const E=EMOTES[p.emoteKind]||EMOTES.wave; if(p.group._armR) E.anim(E.dur-p.emoteT, p.group._armL, p.group._armR, p.group); }
-    else if(p.group._armR&&(p.group._armR.rotation.x||p.group._armL.rotation.x||p.group.rotation.z)){ p.group._armR.rotation.set(0,0,0); p.group._armL.rotation.set(0,0,0); p.group.rotation.z=0; }
-    syncPeerVisibility(p.group);
+    const g=p.group,dx=(p.tx-g.position.x)*follow,dz=(p.tz-g.position.z)*follow;
+    g.position.x+=dx; g.position.z+=dz;
+    g.rotation.y=lerpA(g.rotation.y,p.tyaw,follow);
+    // Advance opposite boots by distance, not wall time. A stalled socket
+    // cannot leave a visitor marching in place. Ease into a standing pose.
+    const distance=Math.hypot(dx,dz);
+    if(distance>.18*dt){
+      p.phase=(p.phase+Math.min(13*dt,distance*1.55))%(2*Math.PI);
+      p.stride=Math.sin(p.phase);
+    }else{
+      p.stride*=Math.max(0,1-dt*16);
+      if(Math.abs(p.stride)<.002) p.phase=p.stride=0;
+    }
+    poseTraveler(g._body,g._armL,g._armR,g._legL,g._legR,p.stride,REDUCED);
+    if(p.emoteT>0){
+      p.emoteT=Math.max(0,p.emoteT-dt);
+      const E=EMOTES[p.emoteKind]||EMOTES.wave;
+      E.anim(E.dur-p.emoteT,g._armL,g._armR,g._body);
+    }
+    syncPeerVisibility(g);
   }
   rtSendT+=dt;
   if(rtSock&&rtSock.readyState===1&&rtSendT>0.1){ rtSendT=0;
@@ -17181,8 +17537,44 @@ rtConnect();
 
 /* ---- emote bar wiring (works on desktop click + mobile tap) ---- */
 const emoteBtn=document.getElementById('emoteBtn'), emoteBar=document.getElementById('emoteBar');
-emoteBtn.addEventListener('click',e=>{ e.stopPropagation(); emoteBar.classList.toggle('hidden'); });
-emoteBar.querySelectorAll('button').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); playEmote(b.dataset.emote); emoteBar.classList.add('hidden'); }));
+const thoughtForm=document.getElementById('thoughtForm'), thoughtText=document.getElementById('thoughtText'), thoughtBtn=document.getElementById('thoughtBtn');
+let thoughtBubble=null;
+function closeThought(){
+  thoughtForm.classList.add('hidden');
+  thoughtText.value='';
+}
+function labelThought(){
+  const ko=LANG==='ko';
+  thoughtBtn.title=ko?'혼잣말':'Think aloud';
+  thoughtBtn.setAttribute('aria-label',thoughtBtn.title);
+  document.getElementById('thoughtLabel').textContent=ko?'혼잣말 · 내 화면에만 보여요':'Think aloud · Only you can see this';
+  thoughtText.placeholder=ko?'지금 무슨 생각을 해요?':'What’s on your mind?';
+  document.getElementById('thoughtShow').textContent=ko?'띄우기':'Show';
+  document.getElementById('thoughtClose').setAttribute('aria-label',ko?'닫기':'Close');
+}
+emoteBtn.addEventListener('click',e=>{ e.stopPropagation(); labelThought(); emoteBar.classList.toggle('hidden'); });
+thoughtBtn.addEventListener('click',()=>{
+  emoteBar.classList.add('hidden');
+  thoughtForm.classList.remove('hidden'); thoughtForm.inert=false;
+  thoughtText.focus({preventScroll:true});
+});
+thoughtForm.addEventListener('keydown',e=>e.stopPropagation());
+thoughtForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  const line=ownThought(thoughtText.value);
+  if(!line){ thoughtText.focus(); return; }
+  closeThought();
+  // A single, reusable local sprite. Never enters the realtime or chat protocols.
+  if(!thoughtBubble){
+    thoughtBubble=makeResBubble();
+    thoughtBubble.sprite.position.y=4.55;
+    player.add(thoughtBubble.sprite);
+    registerTownSpeech(thoughtBubble,{id:'self',kind:'self'},()=>LANG==='ko'?'나':'Me');
+  }
+  thoughtBubble.say(line,'#489377');
+  for(const L of RESIDENTS_LIVE) if(L._pNear&&!L._rest) L._gt=1.6;
+});
+emoteBar.querySelectorAll('button[data-emote]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); playEmote(b.dataset.emote); emoteBar.classList.add('hidden'); }));
 document.addEventListener('pointerdown',e=>{ if(emoteBar.classList.contains('hidden')) return; if(!emoteBar.contains(e.target)&&e.target!==emoteBtn) emoteBar.classList.add('hidden'); });
 
 if(_DIAGNOSTICS){ const _debugVec=v=>[+v.x.toFixed(5),+v.y.toFixed(5),+v.z.toFixed(5)];
@@ -17818,10 +18210,11 @@ if(_DIAGNOSTICS){ const _debugVec=v=>[+v.x.toFixed(5),+v.y.toFixed(5),+v.z.toFix
   window.__residentQuarter=()=>{ let meshes=0,repoGap=Infinity,nearRepo=null,maxWorldR=0; if(RES_QUARTER) RES_QUARTER.group.traverse(o=>{ if(o.isMesh||o.isSprite) meshes++; });
     for(const c of RES_QUARTER_COLLIDERS){ maxWorldR=Math.max(maxWorldR,Math.hypot(c.x,c.z)+(c.r||0)); for(const b of buildings){ if(b._isLibrary) continue;
       const gap=Math.hypot(c.x-b._x,c.z-b._z)-(c.r||0)-(b._cw||3); if(gap<repoGap){ repoGap=gap; nearRepo=b.repo; } } }
-    return { placed:!!RES_QUARTER, name:t('lmHomes'), pos:RES_QUARTER?[RES_QUARTER_POS.x,RES_QUARTER_POS.z]:null, meshes, windows:RES_HOME_WINDOWS.length,
+    return { placed:!!RES_QUARTER, name:t('lmHomes'), pos:RES_QUARTER?[RES_QUARTER_POS.x,RES_QUARTER_POS.z]:null,
+      arrival:RES_QUARTER?[RES_QUARTER.arrival.x,RES_QUARTER.arrival.z]:null,meshes, windows:RES_HOME_WINDOWS.length,
       colliders:RES_QUARTER_COLLIDERS.length, maxColliderWorldR:+maxWorldR.toFixed(2),
       maxVisualWorldR:RES_QUARTER&&RES_QUARTER.landscape?RES_QUARTER.landscape.maxVisualWorldR:0, repoGap:+repoGap.toFixed(2), nearestRepo:nearRepo,
-      landscape:RES_QUARTER&&RES_QUARTER.landscape?{...RES_QUARTER.landscape}:null, homeDetails:RES_QUARTER&&RES_QUARTER.homeDetails?JSON.parse(JSON.stringify(RES_QUARTER.homeDetails)):null,
+      promenade:RES_QUARTER?.promenade, landscape:RES_QUARTER&&RES_QUARTER.landscape?{...RES_QUARTER.landscape}:null, homeDetails:RES_QUARTER&&RES_QUARTER.homeDetails?JSON.parse(JSON.stringify(RES_QUARTER.homeDetails)):null,
       homes:RESIDENT_HOMES.map(h=>{ const L=_residentLive(h.id); return {id:h.id,name:(h.res[LANG]||h.res.ko).name,pos:[+h.x.toFixed(1),+h.z.toFixed(1)],
         porch:[+h.porch.x.toFixed(1),+h.porch.z.toFixed(1)],worldR:+Math.hypot(h.x,h.z).toFixed(1),occupied:!!h.occupied,
         style:h.style,details:{...h.details},resident:L?[+L.group.position.x.toFixed(1),+L.group.position.z.toFixed(1)]:null,atHome:!!(L&&L._atHome),commute:L&&L._commute||null}; }) }; };
@@ -17838,7 +18231,7 @@ if(_DIAGNOSTICS){ const _debugVec=v=>[+v.x.toFixed(5),+v.y.toFixed(5),+v.z.toFix
     return {ok:true,id:L.res.id,arrived:kind,state:window.__npcRoutes().find(x=>x.id===L.res.id)}; };
   window.__frameHomes=(dist=36,pitch=1.08)=>{ if(!RES_QUARTER) return null; player.position.set(RES_QUARTER_POS.x,0,RES_QUARTER_POS.z);
     model.visible=false; camYaw=0; camPitch=pitch; camDist=dist; return window.__residentQuarter(); };
-  window.__frameHome=(id,dist=11)=>{ const h=_residentHomeById(id)||RESIDENT_HOMES[0]; if(!h) return null; player.position.set(h.x,0,h.z);
+  window.__frameHome=(id,dist=11)=>{ const h=_residentHomeById(id)||RESIDENT_HOMES[0]; if(!h) return null; player.position.set(h.porch.x,0,h.porch.z);
     model.visible=false; freeLook=true; camYaw=h.rot; camPitch=0.12; camDist=dist; return {id:h.id,style:h.style,details:{...h.details},pos:[+h.x.toFixed(1),+h.z.toFixed(1)]}; };
   window.__tpHearth=()=>{ if(!HEARTH) return null; player.position.set(HEARTH.x, 0, HEARTH.z+4.5); const yaw=Math.atan2(HEARTH.x-player.position.x, HEARTH.z-player.position.z); camYaw=yaw; camPitch=0.2; camDist=16; if(typeof model!=='undefined'&&model) model.rotation.y=Math.PI-yaw; return { at:[+HEARTH.x.toFixed(1),+HEARTH.z.toFixed(1)], night:isNight, lightNow:+HEARTH.light.intensity.toFixed(2) }; };
   window.__comfort=(id)=>{ const L=id?RESIDENTS_LIVE.find(x=>x.res.id===id):RESIDENTS_LIVE.slice().sort((a,b)=>player.position.distanceTo(a.group.position)-player.position.distanceTo(b.group.position))[0];   // force a resident to settle onto the nearest hearth seat and murmur a contented line
@@ -17917,6 +18310,8 @@ if(_DIAGNOSTICS){ const _debugVec=v=>[+v.x.toFixed(5),+v.y.toFixed(5),+v.z.toFix
     const before=activeGroupMembers?activeGroupMembers.map(m=>m.res.id):null; const ok=_residentLeave(L);
     return { ok, left:ok?L.res.id:null, before, after:activeGroupMembers?activeGroupMembers.map(m=>m.res.id):null, title:chatHeadTtl?chatHeadTtl.textContent:null }; };
   window.__npcBudget=()=>({ ...JSON.parse(JSON.stringify(_npcBudget)), low:_budgetLow(), exhausted:_budgetExhausted() });
+  window.__plazaTalk=()=>plazaTalk?{index:plazaTalk.index,live:plazaTalk.live,elapsed:plazaTalk.elapsed,pending:!!plazaTalk.pending,
+    cast:plazaTalk.cast.map(c=>({line:c.bub.sprite.userData.currentLine,visible:c.bub.sprite.visible,pos:c.group.position.toArray()}))}:null;
   window.__npcTranscript=()=>_npcTranscript.slice(-20);
   window.__npcSim=(o)=>{ o=o||{}; ['remainingUsd','spentUsd','turnsToday','dailyTurnMax','dayCapUsd'].forEach(k=>{ if(typeof o[k]==='number') _npcBudget[k]=o[k]; });
     if(typeof o.blocked==='boolean') _npcBudget.blocked=o.blocked; if(typeof o.enabled==='boolean') _npcBudget.enabled=o.enabled; _npcBudget.source='sim'; return window.__npcBudget(); };

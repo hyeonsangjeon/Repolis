@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { assembly } from './plaza.js?v=2';
-import { createTraveler } from './traveler.js?v=compass-v3';
+import { createTraveler } from './traveler.js?v=compass-v4';
 
 const gold=0xffbf49, teal=0x157478, navy=0x153546, cream=0xffedbf, red=0xdb3c35;
 const sin=Math.sin, cos=Math.cos, smooth=THREE.MathUtils.smoothstep;

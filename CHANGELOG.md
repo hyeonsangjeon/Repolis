@@ -8,6 +8,42 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
+## [1.107.0] — 2026-12-25
+
+### Added
+
+- **A walk to Starlight Row.** On a plaza arrival, Rin, Nari and Vega notice a
+  detail in the weather or light. They answer each other in speech bubbles and
+  invite you along. Follow Rin and Nari down the star-studded path.
+- Open the smile menu and choose **Think aloud**. Your line stays above your
+  traveler for a few seconds on your screen only. It never goes to other players,
+  storage or a model.
+- Four new neighbors greet you by the library, observatory and Ferris wheel.
+  Tap them for another line. These encounters run locally.
+- Each cottage has a more personal porch. Look for Rin’s lending shelf, Nari’s
+  garden and the flower cart along the way. The World Tree archive has vaulted
+  ribs, warm lanterns and a woven runner.
+
+### Changed
+
+- Gitber defaults to **Foundry Live** in the online original town and respects
+  a saved Local choice. Ask for the AI village or a resident’s home in Korean
+  or English. The taxi stops at the garden walk and faces the requested cottage.
+- The opening exchange can make one bounded request per page visit. The three
+  Foundry agents share the episode’s existing weekly Worker limit. The street
+  scene uses no web search or visitor text. It can reuse a recent exchange for
+  the same weather and language, or play a local script when offline.
+- Residents seek friends more often and introduce themselves in group chats.
+  Other visitors wear the new traveler outfits with berets and backpacks.
+  Chow chows have fluffy manes, curled tails and three coat colors.
+
+### Fixed
+
+- Widened the gaps between homes and brought Starlight Row closer to the plaza.
+  Residents can route around the narrow spot that used to strand Rin near work.
+- The Chronicle button moves clear of speech bubbles. Long lines fit better on
+  phones and the taxi leaves travelers on the path outside the flower bed.
+
 ## [1.106.0] — 2026-12-25
 
 ### Added

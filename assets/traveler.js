@@ -106,9 +106,9 @@ function satchel(body, pack) {
 
 // The skin remains independently lit at night. All features move with the
 // face when residents breathe, look up, or settle on a bench.
-function portrait({ hero, style, hair, skin, hat, segments, lit, face, ink, feathers }) {
-  const cheeks = parts(segments), features = parts(hero ? 12 : 8), locks = parts(segments);
-  cheeks.oval(skin, 0, 0, 0, .665, .64, .625, 0, 0, hero ? 26 : 16);
+function portrait({ hero, style, hair, skin, hat, segments, lit, face, ink, feathers, closeUp }) {
+  const cheeks = parts(segments), features = parts(closeUp ? 12 : 8), locks = parts(segments);
+  cheeks.oval(skin, 0, 0, 0, .665, .64, .625, 0, 0, closeUp ? 26 : 16);
   cheeks.oval(0xf19e77, 0, -.103, .608, .046, .036, .029);
   for (const s of [-1, 1]) {
     cheeks.oval(skin, .65*s, -.068, .05, .10, .129, .095);
@@ -167,14 +167,15 @@ function portrait({ hero, style, hair, skin, hat, segments, lit, face, ink, feat
   return head;
 }
 
-export function createTraveler({ toon, compact, resident, driver = false, breeze = false }) {
+export function createTraveler({ toon, compact, resident, driver = false, breeze = false, outfit }) {
   const hero = !resident && !driver;
+  const closeUp = hero && !outfit;
   const [style, hair, skin] = driver ? ['driver', 0x42282c, 0xf6bb87]
     : portraits[resident?.id] || ['beret', 0x4a2c31, 0xffc294];
-  const coat = driver ? 0x21654d : hero ? TRAVELER_COAT : resident.color;
-  const hat = driver ? 0xffbc32 : hero ? 0xf04b2d : resident.color;
-  const scarf = driver ? 0xffcf66 : hero ? 0xf94725 : resident.accent;
-  const segments = driver ? (compact ? 10 : 12) : hero ? (compact ? 12 : 16) : (compact ? 8 : 10);
+  const coat = driver ? 0x21654d : hero ? outfit?.coat ?? TRAVELER_COAT : resident.color;
+  const hat = driver ? 0xffbc32 : hero ? outfit?.hat ?? 0xf04b2d : resident.color;
+  const scarf = driver ? 0xffcf66 : hero ? outfit?.scarf ?? 0xf94725 : resident.accent;
+  const segments = driver ? (compact ? 10 : 12) : closeUp ? (compact ? 12 : 16) : (compact ? 8 : 10);
   const model = new THREE.Group();
   const lit = toon(0xffffff), face = toon(0xffffff), ink = new THREE.MeshBasicMaterial({vertexColors:true});
   lit.vertexColors = face.vertexColors = true;
@@ -187,7 +188,7 @@ export function createTraveler({ toon, compact, resident, driver = false, breeze
   }
   const feathers = hero && breeze ? parts(segments) : null;
   const tails = hero && breeze ? parts(segments) : null;
-  const head = portrait({ hero, style, hair, skin, hat, segments, lit, face, ink, feathers });
+  const head = portrait({ hero, style, hair, skin, hat, segments, lit, face, ink, feathers, closeUp });
   mount(head, 0, 2.34);
   if (resident) head.position.y = 2;
   const body = parts(segments);
@@ -212,10 +213,10 @@ export function createTraveler({ toon, compact, resident, driver = false, breeze
   if (hero) {
     const ends = tails || body;
     ends.oval(scarf, -.658, 1.542, -.253, .131, .396, .084, -.893, .17);
-    ends.oval(0xc62e26, -.58, 1.465, -.237, .122, .295, .075, -.549, .231);
+    ends.oval(outfit?.hat ?? 0xc62e26, -.58, 1.465, -.237, .122, .295, .075, -.549, .231);
   }
   mount(body.mesh('Coat', lit), 0, 0);
-  const arm = parts(hero ? 12 : 8), leg = parts(hero ? 12 : 8);
+  const arm = parts(closeUp ? 12 : 8), leg = parts(closeUp ? 12 : 8);
   arm.turned(coat, 0, 0, 0, 1, [[.141,-.618],[.184,-.519],[.181,-.129],[.14,.019],[.077,.06],[0,.076]]);
   arm.turned(0xffdda1, 0, 0, 0, 1, [[.138,-.619],[.176,-.604],[.185,-.537],[.172,-.51]]);
   arm.oval(skin, 0, -.683, .026, .143, .168, .147);

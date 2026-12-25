@@ -54,7 +54,7 @@ export function atelierUV(geometry,[x,y,w,h]){
 
 // Pack furniture once on first entry. No Object3Ds or per-frame traversal per
 // book. Only the hems and pendant spans need to move inside the three batches.
-function furnitureKit(T,compact,install){
+export function furnitureKit(T,compact,install,{width=8,depth=11,prefix='Atelier'}={}){
   const cubes=new T.BoxGeometry(),round=new T.SphereGeometry(1,compact?6:8,compact?4:5);
   const opaque=[],lit=[],wash=[],shapes=new Map(),dummy=new T.Object3D(),color=new T.Color();
   const matNormal=new T.Matrix3(),p=new T.Vector3(),n=new T.Vector3();
@@ -99,7 +99,7 @@ function furnitureKit(T,compact,install){
         norm[k]=Math.round(n.x*127);norm[k+1]=Math.round(n.y*127);norm[k+2]=Math.round(n.z*127);
         // Darken underside vertices, recessed corners and floor edges without
         // shadow maps. All factors are baked into the vertex colors at entry.
-        const edge=Math.max(Math.abs(p.x)/8,Math.abs(p.z)/11);
+        const edge=Math.max(Math.abs(p.x)/width,Math.abs(p.z)/depth);
         const occlusion=1-.48*Math.pow(edge,5)*(1-Math.min(1,p.y/2));
         const shade=material.isMeshBasicMaterial?1:(.86+.14*position.getY(i))*(.73+.27*Math.min(1,Math.max(0,p.y)))*occlusion;
         rgb[k]=Math.round(255*color.r*shade);rgb[k+1]=Math.round(255*color.g*shade);rgb[k+2]=Math.round(255*color.b*shade);
@@ -114,12 +114,12 @@ function furnitureKit(T,compact,install){
   }
   // The lamp, loose papers and books go at the end of each index buffer.
   // A projected source map needs the bare tabletop and a clear overhead view.
-  function finish(addDeskProps){
+  function finish(addDeskProps=()=>{}){
     const cut=list=>list.reduce((n,[shape])=>n+shape.index.count,0);
     const counts=[cut(opaque),cut(lit),wash.length*steps*9];
     addDeskProps();
-    const wood=bake(opaque,new T.MeshLambertMaterial({vertexColors:true}),'AtelierJoinery');
-    const light=bake(lit,new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),'AtelierLamplight');
+    const wood=bake(opaque,new T.MeshLambertMaterial({vertexColors:true}),prefix+'Joinery');
+    const light=bake(lit,new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),prefix+'Lamplight');
     const pos=[],rgba=[],index=[];
     for(const [x,y,z,w,h,tint,a,rx,ry] of wash){
       const first=pos.length/3;color.setHex(tint);dummy.rotation.set(rx,ry,0);
@@ -135,7 +135,7 @@ function furnitureKit(T,compact,install){
     }
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
     geo.setAttribute('color',new T.Float32BufferAttribute(rgba,4));geo.setIndex(index);
-    const pools=install('AtelierLightPools',geo,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,toneMapped:false,side:T.DoubleSide,forceSinglePass:true}));
+    const pools=install(prefix+'LightPools',geo,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,toneMapped:false,side:T.DoubleSide,forceSinglePass:true}));
     return [wood.geometry,light.geometry,pools.geometry].map((geometry,i)=>({geometry,cutoff:counts[i]}));
   }
   return {box,oval,tube,pool,compact,finish,swing,swings};

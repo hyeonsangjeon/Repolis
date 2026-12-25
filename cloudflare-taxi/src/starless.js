@@ -1,4 +1,4 @@
-// Server-defined episode. No client-supplied prompts, history, endpoints or tool parameters.
+// Server-defined scenes. No client-supplied prompts, history, endpoints or tool parameters.
 import { repositoryAtelierGitHubRequest } from './repository-atelier-grounding.js';
 import { withTrioBudget } from './trio-budget.js';
 
@@ -11,6 +11,7 @@ const ROLES = {
 };
 const MODEL='gpt-5.4-mini';
 const OUTPUT=640, INPUT=400000;
+export const TRIO_TIMEOUT_MS=50000;
 // Global standard, micro-USD/token. Round input up, never discount cached tokens.
 // Reserve two full contexts for one bounded hosted search plus its continuation.
 // Charge a conservative $0.05 for the one search even if the provider omits its count.
@@ -69,12 +70,52 @@ async function records(signal,env) {
     nari:'Consult one public Web IQ result. Do not include any dialogue in the query.',
     vega:paragraph.slice(0,620)};
 }
-function spoken(speaker, r, lang) {
+function episodePrompt(speaker,lang,memory) {
+  return {
+    keepsake:memory,
+    scene:lang==='ko'?'저녁 골목의 창가. 작업대에 우편 편지 세 통과 등불 세 개가 있다. 편지는 글자가 아닌 우편물이다.':'Three envelopes and three lanterns sit on the workbench. Letters are paper mail.',
+    cue:(lang==='ko'?{
+      rin:'나리에게 이 집이 한정된 예산으로 편지를 어떻게 나눌지 직접 물어봐. 대사를 꼭 질문으로 마쳐.',
+      nari:'린의 질문을 받아 정원사의 비유로 답해. 짧은 부탁에는 작은 화분만큼만 힘을 써도 될까?',
+      vega:'편지 난이도에 따라 다른 등불을 고르자고 제안해. 반드시 “편지 세 통”이라고 해.'
+    }:{
+      rin:'Ask Nari how this house sorts letters on a tiny budget. Finish with a question mark.',
+      nari:'Use English only. Answer Rin with one short sentence about a single drop of water for a tiny flower pot.',
+      vega:'Invite your friends to match each of the three envelopes to the right lantern.'
+    })[speaker],
+  };
+}
+
+// These are the only four street settings. Never insert caller text into a cue or tool query.
+const STREET = {
+  day:   {ko:'한낮, 꽃수레를 지나 공동 정원까지 이어진 별무늬 돌길.',en:'Daylight on the star tiles past the flower cart to the shared garden.'},
+  night: {ko:'밤, 작은 집들의 창가와 정원 길에 불빛이 하나씩 켜진다.',en:'At night, cottage windows and garden lamps light up along the lane.'},
+  snow:  {ko:'겨울, 눈발 사이로 별무늬 산책길과 작은 집들의 처마가 보인다.',en:'Winter snow drifts past the cottage eaves and starry paving stones.'},
+  rain:  {ko:'비 오는 날, 작은 집 처마 끝에서 공동 정원으로 빗방울이 떨어진다.',en:'Raindrops fall from the cottage eaves into the shared garden.'},
+};
+function streetPrompt(speaker,lang,setting) {
+  const ko=lang==='ko';
+  const scene=ko
+    ? '중앙 광장에서 만난 친구들과 여행자가 별빛 주거구역 이야기를 나눈다. '+STREET[setting].ko+' 그 동네에 가면 볼 수 있는 작은 풍경으로 대화를 이어가. 검색하지 말고 행동을 직접 골라. 대사는 한국어 55자 이내로.'
+    : 'Friends and a traveler meet in the Town Square to talk about Starlight Row. '+STREET[setting].en+' Share a small detail worth a walk there. Do not search. Choose your own action. Speak in English, at most 75 characters.';
+  const cue=(ko?{
+    rin:'오늘 수첩에 그려 두고 싶은 풍경 하나를 콕 짚어 나리에게 물어봐. 물음표로 끝내.',
+    nari:'린이 본 것에 정원사만 알아챌 법한 디테일을 장난스럽게 하나 덧붙여 줘.',
+    vega:'나리에게 방금 그걸 여행자와 같이 보러 가자고 다정하게 권해. 꼭 “여행자”를 넣고 물음표로 끝내.',
+  }:{
+    rin:'Ask Nari about one tiny detail you could sketch in your notebook. End with a question mark.',
+    nari:'Answer Rin with one playful detail a gardener would notice about the discovery.',
+    vega:'Ask Nari to bring the traveler along to see that discovery together. Include “traveler” and end with a question mark.',
+  })[speaker];
+  return {setting,scene,cue};
+}
+function spoken(speaker, r, lang, street) {
   const role=ROLES[speaker];
   requireValue(/^gpt-5\.4-mini(?:-\d{4}-\d{2}-\d{2})?$/.test(r?.model),'model');
   requireValue(r?.status==='completed' && Array.isArray(r.output),'incomplete');
   const search=r.output.filter(item=>item.type==='web_search_call');
-  requireValue(speaker==='nari'?search.length===1 && search[0].status==='completed':!search.length,'tool');
+  const web=!street && speaker==='nari';
+  requireValue(web?search.length===1 && search[0].status==='completed':!search.length,'tool');
   const parts=r.output.filter(o=>o.type==='message'&&o.role==='assistant')
     .flatMap(o=>o.content).filter(p=>p?.type==='output_text');
   const text=parts.map(p=>p.text).join('\n').trim();
@@ -88,6 +129,16 @@ function spoken(speaker, r, lang) {
   // Each exchange is between these three residents. Ground the vocative in the previous turn.
   const addressee=lang==='ko' ? {rin:'나리',nari:'린',vega:'나리'} : {rin:'Nari',nari:'Rin',vega:'Nari'};
   requireValue(line.startsWith(addressee[speaker]+(lang==='en'?',':speaker==='nari'?'아,':'야,')), 'addressee');
+  if(street){
+    requireValue(!r.output.some(o=>/_call$/.test(o.type)) && !parts.some(p=>p.annotations?.length) &&
+      !/https?:|www\./i.test(text),'tool');
+    // If an older pinned agent returns the workshop puzzle, keep it out of the street and cache.
+    requireValue(line.length<=(lang==='ko'?55:75) &&
+      !/편지|봉투|우편|작업대|모델|라우팅|예산|인공지능|\b(?:letters?|envelopes?|mail|workbench|models?|routing|budget|AI)\b/i.test(line),'street');
+    if(speaker!=='nari') requireValue(/[?？]$/.test(line),'question');
+    if(speaker==='vega') requireValue(lang==='ko'?line.includes('여행자'):/\btravell?er\b/i.test(line),'invitation');
+    return {speaker,action:match[1],line,source:'Foundry',citations:[]};
+  }
   const citations=speaker==='rin'?[{title:'GitHub',url:'https://github.com/'+REPO}]:
     speaker==='vega'?[{title:'Microsoft Learn',url:LEARN}]:[];
   if(speaker==='nari') {
@@ -103,41 +154,69 @@ function spoken(speaker, r, lang) {
   return {speaker,action:match[1],line,source:role.source,citations};
 }
 
-// Exactly three bounded dispatches per play, each taking the preceding public dialogue.
-export async function playTrio(body,env,signal,{getToken=tokenForProject,readRecords=records}={}) {
-  const {lang,memory}=body;
-  requireValue(Object.keys(body).every(k=>['action','lang','memory'].includes(k)) &&
-    body.action==='starless' && ['ko','en'].includes(lang) && [null,'garden','record','sign'].includes(memory),'input');
+// At most eight slots per Worker isolate. Only public, fully settled street dialogue is reusable.
+const streetScenes=new Map();
+const STREET_TTL=12*60*1000;
+export async function playTrio(body,env,signal,deps) {
+  const {action,lang,memory,setting}=body;
+  const street=action==='starlight';
+  const keys=['action','lang',street?'setting':'memory'];
+  requireValue(['ko','en'].includes(lang) && Object.keys(body).length===keys.length && keys.every(k=>Object.hasOwn(body,k)) && (street
+    ? typeof setting==='string' && Object.hasOwn(STREET,setting)
+    : action==='starless' && [null,'garden','record','sign'].includes(memory)),'input');
   requireValue(env.TRIO_ENABLED==='true' && env.AOAI_DEPLOYMENT===MODEL && env.TRIO_BUDGET &&
     env.MODEL_PRICE_IN_PER_1M_USD==='0.75' && env.MODEL_PRICE_OUT_PER_1M_USD==='4.5','disabled');
   const project=projectEndpoint(env);
+  requireValue(!signal.aborted,'aborted');
+  if(!street) return dispatch(body,env,signal,project,deps);
+  const key=lang+'/'+setting, cap=env.TRIO_WEEK_CAP_USD;
+  const prior=streetScenes.get(key);
+  if(prior?.project===project && prior.cap===cap && prior.until>Date.now()){
+    const scene=prior.scene ?? await prior.pending;
+    requireValue(!signal.aborted,'aborted');
+    return structuredClone(scene);
+  }
+  // Collapse simultaneous arrivals. Never retain an HTTP response, token or failed promise.
+  const slot={project,cap,until:Date.now()+TRIO_TIMEOUT_MS,pending:dispatch(body,env,signal,project,deps)};
+  streetScenes.set(key,slot);
+  try {
+    const scene=await slot.pending;
+    requireValue(!signal.aborted,'aborted');
+    slot.scene=structuredClone(scene);
+    slot.until=Date.now()+STREET_TTL;
+    return scene;
+  } finally {
+    delete slot.pending;
+    if(!slot.scene && streetScenes.get(key)===slot) streetScenes.delete(key);
+  }
+}
+
+// Exactly three bounded dispatches per fresh exchange, each taking the preceding public dialogue.
+async function dispatch({action,lang,memory,setting},env,signal,project,{getToken=tokenForProject,readRecords=records}={}) {
+  const street=action==='starlight';
   const stageError=step=>error=>{
     if(/^(starless_|trio_budget_)[a-z0-9_]+$/.test(error?.message)) throw error;
     throw Error('starless_'+step+'_unavailable');
   };
-  const [token,evidence]=await Promise.all([getToken(env,signal).catch(stageError('identity')),readRecords(signal,{ATELIER_GITHUB_TOKEN:env.ATELIER_GITHUB_TOKEN}).catch(stageError('evidence'))]);
+  const [token,evidence]=await Promise.all([
+    getToken(env,signal).catch(stageError('identity')),
+    street?null:readRecords(signal,{ATELIER_GITHUB_TOKEN:env.ATELIER_GITHUB_TOKEN}).catch(stageError('evidence')),
+  ]);
   const turns=[];
   for (const speaker of Object.keys(ROLES)) {
-    const web=speaker==='nari';
+    const web=!street && speaker==='nari';
     // The provisioner pins each agent endpoint. This route needs only Agent Consumer.
     const endpoint=project+'/agents/repolis-'+speaker+'/endpoint/protocols/openai/responses?api-version=v1';
     const payload={
       store:false, max_output_tokens:OUTPUT,
-      ...(web?{max_tool_calls:1,tool_choice:'required',include:['web_search_call.action.sources']}:{}),
-      input:JSON.stringify({lang,keepsake:memory,record:evidence[speaker],
+      ...(web?{max_tool_calls:1,tool_choice:'required',include:['web_search_call.action.sources']}:
+        street && speaker==='nari'?{tool_choice:'none'}:{}),
+      input:JSON.stringify({lang,record:evidence?.[speaker],
         earlier:turns.map(({speaker,line})=>({speaker,line})),
-        scene:lang==='ko'?'저녁 골목의 창가. 작업대에 우편 편지 세 통과 등불 세 개가 있다. 편지는 글자가 아닌 우편물이다.':'Three envelopes and three lanterns sit on the workbench. Letters are paper mail.',
         address:lang==='ko' ? (speaker==='nari'?'반드시 “린아,”로 대사를 시작해.':'반드시 “나리야,”로 대사를 시작해.') :
           (speaker==='nari'?'Start the spoken line with “Rin,”':'Start the spoken line with “Nari,”'),
-        cue:(lang==='ko'?{
-          rin:'나리에게 이 집이 한정된 예산으로 편지를 어떻게 나눌지 직접 물어봐. 대사를 꼭 질문으로 마쳐.',
-          nari:'린의 질문을 받아 정원사의 비유로 답해. 짧은 부탁에는 작은 화분만큼만 힘을 써도 될까?',
-          vega:'편지 난이도에 따라 다른 등불을 고르자고 제안해. 반드시 “편지 세 통”이라고 해.'
-        }:{
-          rin:'Ask Nari how this house sorts letters on a tiny budget. Finish with a question mark.',
-          nari:'Use English only. Answer Rin with one short sentence about a single drop of water for a tiny flower pot.',
-          vega:'Invite your friends to match each of the three envelopes to the right lantern.'
-        })[speaker]})};
+        ...(street?streetPrompt(speaker,lang,setting):episodePrompt(speaker,lang,memory)),
+      })};
     requireValue(!signal.aborted,'aborted');
     const turn=await withTrioBudget(env,maximum(web),async()=>{
       const response=await fetch(endpoint,{method:'POST',redirect:'manual',signal,headers:{
@@ -151,9 +230,10 @@ export async function playTrio(body,env,signal,{getToken=tokenForProject,readRec
         throw Error('starless_provider_'+speaker+'_'+response.status+'_'+(/^[a-z0-9_]{1,38}$/.test(code)?code:'other')+'_'+op);
       }
       const data=JSON.parse(await boundedText(response,256*1024));
-      return {value:spoken(speaker,data,lang),usedMicroUsd:usage(data,web)};
+      return {value:spoken(speaker,data,lang,street),usedMicroUsd:usage(data,web)};
     }).catch(stageError(speaker));
     turns.push(turn);
   }
+  requireValue(!signal.aborted,'aborted');
   return {live:true,turns};
 }
