@@ -68,6 +68,16 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     -webkit-user-select: none; user-select: none; }
   #app { position: fixed; inset: 0; }
+  #starlessBtn:not([hidden]){display:flex;align-items:center;text-align:left;width:100%;border-radius:13px;
+    margin:8px 0;padding:10px 12px;border:1px solid #d8baa2;background:linear-gradient(110deg,#153539,#235455);color:#fff7de;
+    gap:12px;cursor:pointer;font:inherit;min-height:58px}
+  #starlessBtn:hover,#starlessBtn:focus-visible{outline:2px solid #eda84a;outline-offset:1px}
+  #starlessBtn small{display:block;font-size:11px;line-height:1.4;color:#eff5e6;margin-top:2px}
+  #starlessBtn b{font-size:15px}
+  #starlessBtn svg{width:36px;flex:none}
+  body.starlessPlaying > :not(#app):not(#starlessEpisode):not(script):not(style){visibility:hidden!important;pointer-events:none!important}
+  body.starlessPlaying #app{pointer-events:none}
+
   canvas { display: block; }
 
   .hud { position: fixed; z-index: 10; color: #4a2f1e; }
@@ -2125,6 +2135,15 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
       <button class="intentLensChoice" type="button" data-intent="contribute"><span class="intentLensIcon" aria-hidden="true">🧩</span><span data-i18n="intentContribute">기여할 일 찾기</span></button>
     </div>
   </section>
+  <button type="button" id="starlessBtn" hidden>
+    <svg viewBox="0 0 40 44" aria-hidden="true" fill="none" stroke-linejoin="round">
+      <path d="M9 37V17L20 7l12 11v19Z" fill="#bd5d40"/><path d="M5 20 20 5l15 15" stroke="#fcf8eb" stroke-width="4"/>
+      <path d="M14 22h12v11H14z" fill="#ffde83"/><path d="M20 21v13m-7-7h14" stroke="#8a432e" stroke-width="1.7"/>
+      <path d="M4 38q12-3 19-1t14-1" stroke="#dcefed" stroke-width="3"/>
+      <circle cx="33" cy="7" r="2" fill="#ffdb8a"/><circle cx="5" cy="9" r="1.2" fill="#fff"/>
+    </svg>
+    <span><b data-i18n="starlessTitle">별 없는 집</b><small data-i18n="starlessBlurb">린의 퇴근길 · AI 주민들과 편지 세 통을 배달해요</small></span>
+  </button>
   <details id="wayfindingTools" class="wayGroup" data-way-group="look"><summary><span data-i18n="wayLook">보다</span><span class="wayLockNote" id="wayLookNote"></span></summary>
   <details id="nearbyPeople"><summary data-i18n="nearbyPeople">가까운 인물 선택</summary>
     <p id="nearbyPeopleEmpty" data-i18n="nearbyPeopleEmpty">가까운 인물에게 다가가 보세요.</p><div id="nearbyPeopleList"></div>
@@ -3464,6 +3483,7 @@ const I18N = {
     chronoTimeCap:'⏳ 시간의 저울 — 출처를 최신·생존순으로',
     chronoTimeOld:'오래됨', chronoTimeNew:'최신', chronoTimeWin:'시간이 가리킴',
     chronoRecap:'📋 시간의 판정 다시보기 (결정적)', chronoRecapHide:'🔼 판정 접기', chronoVerdictLbl:'시간의 판정', chronoConfLbl:'신뢰도', chronoRecapNoAns:'판정 보류 — 충분한 증언이 없습니다.',     chronoRecapHint:'이 예시는 결정적 판정입니다 — 라이브 토론과 달리 언제 봐도 같은 결론.', chronoRelated:'⏳ 관련 토론 보기',
+    starlessTitle:'별 없는 집',starlessBlurb:'린의 퇴근길 · AI 주민들과 편지 세 통을 배달해요',
     tourStart:'가이드 투어', tourSkip:'건너뛰기 ⏭', tourReplay:'가이드 투어 다시 보기', tourReplaySub:'세계수 · 주민 · 레포 집 · 기존 명소',
     tourWelcome:'광장에서 <b>POLARIS</b>가 인사해요. 🚕 깃버가 살아 있는 마을의 길을 엽니다.',
     tourTree:'세계수는 대답하지 않아요. 뿌리 아래에는 날짜가 붙은 도시 기록만 남아 있습니다.',
@@ -3928,6 +3948,7 @@ const I18N = {
     chronoTimeCap:"⏳ Time's scale — sources by recency & liveness",
     chronoTimeOld:'older', chronoTimeNew:'newer', chronoTimeWin:'Time points here',
     chronoRecap:'📋 Replay the verdict (deterministic)', chronoRecapHide:'🔼 Hide verdict', chronoVerdictLbl:"Time's verdict", chronoConfLbl:'confidence', chronoRecapNoAns:'Verdict withheld — not enough testimony.',     chronoRecapHint:'This example is a deterministic verdict — unlike the live debate, it reads the same every time.', chronoRelated:'⏳ Related debate',
+    starlessTitle:'The House Without Stars',starlessBlurb:'Rin’s Walk Home · Deliver three letters with AI friends',
     tourStart:'Guided tour', tourSkip:'Skip ⏭', tourReplay:'Replay the guided tour', tourReplaySub:'World Tree · resident · repo house · classic stops',
     tourWelcome:'<b>POLARIS</b> waves from the plaza. 🚕 Gitber opens the road through this living town.',
     tourTree:'The World Tree does not answer. Beneath its roots, only the town\u2019s dated record remains.',
@@ -10674,6 +10695,7 @@ const MOVE=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft
 const clearKeys=()=>{ for(const k in keys) keys[k]=false; };   /* drop every held key — stops walking instantly when focus/keyup is lost */
 const TOWN_UI={active:null,previousFocus:null,mousePointer:null};
 function townInputBlocked(){
+  if(document.body.classList.contains('starlessPlaying')) return true;
   return !!TOWN_UI.active||modalOpen||repositoryExhibitOpen()||repositoryBlueprintOpen()||document.getElementById('townTools').open
     ||!document.getElementById('intro').classList.contains('hidden')
     ||!document.getElementById('cityError').classList.contains('hidden')
@@ -16496,6 +16518,122 @@ if(_DIAGNOSTICS){
 }
 /*REPOSITORY_ATELIER:END*/
 
+/* STARLESS_EPISODE — temporary cinematic camera; never teleport the multiplayer avatar. */
+const STARLESS = {session:null, prop:null, pending:false, controller:null};
+const starlessButton=document.getElementById('starlessBtn');
+const starlessHouse=cityMode==='owner' && OWNER==='hyeonsangjeon' && TOWN_PROJECTION.kind!=='portable'
+  ? REPOS.find(r=>r.repo==='foundry-cost-aware-model-routing' && r._group && !r.archived) : null;
+starlessButton.hidden=!starlessHouse;
+function starlessLocation(){
+  const house=starlessHouse,front=new THREE.Vector3(0,0,1).applyQuaternion(house._group.quaternion).normalize();
+  const anchor=house._pos.clone().addScaledVector(front,house._lodSpec.d/2+3.8);
+  return {scene,house,anchor,yaw:Math.atan2(front.x,front.z),toon,glow:GLOW_TEX,winter:scenerySeason==='winter'};
+}
+function starlessProp(){
+  if(!STARLESS.prop) return;
+  STARLESS.prop.group.visible=!STARLESS.session&&!GROWTH_REPLAY.active&&camera.position.distanceToSquared(STARLESS.prop.group.position)<38*38;
+}
+async function loadStarless({signal,memory}){
+  if(!GROUNDED_DEFAULT || !starlessHouse || document.hidden) return null;
+  const r=await fetch(GROUNDED_DEFAULT,{method:'POST',redirect:'error',credentials:'omit',cache:'no-store',
+    referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'starless',lang:LANG==='ko'?'ko':'en',memory:memory?.choice||null}),signal});
+  if(!r.ok) return null;
+  const result=await r.json();
+  return result?.live===true && result.turns?.length===3 ? result : null;
+}
+function exitStarless(){
+  const s=STARLESS.session;
+  if(!s) return;
+  STARLESS.session=null;
+  s.rig?.dispose();
+  for(const [o,v] of s.save) o.visible=v;
+  camera.position.copy(s.position); camera.quaternion.copy(s.quaternion); camera.updateMatrixWorld();
+  document.body.classList.remove('starlessPlaying');
+  clearTownInput();
+  _updateVisualLod(renderedFrame,true); _updateBuildingLodPrototype(renderedFrame,true);
+  invalidateTownShadows('starless');
+  starlessProp();
+  if(s.focus) menuBtn.focus({preventScroll:true});
+}
+function starlessFrame(dt){
+  const s=STARLESS.session;
+  if(!s) return false;
+  if(document.hidden) return true;
+  const aspect=camera.aspect, compact=aspect<.88, pitch=compact?.315:.235;
+  const radius=Math.max(6.3,6.42/aspect), aimY=compact?-.87:.49;
+  s.rig.update(dt);
+  const a=s.anchor, follow=s.rig.focus, mix=REDUCED?0:.095;
+  s.target.set(a.x+(follow.x-a.x)*mix,aimY,a.z+(follow.z-a.z)*mix);
+  camera.position.copy(s.target).addScaledVector(s.front,radius*Math.cos(pitch));
+  camera.position.y+=radius*Math.sin(pitch);
+  camera.lookAt(s.target); camera.updateMatrixWorld();
+  if(s.rig.trailDone && s.controller.stage==='trail') s.controller.arrive();
+  // Keep the snow in camera space without sending a fake position over realtime.
+  if(weatherFx&&activeWeather!=='clear') weatherFx.update(dt,a,activeWeather,VISUAL_GOVERNOR_RUNTIME.policy.particleScale,isNight);
+  _updateVisualLod(renderedFrame,!s.entered); _updateBuildingLodPrototype(renderedFrame,!s.entered);
+  s.entered=true;
+  _beginRenderMetrics(false); _renderWorldTreeFrame(); _endRenderMetrics();
+  return true;
+}
+function starlessBusy(){
+  return document.hidden||!!(STARLESS.session||ride||ferris||carousel||canalFerryRide||GROWTH_REPLAY.active||tour?.active||
+    modalOpen||arrivalContextLost||undercroftActive()||repositoryAtelierActive()||window.REPOLIS_ARRIVAL.blocked);
+}
+async function prepareStarless(play){
+  if(!starlessHouse || STARLESS.pending || (play&&starlessBusy())) return;
+  STARLESS.pending=true;
+  starlessButton.disabled=true;
+  try{
+    const [{createStarlessEpisode},{createStarlessScene,createStarlessKeepsake}]=await Promise.all([
+      import('./assets/starless-episode.js?v=starless-1'),import('./assets/starless-scene.js?v=starless-1')
+    ]);
+    const place=starlessLocation();
+    const showProp=choice=>{
+      STARLESS.prop?.dispose();
+      STARLESS.prop=choice?createStarlessKeepsake({...place,choice}):null;
+      starlessProp();
+    };
+    const story=STARLESS.controller??=createStarlessEpisode({
+      house:{...starlessHouse,trafficKnown:starlessHouse.trafficKnown!==false && starlessHouse.tracked===true}, loadScene:loadStarless, onClose:exitStarless,
+      onStage(stage,detail){
+        STARLESS.session?.rig?.setStage(stage,detail);
+        if(stage==='end') showProp(detail.choice);
+      }
+    });
+    if(!play){ showProp(story.memory?.choice); return; }
+    if(starlessBusy()||panel.classList.contains('hidden')) return;
+    closeTownPanels();
+    clearTownInput();
+    const actors={rin:RESIDENTS_LIVE.find(l=>l.res.id==='rin')?.group,
+      nari:RESIDENTS_LIVE.find(l=>l.res.id==='nari')?.group,vega:engineer,cat:streetLife.ginger};
+    const session=STARLESS.session={controller:story,save:new Map(),position:camera.position.clone(),quaternion:camera.quaternion.clone(),
+      front:new THREE.Vector3(Math.sin(place.yaw),0,Math.cos(place.yaw)),target:new THREE.Vector3(),anchor:place.anchor,house:starlessHouse,focus:true};
+    session.rig=createStarlessScene({...place,actors,roomMap:_roomTex,compact:SURFACE_COMPACT,reduced:REDUCED,memory:story.memory?.choice});
+    const signs=starlessHouse._lodPrototype?.identity;
+    for(const o of [player,starlessHouse._sign,signs?.midSign,signs?.farSign,navHolder,...Object.values(actors)]) if(o&&!session.save.has(o)){
+      session.save.set(o,o.visible); o.visible=false;
+    }
+    starlessProp();
+    invalidateTownShadows('starless');
+    document.body.classList.add('starlessPlaying');
+    if(!story.start({lang:LANG})) exitStarless();
+  }catch(e){
+    STARLESS.controller?.close();
+    exitStarless();
+    if(_DBG) console.warn('Starless episode unavailable',e);
+    if(play) starlessButton.querySelector('small').textContent=LANG==='ko'?'한 번 더 눌러 다시 시도하세요':'Select again to retry';
+  }finally{
+    STARLESS.pending=false;
+    starlessButton.disabled=false;
+  }
+}
+starlessButton.onclick=()=>prepareStarless(true);
+renderer.domElement.addEventListener('webglcontextlost',()=>STARLESS.session?.controller.close());
+if(starlessHouse) {
+  try { if(localStorage.getItem('repolis.starless.v1')) prepareStarless(false); } catch {}
+}
+
 /* ====================== LOOP ====================== */
 const clock=new THREE.Clock(); const up=new THREE.Vector3(0,1,0);
 const tF=new THREE.Vector3(), tR=new THREE.Vector3(), mv=new THREE.Vector3(); let walk=0, strideWeight=0;
@@ -16614,6 +16752,8 @@ function animate(){
   _visualGovernorTick(_now,_idleCapped);
   if(_undercroftFrame(dt)) return;
   if(_repositoryAtelierFrame(dt)) return;   // one explicit gate: room or frozen transition, never the exterior simulation too
+  if(STARLESS.session && starlessFrame(dt)) return;
+  starlessProp();
   updateFerris(dt);
   updateCarousel(dt);
   updateCanalFerry(dt);

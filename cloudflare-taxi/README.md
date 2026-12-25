@@ -2,7 +2,7 @@
 
 The **live backend** behind Repolis. This Worker is what answers AI questions on the
 public site (https://hyeonsangjeon.github.io/Repolis/) — the Vercel functions in
-[`../api`](../api) are optional fork-only alternatives. It does three things:
+[`../api`](../api) are optional fork-only alternatives.
 
 1. **Grounded repo Q&A** (the **🛰️ AI Foundry Live** taxi mode) — forwards a free-form
    question to your **Azure AI Search Knowledge Base**, which calls the **GitHub hosted
@@ -18,6 +18,8 @@ public site (https://hyeonsangjeon.github.io/Repolis/) — the Vercel functions 
 4. **AURI's read-only market ledger** — the hidden resident queries one Azure AI Search KB
    backed by this Worker's bounded Coinbase spot-data MCP (Longbridge stock tools optional).
    It returns cited, time-stamped facts and has no order, account, transfer, or withdrawal tools.
+5. **[The House Without Stars](#the-house-without-stars)** — when a player starts the episode,
+   three Microsoft Foundry agents take turns investigating a house and choosing their next action.
 
 It serves **five specialist scholars**: POLARIS, VEGA · MS Learn, RIGEL · DeepWiki,
 MIRA · Context7, and LYRA · Hugging Face, plus one **easter-egg resident**, AURI · Market.
@@ -44,10 +46,11 @@ The Worker needs **two provider secrets** for the existing live KB/persona path:
 - an **Entra ID service-principal secret** (`AAD_CLIENT_SECRET`) — so it can call Azure
   OpenAI **keyless** for in-persona general chat.
 
-It never holds an **Azure OpenAI api-key** and never holds the **GitHub PAT** — those
-stay server-side: the OpenAI access for KB answer-synthesis and the GitHub PAT both live
-inside the Knowledge Source on Azure, never touching this Worker or the browser. The
-service principal only has the `Cognitive Services OpenAI User` role on your AOAI resource.
+The Knowledge Source manages GitHub access for KB retrieval. Direct public reads for the
+Atelier and Starless episode can use the separate Worker secret `ATELIER_GITHUB_TOKEN`.
+The service principal uses `Cognitive Services OpenAI User` on the Azure OpenAI resource
+for general chat. The episode requires separate Foundry endpoint access. Keep all
+credentials server-side.
 
 MIRA and LYRA work anonymously. For higher third-party quotas you may additionally set
 `CONTEXT7_API_KEY` and `HF_TOKEN` as Worker secrets. They remain server-side and are optional.
@@ -347,6 +350,71 @@ Symbols, intervals, result counts, upstream host, and timeout are bounded in the
 tool list intentionally contains no account, position, order, conversion, deposit, withdrawal,
 or transfer capability. Returned MCP documents include a Coinbase source URL and a retrieval
 timestamp so the KB can cite the data it used.
+
+## The House Without Stars
+
+Selecting the episode in the original town starts one JSON POST from
+`https://hyeonsangjeon.github.io`. [The Worker](src/starless.js) accepts only
+`{"action":"starless","lang":"en","memory":null}` with language `en` or `ko` and
+memory `null`, `garden`, `record` or `sign`. The keepsake date stays in the browser.
+Opening the town or restoring a keepsake makes no episode request.
+
+| Agent | Evidence used for its turn |
+|---|---|
+| `repolis-rin` | Description and star count from the exact public [repository](https://github.com/hyeonsangjeon/foundry-cost-aware-model-routing) |
+| `repolis-nari` | One [Web IQ search](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/web-search) about model routing, with at least one HTTPS citation |
+| `repolis-vega` | A paragraph read directly from [Microsoft Learn](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-router) |
+
+The Worker passes earlier spoken lines to each subsequent agent with `store:false`.
+The game animates only allowed actions. The three agent definitions persist in Foundry.
+Every play starts a fresh exchange. On a failed check, cancellation or 50-second Worker
+timeout, the browser can play the scripted scene and the same three-letter puzzle.
+
+### Foundry setup
+
+1. Use a separate operator identity to provision the `gpt-5.4-mini` prompt agents.
+   [The provisioner](../scripts/starless-foundry.mjs) verifies the definitions and
+   [endpoint routing](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/configure-agent)
+   without inference. With Azure CLI signed in, run
+   `node scripts/starless-foundry.mjs "$PROJECT_ENDPOINT"` from the repository root.
+   The endpoint ends in `/api/projects/repolis-starless`. Use `--create` for missing agents.
+   The script checks the latest definition and its pin. Confirm all three report
+   version 2 for the reviewed deployment, with 100% of traffic pinned to each version.
+2. Grant the existing Worker identity [Foundry Agent Consumer](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/configure-agent-endpoint-authorization)
+   on the `repolis-starless` project. Keep agent editing permissions with the operator.
+   Reuse the Worker secrets `AAD_TENANT`, `AAD_CLIENT_ID` and `AAD_CLIENT_SECRET`.
+   Set `TRIO_FOUNDRY_ORIGIN` to the bare `https://<resource>.services.ai.azure.com` origin
+   and `TRIO_PROJECT=repolis-starless`. The token scope is `https://ai.azure.com/.default`.
+   Each request targets `/agents/{agent}/endpoint/protocols/openai/responses?api-version=v1`
+   under the project endpoint.
+3. Check the deployment and pricing gates in [wrangler.toml](wrangler.toml).
+   The episode expects `AOAI_DEPLOYMENT="gpt-5.4-mini"`,
+   `MODEL_PRICE_IN_PER_1M_USD="0.75"` and `MODEL_PRICE_OUT_PER_1M_USD="4.5"`.
+   Set `TRIO_ENABLED`, `NPC_AI_ENABLED` and `NPC_AMBIENT_ENABLED` to `"true"`.
+   The [live switches](#live-kill-switches) also apply. Set `TRIO_ENABLED="false"`
+   to disable only this episode's live turns.
+
+### Weekly budget
+
+The [SQLite governor](src/trio-budget.js) bound as `TRIO_BUDGET` shares one
+`TRIO_WEEK_CAP_USD` limit across all three agents. The maximum is **$200 per week**
+starting Monday at 00:00 UTC. The daily NPC and visitor dialogue ledgers stay separate.
+The governor allows 30 reservations per UTC minute and 35,000 per week. Optional
+`TRIO_PILOT_MONDAY` and `TRIO_PILOT_MICRO_USD` debit pre-deployment use once at
+the opening of the specified week. Omit both when there was no pilot.
+
+Each call reserves its maximum before dispatch. Valid usage releases the difference.
+Unknown usage and expired five-minute holds retain the full charge. Nari's accounting
+includes a $0.05 search allowance. This limit covers the Worker's estimates only.
+Azure bills actual usage separately. Verify model and tool rates before enabling live calls.
+
+Run the offline checks from the repository root.
+
+```bash
+node cloudflare-taxi/test/trio-budget.test.mjs
+node cloudflare-taxi/test/starless.test.mjs
+node scripts/test-starless-episode.mjs
+```
 
 ## 🧑‍🌾 Resident NPC social layer (optional, hard-capped)
 

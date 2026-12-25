@@ -70,6 +70,8 @@ import {
 } from "./repository-atelier.js";
 import { retrieveRepositoryAtelier } from "./repository-atelier-grounding.js";
 
+import { playTrio } from "./starless.js";
+export { TrioBudgetGovernor } from "./trio-budget.js";
 export { NpcBudgetGovernor };
 
 // --- Direct MCP for scholar NPCs. DeepWiki/Context7/Hugging Face use it as their configured
@@ -2016,6 +2018,26 @@ export default {
       return json({ error: "bad body" }, 400, env);
     }
 
+    if (body?.action === "starless") {
+      const fallback=()=>json({live:false,turns:[]},200,env);
+      if (request.headers.get("Origin") !== "https://hyeonsangjeon.github.io" ||
+          !request.headers.get("Content-Type")?.startsWith("application/json")) return fallback();
+      const ctrl = new AbortController();
+      const cancel = () => ctrl.abort();
+      const timeout = setTimeout(cancel, 50000);
+      request.signal.addEventListener("abort",cancel,{once:true});
+      try {
+        const flags=await npcResolveFlags(env);
+        if (!flags.ambientEnabled || request.signal.aborted) return fallback();
+        return json(await playTrio(body,env,ctrl.signal),200,env);
+      } catch (err) {
+        console.warn("starless", /^(starless_|trio_budget_)[a-z0-9_]+$/.test(err?.message) ? err.message : "unavailable");
+        return fallback();
+      } finally {
+        clearTimeout(timeout);
+        request.signal.removeEventListener("abort",cancel);
+      }
+    }
     // Chronopolis Kronos Council — its own action (no `question` required; uses `topic`).
     if (body && body.action === "council") return councilHandler(body, request, env);
     // Free-topic LIVE debate streamed as SSE (popup closes, watch in 3D, KRONOS verdict).

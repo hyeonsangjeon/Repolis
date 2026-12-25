@@ -23,6 +23,11 @@ python3 scripts/validate_resident_profiles.py
 node scripts/test-city-time.mjs
 node scripts/test-session-footprints.mjs
 node scripts/test-traveler-actions.mjs
+node --check scripts/starless-foundry.mjs
+node --check assets/starless-scene.js
+node scripts/test-starless-episode.mjs
+node cloudflare-taxi/test/trio-budget.test.mjs
+node cloudflare-taxi/test/starless.test.mjs
 node --check assets/street-life.js
 node --check assets/traveler-gestures.js
 node --check assets/scarf-cat.js

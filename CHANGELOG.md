@@ -8,6 +8,20 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
+## [1.106.0] — 2026-12-25
+
+### Added
+
+- **The House Without Stars.** Open the town menu and follow Cheese to a workshop
+  where Rin, Nari and Vega have three letters and just seven sparks. Try a lantern,
+  undo a choice and leave a lamp, a book or a sign for the next visit on this device.
+- **Three Foundry residents.** In the original town, starting the episode invites
+  the three agents to respond in turn using public GitHub metadata, a web search and
+  Microsoft Learn. Each chooses a movement the game can animate. The dialogue shows
+  its sources. A scripted version keeps the puzzle playable when live turns are unavailable.
+- The three agents share a weekly Worker spending limit. Existing daily limits for
+  other resident conversations stay in place.
+
 ## [1.105.0] — 2026-12-24
 
 ### Added

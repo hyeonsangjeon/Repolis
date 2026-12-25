@@ -14,9 +14,17 @@ workers_dev = true
 name = "NPC_BUDGET_GOVERNOR"
 class_name = "NpcBudgetGovernor"
 
+[[durable_objects.bindings]]
+name = "TRIO_BUDGET"
+class_name = "TrioBudgetGovernor"
+
 [[migrations]]
 tag = "v1-npc-budget-governor"
 new_sqlite_classes = ["NpcBudgetGovernor"]
+
+[[migrations]]
+tag = "v2-starless-trio"
+new_sqlite_classes = ["TrioBudgetGovernor"]
 
 # ── Resident NPC live on/off (owner dashboard toggle) ─────────────────────────
 # Shared KV with the private repolis-metrics dashboard. The dashboard writes the
@@ -37,6 +45,13 @@ service = "repolis-metrics"
 # Non-secret config. The Search key is a SECRET — never put it here:
 #   wrangler secret put SEARCH_API_KEY
 [vars]
+# Shared ceiling for the three Starless agents, Monday 00:00 UTC.
+TRIO_ENABLED = "true"
+TRIO_WEEK_CAP_USD = "200"
+# First week's opening debit for the separately metered, pre-deploy Azure pilot.
+TRIO_PILOT_MONDAY = "2026-12-21"
+TRIO_PILOT_MICRO_USD = "1563443"
+TRIO_PROJECT = "repolis-starless"
 SEARCH_KB_NAME = "repolis-github-kb"
 SEARCH_KS_NAME = "github-repos-mcp-ks"
 # Scholar NPCs share the same KB-retrieve pipeline; each just points at its own KB + MCP
