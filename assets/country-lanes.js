@@ -7,7 +7,7 @@ const tile=[0xd2a373,0xf1c68c,0xffddae,0xedbb86,0xffe6c3];
 const ink=0x224d50,honey=0xf4b046,cream=0xffe7b3,walnut=0x793e2b;
 
 export function surveyLanes(rings,lots,compact,open,random,shelters=[]){
-  const courts=[],bends=[],fields=[],fringes=[],signs=[],trails=[];
+  const courts=[],bends=[],fields=[],fringes=[],signs=[],trails=[],banks=[];
   const houses=lots.filter(b=>Number.isFinite(b._x)&&b._yard>0);
   const vacant=(x,z,r)=>houses.every(h=>(x-h._x)**2+(z-h._z)**2>(h._yard+r)**2);
   const free=(x,z,r)=>vacant(x,z,r)&&open(x,z,r);
@@ -120,11 +120,159 @@ export function surveyLanes(rings,lots,compact,open,random,shelters=[]){
     if(fields.some(f=>(x-f.x)**2+(z-f.z)**2<71))continue;
     planting(x,z,-a,.93+random()*.58,j%6===0?'fence':'copse',1);
   }
+  // Set the steps facing the closest ring. Test a full disk even though the
+  // knoll is oval, so the edge cannot overrun a footpath at an oblique bend.
+  for(let j=0;j<900&&banks.length<(compact?21:38)&&rings.length;j++){
+    const road=rings[j%rings.length].r,side=j%2?1:-1,a=j*2.39996323;
+    const scale=.84+.28*(.5+.5*cos(2.78*j));
+    const d=road+side*(9.7+2.2*sin(j*1.53)),r=4.76*scale,x=cos(a)*d,z=sin(a)*d;
+    if(x<-102||d<40||(x>140&&z< -37&&z> -96)||!room(x,z,r)||banks.some(b=>(b.x-x)**2+(b.z-z)**2<(b.r+r+2)**2))continue;
+    const yaw=atan2(-side*x,-side*z);
+    banks.push({x,z,r,yaw,c:cos(yaw),s:sin(yaw),scale,steps:banks.length%3===0});
+  }
   for(let j=0;j<(compact?225:420);j++){
     const a=j*2.4,d=36+132*random(),x=cos(a)*d,z=sin(a)*d;
-    if(room(x,z,.67))fringes.push([x,z,.59+.51*random(),a]);
+    if(room(x,z,.67)&&!banks.some(b=>(b.x-x)**2+(b.z-z)**2<(b.r+.61)**2))fringes.push([x,z,.59+.51*random(),a]);
   }
-  return {courts,bends,fields,fringes,signs,trails,shelters};
+  return {courts,bends,fields,fringes,signs,trails,shelters,banks};
+}
+
+// One profile for the mesh, wheels, traveller, remote visitors and footprints.
+// A smooth ramp under the five treads keeps the follow camera level.
+function bankProfile(t){
+  const v=Math.min(1,Math.max(0,(1-t)/.8));
+  return .86*v*v*(3-2*v);
+}
+const stepCenters=Array.from({length:5},(_,i)=>{
+  const z=3.344-.526*i;
+  return {z,y:bankProfile(z/3.76)+.118};
+});
+export function terraceHeight(banks,x,z){
+  for(const b of banks){
+    const dx=x-b.x,dz=z-b.z;
+    if(dx*dx+dz*dz>b.r*b.r)continue;
+    const u=(dx*b.c-dz*b.s)/b.scale,v=(dx*b.s+dz*b.c)/b.scale;
+    const lawn=bankProfile(hypot(u/4.76,v/3.76));
+    if(!b.steps)return lawn*b.scale;
+    // Blend across each riser and out to the turf under the sides of the
+    // wheels. Sample the very same top edges as the masonry below.
+    let y=Math.max(lawn,.927*Math.min(1,(1.18-hypot(u,v))/.25));
+    const across=(1.057-abs(u))/.193;
+    if(across>0&&v>.714)for(const step of stepCenters){
+      const weight=Math.max(0,Math.min(1,across,(.461-abs(step.z-v))/.224,(3.76-v)/.163));
+      y=Math.max(y,lawn+(step.y-lawn)*weight);
+    }
+    return y*b.scale;
+  }
+  return 0;
+}
+
+function knolls(T,banks,group,lawn,groundRadius,compact){
+  const point=[],colors=[],uv=[],faces=[],steps=compact?16:24;
+  for(const b of banks){
+    const start=point.length/3;
+    for(let i=0;i<=6;i++){
+      const r=i/6,n=i?steps:1;
+      for(let j=0;j<n;j++){
+        const a=j*turn/steps,u=cos(a)*4.76*r*b.scale,v=sin(a)*3.76*r*b.scale;
+        const x=b.x+u*b.c+v*b.s,z=b.z-u*b.s+v*b.c;
+        const k=point.length/3;
+        point.push(x,b.scale*bankProfile(r)-(i===6?.034:0),z);
+        // Match the meadow's radial tint and level out the outer two rows
+        // so the grazing sunlight doesn't draw a ring around the mound.
+        const distance=hypot(x,z);
+        const ground=1+.07*(1-T.MathUtils.smoothstep(distance,8,78))-.17*T.MathUtils.smoothstep(distance,120,330);
+        const bright=ground+(1-r)*(.096*sin(x*1.35)*sin(z*.54)+.046);
+        colors.push(bright,bright,bright);
+        uv.push(.5+x/(2*groundRadius),.5-z/(2*groundRadius));
+        if(!i)continue;
+        const next=j===steps-1?k+1-steps:k+1;
+        if(i===1)faces.push(start,next,k);
+        else faces.push(k-steps,next,k,k-steps,next-steps,next);
+      }
+    }
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(point,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  geo.setIndex(faces);geo.computeVertexNormals();
+  const normals=geo.attributes.normal;
+  for(let k=0;k<normals.count;k++){
+    const j=k%(steps*6+1);
+    if(j>steps*5)normals.setXYZ(k,0,1,0);
+    else if(j>steps*4)normals.setXYZ(k,normals.getX(k)*.46,.994,normals.getZ(k)*.46);
+  }
+  // Reuse the weather-reactive grass with continuous UVs at the perimeter.
+  const terrain=new T.Mesh(geo,lawn);
+  terrain.name='Wayside hills';terrain.receiveShadow=true;group.add(terrain);
+}
+
+function stoneGarden(put,compact,wild){
+  const colors=[0xb48e73,0xcba988,0xe6bb8b,0xad7760,0xd4a782,0xeac8a6];
+  if(wild){
+    // A second type of knoll is left open, with a tuft of lavender and
+    // veined outcrops. Its centre is clear for passing bicycles.
+    for(const side of [-1,1])for(let j=0;j<(compact?5:8);j++){
+      const a=j*.372+.49*side,x=side*(1.68+.235*j),z=1.37*sin(a);
+      const h=bankProfile(hypot(x/4.76,z/3.76)),s=.35+.198*sin(2.89*j+side);
+      if(j%3===1)put('bead',colors[j%6],x,h+.105,z-.532,s*1.16,s*.82,s*.88,.51*sin(j));
+      put('bead',j%3?0x31765a:0x378345,x,h+.123,z,.325,.27,.342);
+      for(let k=-1;k<=1;k++){
+        const y=h+.33+.22*cos(j*2+k);
+        put('gem',0x81ac4a,x+.18*k,(y+h)*.5,z+.163,.044,(y-h)*.62,.048,-k*.28);
+        put('gem',j%3?0xba8cdb:0xffe5a2,x+.21*k,y+.113,z+.163,.089,.168,.093,-k*.29);
+      }
+    }
+    return;
+  }
+  // Sunwarmed limestone stair with an open landing.
+  put('coin',0xd6a572,0,.837,0,.948,.098,.948);
+  put('coin',0x285b62,0,.894,0,.827,.024,.827);
+  for(let i=0;i<8;i++){
+    const a=i*turn/8;
+    put('gem',i%2?0xf89e3c:0xffefb9,cos(a)*.387,.919,sin(a)*.387,.327,.013,.124,0,0,-a);
+  }
+  put('gem',0xffcf68,0,.927,0,.184,.028,.182);
+  for(const s of [-1,1]){
+    put('tube',ink,s*1.29,1.337,-.839,.075,1.282,.075);
+    put('tube',0xac6c31,s*1.29,1.92,-.839,.224,.09,.224);
+    put('taper',0x1ffeab7,s*1.29,2.152,-.839,.19,.428,.19);
+    put('cap',0x197060,s*1.29,2.465,-.839,.271,.234,.271);
+    put('gem',honey,s*1.29,2.619,-.839,.069,.128,.069);
+  }
+  for(let j=0;j<stepCenters.length;j++){
+    const z=stepCenters[j].z,y=stepCenters[j].y-.028;
+    put('box',colors[j%2?1:4],0,y-.149,z,1.68,.298,.57);
+    put('box',colors[5],0,y,z,1.73,.056,.59);
+  }
+  for(const side of [-1,1]){
+    // Two tapering dry-stone wings, capped with slates.
+    for(let i=0;i<5;i++){
+      const x=side*(1.29+.54*i),z=2.38-.074*i*i;
+      const base=bankProfile(hypot(x/4.76,z/3.76));
+      const h=.61-i*.059,a=side*.242*i;
+      for(let k=0;k<2;k++)put('box',colors[(i+3*k+(side+1))%6],
+        x+k*side*.025,base+(k*.5+.19)*h,z,.581+.051*i,h*.56,.482,.024*sin(i),0,a);
+      put('box',i%2?0xf5d8ad:0xe5bf99,x,base+h,z,.626+.055*i,.107,.54,0,0,a);
+      if(i%2)continue;
+      // Ivy spilling over the coping, two sprigs of tiny blossoms.
+      for(let k=0;k<(compact?4:7);k++){
+        const u=x+.294*sin(a)+cos(a)*.121*sin(k*2.4);
+        const v=z+.294*cos(a)-sin(a)*.121*sin(k*2.4);
+        put('gem',k%2?0x52873f:0x216246,u,base+h+.139-k*.094,v,.176,.194,.081,.47*sin(2.93*k),0,a);
+      }
+    }
+    for(let k=0;k<(compact?4:7);k++){
+      const x=side*(1.36+k*.386),z=1.967-.043*k*k;
+      const y=bankProfile(hypot(x/4.76,z/3.76));
+      put('bead',k%2?0x225947:0x3f7757,x,y+.27,z,.486,.396,.46);
+      for(let l=0;l<(compact?3:5);l++){
+        const a=l*2.41+k;
+        put('gem',k%2?0xffc741:side===1?0xff977f:0xfff2cc,x+.346*cos(a),y+.618+.04*sin(3*a),z+.303*sin(a),.142,.13,.147);
+      }
+    }
+  }
 }
 
 // A single indexed strip for all connecting paths. One flat mesh shares the
@@ -290,8 +438,8 @@ function marker(put){
 function grow(poses,T,group,geometry,mat,name,shade=false){
   if(!poses.length)return;
   const mesh=new T.InstancedMesh(geometry,mat,poses.length),pose=new T.Object3D();
-  poses.forEach(([x,z,scale,angle],i)=>{
-    pose.position.set(x,shade?.032:0,z);pose.rotation.y=angle;pose.scale.setScalar(scale);
+  poses.forEach(([x,z,scale,angle,y=0],i)=>{
+    pose.position.set(x,shade?.032:y,z);pose.rotation.y=angle;pose.scale.setScalar(scale);
     pose.updateMatrix();mesh.setMatrixAt(i,pose.matrix);
   });
   mesh.name='Wayside_'+name;mesh.receiveShadow=!shade;
@@ -347,10 +495,31 @@ function rootGarden(T,hero,compact,kit,group,material){
   kit.batch(group,'Archive herb garden',material);
 }
 
-export function createCountryLanes(T,{scene,plan,material,garden,hero,compact,shadow}){
+export function createCountryLanes(T,{scene,plan,material,garden,hero,compact,shadow,lawn,groundRadius,obstacle}){
   const group=new T.Group();group.name='CountryLanes';
   const kit=workshop(T,compact),poses={bed:[],fence:[],copse:[],olive:[],cypress:[],verge:[],shade:[]};
   paving(T,plan,group,material,compact);
+  if(plan.banks.length){
+    knolls(T,plan.banks,group,lawn,groundRadius,compact);
+    for(let kind=0;kind<2;kind++){
+      const holder=new T.Group(),items=plan.banks.filter(b=>b.steps===(kind===0));
+      if(!items.length)continue;
+      stoneGarden(kit.put,compact,kind);
+      kit.batch(holder,'Stile',material);
+      grow(items.map(b=>[b.x,b.z,b.scale,b.yaw]),T,group,holder.children[0].geometry,material,kind?'heather':'terrace');
+    }
+    plan.banks.forEach((b,i)=>{
+      const place=(u,v,w,d,a)=>obstacle(b.x+(u*b.c+v*b.s)*b.scale,b.z+(v*b.c-u*b.s)*b.scale,b.yaw+a,w*b.scale,d*b.scale);
+      if(b.steps)for(const s of [-1,1]){
+        place(s*2.359,1.832,1.562,.688,s*.494);
+        place(s*1.29,-.839,.392,.392,0);
+      }
+      if(i%3!==1)return;
+      place(-2.18,-1.145,.574,.574,0);
+      poses[i%2?'olive':'cypress'].push([b.x-2.18*b.c*b.scale-1.145*b.s*b.scale,
+        b.z+2.18*b.s*b.scale-1.145*b.c*b.scale,1.52*b.scale,b.yaw,.447*b.scale]);
+    });
+  }
   for(const [x,z] of plan.shelters)for(const side of [-1,1]){
     // A narrow ribbon of boxwood, crocuses and pebbles hugging just the
     // sides of the octagon. Do not turn the edge into another closed ring.

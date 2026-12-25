@@ -214,6 +214,12 @@ for (let i=0; i<100; i++) {
 }
 assert.equal(streams.length, 1);
 assert.equal(audio.sources.length, 7);
+// A seat under the canopy cues Lanterns only at the natural track boundary.
+const current=stream.src;
+town.update({phase:'lanterns'});
+assert.equal(stream.src,current);
+stream.dispatchEvent(new Event('ended'));
+assert.equal(stream.src,townThemes[3].url);
 stream.dispatchEvent(new Event('error'));
 assert.ok(town.snapshot().music.failed && town.enabled);
 await town.setEnabled(false);

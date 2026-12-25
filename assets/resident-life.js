@@ -114,6 +114,8 @@ export function residentPastime(live,time){
     live._gt>0||live._stretch>0||time<live._speechLockUntil||time<live._facePeerUntil||
     live._restMate||live.bub.speaking)return null;
   if(live._rest?.phase==='sit'&&live._rest.seat._readingGarden)return 'read';
+  if(live._dayStop==='lunch')return 'lunch';
+  if(live._dayStop==='market'||live._dayStop==='visit')return 'basket';
   return Object.hasOwn(crafts,live.res.id)?crafts[live.res.id]:null;
 }
 
@@ -139,7 +141,30 @@ function craftMeshes(T){
       }
       for(const i of shape.index.array)indices.push(base+i);
     }
-    if(name==='read'||name==='ledger'){
+    if(name==='lunch'){
+      // A sesame roll, a curl of lettuce and tomato slices.
+      part(0xe79a4f,0,-.113,0,.596,.156,.407,0,0,round);
+      part(0xffda71,0,-.043,0,.542,.086,.361,.08);
+      for(let i=-1;i<=1;i++){
+        part(0x7cc83f,i*.186,-.019,.03,.265,.098,.441,.16*i,0,round);
+        part(0xed5338,i*.147,.033,.026,.258,.059,.395,0,0,round);
+      }
+      part(0xffb04e,0,.122,0,.638,.228,.422,0,0,round);
+      for(let i=-1;i<=1;i++)part(paper,.148*i,.213,.081,.062,.028,.029,-.364,0,round);
+    }else if(name==='basket'){
+      part(0xc88242,0,-.108,0,.716,.362,.437);
+      for(const x of [-.287,-.145,0,.145,.287])part(gold,x,-.113,.219,.067,.343,.024);
+      part(brown,0,-.246,0,.745,.041,.484);
+      part(brown,0,.034,0,.766,.068,.484);
+      for(let i=-1;i<=1;i++){
+        part(i?red:0xf9b640,i*.156,.071,.099,.164,.157,.177,0,0,round);
+        part(0x79ad43,i*.156,.165,.105,.114,.053,.08,.46,0,round);
+      }
+      part(0xffb454,-.207,.174,-.066,.191,.607,.17,.452,0,round);
+      part(paper,-.262,.293,.005,.114,.036,.037,.161);
+      part(paper,-.226,.222,.009,.114,.036,.037,.161);
+      for(let i=-1;i<=1;i++)part(0x399857,.172+.089*i,.145,-.086,.122,.267,.11,-.465*i,0,round);
+    }else if(name==='read'||name==='ledger'){
       const binding=name==='ledger'?brown:pine;
       for(const s of [-1,1]){
         part(binding,s*.179,0,0,.372,.426,.052,0,s*.333);
@@ -202,7 +227,8 @@ function craftMeshes(T){
     const action=Object.hasOwn(crafts,live.res.id)?crafts[live.res.id]:'read';
     const item=new T.Mesh(geometry(action),material);
     item.name='Pastime'; item.visible=false; live.group.add(item);
-    live._craft={item,action:null,elapsed:0,prop:geometry(action),book:geometry('read')};
+    live._craft={item,action:null,elapsed:0,prop:geometry(action),book:geometry('read'),
+      lunch:geometry('lunch'),basket:geometry('basket')};
     if(action==='mend'){
       const boat=new T.Mesh(geometry('tug'),material);
       boat.visible=false; live.group.add(boat); live._craft.boat=boat;
@@ -247,7 +273,15 @@ export function posePastime(live,time,dt,observer,compact){
   if(g._jobProp){ craft.hadProp=g._jobProp.visible; g._jobProp.visible=false; }
   const sway=Math.sin(t*2.16),tap=.5+.5*Math.sin(5.2*t),q=amount*amount*(3-2*amount);
   let x=0,y=1.157,z=.531,pitch=-.27,yaw=0,roll=0,lift=1.27,reach=1.29,inward=.183,tilt=.235;
-  if(action==='read'||action==='ledger'){
+  if(action==='lunch'){
+    const bite=Math.max(0,Math.sin(t*2.36))**2;
+    y=1.148+.489*bite;z=.563+.154*bite;pitch=-.091+.18*bite;
+    lift=reach=1.308+.564*bite;inward=.396;tilt=.186-.083*bite+.046*tap;
+  }else if(action==='basket'){
+    const offer=.5+.5*sway;
+    y=1.013+.076*offer;z=.55+.082*offer;pitch=-.081;
+    lift=reach=1.066+.146*offer;inward=.142;tilt=.072+.127*tap;
+  }else if(action==='read'||action==='ledger'){
     const page=Math.max(0,Math.sin(t*2.4))**8;
     y+=.026*sway; pitch=-.467+.061*sway; roll=page*.098; yaw=.075*sway;
     reach+=.173*page; tilt+=.04*sway;
@@ -269,23 +303,27 @@ export function posePastime(live,time,dt,observer,compact){
     lift=2.067; reach=2.461; inward=.457;
   }
   l.x-=lift*q; r.x-=reach*q; l.z+=inward*q; r.z-=inward*q; h.x+=q*tilt; h.y+=q*yaw;
-  item.geometry=action==='read'?craft.book:craft.prop;
+  item.geometry=action==='read'?craft.book:action==='lunch'||action==='basket'?craft[action]:craft.prop;
   item.position.set(x*q,.824+(y-.824)*q,.177+(z-.177)*q);
   item.rotation.set(pitch*q,yaw*q,roll*q); item.scale.setScalar(q); item.visible=true;
 }
 
 // Vega's tablet already has two meshes. Keep its standing pose intact
 // whenever she returns from the square or the visitor opens a conversation.
-export function consultTablet(g,t,blocked){
+export function consultTablet(g,t,blocked,night=false){
   const tablet=g._tablet;
   if(blocked&&!tablet.raised)return;
   const {book,screen}=tablet;
   const q=blocked?0:Math.max(0,Math.sin(t*.74))**2;
-  tablet.raised=q>0;
+  // Vega lowers the chart between taps, following a star with one hand.
+  const gaze=night&&!blocked?Math.max(0,-Math.sin(t*.74))**2:0;
+  tablet.raised=q>0||gaze>0;
+  g._head.rotation.x=-.324*gaze;
+  g._head.rotation.y=.217*gaze*Math.sin(.94*t);
   const tap=.5+.5*Math.sin(t*6);
   book.position.set(.5-.347*q,1.18+.194*q,.3+.31*q);
   screen.position.copy(book.position); screen.position.y+=.02; screen.position.z+=.06;
   book.rotation.z=screen.rotation.z=.1-.189*q;
-  g._armL.rotation.x=-(.923+.237*tap)*q;
+  g._armL.rotation.x=-(.923+.237*tap)*q-2.38*gaze;
   g._armR.rotation.x=-1.08*q;
 }

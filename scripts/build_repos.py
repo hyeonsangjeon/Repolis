@@ -23,8 +23,10 @@ Env vars:
                     refreshing unrelated repository fields.
   FORK_LINEAGE_INPUT  Optional input snapshot for FORK_LINEAGE_ONLY (default: OUT).
   GH_TOKEN    Token used by `gh` (PAT that can list the repos)
+  GARDEN_CONTRIBUTORS  1 for anonymous public contributor totals in daily builds.
 """
 import csv
+from datetime import date
 import json
 import math
 import os
@@ -34,6 +36,7 @@ from pathlib import Path
 from city_state import build_city_state, load_sap_ledger, write_city_state
 from fork_lineage import public_fork_lineage
 from resident_profiles import write_resident_artifacts
+from house_garden import contributor_reader, observe, previous_snapshot
 
 def resolve_owner():
     configured = os.environ.get("REPO_OWNER", "").strip()
@@ -99,6 +102,7 @@ def resident_history(full_name):
     query = """
 query($owner:String!,$name:String!){
   repository(owner:$owner,name:$name){
+    visibility nameWithOwner
     issues(first:3,states:OPEN,orderBy:{field:UPDATED_AT,direction:DESC}){
       nodes{number title url updatedAt}
     }
@@ -115,6 +119,7 @@ query($owner:String!,$name:String!){
       nodes{name tagName url publishedAt createdAt}
     }
     defaultBranchRef{
+      name
       target{
         ... on Commit{
           history(first:30){nodes{oid messageHeadline committedDate url}}
@@ -136,6 +141,9 @@ query($owner:String!,$name:String!){
         )
         repository = ((json.loads(raw).get("data") or {}).get("repository")) or {}
     except (subprocess.CalledProcessError, json.JSONDecodeError, ValueError):
+        return {"available": False}
+    if (repository.get("visibility") != "PUBLIC"
+            or str(repository.get("nameWithOwner")).lower() != full_name.lower()):
         return {"available": False}
 
     def nodes(key):
@@ -188,6 +196,7 @@ query($owner:String!,$name:String!){
             }
             for item in nodes("releases")
         ],
+        "branch": (repository.get("defaultBranchRef") or {}).get("name"),
         "commits": [
             {
                 "oid": item.get("oid"),
@@ -398,7 +407,6 @@ def build():
     for i, o in enumerate(out):
         o["rank"] = i
 
-    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
     city_state = build_city_state(
         out,
         source_timestamps,
@@ -406,6 +414,15 @@ def build():
         prior_ledger=load_sap_ledger(CITY_STATE_OUT),
         public_repository_stars=public_repository_stars,
     )
+    day = date.fromisoformat(city_state["era"]["as_of"])
+    prior = previous_snapshot(OUT, CITY_STATE_OUT, day)
+    sources = {r["name"]: r for r in repos if r.get("private") is False}
+    read_count = contributor_reader() if os.environ.get("GARDEN_CONTRIBUTORS") == "1" else None
+    for row in out:
+        name = row["repo"]
+        observe(row, sources.get(name, {}), resident_histories[name],
+                prior.get(name, {}), OWNER, day, read_count)
+    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
     write_city_state(CITY_STATE_OUT, city_state)
     resident_summary = write_resident_artifacts(
         out,

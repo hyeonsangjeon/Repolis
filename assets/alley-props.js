@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { assembly } from './plaza.js?v=3';
+import { assembly } from './plaza.js?v=4';
 
 const {sin,cos,PI}=Math;
 const iron=0x263b46, wood=0x995436, oak=0xe29a49, gold=0xffbe43, cream=0xffefd7;

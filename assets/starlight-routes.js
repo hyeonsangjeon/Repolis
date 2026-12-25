@@ -66,7 +66,7 @@ export function createStarlightRoutes(circles,walk){
     return stops;
   }
   const avenue=walk.filter((_,i)=>i%4===0).map(([x,z])=>({x,z}));
-  return function route(from,to,home,index){
+  function route(from,to,home,index){
     const work=home?from:to,porch=home?to:from;
     // Enter at the most convenient bend. A neighbour already on the far
     // side of the green needn't go back to the square to get home.
@@ -85,5 +85,8 @@ export function createStarlightRoutes(circles,walk){
     });
     if(!home) via.reverse();
     return [...detour(from,via[0]),...via,...detour(via.at(-1),to)];
-  };
+  }
+  // Local errands do not need to cross the Starlight avenue.
+  route.direct=detour;
+  return route;
 }

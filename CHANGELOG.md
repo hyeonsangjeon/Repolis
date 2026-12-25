@@ -8,6 +8,48 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
+## [1.109.0] — 2026-12-25
+
+### Added
+
+- **Sunset stroll** follows eight views from the last light in the lanes to
+  the stars above Chestnut Bandstand. The two-minute loop keeps your weather
+  setting. Tap or press Esc to return to your original view and time of day.
+- **Chestnut Bandstand** hosts a bear and bunny duet at dusk. Take a seat
+  by the stage, browse the weekend flea market or watch for shooting stars
+  near the bandstand and the observatory. In Acorn Park, approach the
+  clearing on foot to feed the rabbit and hedgehog.
+- **House gardens** reflect public GitHub activity in the owner's town.
+  A miniature grows in three stages over a repository's first 14 days.
+  Releases get a ribbon and flower basket. Ivy appears after 180 days
+  without a push. Open the house card to see what the decorations mean.
+- The first daily refresh establishes a baseline. Later comparisons can
+  grow starflowers for a net star gain, leaves for new default-branch
+  commits and a thank-you plaque for a rise in the public contributor
+  count. Rin can greet a house that went from zero stars to its first.
+  Contributor checks run during refresh, with up to 40 anonymous requests
+  and no contributor identities stored in the garden data.
+
+### Changed
+
+- Residents take library trips, break for lunch, cycle home and visit
+  neighbors on the porch. These local routines yield to conversations.
+- Follow paper boats past the painter in Petite Venise. Look for animal
+  tracks in the snow, bakery steam, shifting leaf shadows and planted
+  hills with walkable steps. The map now offers shortcuts to the park,
+  canal, bandstand and bicycle racks.
+- Compact screens use smaller sign textures. Nearby prop collisions use
+  a spatial grid, and distant scenery keeps its existing detail limits.
+
+### Fixed
+
+- Passing a tree, lamp, bicycle rack or shelter no longer makes the whole
+  object blink out. The camera gently clears the part blocking the view.
+- Walkers and cyclists stop at trunks, fences, signposts, lamps, parked
+  bicycles and shelter columns. The front wheel has its own clearance.
+  Rose arches, shelter aisles and benches remain accessible.
+- Restored keyboard interaction after taxi arrivals.
+
 ## [1.108.0] — 2026-12-25
 
 ### Added

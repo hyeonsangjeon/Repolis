@@ -20,6 +20,8 @@ import { cottageRoofData, cottagePaint, starlightHomeOffset, onStarlightWalk, st
 import { duckPose, bridgeAngle, guideBridgeStep } from '../assets/canal-garden.js';
 import { appendFoothills } from '../assets/town-atmosphere.js';
 import { scenicViews, frameScenicView, scenicSeconds } from '../assets/scenic-walk.js';
+import { createWalkingProps } from '../assets/walking-props.js';
+import { softenForeground } from '../assets/foreground-clearance.js';
 import { gardenPockets, readingLampAngle } from '../assets/reading-garden.js';
 import { createStarlightRoutes } from '../assets/starlight-routes.js';
 import { runNpcBudgetGovernorTests } from './test-npc-budget-governor.mjs';
@@ -1626,11 +1628,11 @@ ok(/Issue-to-Code Scout/.test(README_EN)&&/Issue-to-Code Scout/.test(README_KO)
   &&/assets\/issue-code-scout\.js/.test(LLMS_INDEX)&&/Issue-to-Code Scout/.test(AGENTS_GUIDE),
   'Scout boundaries and entry points stay discoverable in public and agent-facing docs');
 
-const townVisuals = ['cycling','acorn-park','chronopolis-council','creator-pavilion','country-lanes','district-crafts',
+const townVisuals = ['walking-props','foreground-clearance','filtered-light','chestnut-fair','cycling','acorn-park','chronopolis-council','creator-pavilion','country-lanes','district-crafts',
   'garden-pavilions','library-architecture','petite-venise','fairground','carousel','canal-garden','house-architecture','plaza','town-streets','town-atmosphere','traveler','chow','village-garden','town-weather','travel-umbrella',
   'atelier-weather','atelier-reading','reading-garden','town-night','town-seasons','town-sound','scenic-walk','christmas-plaza'].map(name=>'assets/'+name+'.js');
 const runtimeLocalFiles = [
-  ...townVisuals,'assets/christmas-crafts.js','assets/acorn-garden.js','assets/park-animals.js','assets/town-bicycles.js','council/study.js',
+  ...townVisuals,'assets/porch-air.js','assets/quay-studio.js','assets/house-garden.js','assets/park-friends.js','assets/resident-day.js','assets/christmas-crafts.js','assets/acorn-garden.js','assets/park-animals.js','assets/town-bicycles.js','council/study.js',
   'index.html','repolis.config.js','scholars.js','repos.json','data/city-state.json','assets/contribution-library.json',
   'assets/world-tree/createRepolisHero.js','assets/camera-obstruction.js','assets/canal-ferry.js',
   'assets/public-town-proof.js','assets/rain-garden.js','assets/town-postcard.js','assets/twin-towns.js','assets/town-creator.js','assets/town-growth.js','assets/repo-portal.js','assets/repo-route.js','assets/contribution-quests.js','assets/issue-code-scout.js','assets/city-time.js',
@@ -1679,8 +1681,8 @@ group('scenic walk — passive camera, stable shots, portable towns and reduced 
   const square={x:0,z:0},wheel={x:160,z:-58},q={x:81,z:81},home={rot:.2,porch:{x:87,z:67}};
   const views=scenicViews(q,home,square,wheel,{x:-17,z:-12});
   const solo=scenicViews(null,null,square,wheel,null);
-  ok(views.length===20&&new Set(views.map(v=>v.id)).size===views.length&&views.every(v=>v.ko&&v.en)
-    &&solo.map(v=>v.id).join(',')==='cat,square,bread,wheel,canal,carousel,mosaic,park,shelter,quay,hall,library,council,rose','town and solo views do not depend on resident services');
+  ok(views.length===23&&new Set(views.map(v=>v.id)).size===views.length&&views.every(v=>v.ko&&v.en)
+    &&solo.map(v=>v.id).join(',')==='cat,square,bread,wheel,canal,carousel,mosaic,park,fair,duet,shelter,artist,quay,hall,library,council,rose','town and solo views do not depend on resident services');
   const vector=()=>({set(x,y,z){this.x=x;this.y=y;this.z=z;}});
   const eye=vector(),focus=vector();
   for(const aspect of [390/844,1,16/9,2.4]){
@@ -1765,6 +1767,38 @@ for(const file of townVisuals){
   ok(HTML.includes('./'+file+'?v=')&&!/\bfetch\s*\(|\b\w+Loader\s*\(|\brequestAnimationFrame\s*\(/.test(source),
     file+' uses the shared scene and loads no external model or image');
 }
+{
+  // Compile the real foreground hook against the r160 mesh/sprite chunks.
+  // A cold compile and a restore must both chain the existing material hook.
+  const focus={x:11.2,y:1.7,z:0,w:1};
+  for(const isSpriteMaterial of [false,true]){
+    const mat={isSpriteMaterial,customProgramCacheKey:()=>'paint',onBeforeCompile(shader){
+      shader.uniforms.paint=this;
+    }};
+    const paint=softenForeground(mat,focus),key=paint.customProgramCacheKey();
+    for(const x of [11.2,11.3,14]){
+      focus.x=x;
+      const shader={uniforms:{},vertexShader:'#include <logdepthbuf_vertex>',fragmentShader:'#include <alphatest_fragment>'};
+      paint.onBeforeCompile(shader);
+      ok(paint===mat&&shader.uniforms.paint===mat&&shader.uniforms.walkFocus.value===focus
+        &&key!=='paint'&&key===paint.customProgramCacheKey()&&shader.vertexShader.includes('mvPosition')
+        &&!shader.vertexShader.includes('gl_Position')&&shader.fragmentShader.includes('vSight.z<abs(vSight.w)')
+        &&shader.fragmentShader.includes('smoothstep')&&shader.fragmentShader.includes(isSpriteMaterial?'diffuseColor.a':'gl_FragCoord.xy')
+        &&shader.fragmentShader.includes('discard')!==isSpriteMaterial,
+        (isSpriteMaterial?'lamp halo':'opaque foreground')+' keeps its paint, shared focus and depth-aware fade at x='+x);
+    }
+  }
+  const garden=readFileSync(join(ROOT,'assets/village-garden.js'),'utf8');
+  const shelter=readFileSync(join(ROOT,'assets/garden-pavilions.js'),'utf8');
+  ok((garden.match(/softenForeground\(material\.clone\(\),focus\)/g)||[]).length===3
+    &&!garden.includes('gl_Position')&&HTML.includes('FURNITURE.lamp,foregroundStone')
+    &&HTML.includes('softenForeground(light.halo,GARDEN.focus)')&&!HTML.includes('lamp.visible=')
+    &&!HTML.includes('cycling.clearView(')&&!shelter.includes('canopy.visible=')&&!shelter.includes('post.visible=')
+    &&shelter.includes('g.distant.visible=!g.base.visible'),
+    'nearby trees, lanterns, shelters and racks never switch off at a sightline boundary, and distant shelter LOD remains');
+}
+ok(HTML.includes('const PLATE_SCALE=SURFACE_COMPACT?2:3;')&&HTML.includes('S=PLATE_SCALE, W=340, H=116')
+  &&HTML.includes('S=PLATE_SCALE, W=300, H=92'),'compact signs and release badges retain logical sizes at two samples per pixel');
 ok(/TOWN_CONTACTS=renderer\.capabilities\.isWebGL2&&!LOW_END&&!IS_MOBILE/.test(HTML)
   &&/if\(TOWN_CONTACTS\) baseTarget\.depthTexture=/.test(HTML)
   &&/shadeContacts\.value=VISUAL_GOVERNOR_STATE\.tier===0/.test(HTML),
@@ -2091,6 +2125,53 @@ ok(clear.valid && !clear.blocked && clear.distance === 13 && clear.fraction === 
   ok(Math.hypot(corner.x - 4, corner.z + 5) > 3.15 && clearHouseCorner(corner, box)
     && !clearHouseCorner(corner, box) && !clearHouseCorner(porch, box) && porch.x === 7.55,
     'the rotated cottage corner clears a traveller missed by the original circle and keeps the porch accessible');
+}
+
+{
+  const props=createWalkingProps();
+  const ctx={walkProps:props,scenerySeason:'winter',COLLIDERS:[{x:-5,z:0,r:.22}],parkedBikeFootprint:null,clearHouseCorner};
+  const resolve=runInNewContext(HTML.match(/function resolveColliders\(p,footprints=null\)\{[\s\S]*?\n\}/)[0]+'; resolveColliders',ctx);
+  const data=new Float32Array(16);
+  data[0]=data[5]=data[10]=1.38;data[12]=14;data[14]=5.1;
+  const batch={name:'Avenue_citrus',count:1,instanceMatrix:{array:data}};
+  props.avenue(batch);
+  data.fill(0);
+  const toward={x:0,z:-1};
+  function approach(x,z,riding=false){
+    const p={x,y:0,z:z+5};
+    for(let i=0;i<32;i++){
+      p.z-=riding?.42:.45;
+      if(riding)props.clearWheel(p,toward,ctx.scenerySeason==='winter');
+      resolve(p,[]);
+    }
+    return p.z-z;
+  }
+  const winter=approach(14,5.1),bike=approach(14,5.1,true);
+  ctx.scenerySeason='summer';
+  const summer=approach(14,5.1);
+  ok(winter>2&&summer>.9&&summer<1.3&&Math.abs(bike-winter-.9)<1e-6,
+    'walking and riding stop at the planted tree after instance buffer reuse, with room for low winter branches and the wheel');
+  props.post(22,4.3,.87);
+  const inside={x:22,z:4.3},npc={...inside};
+  resolve(inside,[]);resolve(npc);
+  ok(approach(22,4.3)>.86&&approach(-5,0)>.55&&inside.x>22.86&&npc.x===22,
+    'even a dead-centre overlap and thin park post clear the traveler, without changing commuter routes');
+  for(const side of [-1,1])props.post(side*2.028,0,.9);
+  ok(approach(0,0)<-4&&approach(2.028,0)>.89,'rose arch feet are solid while the middle stays open');
+  props.field({x:-8,z:-8,yaw:Math.PI/2,style:'fence',scale:1});
+  ok(approach(-7.9,-8)>2&&approach(-8.1,-8)>2&&approach(-10,-8)<-4,
+    'a rotated fence stays solid across negative cell boundaries while its outside verge remains open');
+  data[2]=-1;data[5]=data[8]=1;data[12]=32;data[14]=8;
+  props.avenue({...batch,name:'Avenue_verge'});
+  ok(approach(32,8.39)>1.2,'a rotated verge protects its offset fir trunk');
+  ctx.parkedBikeFootprint=houseFootprint(51,56,0,.89,1.61,1.94);
+  const parked=approach(51,56);ctx.parkedBikeFootprint=null;
+  ok(parked>1.9&&approach(51,56)<-4,'only a parked bike occupies its own footprint');
+  ok(HTML.includes('for(const batch of avenueBatches)walkProps.avenue(batch)')
+    &&HTML.includes('for(const field of plan.fields)walkProps.field(field)')
+    &&HTML.includes('if(riding)walkProps.clearWheel(player.position,mv,')&&HTML.includes('walkProps.tree(kind,x,z,s)')
+    &&HTML.includes('walkProps.post(RES_QUARTER_POS.x+x,RES_QUARTER_POS.z+z,'),
+    'town movement shares physical tree, roadside and reading garden placements independent of camera visibility');
 }
 
 const starlightBlockers = [], starlightX = 81, starlightZ = 81, starlightRadius = 17.5;
@@ -4238,8 +4319,10 @@ ok(/lampN=LOW_END\?2:4/.test(homeLandscapeBlock)
   &&[2,4].every(n=>Array.from({length:n},(_,i)=>readingLampAngle(i,n)).every(a=>
     Math.abs(Math.sin(a-Math.PI*1.25))*5.25>2 && Math.abs(Math.sin(a))*5.25>1.5))
   &&/lampPosts=new THREE\.InstancedMesh\(new THREE\.BufferGeometry\(\)/.test(homeLandscapeBlock)
-  &&HTML.includes('garden.clearLamps(camera.position,viewFocus)')
-  &&readingGardenSource.includes('lampGlows[i].visible=!hide')
+  &&homeLandscapeBlock.includes('new THREE.BufferGeometry(),foregroundStone,lampN')
+  &&homeLandscapeBlock.includes('softenForeground(basic(0xffe4a3),GARDEN.focus)')
+  &&homeLandscapeBlock.includes('softenForeground(halo.material,GARDEN.focus)')
+  &&!readingGardenSource.includes('instanceMatrix')
   &&!/PointLight|fetch\(|_npcFetch|npcModelCall/.test(homeLandscapeBlock+readingGardenSource),
   'both garden tiers keep lamps off the 225° entrance and seated sightlines without extra lights or network calls');
 ok(HTML.includes('RES_QUARTER?.garden.setSeason(value)')&&readingGardenSource.includes('paint.needsUpdate=true')
@@ -5333,7 +5416,7 @@ ok(/body\.town-panel-open #starNudge\{ display:none; \}/.test(HTML)
   const passport=node('DIV',body,{classes:['hidden']}),passClose=node('BUTTON',passport); passport.querySelectorAll=()=>[passClose];
   const menu=node('DIV',body,{classes:['hidden']}),menuBtn=node('BUTTON',body);
   doc.body=body; doc.activeElement=passBtn;
-  const state={window:{REPOLIS_ARRIVAL:{blocked:false}},document:doc,panel:menu,townTools:tools,townPanelBackdrop:{hidden:true},
+  const state={ride:null,window:{REPOLIS_ARRIVAL:{blocked:false}},document:doc,panel:menu,townTools:tools,townPanelBackdrop:{hidden:true},
     townPanels:[{element:menu,trigger:menuBtn,close:()=>menu.classList.add('hidden')},{element:passport,trigger:summary,close:()=>passport.classList.add('hidden')}],
     TOWN_UI:{active:null,previousFocus:null},FIRST_REPO:{active:false},modalOpen:false,clearTownInput:()=>{},refreshNearbyPeople:()=>{},_cacheTownLabelViewport:()=>{},
     getComputedStyle:()=>({visibility:'visible'}),requestAnimationFrame:fn=>fn(),flushStarNudge:()=>{ state.flushes++; },flushes:0};

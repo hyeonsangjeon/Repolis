@@ -297,9 +297,8 @@ function camellias(a,sites){
   }
 }
 
-// One instance per lamp, including its cap and base. Only a change in
-// occlusion touches the tiny matrix buffers. No scene traversal or raycasts.
-function lanterns(a,origin,{lampPosts,lampBulbs,lampGlows}){
+// The post and bulb keep their original transforms through camera orbits.
+function lanterns(a,{lampPosts,lampBulbs}){
   a.face(0,0,0);
   a.box(0,1.05,0,.13,2.1,.13,0x403a35);
   a.box(0,.24,0,.32,.46,.32,ink);
@@ -310,28 +309,11 @@ function lanterns(a,origin,{lampPosts,lampBulbs,lampGlows}){
   a.gem(0,2.621,0,.14,.218,.14,brass);
   a.flush(lampPosts.geometry);
   lampPosts.computeBoundingSphere(); lampBulbs.computeBoundingSphere();
-  const hidden=new Uint8Array(lampPosts.count);
-  return function clearLamps(eye,focus){
-    const x=eye.x-origin.x,z=eye.z-origin.z,vx=focus.x-eye.x,vz=focus.z-eye.z;
-    const lengthSq=vx*vx+vz*vz;
-    for(let i=0;i<hidden.length;i++){
-      const p=lampGlows[i].position,dx=p.x-x,dz=p.z-z;
-      const t=Math.max(0,Math.min(1,(dx*vx+dz*vz)/Math.max(.0001,lengthSq)));
-      const gx=dx-t*vx,gz=dz-t*vz,reach=hidden[i]?.92:.75;
-      const hide=eye.y+(focus.y-eye.y)*t<2.92&&gx*gx+gz*gz<reach*reach;
-      if(hide===!!hidden[i])continue;
-      hidden[i]=hide;
-      lampGlows[i].visible=!hide;
-      lampPosts.instanceMatrix.array[i*16+13]=hide?-10:0;
-      lampBulbs.instanceMatrix.array[i*16+13]=hide?-10:p.y;
-      lampPosts.instanceMatrix.needsUpdate=lampBulbs.instanceMatrix.needsUpdate=true;
-    }
-  };
 }
 
 export function createReadingGarden(T,group,{compact,material,walk,sign,addPost,lamps,homes}){
   const a=craft(T,compact,material),batches=[];
-  const clearLamps=lanterns(a,group.position,lamps);
+  lanterns(a,lamps);
   waterGarden(a);
   addPost({x:group.position.x,z:group.position.z,r:1.28});
   for(const s of [-1,1]){
@@ -359,5 +341,5 @@ export function createReadingGarden(T,group,{compact,material,walk,sign,addPost,
       paint.needsUpdate=true;
     }
   }
-  return {setSeason,clearLamps,stats:{batches:batches.length,pockets:pockets.length,triangles:batches.reduce((n,b)=>n+b.triangles,0),compact}};
+  return {setSeason,stats:{batches:batches.length,pockets:pockets.length,triangles:batches.reduce((n,b)=>n+b.triangles,0),compact}};
 }

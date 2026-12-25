@@ -31,10 +31,12 @@ class Vec {
   constructor(x=0,y=0,z=0){ this.set(x,y,z); }
   set(x,y,z){ assert.ok([x,y,z].every(Number.isFinite)); Object.assign(this,{x,y,z}); return this; }
   copy(p){ return this.set(p.x,p.y,p.z); }
+  setScalar(x){ return this.set(x,x,x); }
   setFromQuaternion(){ return this; }
 }
 class Node {
-  constructor(geometry){
+  constructor(geometry,material){
+    this.material=material; this.isMesh=!!geometry;
     this.geometry=geometry; this.children=[]; this.visible=true;
     this.position=new Vec(); this.rotation=new Vec(); this.scale=new Vec(1,1,1);
   }
@@ -44,7 +46,11 @@ class Node {
       child.parent=this; this.children.push(child);
     }
   }
-  clone(){ return Object.assign(new Node(this.geometry),{name:this.name}); }
+  clone(){
+    const copy=Object.assign(new Node(this.geometry,this.material),{name:this.name,visible:this.visible});
+    copy.add(...this.children.map(c=>c.clone()));
+    return copy;
+  }
 }
 class Stamp {
   attributes={position:{count:0}};
@@ -76,12 +82,33 @@ for(let i=0;i<360;i++){
 for(const compact of [false,true])for(const reduced of [false,true]){
   const scene=new Node(),player=new Node();
   const traveler={model:new Node(),armL:new Node(),armR:new Node(),legL:new Node(),legR:new Node()};
-  const ride=createCycling(T,{scene,stations,compact,reduced,player,traveler});
+  const material={},foreground={};
+  const ride=createCycling(T,{scene,stations,compact,reduced,player,traveler,material,foreground});
   const {state,bike,racks}=ride;
   assert.equal(bike.visible,false);
   assert.equal(ride.nearby(square.front),square);
   assert.equal(racks.children.length,stations.length);
   assert.equal(new Set(racks.children.map(o=>o.geometry)).size,1,'shared rack geometry');
+  assert.ok(racks.children.every(r=>r.material===foreground),'the rack shares the foreground paint');
+  if(!reduced){
+    const actor=new Node();
+    for(const key of ['_legL','_legR','_armL','_armR','_shadow','_jobProp'])actor[key]=new Node();
+    actor._shadow.position.y=.035;
+    const loan=ride.lendBike(actor);
+    assert.notEqual(loan.cycle,bike);
+    assert.equal(loan.cycle.children[0].material,material);
+    assert.equal(loan.cycle.children[0].geometry,bike.children[0].geometry);
+    for(let i=0;i<256;i++){
+      loan.ride(i);
+      assert.ok(loan.cycle.visible&&!bike.visible&&!actor._legL.visible&&!actor._jobProp.visible);
+      close(actor._shadow.position.y+actor.position.y,.035);
+      close(loan.cycle.children[1].rotation.x,(i/pose.wheelRadius)%(2*PI));
+      loan.dismount();
+      assert.ok(!loan.cycle.visible&&actor._legL.visible&&actor._jobProp.visible);
+      close(actor.position.y,0);close(actor._shadow.position.y,.035);
+    }
+    assert.equal(actor.children.length,1);
+  }
   // Repeated road stops and returns must reuse the same rig.
   for(let trip=0;trip<24;trip++){
     ride.board(); ride.board();
@@ -105,6 +132,7 @@ for(const compact of [false,true])for(const reduced of [false,true]){
     ride.leave(false,stop);
     assert.ok(state.parked&&!state.riding&&bike.visible);
     assert.equal(bike.parent,racks);
+    assert.ok(bike.children.every(c=>!c.isMesh||c.material===foreground));
     assert.equal(ride.nearby(stop),bike);
     assert.equal(ride.nearby({x:45,z:40}),null);
     assert.ok(traveler.legL.visible&&traveler.legR.visible);
@@ -112,6 +140,7 @@ for(const compact of [false,true])for(const reduced of [false,true]){
     close(traveler.armR.rotation.x,0);
     ride.board();
     assert.ok(state.riding&&!state.parked);
+    assert.ok(bike.children.every(c=>!c.isMesh||c.material===material));
     assert.deepEqual(bike.position,new Vec());
     ride.leave(true);
     assert.ok(!bike.visible&&!state.parked&&!state.riding);
@@ -147,5 +176,19 @@ for(const compact of [false,true])for(const reduced of [false,true]){
   park.update(10,PARK,PARK);
   if(reduced)assert.deepEqual(poses(),initial);
   else assert.notDeepEqual(poses(),initial);
+  const meadow=park.root.children.find(o=>o.name==='CloverClearing');
+  const actors=[...meadow.children],hare=actors[0];
+  const home=hare.position.x;
+  assert.ok(park.nearby(parkPoint(0,5.35))&&!park.nearby(parkPoint(7,0)));
+  for(let i=0;i<15;i++){
+    assert.ok(park.meal.give()&&!park.meal.give());
+    for(let j=0;j<18;j++)park.update(j/10,PARK,PARK,.1);
+    assert.ok(hare.position.x>home+1);
+    assert.ok(meadow.children.find(o=>o.name==='GardenPeas').visible);
+    for(let j=18;j<94;j++)park.update(j/10,PARK,PARK,.1);
+    close(hare.position.x,home);
+    assert.ok(park.meal.hungry);
+  }
+  assert.deepEqual(meadow.children,actors,'one reusable colony for every snack');
 }
 console.log('Cycling and Acorn Park passed (rack placement, pedals, returns, wildlife and reduced motion)');

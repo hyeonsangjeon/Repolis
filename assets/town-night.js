@@ -219,3 +219,56 @@ export function createMeteor(T,wait) {
   }
   return {streak,launch,update};
 }
+
+// A recurring little cluster over the bandstand and the observatory. All three
+// tails share a draw. Anchor the radiant once per crossing, not to the HUD.
+export function createStarShower(T){
+  const geometry=new T.PlaneGeometry(1,1,1,1);
+  const material=new T.ShaderMaterial({
+    transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,blending:T.AdditiveBlending,
+    uniforms:{age:{value:0},bearing:{value:0},strength:{value:1}},
+    vertexShader:`
+      uniform float age,bearing;
+      varying vec2 path;
+      varying float opacity;
+      void main(){
+        float i=float(gl_InstanceID);
+        float t=clamp((age-i*.54)*.49,0.,1.);
+        opacity=sin(3.14159*t);
+        float a=bearing+.17*(i-1.)-.24;
+        vec3 start=vec3(sin(a),.61+.125*i,-cos(a));
+        vec3 dir=normalize(vec3(cos(a),-.5-.076*i,sin(a)));
+        path=vec2(uv.x*97.-87.,uv.y*17.-8.5);
+        vec3 ray=normalize(start)*316.+dir*(159.*t+path.x);
+        vec3 v=mat3(viewMatrix)*dir;
+        vec3 p=mat3(viewMatrix)*ray;
+        p.xy+=vec2(-v.y,v.x)*path.y/max(.01,length(v.xy));
+        gl_Position=projectionMatrix*vec4(p,1.);
+      }`,
+    fragmentShader:`
+      varying vec2 path;
+      varying float opacity;
+      uniform float strength;
+      void main(){
+        float fade=smoothstep(-87.,0.,path.x)*(1.-smoothstep(-.3,2.,path.x));
+        float tail=fade*fade*(.92*exp(-1.55*abs(path.y))+.23*exp(-.37*abs(path.y)));
+        float dotLight=pow(max(1.-length(path)*.117,0.),3.);
+        gl_FragColor=vec4(vec3(.5,.72,1.)*tail+vec3(3.,1.8,.75)*dotLight,opacity*strength);
+      }`
+  });
+  const mesh=new T.InstancedMesh(geometry,material,3),look=new T.Vector3();
+  mesh.name='ValleyMeteorShower';mesh.visible=false;mesh.frustumCulled=false;
+  let last=-1;
+  function frame(camera,seconds,snow){
+    const cycle=Math.floor(seconds/6.8),elapsed=seconds-cycle*6.8;
+    if(!mesh.visible||cycle!==last){
+      camera.getWorldDirection(look);
+      material.uniforms.bearing.value=Math.atan2(look.x,-look.z);
+      last=cycle;
+    }
+    mesh.visible=elapsed<=3.12;
+    material.uniforms.age.value=elapsed;
+    material.uniforms.strength.value=snow?.67:1;
+  }
+  return {mesh,frame,release(){mesh.dispose();material.dispose();geometry.dispose();}};
+}

@@ -1,3 +1,6 @@
+import { vapour } from './porch-air.js?v=1';
+import { createQuayStudio } from './quay-studio.js?v=1';
+
 // Alsatian riverside. Lot centres and bearings leave the existing towpath,
 // three bridge approaches, ring roads and repository doors open. Each row
 // is already in local metres facing the canal (+Z).
@@ -82,19 +85,30 @@ function paintBatch(T){
   return {box,panel,face,diamond,mesh};
 }
 
-function riverPaint(T,material,night,snow,dusk){
+function riverPaint(T,material,night,snow,dusk,time){
   const painted=material.clone();
   painted.side=T.DoubleSide;
-  painted.customProgramCacheKey=()=>'petite-venise-v1';
+  painted.customProgramCacheKey=()=>'petite-venise-v2';
   painted.onBeforeCompile=shader=>{
     material.onBeforeCompile(shader);
+    shader.uniforms.canalTime=time;
     shader.uniforms.canalNight=night;
     shader.uniforms.canalSnow=snow;
     shader.uniforms.canalDusk=dusk;
-    shader.vertexShader='attribute float ember; uniform float canalSnow; varying float vEmber;\n'+shader.vertexShader.replace('#include <color_vertex>',`
+    shader.vertexShader='attribute float ember; uniform float canalSnow,canalTime; varying float vEmber;\n'+shader.vertexShader.replace('#include <color_vertex>',`
       #include <color_vertex>
-      vEmber=max(0.,ember);
+      vEmber=ember>=2.?0.:max(0.,ember);
       vColor.rgb=mix(vColor.rgb,vec3(.86,.908,.995),clamp(-ember*canalSnow,0.,1.));
+    `).replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      if(ember>=3.){
+        // The lower edge billows, but remains sewn to the canopy.
+        transformed.z+=max(0.,2.142-position.y)*.22*sin(canalTime*2.1+position.x*1.76);
+      }else if(ember>=2.){
+        float breath=canalTime*1.31+modelMatrix[3].z;
+        transformed.x+=.024*sin(.67*breath);
+        transformed.y+=.013*sin(breath);
+      }
     `);
     shader.fragmentShader='uniform float canalNight,canalDusk; varying float vEmber;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
       float evening=max(canalNight,canalDusk*.88);
@@ -144,6 +158,23 @@ function windowBox(body,trim,x,y,z,shutter,index,compact){
   const {panel}=body;
   panel(ink,x,y,z,.942,1.358);
   panel(glass,x,y,z+.017,.795,1.191,0,.408+.437*(index%3!==1));
+  // Cameo behind the muntins. 2 is a non-emitting silhouette; all its
+  // pieces breathe together, including the book, clear of the frame.
+  if(index%5===4){
+    const u=x-.158,v=y-.149,q=z+.024,c=0x3d2530;
+    trim.panel(c,u,v-.24,q,.295,.296,0,2);
+    trim.panel(c,u,v-.021,q,.119,.11,0,2);
+    trim.face(c,[u-.141,v-.102,q],[u-.067,v-.033,q],[u+.059,v-.033,q],[u+.148,v-.102,q],2);
+    for(let j=0;j<9;j++){
+      const a=j*PI*2/9,b=(j+1)*PI*2/9;
+      trim.face(c,[u,v+.114,q],[u+.122*cos(a),v+.114+.143*sin(a),q],[u+.122*cos(b),v+.114+.143*sin(b),q],null,2);
+    }
+    trim.panel(c,u-.1,v+.184,q,.092,.087,.67,2);
+    trim.panel(c,u+.105,v+.093,q,.072,.066,.71,2);
+    trim.panel(c,x+.054,v-.174,q,.233,.094,-.45,2);
+    trim.panel(c,x+.189,v-.134,q,.218,.151,.417,2);
+    trim.panel(honey,x+.195,v-.073,q+.001,.225,.021,.417,2);
+  }
   panel(ivory,x,y,z+.033,.049,1.194);
   panel(ivory,x,y+.118,z+.033,.796,.056);
   for(const s of [-1,1]){
@@ -186,8 +217,8 @@ function shop(body,trim,x,w,shutter,stripe,index,compact){
   for(let i=0;i<n;i++){
     const u=right+(i/n-.5)*cloth,v=right+((i+1)/n-.5)*cloth,col=i%2?ivory:stripe;
     body.face(col,[u,2.535,z+.011],[v,2.535,z+.011],[v,2.142,z+.952],[u,2.142,z+.952],-.095);
-    panel(col,(u+v)*.5,2.054,z+.952,v-u,.176);
-    trim.face(col,[u,1.966,z+.952],[(u+v)*.5,1.866,z+.952],[v,1.966,z+.952]);
+    panel(col,(u+v)*.5,2.054,z+.952,v-u,.176,0,3);
+    trim.face(col,[u,1.966,z+.952],[(u+v)*.5,1.866,z+.952],[v,1.966,z+.952],null,3);
   }
   trim.box(ink,left-.635,2.367,z+.266,.069,.088,.591);
   trim.box(brass,left-.635,2.144,z+.54,.226,.359,.216,1.29);
@@ -276,7 +307,7 @@ function maison(body,trim,x,w,index,compact,first,last){
     const cy=y+1.167;
     for(const s of [-1,1]){
       const u=x+s*w*.232;
-      windowBox(body,trim,u,cy+.112,front+.039,shutter,index+floor+(s+1)/2,compact);
+      windowBox(body,trim,u,cy+.112,front+.039,shutter,index+2*floor+(s+1)/2,compact);
       // The rear faces the outer avenue, so keep timber and lights on both sides.
       panel(ink,u,cy,-front-.021,.967,1.344);
       panel(glass,u,cy,-front-.043,.795,1.174,0,.46);
@@ -301,15 +332,27 @@ function bistro(batch,x,z,stripe,compact){
   box(beam,x,.517,z,.134,.97,.134);
   box(honey,x,.945,z,.937,.098,.868);
   box(ivory,x,1.009,z,.502,.051,.867);
-  box(leaf,x,1.155,z,.124,.288,.111);
-  diamond(0xff4877,x,1.349,z,.115);
+  box(stripe,x,1.155,z-.127,.136,.288,.126);
+  for(const s of [-1,0,1]){
+    diamond(leaf,x+.111*s,1.249,z-.12,.086,.053,.041);
+    diamond(s===0?0xffbf47:0xff4877,x+.079*s,1.363-.079*s*s,z-.115,.092);
+  }
+  box(ivory,x+.049,1.063,z+.211,.251,.055,.223);
+  box(oak,x+.049,1.14,z+.211,.185,.107,.166);
+  box(ivory,x+.049,1.203,z+.211,.193,.047,.164);
+  diamond(0xcf2754,x+.049,1.261,z+.211,.061,.072,.062);
   for(const s of [-1,1]){
     const u=x+s*.824;
     for(const k of [-1,1])box(beam,u,.31,z+k*.207,.393,.556,.09);
     box(oak,u+.212*s,.871,z,.084,.61,.462);
     box(stripe,u,.591,z,.541,.119,.542);
     box(stripe,u+s*.225,.989,z,.119,.232,.517);
-    if(!compact)box(ivory,u-s*.041,1.091,z+.034,.193,.149,.195);
+    const mug=x+.304*s;
+    box(stripe,mug,1.012,z+.018,.237,.043,.23);
+    box(ivory,mug,1.104,z+.018,.162,.147,.161);
+    box(ink,mug,1.181,z+.018,.134,.012,.134);
+    box(ivory,mug+s*.083,1.117,z+.018,.085,.075,.034);
+    if(!compact)for(let i=-1;i<2;i++)box(ivory,u+s*.225,.997,z+.146*i,.127,.227,.055);
   }
   box(oak,x,1.893,z-.372,.078,1.941,.089);
   const peak=[x,3.222,z-.372],point=i=>[x+cos(i*PI/6)*1.364,2.679,z-.372+sin(i*PI/6)*1.364];
@@ -317,8 +360,21 @@ function bistro(batch,x,z,stripe,compact){
     const u=point(j),v=point(j+1),col=j%2?stripe:ivory;
     face(col,u,peak,v);
     face(col,u,v,[v[0],2.53,v[2]],[u[0],2.53,u[2]]);
+    if(!compact)diamond(brass,u[0],2.529,u[2],.04,.093,.04);
   }
   diamond(brass,x,3.275,z-.372,.124);
+  // A hand-lettered coffee pot and chalk strokes on a sandwich board.
+  const u=x-1.282,v=z+.588;
+  for(const s of [-1,1])box(oak,u+s*.273,.508,v,.072,.922,.105);
+  box(honey,u,.617,v,.619,.774,.107);
+  batch.panel(0x19383b,u,.617,v+.058,.521,.691);
+  batch.panel(ivory,u,.704,v+.068,.211,.126);
+  batch.panel(ivory,u+.106,.708,v+.068,.11,.057);
+  batch.panel(brass,u,.617,v+.068,.285,.026);
+  for(const s of [-1,1]){
+    batch.panel(ivory,u+.045*s,.834,v+.068,.017,.083,.199);
+    batch.panel(ivory,u,.449+s*.044,v+.068,.31+s*.057,.023);
+  }
 }
 
 function bunting(batch,west,east,z,slant){
@@ -397,8 +453,31 @@ function lanternPools(T,parent,glow,lamps){
   return mesh;
 }
 
-export function createPetiteVenise(T,{scene,material,compact,curve,night,snow,dusk,glow,free,block}){
-  const paint=riverPaint(T,material,night,snow,dusk),lamps=[];
+// Project only the built facades onto the two ends of each water row once.
+// The river shader breaks up the reflection. No mirror camera or target.
+function reflectQuays(T,water,houses){
+  const p=water.attributes.position,left=new T.BufferAttribute(new Float32Array(p.count*3),3);
+  const right=new T.BufferAttribute(new Float32Array(p.count*3),3),color=new T.Color();
+  for(let i=0;i<p.count;i+=2){
+    for(const side of [0,1]){
+      const k=i+side,u=p.getX(k),v=p.getZ(k);
+      let nearest=8,match;
+      for(const h of houses){
+        const x=u-h.x,z=v-h.z,d=x*h.s+z*h.c;
+        if(d<=0||d>nearest||Math.abs(x*h.c-z*h.s)>h.half+.47)continue;
+        nearest=d;match=h;
+      }
+      if(!match)continue;
+      color.setHex(match.color);
+      const a=side?right:left;
+      for(let j=i;j<i+2;j++)a.setXYZ(j,color.r,color.g,color.b);
+    }
+  }
+  water.setAttribute('leftQuay',left);water.setAttribute('rightQuay',right);
+}
+
+export function createPetiteVenise(T,{scene,material,compact,curve,night,snow,dusk,glow,free,block,water,reduced,colliders}){
+  const time={value:0},paint=riverPaint(T,material,night,snow,dusk,time),lamps=[],mugs=[];
   const body=paintBatch(T),trim=paintBatch(T),houses=[];
   const shores=new T.Group();shores.name='PetiteVenise';scene.add(shores);
   const points=curve.getSpacedPoints(160);
@@ -421,17 +500,31 @@ export function createPetiteVenise(T,{scene,material,compact,curve,night,snow,du
       group.name='AlsaceHouse';group.position.set(x,0,z);group.rotation.y=a;shores.add(group);
       maison(body,trim,0,w,id,compact,!sites[i-1],!sites[i+1]);
       const cafe=(cx===-141.9||cx===-115.3||(cx===-111.03&&i===3)||(cx===-130.6&&i===2));
-      if(cafe)bistro(trim,.243,3.422,paints[id%8][2],compact);
+      if(cafe){
+        bistro(trim,.243,3.422,paints[id%8][2],compact);
+        for(const k of [-1,1]){
+          const u=.243+.304*k;
+          mugs.push({x:x+u*c+3.44*s,y:1.181,z:z+3.44*c-u*s,phase:x+z+k,width:.042,
+            alpha:.661,height:.504,drift:.06,range:compact?13:19});
+        }
+      }
       body.mesh(group,'AlsaceTimber',paint,true);
       const details=trim.mesh(group,'AlsaceFlowers',paint);
       lamps.push([x+s*3.077,z+c*3.077,6.15]);
       block(x,z,a,half,houses.length,cafe);
-      houses.push({group,details,x,z,c,s,half});
+      houses.push({group,details,x,z,c,s,half,color:paints[id%8][0]});
     }
   }
   const pools=lanternPools(T,shores,glow,lamps);
-  function update(camera,rider){
+  reflectQuays(T,water,houses);
+  const studio=createQuayStudio(T,{parent:shores,compact,points,material,colliders});
+  const steam=reduced?null:vapour(T,shores,mugs,compact);
+  function update(camera,rider,seconds,paused){
     const eye=camera.position;
+    if(!paused&&!reduced)time.value=seconds;
+    studio.update(camera,time.value,paused);
+    if(steam)steam.mesh.visible=!paused&&eye.x< -86;
+    if(steam?.mesh.visible)steam.update(time.value,camera,1,false);
     pools.material.opacity=.514*Math.max(night.value,dusk.value*.79);
     pools.visible=pools.material.opacity>.005;
     for(const h of houses){
@@ -447,5 +540,13 @@ export function createPetiteVenise(T,{scene,material,compact,curve,night,snow,du
       h.group.visible=clear;
     }
   }
-  return {update};
+  function release(){
+    studio.release();
+    shores.traverse(node=>node.geometry?.dispose());
+    steam?.mesh.material.dispose();
+    pools.material.dispose();
+    paint.dispose();
+    scene.remove(shores);
+  }
+  return {update,release};
 }

@@ -62,9 +62,15 @@ export function pedalLeg(hip,ankleY,ankleZ,out){
   return out;
 }
 
-export function createCycling(T,{scene,material,compact,stations,player,traveler,reduced}){
+export function createCycling(T,{scene,material,foreground=material,compact,stations,player,traveler,reduced}){
   const racks=new T.Group();scene.add(racks);
   const {bike,pose,update}=createTownBicycles(T,{scene:racks,material,compact,stations});
+  for(const rack of racks.children)rack.material=foreground;
+  // Only the parked bike can obstruct the view. Keep the rider and borrowed
+  // bikes solid, even when crossing the camera's focus plane.
+  function paintBike(paint){
+    for(const part of bike.children)if(part.isMesh)part.material=paint;
+  }
   const legs=makePedallingLegs(T,material,compact,bike);
   const {model,legL,legR,armL,armR}=traveler,knee={};
   const hip=pose.seat[0]+.096;
@@ -72,6 +78,7 @@ export function createCycling(T,{scene,material,compact,stations,player,traveler
   bike.visible=false;player.add(bike);
   function board(){
     if(state.riding)return;
+    if(state.parked)paintBike(material);
     player.add(bike);bike.position.set(0,0,0);
     bike.visible=legs.visible=state.riding=true;
     state.parked=false;
@@ -84,6 +91,7 @@ export function createCycling(T,{scene,material,compact,stations,player,traveler
     state.parked=!atRack;
     bike.visible=state.parked;legs.visible=false;
     if(state.parked){
+      paintBike(foreground);
       racks.add(bike);
       bike.position.copy(place);
       bike.rotation.set(0,model.rotation.y,-.095);
@@ -101,6 +109,38 @@ export function createCycling(T,{scene,material,compact,stations,player,traveler
     model.position.y=hip-.925+height;
     model.rotation.z=reduced?0:.019*sin(a)*state.speed/18;
     armL.rotation.set(-1.025,0,0);armR.rotation.copy(armL.rotation);
+    turnPedals(legs,a);
+  }
+  // A resident uses the same saddle, crank and leg IK. Clones are mounted
+  // once at boot and share the visitor bicycle's geometry and materials.
+  function lendBike(g){
+    const cycle=bike.clone(),pair=cycle.children.at(-1),lift=hip-.925;
+    cycle.position.y=-lift;g.add(cycle);
+    let armsL=0,armsR=0,oldY=0,hadProp=false;
+    function dismount(){
+      if(!cycle.visible)return;
+      cycle.visible=false;
+      if(g.position.y===oldY+lift)g.position.y=oldY;
+      g._shadow.position.y+=lift;
+      g._legL.visible=g._legR.visible=true;
+      g._armL.rotation.x=armsL;g._armR.rotation.x=armsR;
+      if(g._jobProp)g._jobProp.visible=hadProp;
+    }
+    function ride(distance){
+      if(cycle.visible)return;
+      cycle.visible=true;
+      oldY=g.position.y;g.position.y+=lift;g._shadow.position.y-=lift;
+      armsL=g._armL.rotation.x;armsR=g._armR.rotation.x;
+      g._armL.rotation.x=g._armR.rotation.x=-1.025;
+      g._legL.visible=g._legR.visible=false;
+      if(g._jobProp){hadProp=g._jobProp.visible;g._jobProp.visible=false;}
+      const a=(distance/pose.wheelRadius)%(2*PI);
+      for(let i=1;i<=3;i++)cycle.children[i].rotation.x=a;
+      turnPedals(pair,a);
+    }
+    return {cycle,ride,dismount};
+  }
+  function turnPedals(legs,a){
     for(let i=0;i<2;i++){
       const side=i?1:-1,x=side*.334;
       const ankleY=pose.crank[0]+side*pose.radius*cos(a)+.174;
@@ -123,15 +163,5 @@ export function createCycling(T,{scene,material,compact,stations,player,traveler
     if(state.parked&&hypot(p.x-bike.position.x,p.z-bike.position.z)<2.9)return bike;
     return nearestRack(stations,p,4.25);
   }
-  function clearView(eye,target){
-    const dx=eye.x-target.x,dz=eye.z-target.z,len=dx*dx+dz*dz;
-    for(const obj of racks.children){
-      const x=obj.position.x-target.x,z=obj.position.z-target.z;
-      const f=(x*dx+z*dz)/(len||1);
-      const r=obj===bike?1.1:2.12;
-      obj.visible=f<.055||f>1.25||target.y+f*(eye.y-target.y)>(obj===bike?2.4:4.25)
-        ||(x-f*dx)**2+(z-f*dz)**2>r*r;
-    }
-  }
-  return {racks,bike,stations,state,board,leave,animate,nearby,stepDistance,clearView};
+  return {racks,bike,stations,state,board,leave,animate,nearby,stepDistance,lendBike};
 }

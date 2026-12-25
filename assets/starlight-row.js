@@ -1,4 +1,4 @@
-import { cottageLights } from './resident-life.js?v=2';
+import { cottageLights } from './resident-life.js?v=3';
 
 // The walk branches from the northeast avenue past the canal and flower
 // cart. Points are world X/Z, shared by the promenade, plantings and hubs.

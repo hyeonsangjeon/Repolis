@@ -77,11 +77,12 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   #scenicCaption { display:block; font:600 clamp(22px,2.2vw,36px) Georgia,'Nanum Myeongjo',serif; }
   #scenicCaption::before { content:'✦'; color:#ffd984; font-size:.75em; margin-right:.55em; }
   #scenicTip:not([hidden]) { display:block; font-size:13px; margin-top:10px; line-height:1.65; word-break:keep-all; text-wrap:balance; }
-  #townTools #scenicStart { display:flex; align-items:center; gap:10px; width:100%; padding:10px 14px;
+  #townTools :is(#scenicStart,#eveningStart) { display:flex; align-items:center; gap:10px; width:100%; padding:10px 14px;
     min-height:46px; color:#fff8e4; background:linear-gradient(110deg,#153f46,#206753); border-radius:14px; border:none; cursor:pointer; }
-  #scenicStart .townIcon { color:#ffda83; }
-  #townTools #scenicStart::after { content:'›'; color:#ffe0a0; font:24px/1 Georgia,serif; margin-left:auto; }
-  #townTools #scenicStart:disabled { opacity:.55; cursor:default; }
+  #townTools #eveningStart {background:linear-gradient(108deg,#383452,#944842);margin-top:5px;}
+  #eveningStart .townIcon,#scenicStart .townIcon { color:#ffda83; }
+  #townTools :is(#scenicStart,#eveningStart)::after { content:'›'; color:#ffe0a0; font:24px/1 Georgia,serif; margin-left:auto; }
+  #townTools :is(#scenicStart,#eveningStart):disabled { opacity:.55; cursor:default; }
   #starlessBtn:not([hidden]){display:flex;align-items:center;text-align:left;width:100%;border-radius:13px;
     margin:8px 0;padding:10px 12px;border:1px solid #d8baa2;background:linear-gradient(110deg,#153539,#235455);color:#fff7de;
     gap:12px;cursor:pointer;font:inherit;min-height:58px}
@@ -1859,7 +1860,7 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   #mapClose:hover { background: #e7d6b6; } #mapClose:active { transform: translateY(1px); }
   #worldmap { display: block; width: min(82vw, 360px); height: min(82vw, 360px); margin: 0 auto;
     border-radius: 16px; background: #f3ead7; cursor: pointer; touch-action: manipulation; }
-  #mapStops { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin-top:11px; }
+  #mapStops { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-top:11px; }
   #mapStops button { line-height:1.22; font-family:inherit; font-weight:700; font-size:12px; color:#254943; background:#e1ebd8; border:1px solid #b7cba9; cursor:pointer; border-radius:12px; min-height:58px; padding:6px 2px; }
   #mapStops button:first-child { color:#fff6dc; background:#186465; border-color:#195955; }
   #mapStops button:last-child { background:#f7e1bb; border-color:#ebcc99; color:#724420; }
@@ -2201,6 +2202,10 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   <button id="scenicStart" type="button" class="badge">
     <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="16.5" cy="9" r="2"/><path d="m3 17 6-7 8 10m-3-3 4-4 4 4"/></svg>
     <span data-i18n="scenicStart">풍경 감상</span>
+  </button>
+  <button id="eveningStart" type="button" class="badge">
+    <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h20M5 21h14M6 17a6 6 0 1 1 12 0M12 3v4M2 8l3 3m17-3-3 3M2 13h1m18 0h1"/></svg>
+    <span data-i18n="eveningStart">노을 산책 · 2분</span>
   </button>
   <button id="townSound" class="badge" type="button" aria-pressed="false" data-sound>
     <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="m16 10 5 5m0-5-5 5"/></svg>
@@ -3066,41 +3071,45 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
 
 <script type="module">
 import * as THREE from 'three';
-import { movingShadows, compassFountain, piazzaMap, streetFurniture } from './assets/plaza.js?v=3';
+import { movingShadows, compassFountain, piazzaMap, streetFurniture } from './assets/plaza.js?v=4';
+import { createFilteredLight } from './assets/filtered-light.js?v=1';
 import { dressStreets, wrapStreet } from './assets/town-streets.js?v=1';
 import { installAtelierInterior, atelierUV, ACTION_WIDTH, furnitureKit } from './assets/atelier-interior.js?v=5';
 import { furnishRootHall } from './assets/undercroft-craft.js?v=1';
 import { createPromenades } from './assets/promenades.js?v=1';
 import { createReadingNook, createGardenReader } from './assets/atelier-reading.js?v=2';
-import { createStreetLife } from './assets/street-life.js?v=5';
+import { createStreetLife } from './assets/street-life.js?v=6';
 import { studyCircle, seatLabel } from './council/study.js?v=2';
-import { scenicViews, frameScenicView, scenicSeconds } from './assets/scenic-walk.js?v=3';
-import { createTownSound, townThemes } from './assets/town-sound.js?v=3';
+import { BANDSTAND, fairPoint, createChestnutFair } from './assets/chestnut-fair.js?v=1';
+import { scenicViews, frameScenicView, scenicSeconds, eveningReel, reelTime } from './assets/scenic-walk.js?v=4';
+import { createTownSound, townThemes } from './assets/town-sound.js?v=4';
 import { createTownWeather } from './assets/town-weather.js?v=3';
 import { createTravelUmbrella } from './assets/travel-umbrella.js?v=1';
 import { createAtelierWeather } from './assets/atelier-weather.js?v=1';
 import { createValley, skyFragment, contactShading } from './assets/town-atmosphere.js?v=4';
-import { createMoon, lanternLight, createFireflies, createMeteor } from './assets/town-night.js?v=2';
+import { createMoon, lanternLight, createFireflies, createMeteor, createStarShower } from './assets/town-night.js?v=3';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { CHOW_COATS, chowFactory, poseChow } from './assets/chow.js?v=ruff-1';
 import { createTraveler, placeTravelerBag, poseTraveler, resetTravelerPose, scholarBoot, TRAVELER_COAT } from './assets/traveler.js?v=compass-v4';
 import { alignRoofShingles, gableRoofGeometry, houseCrestDepth, houseGardenPalette, houseTrimGeometry,
-  gardenEdgeGeometry, tintGardenEdge, shapeTopiary, tintTopiary, settleGardenPlot, distantHouseTrim, distantVault } from './assets/house-architecture.js?v=4';
-import { createStarlightRoutes } from './assets/starlight-routes.js?v=1';
-import { cottagePaint, cottageRoof, cottageSign, starlightSign, dressStarlightRow, onStarlightWalk, starlightHomeOffset, starlightWalk } from './assets/starlight-row.js?v=7';
-import { createAcornPark, parkTrees } from './assets/acorn-park.js?v=1';
-import { PARK, parkPoint, bicycleStations, nearestRack, createCycling } from './assets/cycling.js?v=1';
+  gardenEdgeGeometry, tintGardenEdge, shapeTopiary, tintTopiary, settleGardenPlot, distantHouseTrim, distantVault } from './assets/house-architecture.js?v=5';
+import { houseNews, gardenNotes } from './assets/house-garden.js?v=1';
+import { createStarlightRoutes } from './assets/starlight-routes.js?v=2';
+import { cottagePaint, cottageRoof, cottageSign, starlightSign, dressStarlightRow, onStarlightWalk, starlightHomeOffset, starlightWalk } from './assets/starlight-row.js?v=8';
+import { createAcornPark, parkTrees } from './assets/acorn-park.js?v=3';
+import { PARK, parkPoint, bicycleStations, nearestRack, createCycling } from './assets/cycling.js?v=3';
 import { buildCarouselRide } from './assets/carousel.js?v=1';
-import { createCanalGarden, canalFragment } from './assets/canal-garden.js?v=2';
+import { createCanalGarden, canalFragment } from './assets/canal-garden.js?v=3';
 import { dressLibrary } from './assets/library-architecture.js?v=1';
-import { createGardenShelters } from './assets/garden-pavilions.js?v=1';
+import { createGardenShelters } from './assets/garden-pavilions.js?v=2';
 import { furnishCreatorHall, creatorSign, creatorBookplate } from './assets/creator-pavilion.js?v=1';
-import { createPetiteVenise } from './assets/petite-venise.js?v=1';
+import { createPetiteVenise } from './assets/petite-venise.js?v=2';
 import { districtCrafts } from './assets/district-crafts.js?v=1';
 import { createChronopolis } from './assets/chronopolis-council.js?v=2';
 import { buildFairground } from './assets/fairground.js?v=1';
-import { createReadingGarden, readingLampAngle } from './assets/reading-garden.js?v=3';
-import { inHomeRange, preparePastimes, clearPastime, posePastime, consultTablet } from './assets/resident-life.js?v=2';
+import { createReadingGarden, readingLampAngle } from './assets/reading-garden.js?v=4';
+import { inHomeRange, preparePastimes, clearPastime, posePastime, consultTablet } from './assets/resident-life.js?v=3';
+import { dayPlan, finishErrand, resetErrand, commuter } from './assets/resident-day.js?v=1';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { TexturePass } from 'three/addons/postprocessing/TexturePass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -3110,9 +3119,12 @@ import { createRepolisHero, REPOLIS_FACTORY_REVISION } from './assets/world-tree
 import { CAMERA_OBSTRUCTION_DEFAULTS, CAMERA_ARRIVAL_OFFSETS, resolveCameraObstruction, houseFootprint, clearHouseCorner, liftCloseCamera, stepCameraResolvedDistance, chooseCameraArrivalYaw } from './assets/camera-obstruction.js?v=clearsight-v2';
 import { CANAL_FERRY_DEFAULTS, sampleCanalFerryRoute } from './assets/canal-ferry.js?v=petite-venise-ferry-v1';
 import { RAIN_GARDEN_DEFAULTS, sampleRainGarden, seedRainDrop, wrapRainDropY } from './assets/rain-garden.js?v=weather-bell-v1';
-import { surveyLanes, createCountryLanes } from './assets/country-lanes.js?v=1';
-import { createVillageGarden, gardenPart, plantAvenues, gardenView } from './assets/village-garden.js?v=grove-v5';
-import { createSeasonDecor } from './assets/town-seasons.js?v=6';
+import { surveyLanes, createCountryLanes, terraceHeight } from './assets/country-lanes.js?v=2';
+import { makePorchAir } from './assets/porch-air.js?v=1';
+import { createWalkingProps } from './assets/walking-props.js?v=1';
+import { softenForeground } from './assets/foreground-clearance.js?v=1';
+import { createVillageGarden, gardenPart, plantAvenues, gardenView } from './assets/village-garden.js?v=grove-v6';
+import { createSeasonDecor } from './assets/town-seasons.js?v=7';
 import { CITY_STATE_SCHEMA, CITY_STATE_VERSION, REPO_NEWCOMER_DAYS, cityReferenceTimestamp, constructionScaffoldPlan, projectCityTime, resolveCitySeason, seasonPalette, visitSeasonDefaults } from './assets/city-time.js?v=calendar-v2';
 import { PORTABLE_TOWN_LIMITS, SAP_FLOW_LIMITS, UNDERCROFT_LIMITS, bindPortableResidentSlots, projectPortableTown, projectUndercroftArchive, projectWorldTreeChronicle, projectWorldTreeGrowth, resolveSapFlowMode } from './assets/world-tree/world-tree-state.js?v=undercroft-v1';
 import { analyzeTownFrame, composeTownPostcard, createCardShareUrl, createTownPostcardIdentity, createTownReadmePortal, flipPixelRows, postcardCanvasToBlob, postcardCaptureSize, postcardFormatForViewport, summarizeTownRepos } from './assets/town-postcard.js?v=town-postcard-v3';
@@ -3527,7 +3539,7 @@ const I18N = {
     loading:'레포 도시를 짓는 중…',
     visited:'탐험', wayfinding:'길찾기', searchPh:'레포·언어·주제 검색…', todayWord:'오늘', totalWord:'누적',
     weatherTitle:'마을 날씨', weatherClear:'맑음', weatherRain:'보슬비', weatherSnow:'눈',
-    scenicStart:'풍경 감상', scenicEnd:'풍경 감상 끝내기', scenicHint:'탭 또는 Esc로 돌아가기 · 쓸기 또는 ← →로 넘기기',
+    eveningStart:'노을 산책 · 2분',scenicStart:'풍경 감상', scenicEnd:'풍경 감상 끝내기', scenicHint:'탭 또는 Esc로 돌아가기 · 쓸기 또는 ← →로 넘기기',
     decorTitle:'계절 장식', ambientSound:'환경음과 음악', musicPick:'곡 선택', musicRepeat:'한 곡 반복', musicSoft:'잔잔하게', musicNext:'다음 곡', musicLevel:'음악 볼륨', musicOff:'환경음만 재생 중', soundUnavailable:'이 브라우저에서 소리를 재생할 수 없어요.',
     townTools:'마을 · 방문', nearbySpeech:'주변 대화 읽기', nearbySpeechEmpty:'지금 가까이에서 들리는 대화가 없어요.',
     nearbyPeople:'가까운 인물 선택', nearbyPeopleEmpty:'가까운 인물에게 다가가 보세요.', nearbyPersonTalk:'{name} · {role} — 대화하기',
@@ -3834,7 +3846,7 @@ const I18N = {
     bikeOn:'자전거 타기', bikeOff:'자전거 내리기', bikeReturn:'자전거 반납', bikeRack:'자전거 주차장',
     bikeParked:'옆에 세워 뒀어요. 다시 탈 수 있어요.',bikeReturned:'자전거를 반납했어요.',bikeStarted:'🚲 평소처럼 움직여 보세요. B 키나 자전거 버튼으로 내려요.',
     rackShort:'자전거',mapGuide:'길 안내',mapCab:'택시 타기',bikeMapHint:'자전거를 타고 화살표를 따라가세요. 초록 점은 주차장이에요.',
-    parkName:'도토리 공원',canalName:'쁘띠 베니스',bikeGuide:'화살표를 따라 자전거 주차장으로 가세요.',parkArrival:'🐿️ 도토리 공원에 도착했어요.',
+    fairName:'밤톨 음악당',lmDriveFair:'🎻 밤톨 음악당으로 갈게요. 해 질 무렵에 연주가 시작돼요.',fairMarket:'주말 벼룩시장',fairEvening:'달빛 음악회',fairDay:'사계절 꽃축제',parkName:'도토리 공원',canalName:'쁘띠 베니스',bikeGuide:'화살표를 따라 자전거 주차장으로 가세요.',parkArrival:'🐿️ 도토리 공원에 도착했어요.',
     mapBtn:'지도', mapTitle:'월드맵', mapHint:'구역을 누르면 그 지구 중심까지 택시가 데려다줘요.',
     noResults:'검색 결과가 없어요', noDesc:'아직 설명이 없는 레포예요. GitHub에서 확인해보세요.',
     openGithub:'GitHub 열기 ↗', liveDemo:'라이브 데모 ↗', close:'닫기', socialPreview:'소셜 프리뷰',
@@ -3997,7 +4009,7 @@ const I18N = {
     loading:'Building Repolis…',
     visited:'Explored', wayfinding:'Wayfinding', searchPh:'Search repo · language · topic…', todayWord:'today', totalWord:'total',
     weatherTitle:'Town weather', weatherClear:'Clear', weatherRain:'Drizzle', weatherSnow:'Snow',
-    scenicStart:'Scenic walk', scenicEnd:'End scenic walk', scenicHint:'Tap or Esc to exit · Swipe or use ← →',
+    eveningStart:'Sunset stroll · 2 min',scenicStart:'Scenic walk', scenicEnd:'End scenic walk', scenicHint:'Tap or Esc to exit · Swipe or use ← →',
     decorTitle:'Seasonal decorations', ambientSound:'Ambience & music', musicPick:'Choose music', musicRepeat:'Repeat one', musicSoft:'Gentle', musicNext:'Next track', musicLevel:'Music volume', musicOff:'Ambience only', soundUnavailable:'This browser could not play audio.',
     townTools:'Town · visits', nearbySpeech:'Read nearby dialogue', nearbySpeechEmpty:'No nearby dialogue right now.',
     nearbyPeople:'Choose someone nearby', nearbyPeopleEmpty:'Walk closer to someone to talk.', nearbyPersonTalk:'{name} · {role} — talk',
@@ -4304,7 +4316,7 @@ const I18N = {
     bikeOn:'Ride a bike', bikeOff:'Get off', bikeReturn:'Return bike', bikeRack:'Bike parking',
     bikeParked:'Parked beside you. Hop back on anytime.',bikeReturned:'Bike returned.',bikeStarted:'🚲 Move as usual. Press B or tap the bike to get off.',
     rackShort:'Bikes',mapGuide:'Directions',mapCab:'Take a taxi',bikeMapHint:'Follow the arrow on your bike. Green dots mark bike racks.',
-    parkName:'Acorn Park',canalName:'Petite Venise',bikeGuide:'Follow the arrow to the bike rack.',parkArrival:'🐿️ Welcome to Acorn Park.',
+    fairName:'Bandstand',lmDriveFair:'🎻 Off to Chestnut Bandstand. The music starts at sunset.',fairMarket:'Weekend flea market',fairEvening:'Moonlight concert',fairDay:'Flower festival',parkName:'Acorn Park',canalName:'Petite Venise',bikeGuide:'Follow the arrow to the bike rack.',parkArrival:'🐿️ Welcome to Acorn Park.',
     mapBtn:'Map', mapTitle:'World Map', mapHint:'Tap a district and the taxi drives you to its centre.',
     noResults:'No results', noDesc:'No description yet. Check it out on GitHub.',
     openGithub:'Open on GitHub ↗', liveDemo:'Live demo ↗', close:'Close', socialPreview:'Social preview',
@@ -4516,7 +4528,7 @@ const CITY_SEASON=resolveCitySeason(CITY_STATE,_CITY_SEASON_OVERRIDE);
 const VISIT_DEFAULTS=visitSeasonDefaults(new Date(),_CITY_SEASON_OVERRIDE);
 // Only Christmas visits need the extra geometry. A missing decoration must never block entry.
 const christmasModule=VISIT_DEFAULTS.christmasWeek
-  ? await import('./assets/christmas-plaza.js?v=3').catch(()=>null) : null;
+  ? await import('./assets/christmas-plaza.js?v=4').catch(()=>null) : null;
 let scenerySeason=VISIT_DEFAULTS.season;
 const CITY_SEASON_STYLE=seasonPalette(scenerySeason);
 const _now=CITY_STATE?cityReferenceTimestamp(CITY_STATE,REPOS,Date.now()):Date.now();
@@ -4570,6 +4582,7 @@ REPOS.forEach((repo,index)=>{
   // data-driven town events: a recent release throws a party (garland + confetti); open issues fire up a busy workshop (chimney smoke)
   repo._relDays = repo.release_date ? Math.max(0,(_now - new Date(repo.release_date).getTime())/86400000) : null;
   repo._fresh = !repo._ruin && repo._relDays!=null && repo._relDays<=60;
+  repo._gardenNews=houseNews(repo,_now,cityMode==='owner'&&TOWN_PROJECTION.kind==='owner'&&!!CITY_STATE);
   repo._issues = repo.open_issues||0;
   repo._busy = Math.min(1, repo._issues/12);
 });
@@ -4922,6 +4935,11 @@ function _setWorldTreeSapVisible(visible){
 }
 function _renderWorldTreeFrame(){
   GARDEN.frame(camera);landscape.frame(camera);
+  if(!GROWTH_REPLAY.active){
+    fair.frame(camera,clock.elapsedTime,skyT,player.visible?player.position:null);
+    fairSeats.visible=fair.root.visible;
+  }
+  if(!GROWTH_REPLAY.active)leafLight.frame(camera,sun.position,skyMat.uniforms.sunArc.value.y,isNight,activeWeather,clock.elapsedTime);
   const now=performance.now(),savedTone=renderer.toneMapping,savedSpace=renderer.outputColorSpace,savedClear=renderer.getClearColor(WORLD_TREE_SAVED_CLEAR),savedAlpha=renderer.getClearAlpha(),mask=camera.layers.mask,treeOff=WORLD_TREE_RENDER_MODE==='tree-off',
     requestedTreeVisible=MEMORIAL_TREE?MEMORIAL_TREE.requestedVisible!==false:false;
   if(MEMORIAL_TREE){ MEMORIAL_TREE.group.visible=requestedTreeVisible&&!treeOff; _setWorldTreeSapVisible(requestedTreeVisible&&!treeOff); MEMORIAL_TREE.bloomLights.forEach(light=>{ light.visible=requestedTreeVisible&&!treeOff; }); }
@@ -5441,6 +5459,8 @@ reserveTownUuids(16*2);
 const firstMeteorWait=2+Math.random()*4;
 const meteor=_surfacePrivateUuid('shooting-star',()=>createMeteor(THREE,firstMeteorWait));
 scene.add(meteor.streak);
+const shower=REDUCED||!renderer.capabilities.isWebGL2?null:_surfacePrivateUuid('star-shower',()=>createStarShower(THREE));
+if(shower)scene.add(shower.mesh);
 function spawnMeteor(az){ if(!REDUCED&&starsGroup.visible) meteor.launch(camera,az); }
 function updateMeteor(dt){ if(starsGroup.visible&&!REDUCED) meteor.update(dt,camera); }
 
@@ -5826,6 +5846,7 @@ window.addEventListener('pagehide',event=>{ if(!event.persisted) _disposeProcedu
 /*PROCEDURAL_SURFACES:END*/
 
 // Keep all new geometry and decoration UUIDs out of the town's seeded stream.
+const walkProps=createWalkingProps();
 const GARDEN=_surfacePrivateUuid('garden',()=>createVillageGarden(scenerySeason,LOW_END));
 let gardenDetailIndex=0;
 function gardenDetail(parent,kind){
@@ -5881,6 +5902,12 @@ function reserveTownUuids(count){
   for(let i=0;i<count*4;i++) Math.random();
 }
 const plazaStone=toon(0xffffff); plazaStone.vertexColors=true;
+// Share one foreground paint across the props that can cross the camera.
+// The ground, traveler, occupied bicycles and their shadows stay solid.
+const foregroundStone=_surfacePrivateUuid('foreground',()=>{
+  const mat=toon(0xffffff); mat.vertexColors=true;
+  return softenForeground(mat,GARDEN.focus);
+});
 // central landmark — a town-square fountain on low stone tiers (kept modest so distant houses stay visible)
 (function(){
   const fontTime=REDUCED?{value:0}:WATER_TIME;
@@ -5945,7 +5972,10 @@ const SWAY=[];
 function regSway(g,amp){ g.userData.sway={sp:0.5+Math.random()*0.5, ph:Math.random()*6.2832, amp:amp*(0.7+Math.random()*0.6)}; SWAY.push(g); }
 function updateSway(t){ const gust=0.72+0.28*Math.sin(t*0.27); for(const g of SWAY){ const u=g.userData.sway;
   g.rotation.z=Math.sin(t*u.sp+u.ph)*u.amp*gust; g.rotation.x=Math.cos(t*u.sp*0.83+u.ph*1.3)*u.amp*0.55*gust; } }
+const orchardCanopies=[];
 function groveTree(kind,x,z,s,amp){
+  walkProps.tree(kind,x,z,s);
+  if(kind!=='cypress')orchardCanopies.push([x,z,s]);
   const g=new THREE.Group(), tree=new THREE.Mesh(GARDEN.shapes[kind],GARDEN.trees[kind]);
   tree.scale.setScalar(s); tree.castShadow=tree.receiveShadow=true; g.add(tree);
   // One merged mesh replaces a rounded trunk, individual crowns and their
@@ -5958,6 +5988,7 @@ function groveTree(kind,x,z,s,amp){
 }
 function makeTree(x,z,s=1){ return groveTree('citrus',x,z,s,.03); }
 function makeRock(x,z,s=1){
+  walkProps.post(x,z,.48+.5*s);
   const r=new THREE.Mesh(new THREE.DodecahedronGeometry(0.6*s,0), toon(0x9a978d));
   r.position.set(x,0.3*s,z); r.castShadow=true; r.receiveShadow=true;
   r.rotation.set(Math.random(),Math.random(),Math.random()); outline(r,0.04*s); scene.add(r);
@@ -6019,7 +6050,7 @@ function lavenderClump(parent,lx,lz,s=1){
 for(let i=0;i<104;i++){ const a=Math.random()*Math.PI*2, r=168+Math.random()*58;
   let x=Math.cos(a)*r,z=Math.sin(a)*r;
   // Keep the same seeded trees, but outside the chamber, doors and park.
-  if(Math.hypot(x+70,z+193)<17||Math.hypot(x-PARK.x,z-PARK.z)<15||
+  if(Math.hypot(x+70,z+193)<17||Math.hypot(x-BANDSTAND.x,z-BANDSTAND.z)<12||Math.hypot(x-PARK.x,z-PARK.z)<15||
     REPOS.some(b=>Math.hypot(x-b._x,z-b._z)<b._yard+1.4)){
     x=Math.cos(a)*228;z=Math.sin(a)*228;
   }
@@ -6033,8 +6064,11 @@ for(let i=0;i<104;i++){ const a=Math.random()*Math.PI*2, r=168+Math.random()*58;
 }
 
 /* ---- sign texture ---- */
+// Keep lettering and plate size in logical pixels. Two samples per pixel
+// on compact displays save 5/9 of each backing canvas and its mip chain.
+const PLATE_SCALE=SURFACE_COMPACT?2:3;
 function signTexture(text, accent){
-  const S=3, W=340, H=116;
+  const S=PLATE_SCALE, W=340, H=116;
   const cv=document.createElement('canvas'); cv.width=W*S; cv.height=H*S; const ctx=cv.getContext('2d'); ctx.scale(S,S);
   const ac='#'+(((accent==null?0x6b4a2e:accent)>>>0)&0xffffff).toString(16).padStart(6,'0');
   // cream plate
@@ -6071,7 +6105,7 @@ const GARLANDS=[]; const FEST_COLS=[0xff5b6e,0xffc24b,0x4fd1c5,0x6fbf73,0xc28bff
 const _pennShape=(()=>{ const s=new THREE.Shape(); s.moveTo(-0.27,0); s.lineTo(0.27,0); s.lineTo(0,-0.62); s.closePath(); return s; })();
 const GEO_PENNANT=new THREE.ShapeGeometry(_pennShape);
 function releaseBadgeTex(tag){
-  const S=3, W=300, H=92, cv=document.createElement('canvas'); cv.width=W*S; cv.height=H*S; const ctx=cv.getContext('2d'); ctx.scale(S,S);
+  const S=PLATE_SCALE, W=300, H=92, cv=document.createElement('canvas'); cv.width=W*S; cv.height=H*S; const ctx=cv.getContext('2d'); ctx.scale(S,S);
   const grad=ctx.createLinearGradient(0,4,0,88); grad.addColorStop(0,'#fff4d2'); grad.addColorStop(1,'#ffd24b');
   ctx.fillStyle=grad; rr(ctx,6,6,288,80,18); ctx.fill();
   ctx.lineWidth=6; ctx.strokeStyle='#e0972a'; rr(ctx,6,6,288,80,18); ctx.stroke();
@@ -6202,13 +6236,18 @@ reserveTownUuids(3*streetInlay.count-4); // the old dash meshes, minus the inlay
 /* ---- street lamps + plaza benches (pretty townhouse street feel) ---- */
 const FURNITURE=_surfacePrivateUuid('lantern',streetFurniture);
 const lamplight=_surfacePrivateUuid('lantern-light',()=>lanternLight(THREE,GLOW_TEX));
+for(const light of lamplight.rings){
+  softenForeground(light.bulb,GARDEN.focus);
+  softenForeground(light.halo,GARDEN.focus);
+}
 outlineMat(.03); // preserve the shared outline cache entry formerly created by the lantern
 const LAMP_GLOWS=[];
 const streetLamps=[];
 function makeLamp(x,z,ring=0){
+  walkProps.post(x,z,.87);
   reserveTownUuids(21); // merged post, cap and lantern
   const g=new THREE.Group(); streetLamps.push(g);
-  const post=new THREE.Mesh(FURNITURE.lamp,plazaStone);
+  const post=new THREE.Mesh(FURNITURE.lamp,foregroundStone);
   post.castShadow=true; post.receiveShadow=true; g.add(post);
   const light=lamplight.rings[ring],bulb=new THREE.Mesh(FURNITURE.glass,light.bulb);
   bulb.position.y=3.3; g.add(bulb);
@@ -6231,16 +6270,22 @@ function makeBench(x,z,rot,reading=false){
   seat.castShadow=true; seat.receiveShadow=true; g.add(seat);
   g.position.set(x,0,z); g.rotation.y=rot; scene.add(g);
   SEATS.push({x,z,rot,y:0.58,pos:new THREE.Vector3(x,0,z),_readingGarden:reading});
+  return g;
 }
 for(let i=0;i<4;i++){ const a=i/4*Math.PI*2+Math.PI/4; makeBench(Math.cos(a)*8.0,Math.sin(a)*8.0,-a+Math.PI/2); }
 // shaded rest pavilions (쉼터). Stay off the ring walks and outside
 // repository gardens so the two facing benches own the seated action.
 const pavilionSites=[[46.75,23.4],[-54,55],[-69,-72],[89,-98],[27,74]];
 outlineMat(.04); outlineMat(.05);  // preserve the two original shared entries
-const clearShelterView=_surfacePrivateUuid('garden-shelters',()=>
-  createGardenShelters(THREE,scene,plazaStone,SURFACE_COMPACT,pavilionSites,lamplight));
+const updateShelterDistance=_surfacePrivateUuid('garden-shelters',()=>
+  createGardenShelters(THREE,scene,plazaStone,SURFACE_COMPACT,pavilionSites,lamplight,foregroundStone));
 for(const [px,pz] of pavilionSites){
   reserveTownUuids(43); // the old unmerged platform, columns, roof and finial
+  // One rounded obstacle per column and its attached flower urn.
+  for(let j=0;j<4;j++){
+    const c=Math.cos(j*Math.PI/2),s=Math.sin(j*Math.PI/2);
+    walkProps.post(px+1.96*c+2.36*s,pz+2.36*c-1.96*s,1.19);
+  }
   makeBench(px+1.55,pz,-Math.PI/2);
   makeBench(px-1.55,pz,Math.PI/2);
 }
@@ -6365,6 +6410,7 @@ function makeRoseArch(x,z,rot){
   g.scale.set(1.56,1.1,1.1); // keep the trellis feet on the verges of the 3.6 m avenue
   gardenDetail(g,'arch').castShadow=true;
   const W=2.6;
+  for(const u of [-W/2,W/2])walkProps.post(x+u*g.scale.x*Math.cos(rot),z-u*g.scale.x*Math.sin(rot),.9);
   [-W/2,W/2].forEach(px=>{ const p=rbox(0.12,2.4,0.12,0xeae0cc,0.03); p.position.set(px,1.2,0); outline(p,0.03); g.add(p); bloom(g,px,1.55,0,0.15,5,0.7); });
   const arch=new THREE.Mesh(new THREE.TorusGeometry(W/2,0.1,8,20,Math.PI), toon(0xeae0cc)); arch.position.y=2.4; g.add(arch);
   for(let i=0;i<=4;i++){ const a=i/4*Math.PI; bloom(g, Math.cos(a)*W/2, 2.4+Math.sin(a)*W/2, 0, 0.13,3,0.65); }
@@ -6492,7 +6538,7 @@ function makeCanalNook(x,z,rot){   // ✦ a quiet Petite-Venise pocket: cel-wate
 function makeStreamWater(geom,wake){
   const mat=new THREE.ShaderMaterial({transparent:true,side:THREE.DoubleSide,fog:false,
     uniforms:{uTime:REDUCED?{value:0}:WATER_TIME,uNight:WATER_NIGHT,wake:{value:wake},uSky:skyMat.uniforms.mid},
-    vertexShader:'varying vec2 vUv; varying vec2 vW; void main(){ vUv=uv; vW=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    vertexShader:'attribute vec3 leftQuay,rightQuay; varying vec3 vLeft,vRight; varying vec2 vUv,vW; void main(){ vLeft=leftQuay; vRight=rightQuay; vUv=uv; vW=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
     fragmentShader:canalFragment
   });
   mat.forceSinglePass=true;
@@ -6534,6 +6580,7 @@ function makeRiver(ctrl, opt={}){
     scene,points:P,half,bridges,colliders:EXTRA_COLLIDERS,compact:SURFACE_COMPACT,stone:plazaStone,time:WATER_TIME,reduced:REDUCED
   }));
   const water=makeStreamWater(ribbon(half,0.075),canalGarden.wake); water.renderOrder=1; scene.add(water);
+  canalGarden.water=water.geometry;
   const nearBridge=i=>bridges.some(b=>Math.abs(i-b)<=4);
   // Keep all collision gaps and r160 UUID positions after merging the
   // 56 original rounded kerbs and their outline meshes (five UUIDs each).
@@ -7290,6 +7337,8 @@ function makeBuilding(repo){
     if(pond&&Math.hypot(x-yr*.52,z+yr*.34)<Math.min(yr*.32,1.7)+.74){
       x=yr*(.74-.2*i); z=yr*(i?-.68:.18);
     }
+    const c=Math.cos(g.rotation.y),s=Math.sin(g.rotation.y);
+    walkProps.post(g.position.x+x*c+z*s,g.position.z+z*c-x*s,.81);
     const trunk=new THREE.Mesh(GEO_TRUNK,MAT_TRUNK); trunk.position.set(x,.45,z); trunk.castShadow=true; g.add(trunk); _registerStaticInstance(trunk,'yard-trunk');
     const crown=new THREE.Mesh(GEO_CROWN,MAT_CROWN); crown.position.set(x,1.32,z); crown.scale.y=1.1; crown.castShadow=true; g.add(crown); _registerStaticInstance(crown,'yard-crown'); }
   if(rich>0.5){ const dog=makeChow(CHOW_COATS[Math.floor(Math.random()*3)]); const a=Math.random()*Math.PI*2; dog.position.set(Math.cos(a)*yr*0.5,0,Math.sin(a)*yr*0.5); dog.rotation.y=-a+Math.PI/2; dog.scale.setScalar(0.85); dog.userData.ph=Math.random()*9; dog.userData.buildingLodActive=true; g.add(dog); CHOWS.push(dog); }
@@ -7327,7 +7376,7 @@ function makeBuilding(repo){
   // central roof
   repo._lodSpec={kind,roof:typ.roof,tier:typ.tier,w,h,d,topH,topW,wall:repo.wall,roofColor:repo.roof,accent:repo.accent,entranceColor:(CATS[repo._cat]||CATS.Software).color,
     yardRadius:yr,yardSeed,gardenSide,yardColor:repo._downtown?0xcbb888:0x86c069,hedgeColor:repo._downtown?0xb7a274:0x5d9e46,rich,fancy,flags,stars:repo.stars||0,
-    wear:repo._wearState,ruin:repo._ruin,newcomer:repo._newcomer};
+    wear:repo._wearState,ruin:repo._ruin,newcomer:repo._newcomer,garden:repo._gardenNews};
   const cameraRoofRadius=topW*({flat:.73,hip:.9,gambrel:.96,mansard:1,aframe:.82,shed:.76,barrel:.74}[typ.roof]||.95);
   const cameraRoofRise=typ.roof==='flat'?1.1:typ.roof==='hip'?1.75:typ.roof==='gambrel'?2.35:typ.roof==='mansard'?2.32:
     typ.roof==='aframe'?2.22:typ.roof==='shed'?1.55:typ.roof==='barrel'?topW*.52+0.12:2.65;
@@ -7499,7 +7548,7 @@ function refreshRepoCardTimeTrace(repo){
   if(wear) wear.textContent=({recent:'✨',faded:'☀️',mossed:'🌿'}[repo._wearState]||'🌿')+' '+t(_wearCopyKey(repo));
   if(season) season.textContent='◌ '+t(_seasonCopyKey())+' · '+t('seasonCity');
   if(archive){ archive.hidden=!repo._ruin; archive.textContent='🌼 '+t('ruinStatus'); }
-  if(note){ note.hidden=!repo._ruin; note.textContent=repo._ruin?t('ruinNote'):''; }
+  if(note){ note.textContent=repo._ruin?t('ruinNote'):gardenNotes(repo._gardenNews,LANG==='ko'); note.hidden=!note.textContent; }
 }
 function refreshTimeTraceLabels(){
   for(const repo of REPOS){ if(!repo._sign) continue; const accent=repo._ruin?0x6d8257:(CATS[repo._cat]||CATS.Software).color,old=repo._sign.material.map;
@@ -8055,6 +8104,7 @@ function makeLibrary(){
 
   // ---- a few cypress trees framing the monument ----
   [[-24,-22],[24,-22],[-26,24],[26,24]].forEach(([x,z])=>{ const tr=rbox(0.5,3,0.5,0x6b4a2c,0.1); tr.position.set(x,1.5,z); g.add(tr);
+    walkProps.post(x,LZ+z,1.02);
     const cone=new THREE.Mesh(new THREE.ConeGeometry(2.0,8.5,10), toon(0x3f6b46)); cone.position.set(x,6.0,z); cone.castShadow=true; g.add(cone); });
 
   scene.add(g);
@@ -8068,6 +8118,7 @@ _surfacePrivateUuid('library-architecture',makeLibrary);
 
 /* ---- building colliders (player can't walk through houses) ---- */
 const CAMERA_BLOCKERS=[], CAMERA_ARRIVAL_OCCLUDERS=[], WALKING_FOOTPRINTS=[];
+let parkedBikeFootprint=null;
 function _registerCameraBlocker(c,owner,type,id,r,minY,maxY){
   c.cameraBlocking=true; c.cameraOwner=owner; c.cameraType=type; c.cameraId=id;
   c.cameraR=r; c.cameraMinY=minY; c.cameraMaxY=maxY; CAMERA_BLOCKERS.push(c); return c;
@@ -8111,12 +8162,23 @@ function resolveColliders(p,footprints=null){
   for(let pass=0; pass<4; pass++){
     let hit=false;
     for(const c of COLLIDERS){
-      const cx=p.x-c.x, cz=p.z-c.z, cd=Math.hypot(cx,cz);
-      if(cd<c.r){ const k=cd<1e-3?1:c.r/cd; p.x=c.x+cx*k; p.z=c.z+cz*k; hit=true; }
+      // Thin posts (e.g. park lanterns) need more than a full movement
+      // step of clearance for the player. Leave resident route widths alone.
+      const r=footprints?Math.max(.58,c.r):c.r;
+      const cx=p.x-c.x,cz=p.z-c.z,d2=cx*cx+cz*cz;
+      if(d2<r*r-1e-9){
+        if(d2<1e-12){p.x=c.x+r;p.z=c.z;}
+        else {const k=r/Math.sqrt(d2); p.x=c.x+cx*k; p.z=c.z+cz*k;}
+        hit=true;
+      }
     }
     // Keep commuters on their existing routes and front steps.
-    if(footprints) for(let i=0;i<footprints.length;i++){
-      if(clearHouseCorner(p,footprints[i])) hit=true;
+    if(footprints){
+      if(walkProps.clear(p,scenerySeason==='winter')) hit=true;
+      if(parkedBikeFootprint&&clearHouseCorner(p,parkedBikeFootprint)) hit=true;
+      for(let i=0;i<footprints.length;i++){
+        if(clearHouseCorner(p,footprints[i])) hit=true;
+      }
     }
     if(!hit) break;
   }
@@ -9542,7 +9604,7 @@ function updateNpcs(dt){ const tt=clock.elapsedTime;
     g._bub.sprite.position.x=g.position.x; g._bub.sprite.position.z=g.position.z; g._bub.update(dt);
     if(g._armL){ if(g._gt>0){ g._gt-=dt; g._armL.rotation.z=1.0-Math.sin(tt*7)*0.3; }    // wave while speaking
                  else g._armL.rotation.z += (0-g._armL.rotation.z)*0.1; }
-    if(g===engineer)consultTablet(g,tt,REDUCED||document.hidden||plazaTalk||vegaReturn||chatting||g._gt>0||g._bub.speaking||d>28);
+    if(g===engineer)consultTablet(g,tt,REDUCED||document.hidden||plazaTalk||vegaReturn||chatting||g._gt>0||g._bub.speaking||d>28,isNight);
   }
 }
 
@@ -9745,13 +9807,15 @@ function buildResidentQuarterLandscape(q){
   const soil=new THREE.Mesh(new THREE.CylinderGeometry(2.65,2.8,0.18,28),toon(0x76513b)); soil.position.y=0.09;
   const rim=new THREE.Mesh(new THREE.TorusGeometry(2.72,0.11,7,32),toon(0xb5ad9c)); rim.rotation.x=Math.PI/2; rim.position.y=0.19;
   q.add(soil,rim,hedges,steps,stems,blossoms);
-  const lampN=LOW_END?2:4, lampPosts=new THREE.InstancedMesh(new THREE.BufferGeometry(),toon(0xffffff),lampN);
-  lampPosts.material.vertexColors=true;
-  const lampBulbs=new THREE.InstancedMesh(new THREE.SphereGeometry(0.17,9,7),basic(0xffe4a3),lampN), lampGlows=[];
+  reserveTownUuids(1); // garden lanterns now share the street lantern paint
+  const lampN=LOW_END?2:4, lampPosts=new THREE.InstancedMesh(new THREE.BufferGeometry(),foregroundStone,lampN);
+  const lampBulbs=new THREE.InstancedMesh(new THREE.SphereGeometry(0.17,9,7),softenForeground(basic(0xffe4a3),GARDEN.focus),lampN);
   for(let i=0;i<lampN;i++){ const a=readingLampAngle(i,lampN),r=5.25,x=Math.cos(a)*r,z=Math.sin(a)*r;
+    walkProps.post(RES_QUARTER_POS.x+x,RES_QUARTER_POS.z+z,.8);
     _setHomeInstance(lampPosts,i,x,0,z,-a); _setHomeInstance(lampBulbs,i,x,2.15,z);
     const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW_TEX,color:0xffcf7d,transparent:true,opacity:isNight?0.65:0,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));
-    halo.position.set(x,2.15,z); halo.scale.set(2.2,2.2,1); halo._nightOp=0.65; q.add(halo); LAMP_GLOWS.push(halo); lampGlows.push(halo); }
+    softenForeground(halo.material,GARDEN.focus);
+    halo.position.set(x,2.15,z); halo.scale.set(2.2,2.2,1); halo._nightOp=0.65; q.add(halo); LAMP_GLOWS.push(halo); }
   lampPosts.instanceMatrix.needsUpdate=lampBulbs.instanceMatrix.needsUpdate=true; q.add(lampPosts,lampBulbs);
   const broadA=LOW_END?[0.05,1.28,2.38,4.82,5.82]:[0.05,0.66,1.25,1.86,2.48,4.48,5.04,5.58,6.04];
   const cypressA=LOW_END?[1.72,5.18]:[0.34,1.72,2.82,4.82,5.92];
@@ -9777,7 +9841,7 @@ function buildResidentQuarterLandscape(q){
   shrubs.instanceMatrix.needsUpdate=true; if(shrubs.instanceColor) shrubs.instanceColor.needsUpdate=true; q.add(shrubs);
   const landscape={frontGardens:n,homeFlowers:n*perHome,commonFlowers:commonN,broadleaf:broadA.length,cypress:cypressA.length,shrubs:shrubN,lanterns:lampN,
     entranceAngle:entranceA,maxVisualWorldR:+maxVisualWorldR.toFixed(2),seatHedgeGap:0.6};
-  RES_QUARTER_LANDSCAPE.push({hedges,steps,stems,blossoms,soil,rim,lampPosts,lampBulbs,lampGlows,broadleaf,cypress,shrubs}); q.userData.landscape=landscape; return landscape;
+  RES_QUARTER_LANDSCAPE.push({hedges,steps,stems,blossoms,soil,rim,lampPosts,lampBulbs,broadleaf,cypress,shrubs}); q.userData.landscape=landscape; return landscape;
 }
 function buildResidentQuarter(){
   const q=new THREE.Group(); q.position.copy(RES_QUARTER_POS); q.userData.residentQuarter=true; scene.add(q);
@@ -9898,7 +9962,7 @@ const travelerShadow=new THREE.Mesh(new THREE.CircleGeometry(1.12,28),
 travelerShadow.rotation.x=-Math.PI/2; travelerShadow.position.y=.035;
 function buildResident(res){
   const {model:g,head:hd,armL:al,armR:ar,legL:ll,legR:lr}=createTraveler({toon,compact:LOW_END,resident:res});
-  const shadow=travelerShadow.clone(); shadow.scale.setScalar(.8); g.add(shadow);
+  const shadow=travelerShadow.clone(); shadow.scale.setScalar(.8); g.add(shadow);g._shadow=shadow;
   if(isNight) hd.material.emissive.setHex(0x4a3a24);
   { const tok=new THREE.Sprite(new THREE.SpriteMaterial({map:STAR_TEX,color:res.accent||res.color,transparent:true,opacity:0.9,depthWrite:false,fog:false,blending:THREE.AdditiveBlending})); tok.scale.set(0.4,0.4,1); tok.position.set(0,2.66,0.12); g.add(tok); }
   { const prop=residentJobProp(res); if(prop){ g.add(prop); g._jobProp=prop; } }
@@ -9944,7 +10008,12 @@ const NPC_INVITE_R=(LOW_END?7.5:8.5), NPC_INVITE_CD=(LOW_END?34:26);   // a chat
 const RES_REACT_R=(LOW_END?11:14), RES_REACT_CD=(LOW_END?22:15);   // when you first walk up to a repo house, the nearby local reacts to it (data-grounded); cooldown so a stroll never spams one resident
 const RES_EMOTE_CD_MIN=(LOW_END?46:30), RES_EMOTE_CD_MAX=(LOW_END?90:64);
 const RES_COMFORT_CD_MIN=(LOW_END?42:26), RES_COMFORT_CD_MAX=(LOW_END?82:58);   // a resident resting a while lets slip a contented, at-home murmur (rare, cosy — never chatter)
+let rinStarGreeting=REPOS.find(repo=>repo._gardenNews?.first)?.label||'';
 function _resGreetLine(res){ const nm=(res[LANG]||res.ko).name, ko=LANG==='ko';
+  if(res.id==='rin'&&rinStarGreeting){
+    const house=rinStarGreeting; rinStarGreeting='';
+    return ko?`별이 없던 ${house}에 별꽃이 피었어요. 같이 보러 갈래요?`:`A starflower bloomed at ${house}! Want to see it?`;
+  }
   if(TOWN_PROJECTION.kind!=='portable'&&VISITOR.returning && Math.random()<0.6){   // portable residents never imply retained visitor memory
     const back = ko ? (VISITOR.longAway ? ['\uD83D\uDC4B \uc624\ub79c\ub9cc\uc774\uc5d0\uc694! \ud55c\ucc38 \uc548 \ubcf4\uc774\uc168\uc5b4\uc694.','\uD83D\uDC4B \ub2e4\uc2dc \uc624\uc168\ub124\uc694 \u2014 \uc624\ub79c\ub9cc\uc774\ub77c \ub354 \ubc18\uac00\uc6cc\uc694!','\uc624\ub798 \uae30\ub2e4\ub838\uc5b4\uc694, \ub610 \uc640\uc918\uc11c \uace0\ub9c8\uc6cc\uc694! \uD83D\uDC4B']
                                          : ['\uD83D\uDC4B \ub610 \uc624\uc168\ub124\uc694, \ubc18\uac00\uc6cc\uc694!','\ub2e4\uc2dc \ubd10\uc11c \uc88b\uc544\uc694! \uD83D\uDC4B','\uD83D\uDC4B \uc5b4\uc11c \uc640\uc694 \u2014 \uc5bc\uad74\uc774 \uc775\uc219\ud558\ub124\uc694!','\uc624\ub298\ub3c4 \ub4e4\ub7ec\uc918\uc11c \uace0\ub9c8\uc6cc\uc694! \uD83D\uDC4B'])
@@ -10187,9 +10256,20 @@ const _RES_COMMUTE_LINES={
   work:{ko:['잘 쉬었어요. 이제 제 구역으로 가볼게요.','좋은 아침이에요 — 일하러 다녀올게요.','오늘도 제 구역을 돌볼 시간이에요.'],en:["Rested well. Time to return to my district.","Good morning — off to work I go.","Time to look after my district again."]}
 };
 let _residentRoutinePart=_partOfDay();
-function _residentCommuteLine(kind){ const b=_RES_COMMUTE_LINES[kind]&&(_RES_COMMUTE_LINES[kind][LANG]||_RES_COMMUTE_LINES[kind].ko); return b[(Math.random()*b.length)|0]; }
+function _residentCommuteLine(kind,cycling){
+  if(cycling){
+    if(kind==='home')return LANG==='ko'?'따르릉! 별빛 길을 따라 집으로 가요.':'Ring ring! I’m riding home along Starlight Row.';
+    return LANG==='ko'?'바구니에 도시락도 챙겼어요. 출발!':'Lunch in the basket. Off to work!';
+  }
+  const b=_RES_COMMUTE_LINES[kind][LANG]||_RES_COMMUTE_LINES[kind].ko;
+  return b[(Math.random()*b.length)|0];
+}
 function _setResidentAtHome(L,home){ L._atHome=!!home; }
 function _syncResidentRoutine(tt){ const p=_partOfDay(); if(p===_residentRoutinePart) return; const prev=_residentRoutinePart; _residentRoutinePart=p;
+  for(const live of RESIDENTS_LIVE){
+    resetErrand(live,tt);
+    live._mealAt=tt+(live.house?.index||0)*3.1;
+  }
   if(p==='night'||prev==='night') RESIDENTS_LIVE.forEach((L,i)=>{ L._routineAt=tt+2+i*(LOW_END?2.0:1.25); }); }
 function _residentCommuteTarget(L,tt){
   // A conversation can release the route before the resident starts walking again.
@@ -10199,17 +10279,43 @@ function _residentCommuteTarget(L,tt){
   if(near){ if(wantHome!==!!L._atHome) _setResidentAtHome(L,wantHome); return null; }
   return {kind:wantHome?'home':'work',x:p.x,z:p.z}; }
 let starlightRoutes=null;
+function _dayRoutes(){
+  return starlightRoutes??=createStarlightRoutes([...COLLIDERS,{x:RES_QUARTER_SITE.x,z:RES_QUARTER_SITE.z,r:5.7}],starlightWalk);
+}
+function _beginErrand(L,tt){
+  if(!L.house||REDUCED||tt<L._routineLock||tt<L._settleUntil)return false;
+  if(_residentRoutinePart==='day'&&tt<(L._mealAt??L.house.index*3.1))return false;
+  const plan=dayPlan(L,RESIDENTS_LIVE,_residentRoutinePart,LIB?._z,_resRoamTarget);
+  if(!plan)return false;
+  L._dayPart=_residentRoutinePart;L._porchReturn=false;
+  L._toFav=L._toBond=false;
+  if(plan.kind==='lunch'){finishErrand(L,plan,tt);return true;}
+  const p=L.group.position,goal=new THREE.Vector3(plan.x,0,plan.z);
+  resolveColliders(goal);
+  const distance=Math.hypot(p.x-goal.x,p.z-goal.z);
+  L._rt={x:goal.x,z:goal.z,day:plan,via:_dayRoutes().direct(p,goal),next:0,until:tt+28+distance*1.6};
+  return true;
+}
+function _walkErrand(L,dt,tt){
+  const rt=L._rt,plan=rt.day;
+  if(L._pNear)return false;
+  if(tt>rt.until){L._rt=null;return false;}
+  const speed=plan.kind==='library'?RES_MOVE.commuteSpd:L._wspd;
+  if(!_resWalk(L,rt.x,rt.z,speed,dt,true))return true;
+  finishErrand(L,plan,tt);
+  return false;
+}
 function _startResidentCommute(L,target,tt,force=false){ if(!L||!target||!NPC_CFG.motionEnabled) return false;
   if(!force&&(L._joy||L._joinWalk||L._stroll||L._pNear||L._rest)) return false;
   if(L._rest){ _resStand(L); _seatRelease(L); } if(L._stroll) _endStroll(L,tt);
   L._toFav=false; L._toBond=false; L._rt={x:target.x,z:target.z}; L._commute=target.kind; L._routineAt=tt+18;
+  L._porchReturn=false;L._dayStop=null;
   if(L.house&&RES_QUARTER){
-    starlightRoutes??=createStarlightRoutes([...COLLIDERS,{x:RES_QUARTER_SITE.x,z:RES_QUARTER_SITE.z,r:5.7}],starlightWalk);
-    L._rt.via=starlightRoutes(L.group.position,target,target.kind==='home',L.house.index);
+    L._rt.via=_dayRoutes()(L.group.position,target,target.kind==='home',L.house.index);
     L._rt.next=0;
   }
   if(target.kind==='work'&&L._atHome) _setResidentAtHome(L,false);
-  if(!L._pNear){ L.bub.say(_residentCommuteLine(target.kind),_hex(L.res.color)); L._gt=1.8; }
+  if(!L._pNear){ L.bub.say(_residentCommuteLine(target.kind,!!L._bike),_hex(L.res.color)); L._gt=1.8; }
   _emitMetric('npc_commute_start',{who:L.res.id,to:target.kind}); return true; }
 _refreshResidentHomeLights(isNight);
 placeGlowFlowers();   // 🌼 luminous roadside blossoms around the plaza + avenues (needs buildings + _hubGap, so run here)
@@ -10220,6 +10326,7 @@ const cycleSites=bicycleStations((x,z,r)=>!COLLIDERS.some(o=>Math.hypot(x-o.x,z-
 // occupied by a repository when the public catalog changes.
 const petiteVenise=CANAL_FERRY&&_surfacePrivateUuid('petite-venise',()=>createPetiteVenise(THREE,{
   scene,material:plazaStone,compact:SURFACE_COMPACT,curve:CANAL_FERRY.curve,
+  water:canalGarden.water,reduced:REDUCED,colliders:COLLIDERS,
   night:WATER_NIGHT,snow:valley.material.uniforms.snow,dusk:skyMat.uniforms.afterglow,glow:GLOW_TEX,
   free:(x,z,half)=>!buildings.some(b=>Math.hypot(x-b._x,z-b._z)<(b._yard||b._cw||3)+half),
   block:(x,z,yaw,half,index,cafe)=>{
@@ -10228,9 +10335,46 @@ const petiteVenise=CANAL_FERRY&&_surfacePrivateUuid('petite-venise',()=>createPe
     if(cafe)COLLIDERS.push({x:x+Math.sin(yaw)*3.422+Math.cos(yaw)*.243,z:z+Math.cos(yaw)*3.422-Math.sin(yaw)*.243,r:1.41});
   }
 }));
+// Angle the seats inwards, outside the aisle and in reach of the taxi stop.
+const fairSeats=_surfacePrivateUuid('concert-seats',()=>{
+  const group=new THREE.Group();
+  scene.add(group);
+  for(const side of [-1,1]){
+    const seat=fairPoint(2.33*side,8.05);
+    const bench=makeBench(seat.x,seat.z,BANDSTAND.yaw+Math.PI+.285*side);
+    bench.children[0].castShadow=false;
+    group.add(bench);
+    SEATS.at(-1)._bandstand=true;
+  }
+  return group;
+});
+const fair=_surfacePrivateUuid('chestnut-fair',()=>createChestnutFair(THREE,{
+  scene,material:plazaStone,compact:SURFACE_COMPACT,reduced:REDUCED,colliders:COLLIDERS,glow:GLOW_TEX,weekday:new Date().getDay()
+}));
+_registerCameraBlocker(fairPoint(0,0),'fair','building','bandstand',3.53,0,6.5);
+for(const side of [-1,1])_registerCameraBlocker(fairPoint(5.64*side,2.85),'fair','building','stall-'+side,1.56,0,3.32);
 const acornPark=_surfacePrivateUuid('acorn-park',()=>createAcornPark(THREE,{
   scene,material:plazaStone,compact:SURFACE_COMPACT,reduced:REDUCED,signTexture,bench:makeBench,colliders:COLLIDERS
 }));
+const parkSupper=parkPoint(0,2.67);
+let nearSupper=false;
+function supperLabel(){
+  if(!acornPark.meal.hungry)return LANG==='ko'?'오물오물, 식사 중이에요':'Nibbling away…';
+  return LANG==='ko'?'동물 친구들에게 먹이 주기':'Feed the park animals';
+}
+function shareSupper(){
+  if(!nearSupper||modalOpen||sitting||ride||cycling.state.riding||!acornPark.nearby(player.position)||!acornPark.meal.give())return;
+  model.rotation.y=Math.atan2(parkSupper.x-player.position.x,parkSupper.z-player.position.z);
+  // Show the little diners beside the traveller instead of behind the backpack.
+  const portrait=innerWidth<innerHeight;
+  camYaw=model.rotation.y+Math.PI+(portrait?.79:.96);camPitch=.55;
+  camDist=portrait?12.7:7.7;freeLook=true;
+  actBtn.blur();
+  showWave(LANG==='ko'?'🌱 토끼와 고슴도치가 간식을 나눠 먹어요.':'🌱 The rabbit and hedgehog are sharing a snack.',2400);
+}
+if(_DBG)window.__parkMeal=()=>({near:nearSupper,hungry:acornPark.meal.hungry,spot:parkPoint(0,5.35),yaw:PARK.yaw});
+const parkSign=parkPoint(3.98,9.14);
+walkProps.box(parkSign.x,parkSign.z,PARK.yaw,2.02,.72);
 const newTrees=parkTrees(SURFACE_COMPACT);
 for(let i=0;i<RESIDENT_HOMES.length;i++){
   // Select the spaces between porches, off the main path and outside each lot.
@@ -10253,6 +10397,7 @@ const avenueBatches=_surfacePrivateUuid('avenue-planting',()=>plantAvenues({
     &&!ZONE_HUBS.some(h=>Math.hypot(x-h.x,z-h.z)<3+r)
     &&Math.hypot(x-MEMORIAL_TREE_POS.x,z-MEMORIAL_TREE_POS.z)>14+r
 }));
+for(const batch of avenueBatches)walkProps.avenue(batch);
 const landscape=_surfacePrivateUuid('wayside',()=>{
   const open=(x,z,r)=>Math.hypot(x,z)>23+r&&Math.hypot(x-15,z-48)>13.9+r
     &&Math.hypot(x-PARK.x,z-PARK.z)>15+r&&Math.hypot(x-20,z+6)>8+r
@@ -10263,11 +10408,24 @@ const landscape=_surfacePrivateUuid('wayside',()=>{
     &&!cycleSites.some(h=>Math.hypot(x-h.x,z-h.z)<3.65+r)
     &&!COLLIDERS.some(h=>(x-h.x)**2+(z-h.z)**2<((h.r||.5)+r)**2);
   const plan=surveyLanes(RINGS,buildings,SURFACE_COMPACT,open,_rng(81784),pavilionSites);
-  const group=createCountryLanes(THREE,{scene,plan,material:plazaStone,garden:GARDEN,
+  for(const field of plan.fields)walkProps.field(field);
+  const group=createCountryLanes(THREE,{scene,plan,material:plazaStone,garden:GARDEN,lawn:ground.material,groundRadius:GROUND_R,
+    obstacle:(...args)=>WALKING_FOOTPRINTS.push(houseFootprint(...args)),
     hero:MEMORIAL_TREE?.hero,compact:SURFACE_COMPACT,shadow:avenueBatches.find(b=>b.name==='Avenue_shadow')});
   // Keep lamp access, existing tree trunks and the approaches unobstructed.
   const frame=gardenView(group.children);
-  return {group,frame};
+  return {group,frame,banks:plan.banks};
+});
+const leafLight=_surfacePrivateUuid('leaf-light',()=>createFilteredLight(THREE,{
+  lots:buildings,homes:RESIDENT_HOMES,trees:orchardCanopies,batches:[...avenueBatches,...landscape.group.children],
+  compact:SURFACE_COMPACT,reduced:REDUCED
+}));
+scene.add(leafLight.mesh);
+addEventListener('pagehide',event=>{
+  if(event.persisted)return;
+  fair.release();shower?.release();
+  petiteVenise?.release();
+  leafLight.mesh.dispose();leafLight.mesh.geometry.dispose();leafLight.mesh.material.dispose();
 });
 window.RESIDENTS_LIVE=RESIDENTS_LIVE;
 function refreshResidentTags(){ for(const L of RESIDENTS_LIVE) L.tag.userData.redrawName(); }
@@ -10475,7 +10633,8 @@ function _resSit(L,s){ const g=L.group; g.position.set(s.x,SIT_POSE.y,s.z); g.ro
 function _resStand(L){ const g=L.group; g.position.y=0; if(g._legL){ g._legL.rotation.x=0; g._legR.rotation.x=0; } }
 function _seatRelease(L){ if(L._rest&&L._rest.seat) L._rest.seat._occ=null; L._rest=null; L._restMate=null; }
 function updateResidents(dt){ if(!RESIDENTS_LIVE.length) return; const tt=clock.elapsedTime; _syncResidentRoutine(tt); if(!plazaTalk) _sharedJoyTick(tt,dt); const C=_ambConv, hidden=document.hidden;
-  for(const L of RESIDENTS_LIVE){ clearPastime(L); if(L._meeting)continue; const g=L.group; const mood=_resMood(L,tt);
+  for(const L of RESIDENTS_LIVE){ L._bike?.dismount();clearPastime(L); if(L._meeting)continue; const g=L.group; const mood=_resMood(L,tt);
+    if(L._dayStop&&(tt>=L._rp||L._rt||L._joy||L._stroll||L._commute))L._dayStop=null;
     const inConv=C&&C.members.indexOf(L)>=0, speaker=C?C.members[C.si]:null;
     const chatBound=_resChatActive()&&activeNpc&&(activeNpc.res===L.res || (activeGroupMembers&&activeGroupMembers.indexOf(L)>=0)); let moving=false;
     if(L._stroll && (inConv||chatBound||_festival||L._rest||L._pNear)) _endStroll(L,tt);   // a stroll yields the moment the visitor, a gathering, the festival, or a rest claims either friend
@@ -10548,13 +10707,14 @@ function updateResidents(dt){ if(!RESIDENTS_LIVE.length) return; const tt=clock.
         if(!L._rt && tt>=L._rp && !_residentSpeechLocked(L,tt)){
           const commute=_residentCommuteTarget(L,tt);
           if(commute) _startResidentCommute(L,commute,tt);
-          else { const _bt=(tt>=(L._bondSeekCd||0) && Math.random()<0.4)?_bondSeekTarget(L):null;   // now and then, go find a close friend
+          else if(!_beginErrand(L,tt)){ const _bt=(tt>=(L._bondSeekCd||0) && Math.random()<0.4)?_bondSeekTarget(L):null;   // now and then, go find a close friend
             if(_bt){ L._rt={x:_bt.x,z:_bt.z}; L._toBond=true; L._bondSeekCd=tt+60+Math.random()*50; }
             else if(!L._atHome && tt>=(L._favCd||0) && Math.random()<0.3){ const f=_resFavSpot(L);   // now and then, slip off to your own cherished haunt
               if(f){ L._rt={x:f.x,z:f.z}; L._toFav=true; L._favCd=tt+42+Math.random()*44; } else L._rt=_resRoamTarget(L); }
             else { const s=(Math.random()<RES_MOVE.restChance)?_freeSeat(L):null;
               if(s){ s._occ=L; L._rest={ seat:s, phase:'goto', until:0 }; } else L._rt=_resRoamTarget(L); } } }
-        if(L._rt){ if(_resWalk(L,L._rt.x,L._rt.z,L._commute?RES_MOVE.commuteSpd:L._wspd,dt,!!L._commute)){ L._rt=null;
+        if(L._rt?.day)moving=_walkErrand(L,dt,tt);
+        else if(L._rt){ if(_resWalk(L,L._rt.x,L._rt.z,L._commute?RES_MOVE.commuteSpd:L._wspd,dt,!!L._commute)){ L._rt=null;
             if(L._commute){ const kind=L._commute; L._commute=null; _setResidentAtHome(L,kind==='home'); L._rp=tt+RES_MOVE.pauseMin*1.8+Math.random()*4;
               // Let residents settle and open the curtains before they start
               // another spontaneous outing. Visitor greetings still win.
@@ -10571,6 +10731,10 @@ function updateResidents(dt){ if(!RESIDENTS_LIVE.length) return; const tt=clock.
             else if(L._toFav){ L._toFav=false; L._rp=tt+RES_MOVE.pauseMin*1.8+Math.random()*4;   // linger at the haunt + an occasional fond word about it
               if(!L._pNear && tt>=(L._favSayCd||0)){ L._favSayCd=tt+34+Math.random()*30; L.bub.say(_resFavLine(L), _hex(L.res.color)); L._gt=1.8; } }
             else L._rp=tt+RES_MOVE.pauseMin+Math.random()*(RES_MOVE.pauseMax-RES_MOVE.pauseMin); } else moving=true; } } }
+    if(moving&&L._bike&&!_festival&&!inConv&&!chatBound&&!L._joy&&!L._joinWalk&&!L._stroll&&
+       (L._commute||L._rt?.day?.kind==='library')&&player.position.distanceToSquared(g.position)<(SURFACE_COMPACT?26*26:46*46)){
+      L._bike.ride(L._dist||0);
+    }
     if(moving){ if(L._gt>0) L._gt-=dt; if(g._armL) g._armL.rotation.z*=0.85; if(g._armR) g._armR.rotation.z*=0.85; L.bub.update(dt); continue; }
     // a quiet solo flourish now and then — only when idle, alone, not mid-gesture and the visitor isn't right here (greeting takes precedence). Ambient town life, with a daily rhythm.
     const loreDelivered=tt>=(L._settleUntil||0)&&_tryResidentLore(L,tt);
@@ -10900,8 +11064,17 @@ const streetLife=_surfacePrivateUuid('street-life',()=>createStreetLife({
   scene,player,traveler,material:plazaStone,toon,compact:LOW_END,reduced:REDUCED,colliders:COLLIDERS,dogs:CHOWS
 }));
 if(_DBG) window.__streetLife=streetLife.inspect;
+const porchAir=_surfacePrivateUuid('porch-air',()=>makePorchAir(THREE,{
+  group:streetLife.group,homes:RESIDENT_HOMES,compact:SURFACE_COMPACT,reduced:REDUCED
+}));
 const cycling=_surfacePrivateUuid('town-bicycles',()=>createCycling(THREE,{
-  scene,material:plazaStone,compact:SURFACE_COMPACT,stations:cycleSites,player,traveler,reduced:REDUCED
+  scene,material:plazaStone,foreground:foregroundStone,compact:SURFACE_COMPACT,stations:cycleSites,player,traveler,reduced:REDUCED
+}));
+if(!REDUCED)_surfacePrivateUuid('residents:bicycles',()=>{
+  for(const live of RESIDENTS_LIVE)if(commuter(live.house?.index,SURFACE_COMPACT))live._bike=cycling.lendBike(live.group);
+});
+if(_DBG)window.__residentDay=()=>RESIDENTS_LIVE.map(L=>({
+  id:L.res.id,outing:L._rt?.day?.kind,stop:L._dayStop,pose:L._craft?.action,bike:!!L._bike?.cycle.visible
 }));
 for(const site of cycleSites) for(const k of [-1.32,0,1.32]){
   COLLIDERS.push({x:site.x+k*Math.cos(site.yaw),z:site.z-k*Math.sin(site.yaw),r:1.23});
@@ -10916,6 +11089,7 @@ function dropCycle(announce=false){
   parkedAt.y=walkingSurface(parkedAt);
   const returned=!!rack||canalGarden?.inChannel(parkedAt.x,parkedAt.z)||parkedAt.length()>214;
   cycling.leave(returned,parkedAt);
+  parkedBikeFootprint=returned?null:houseFootprint(parkedAt.x,parkedAt.z,model.rotation.y,.89,1.61,1.94);
   if(announce)showWave(t(returned?'bikeReturned':'bikeParked'),2200);
 }
 function useCycle(){
@@ -10928,6 +11102,7 @@ function useCycle(){
     player.position.set(rack.front.x,0,rack.front.z); camYaw=rack.yaw+Math.PI;
   }
   emoteT=0; freeLook=false;model.rotation.y=camYaw+Math.PI;
+  parkedBikeFootprint=null;
   cycling.board(); showWave(t('bikeStarted'),3200);
 }
 if(_DBG)window.__bicycle=()=>({...cycling.state,near:nearCycle===cycling.bike?'parked':nearCycle?.id||null,
@@ -10948,6 +11123,7 @@ const decorButtons=document.querySelectorAll('#decorPicker button');
 function setTownDecor(value){
   _surfacePrivateUuid('decor:'+value,()=>seasonDecor.set(value));
   scenerySeason=value;
+  fair.plant(value);
   valley.material.uniforms.meadow.value.setHex(({spring:0x94bc69,summer:0x729c58,autumn:0xbf8945,winter:0x8da990})[value]);
   paintHouseGardens(value,activeWeather);
   if(RES_QUARTER?.group._frost) RES_QUARTER.group._frost.visible=value==='winter';
@@ -11047,7 +11223,11 @@ function updateTownSound(){
   soundFrame.room=REPOSITORY_ATELIER?.renderInterior?'atelier':undercroftActive()||GROWTH_REPLAY.active?'quiet':'town';
   soundFrame.weather=rainGardenActive?'rain':selectedWeather;
   soundFrame.night=isNight;
-  soundFrame.phase=SKY_PHASES[skyPhaseIdx].name;
+  // Queue Lanterns on the walk from the river. A playing track or the
+  // visitor's single-track loop is never interrupted to hit a cut.
+  const concert=scenic?.sky ? scenic.index>=3&&scenic.index<=5 :
+    (isNight||skyPhaseIdx===1)&&Math.hypot(x-BANDSTAND.x,z-BANDSTAND.z)<16;
+  soundFrame.phase=concert?'lanterns':SKY_PHASES[skyPhaseIdx].name;
   soundFrame.fountainDistance=Math.hypot(x,z);
   soundFrame.fountainPan=-(x*e[0]+z*e[2])/Math.max(1,soundFrame.fountainDistance);
   townSound.update(soundFrame);
@@ -11061,7 +11241,7 @@ for(const control of soundButtons) control.addEventListener('click',async()=>{
   renderMusic(townSound.snapshot().music);
 });
 if(_DBG)window.__townSound=townSound.snapshot;
-addEventListener('pagehide',event=>{ if(!event.persisted) streetLife.dispose(); });
+addEventListener('pagehide',event=>{ if(!event.persisted)porchAir?.release(); if(!event.persisted) streetLife.dispose(); });
 const actorShade=_surfacePrivateUuid('actor-shadows',()=>movingShadows(3+NPCS.length+RESIDENTS_LIVE.length+CHOWS.length));
 scene.add(actorShade.mesh);
 function updateActorShade(){
@@ -11103,7 +11283,7 @@ function _syncSessionFootprints(){
 // navigation on its flat grid, including the ferry and taxi return points.
 function walkingSurface(pos){
   if(pos.x<-110&&canalGarden)return canalGarden.deckHeight(pos);
-  if(pos.x<147||pos.z> -44||pos.z< -89)return 0;
+  if(pos.x<147||pos.z> -44||pos.z< -89)return terraceHeight(landscape.banks,pos.x,pos.z);
   const dx=pos.x-FERRIS_POS.x,dz=pos.z-FERRIS_POS.z;
   const radius=Math.hypot(dx,dz);
   if(radius<12){
@@ -11157,6 +11337,7 @@ if(_DBG){
 renderer.domElement.addEventListener('webglcontextlost',()=>{
   seasonDecor.releaseGpu();
   streetLife.releaseGpu();
+  porchAir?.release();
   promenades.releaseGpu();
   weatherFx?.releaseGpu();
   travelUmbrella?.mesh.geometry.dispose();
@@ -11274,6 +11455,12 @@ function _setRequestedCameraPose(yaw=camYaw,distance=camDist){
   CAMERA_FOLLOW_TARGET.set(player.position.x+Math.sin(yaw)*horizontal,
     player.position.y+Math.sin(camPitch)*distance+1.5,
     player.position.z+Math.cos(yaw)*horizontal);
+  // Look past the spectator's shoulder. Keep free orbit while seated.
+  if(sitting?._bandstand){
+    CAMERA_FOCUS.y+=1.47;
+    CAMERA_FOCUS.x+=(BANDSTAND.x-player.position.x)*.52;
+    CAMERA_FOCUS.z+=(BANDSTAND.z-player.position.z)*.52;
+  }
 }
 function _onTownCover(){
   return VISUAL_GOVERNOR_INTRO.classList.contains('homecoming-landing')&&!VISUAL_GOVERNOR_INTRO.classList.contains('hidden');
@@ -11786,6 +11973,7 @@ function lmCourseDest(id){ switch(id){
   case 'ferris': return (typeof FERRIS!=='undefined'&&FERRIS)?{label:t('ferrisName'),_pos:FERRIS._pos,_landmark:'ferris'}:null;
   case 'carousel': return (typeof CAROUSEL!=='undefined'&&CAROUSEL)?{label:t('carouselName'),_pos:CAROUSEL._pos,_landmark:'carousel'}:null;
   case 'rain': return RAIN_GARDEN?{label:t('lmRain'),_pos:RAIN_GARDEN._pos,_landmark:'rain'}:null;
+  case 'fair': {const p=fairPoint(0,7.5);return {label:t('fairName'),_pos:new THREE.Vector3(p.x,0,p.z),_landmark:'fair',_outing:true};}
   case 'park': {const p=parkPoint(0,5.35);return {label:t('parkName'),_pos:new THREE.Vector3(p.x,0,p.z),_landmark:'park'};}
   case 'canal': { const c=RIVER_LANDMARK||CANAL_PTS[0]; return c?{label:t('lmCanal'),_pos:new THREE.Vector3(c.x,0,c.z),_landmark:'canal'}:null; }
   case 'plaza': return {label:t('lmPlaza'),_pos:new THREE.Vector3(0,0,0),_landmark:'plaza'};
@@ -13000,6 +13188,10 @@ function _updateOutdoorActionHud(){
     const key=cycling.state.riding?(nearCycle?'bikeReturn':'bikeOff'):'bikeOn';
     content='<span class="key">B</span> · '+t(key); icon='🚲';
   }
+  else if(nearSupper&&!modalOpen){
+    available=acornPark.meal.hungry;icon='🌱';
+    content=(available?'<span class="key">Enter</span> · ':'')+supperLabel();
+  }
   else if(nearNpc&&!modalOpen){ content=npcPrompt(nearNpc); icon='💬'; }
   else if(nearWorldTree&&!modalOpen){ content=`<b>${t('undercroftTitle')}</b>${t('worldTreeReached')}`; icon='⌄'; }
   else if(nearChrono&&!modalOpen){ content=`<b>${t('chronoTitle')}</b>${t('chronoReached')}`; icon='⏳'; }
@@ -13019,21 +13211,26 @@ function _updateOutdoorActionHud(){
   else if(nearResident&&!modalOpen){ const _g=_groupNear(nearResident); content=_g?_groupPromptHtml(_g):residentPromptHtml(nearResident); icon='💬'; }
   else if(nearInviteCircle&&!modalOpen){ const inv=nearInviteCircle._inviteMember||nearInviteCircle.members[0]; const nm=(inv.res[LANG]||inv.res.ko).name;
     content=LANG==='ko'?`<b>👋 ${esc(nm)} 님이 불러요</b> · <span class="key">Enter</span>/버튼으로 <b>대화에 끼기</b> 💬`:`<b>👋 ${esc(nm)} is waving you over</b> · <span class="key">Enter</span>/button to <b>join in</b> 💬`; icon='💬'; }
+  else if(nearestSeat?._bandstand&&!modalOpen){
+    content=LANG==='ko'?'<span class="key">Enter</span> 또는 버튼으로 <b>앉아서 공연 보기</b>':'<span class="key">Enter</span> or tap to <b>sit and watch</b>';
+    icon='🎻';
+  }
   else if(nearestSeat?._readingGarden&&!modalOpen){ content=LANG==='ko'?`<span class="key">Enter</span> 또는 버튼으로 <b>정원에서 책 읽기</b> 📖`:`<span class="key">Enter</span> or tap to <b>read in the garden</b> 📖`; icon='📖'; }
   else if(nearestSeat&&!modalOpen){ content=LANG==='ko'?`<span class="key">Enter</span> 또는 버튼으로 <b>앉기</b> 🪑`:`<span class="key">Enter</span> or button to <b>sit</b> 🪑`; icon='🪑'; }
   else { available=false; icon='🚪'; }
-  _renderActionHud(content,available,icon,icon==='🚲'?t(cycling.state.riding?(nearCycle?'bikeReturn':'bikeOff'):'bikeOn'):nearWorldTree&&!nearNpc?t('worldTreeUndercroft'):t('ctrlOpen'),false,OUTDOOR_HUD_METRICS);
+  _renderActionHud(content,available,icon,icon==='🎻'?(LANG==='ko'?'앉아서 공연 보기':'Sit and watch'):icon==='🌱'?supperLabel():icon==='🚲'?t(cycling.state.riding?(nearCycle?'bikeReturn':'bikeOff'):'bikeOn'):nearWorldTree&&!nearNpc?t('worldTreeUndercroft'):t('ctrlOpen'),false,OUTDOOR_HUD_METRICS);
 }
 let nearInviteCircle=null;   // an active gathering that has waved you over (join it with Enter from a little further out than the walk-up reach)
 let sitting=null, nearestSeat=null, gardenReader=null;
 /* one action resolves to whatever you're standing at: an NPC to talk to, a building to open, or a seat */
-function doAct(source=null){ if(undercroftActive()){ undercroftAct(); return; } if(repositoryAtelierActive()){ repositoryAtelierAct(); return; } if(ferris||carousel||canalFerryRide) return; if(sitting) standUp(); else if(cycling.state.riding||nearCycle) useCycle(); else if(nearNpc) openChat(nearNpc); else if(nearWorldTree) enterUndercroft(); else if(nearChrono) openChrono(); else if(nearObs) openObservatory(); else if(nearStation) openStationModal(); else if(nearCreatorHall) openCreatorHall('landmark'); else if(nearPostcardKiosk) openPostcardStudio('kiosk'); else if(nearRainGarden) ringRainGarden(); else if(nearFerris) boardFerris(); else if(nearCarousel) boardCarousel(); else if(nearCanalFerry) boardCanalFerry(); else if(nearest) openCard(nearest); else if(nearHub) openZoneBoard(nearHub.id); else if(nearResident){ const met=courseMark('resident',nearResident.id), _g=_groupNear(nearResident); if(met){ const r=RESIDENTS.find(x=>x.id===nearResident.id); if(r) showWave(tf('chronicleMet',{name:(r[LANG]||r.ko).name}),2800); } if(_g) openGroupChat(_g); else openChat(nearResident); } else if(nearInviteCircle){ openGroupChat(nearInviteCircle.members.slice()); } else if(nearestSeat) sitDown(nearestSeat); }
+function doAct(source=null){ if(undercroftActive()){ undercroftAct(); return; } if(repositoryAtelierActive()){ repositoryAtelierAct(); return; } if(ferris||carousel||canalFerryRide) return; if(sitting) standUp(); else if(cycling.state.riding||nearCycle) useCycle(); else if(nearSupper) shareSupper(); else if(nearNpc) openChat(nearNpc); else if(nearWorldTree) enterUndercroft(); else if(nearChrono) openChrono(); else if(nearObs) openObservatory(); else if(nearStation) openStationModal(); else if(nearCreatorHall) openCreatorHall('landmark'); else if(nearPostcardKiosk) openPostcardStudio('kiosk'); else if(nearRainGarden) ringRainGarden(); else if(nearFerris) boardFerris(); else if(nearCarousel) boardCarousel(); else if(nearCanalFerry) boardCanalFerry(); else if(nearest) openCard(nearest); else if(nearHub) openZoneBoard(nearHub.id); else if(nearResident){ const met=courseMark('resident',nearResident.id), _g=_groupNear(nearResident); if(met){ const r=RESIDENTS.find(x=>x.id===nearResident.id); if(r) showWave(tf('chronicleMet',{name:(r[LANG]||r.ko).name}),2800); } if(_g) openGroupChat(_g); else openChat(nearResident); } else if(nearInviteCircle){ openGroupChat(nearInviteCircle.members.slice()); } else if(nearestSeat) sitDown(nearestSeat); }
 function npcPrompt(n){ const sc=window.scholarByKind&&n&&window.scholarByKind(n.kind);
   const nm = sc ? `${sc.emoji||'\u2726'} ${sc.star} \u00b7 ${LANG==='ko'?sc.epithetKo:sc.epithetEn}` : ((n&&n.kind==='msdocs')? t('npcEng') : t('npcTaxi'));
   return (LANG==='ko'?`<b>${nm}</b> · <span class="key">Enter</span>/클릭으로 <b>말 걸기</b> 💬`:`<b>${nm}</b> · <span class="key">Enter</span>/click to <b>talk</b> 💬`); }
 function sitDown(seat){ if(ride||modalOpen||sitting||seat._occ) return; sitting=seat; player.position.set(seat.x,0,seat.z); model.rotation.y=seat.rot; camYaw=seat.rot+Math.PI; walk=0;
   const offset=seat._hearth?0:.22;   // clear the backrest while keeping the seat anchor
   model.position.x=Math.sin(seat.rot)*offset; model.position.z=Math.cos(seat.rot)*offset;
+  if(seat._bandstand){camYaw=BANDSTAND.yaw;camPitch=.59;camDist=8.7;}
   if(seat._readingGarden) gardenReader??=_surfacePrivateUuid('garden-reader',()=>createGardenReader(THREE,player,traveler));
   placeTravelerBag(model,true);
   if(seat._readingGarden){
@@ -13819,6 +14016,7 @@ function _growthSuspendScenery(saved){
   const roots=[],seen=new Set(),add=object=>{ if(!object||seen.has(object)) return; seen.add(object); roots.push({object,visible:object.visible}); object.visible=false; };
   for(const group of SWAY) add(group);
   for(const batch of avenueBatches) add(batch);
+  add(leafLight.mesh);add(fair.root);add(fairSeats);if(shower)add(shower.mesh);
   add(seasonDecor.group);
   add(streetLife.group); add(cycling.racks); add(acornPark.root);add(landscape.group);
   add(weatherFx?.group); add(travelUmbrella?.mesh);
@@ -14246,7 +14444,7 @@ function closeChat(restoreFocus=true){ cancelMarketRequest(); queuedChatQuestion
   document.body.classList.remove('atelier-chat-open'); if(REPOSITORY_ATELIER){ REPOSITORY_ATELIER.inRoomChat=false; setRepositoryAtelierChatPanel(REPOSITORY_ATELIER.chat,false); }
   if(!repositoryAtelierActive()) _releaseGroup(); trackChatEvent('chat_close');
   const previous=chatPreviousFocus; chatPreviousFocus=null; if(chatEl.contains(document.activeElement)) document.activeElement.blur();
-  if(restoreFocus) setTimeout(()=>{ if(modalOpen||TOWN_UI.active||!chatEl.classList.contains('hidden')) return; const visible=element=>element&&element.isConnected&&element!==document.body&&!element.closest('[inert]')&&element.getClientRects().length&&getComputedStyle(element).visibility!=='hidden';
+  if(restoreFocus) setTimeout(()=>{ if(ride||modalOpen||TOWN_UI.active||!chatEl.classList.contains('hidden')) return; const visible=element=>element&&element.isConnected&&element!==document.body&&!element.closest('[inert]')&&element.getClientRects().length&&getComputedStyle(element).visibility!=='hidden';
     const target=visible(previous)?previous:(visible(actBtn)&&actBtn.classList.contains('avail')?actBtn:
       repositoryAtelierActive()&&visible(atelierExit)?atelierExit:taxiBtn); try{ target.focus(); }catch(e){} },80); }
 chatEl.addEventListener('keydown',event=>{ if(event.isComposing||event.keyCode===229||chatEl.classList.contains('hidden')) return;
@@ -14433,6 +14631,8 @@ function landmarkNav(q){
     if(/대관람차|관람차|ferris|big ?wheel|observation ?wheel/i.test(q) && FERRIS) return mk('lmDriveFerris', t('ferrisName'), FERRIS._pos, 'ferris');
     if(/회전목마|목마|carousel|merry.?go.?round/i.test(q) && CAROUSEL) return mk('lmDriveCarousel', t('carouselName'), CAROUSEL._pos, 'carousel');
     if(/중앙 ?광장|광장|분수|town ?square|plaza|fountain/i.test(q)) return mk('lmDrivePlaza', t('lmPlaza'), new THREE.Vector3(0,0,0), 'plaza');
+    if(/밤톨|음악당|음악회|벼룩시장|꽃시장|bandstand|concert|flea market/i.test(q))return {repo:lmCourseDest('fair'),message:t('lmDriveFair'),alts:[]};
+    if(/도토리|acorn park/i.test(q))return {repo:{...lmCourseDest('park'),_outing:true},message:t('parkName'),alts:[]};
     if(/공원|산책로|쉼터|\bpark\b/i.test(q)) return mk('lmDrivePark', t('lmPark'), new THREE.Vector3(-43,0,-15), 'park');
   }
   return null;
@@ -14772,12 +14972,16 @@ function _showTaxiRideObservation(current){
   current.observation=observation; _lastTaxiObservation={rideId:current.id,...observation}; showWave('🚕 '+observation.text,3600); return observation;
 }
 function taxiTo(repo){ if(repositoryAtelierActive()) return false; standUp(); dropCycle(); ridePostActionUntil=0;
-  ride={repo, phase:'coming', t:0, id:++_taxiRideSeq, observationShown:false, observation:null}; setNav(repo); closeChat(); freeLook=false; model.visible=true;
+  ride={repo, phase:'coming', t:0, id:++_taxiRideSeq, observationShown:false, observation:null}; setNav(repo); closeChat(false); freeLook=false; model.visible=true;
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
   driveNameEl.textContent=repo.label; driveBar.style.display='flex'; }
 function endDrive(){ if(ride){ taxi.position.copy(TAXI_POS); taxi.rotation.y=TAXI_PARK_YAW; } ride=null; ridePostActionUntil=0; driveBar.style.display='none'; model.visible=true; }
 function arriveTaxi(repo){ ride=null; ridePostActionUntil=0; driveBar.style.display='none'; model.visible=true; _settleClearSightArrival(repo);
   const exploreStop=!!(tour&&tour.active&&tour.mode==='explore');
+  if(repo._landmark==='fair'){
+    const {market,concert}=fair.program;
+    showWave('🎻 '+t('fairName')+' · '+t(concert?'fairEvening':market?'fairMarket':'fairDay'),3300);return;
+  }
   if(repo._outing){showWave(repo._landmark==='park'?t('parkArrival'):'🛶 '+t('canalName'),2600);return;}
   if(repo._tourTree){ openWorldTreeChronicle('tour'); return; }
   if(repo._courseResident){ const L=_residentLive(repo._courseResident), res=L&&L.res; if(L&&res){ const met=courseMark('resident',res.id); openChat(L._npc);
@@ -14859,11 +15063,11 @@ function drawMinimap(){
     ctx.lineWidth=1.4;ctx.strokeStyle='#fffcdb';ctx.stroke();
   }
   ctx.font='16px system-ui,sans-serif';
-  for(const id of ['park','canal']){
+  for(const id of ['park','canal','fair']){
     const p=lmCourseDest(id)?._pos;if(!p)continue;
     const [x,y]=_mapP(p.x,p.z);
     ctx.beginPath();ctx.arc(x,y,11.2,0,TWO);ctx.fillStyle='#fff9e6';ctx.fill();ctx.strokeStyle='#986739';ctx.stroke();
-    ctx.fillText(id==='park'?'🐿️':'🛶',x,y);
+    ctx.fillText(id==='fair'?'🎻':id==='park'?'🐿️':'🛶',x,y);
   }
   const pp=_mapP(player.position.x,player.position.z), yaw=model.rotation.y;                      // player heading triangle
   const fx=Math.sin(yaw), fz=Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw);
@@ -14885,10 +15089,11 @@ function mapDestination(id,site){
 }
 function buildMapStops(){
   const el=document.getElementById('mapStops');el.replaceChildren();
-  for(const [id,icon,key] of [['canal','🛶','canalName'],['park','🐿️','parkName'],['rack','🚲','rackShort']]){
+  for(const [id,icon,key] of [['canal','🛶','canalName'],['park','🐿️','parkName'],['fair','🎻','fairName'],['rack','🚲','rackShort']]){
     const b=document.createElement('button'),caption=document.createElement('small');
     b.type='button';b.dataset.stop=id;b.textContent=icon+' '+t(key);
-    caption.textContent=t(cycling.state.riding||id==='rack'?'mapGuide':'mapCab');
+    const transit=t(cycling.state.riding||id==='rack'?'mapGuide':'mapCab');
+    caption.textContent=id==='fair'?t(fair.program.market?'fairMarket':fair.program.concert?'fairEvening':'fairDay')+' · '+transit:transit;
     b.append(caption);b.onclick=()=>mapDestination(id);el.append(b);
   }
 }
@@ -14912,7 +15117,7 @@ if(mapBackdrop) mapBackdrop.onclick=closeMap;
 if(mapCanvas) mapCanvas.onclick=(e)=>{ const r=mapCanvas.getBoundingClientRect(), sc=mapCanvas.width/r.width, TWO=Math.PI*2;
   const cx=(e.clientX-r.left)*sc-mapCanvas.width/2, cz=(e.clientY-r.top)*sc-mapCanvas.width/2;
   const mouse={x:cx/_mapS(),z:cz/_mapS()};
-  for(const id of ['canal','park']){
+  for(const id of ['canal','park','fair']){
     const point=lmCourseDest(id)?._pos;
     if(point&&Math.hypot(point.x-mouse.x,point.z-mouse.z)*_mapS()<=12)return mapDestination(id);
   }
@@ -15131,7 +15336,7 @@ function syncTownPanels(records=[]){
     }else if(previous){
       const saved=TOWN_UI.previousFocus; TOWN_UI.previousFocus=null;
       const target=townFocusVisible(saved)?saved:previous.trigger;
-      requestAnimationFrame(()=>{ if(!TOWN_UI.active&&!modalOpen&&(document.activeElement===document.body||previous.element.contains(document.activeElement))) target?.focus({preventScroll:true}); });
+      requestAnimationFrame(()=>{ if(!ride&&!TOWN_UI.active&&!modalOpen&&(document.activeElement===document.body||previous.element.contains(document.activeElement))) target?.focus({preventScroll:true}); });
     }
   }
   for(const item of townPanels){ const hidden=item.element.classList.contains('hidden'); item.element.inert=hidden||modalOpen; item.element.setAttribute('aria-hidden',String(hidden));
@@ -15185,27 +15390,42 @@ let scenic=null,scenicCut=false;
 function mayWatchTown(){
   return !STARLESS.session&&!modalOpen&&['open-world','seated'].includes(_cameraOwnerAtFrameStart());
 }
-townTools.addEventListener('toggle',()=>{ if(townTools.open) scenicStart.disabled=!mayWatchTown(); });
-scenicStart.addEventListener('click',()=>{
+const eveningStart=document.getElementById('eveningStart');
+townTools.addEventListener('toggle',()=>{ if(townTools.open)eveningStart.disabled=scenicStart.disabled=!mayWatchTown(); });
+scenicStart.addEventListener('click',()=>startScenery(false));
+eveningStart.addEventListener('click',()=>startScenery(true));
+function startScenery(film){
   if(!mayWatchTown()) return;
   townTools.open=false; clearTownInput(); syncTownPanels();
   const views=scenicViews(RES_QUARTER?.pos,_residentHomeById('rin')||RESIDENT_HOMES[0],streetLife.ginger.position,FERRIS_POS,_RES_QUARTER_SIGN?.parent.position);
-  scenic={views,index:0,time:0,last:-1,focus:new THREE.Vector3(),eye:camera.position.clone(),rotation:camera.quaternion.clone(),
+  const sky=film?{skyT,skyTarget,skyAuto,skyPhaseIdx,isNight}:null;
+  scenic={views:film?eveningReel(views):views,sky,index:0,time:0,last:-1,focus:new THREE.Vector3(),eye:camera.position.clone(),rotation:camera.quaternion.clone(),
     player:player.visible,nav:navHolder.visible};
   document.body.classList.add('scenicWalking');
   player.visible=navHolder.visible=false;
   scenicScreen.hidden=false; scenicScreen.focus({preventScroll:true});
   frameScenery(0);
-});
+}
 function frameScenery(dt){
   const s=scenic;
   if(!document.hidden) s.time+=dt;
   if(s.time>=scenicSeconds){s.time-=scenicSeconds; s.index=(s.index+1)%s.views.length;}
   const view=s.views[s.index];
+  if(s.sky){
+    const t=reelTime(view,s.time,REDUCED);
+    if(s.index!==s.last||Math.abs(skyT-t)>.00046){
+      skyT=skyTarget=t;skyAuto=false;syncSkyPhase(t);
+      applySky(t);setNightState(_nightAt(t));
+    }
+  }
   if(s.index!==s.last){
     scenicCut=true;
     scenicTip.hidden=s.last!==-1;
-    scenicCaption.textContent=view[LANG]; s.last=s.index;
+    const fairTitle=view.id==='fair'&&!s.sky;
+    const rainTitle=view.id==='wishes'&&activeWeather==='rain';
+    scenicCaption.textContent=fairTitle?t(fair.program.market?'fairMarket':fair.program.concert?'fairEvening':'fairDay'):
+      rainTitle?(LANG==='ko'?'지붕을 두드리는 밤비':'Rain on the rooftops'):view[LANG];
+    s.last=s.index;
   }
   const cover=frameScenicView(view,s.time,camera.aspect,REDUCED,camera.position,s.focus);
   camera.lookAt(s.focus);
@@ -15218,6 +15438,12 @@ function stopScenery(){
   if(!scenic)return;
   camera.position.copy(scenic.eye); camera.quaternion.copy(scenic.rotation); camera.updateMatrixWorld();
   player.visible=scenic.player; navHolder.visible=scenic.nav;
+  if(scenic.sky){
+    const saved=scenic.sky;
+    skyT=saved.skyT;skyTarget=saved.skyTarget;skyAuto=saved.skyAuto;skyPhaseIdx=saved.skyPhaseIdx;
+    applySky(skyT,true);setNightState(saved.isNight);updateDayIcon();
+    if(shower)shower.mesh.visible=false;
+  }
   scenic=null; scenicCut=true; scenicScreen.hidden=true; document.body.classList.remove('scenicWalking');
   clearTownInput(); scenicScreen.blur(); lastAct=performance.now();
 }
@@ -15254,7 +15480,7 @@ if(_DBG)window.__scenicWalk=(index,seconds=7)=>{
   if(scenic&&Number.isInteger(index)&&scenic.views[index]){
     scenic.index=index; scenic.time=Math.max(0,Math.min(scenicSeconds,seconds)); frameScenery(0);
   }
-  return {active:!!scenic,view:scenic?.views[scenic.index].id,seconds:scenic?.time,views:scenic?.views.map(v=>v.id),
+  return {active:!!scenic,film:!!scenic?.sky,shower:!!shower?.mesh.visible,program:fair.program,view:scenic?.views[scenic.index].id,seconds:scenic?.time,views:scenic?.views.map(v=>v.id),
     position:player.position.toArray(),visible:player.visible,nav:navHolder.visible,seated:!!sitting,
     camera:camera.position.toArray(),rotation:camera.quaternion.toArray()};
 };
@@ -17662,8 +17888,8 @@ function animate(){
         model.visible=true;
         if(r._outing){
           player.position.copy(r._pos);
-          camYaw=r._landmark==='park'?PARK.yaw:Math.PI/2;
-          camPitch=r._landmark==='park'?.37:.31;camDist=10;model.rotation.y=camYaw+Math.PI;
+          camYaw=r._landmark==='fair'?BANDSTAND.yaw:r._landmark==='park'?PARK.yaw:Math.PI/2;
+          camPitch=r._landmark==='park'?.37:r._landmark==='fair'?.38:.31;camDist=r._landmark==='fair'?9.55:10;model.rotation.y=camYaw+Math.PI;
           taxi.position.copy(TAXI_POS);taxi.rotation.y=TAXI_PARK_YAW;
         }
         else if(r._landmark==='homes'){
@@ -17710,6 +17936,7 @@ function animate(){
         const oldX=player.position.x,oldZ=player.position.z;
         player.position.addScaledVector(mv,distance/steps);
         const r=Math.hypot(player.position.x,player.position.z); if(r>215){ player.position.x*=215/r; player.position.z*=215/r; }
+        if(riding)walkProps.clearWheel(player.position,mv,scenerySeason==='winter');
         resolveColliders(player.position,WALKING_FOOTPRINTS);
         if(oldX<-110)canalGarden?.guideStep(player.position,oldX,oldZ);
         if(riding)cycleTravel+=Math.hypot(player.position.x-oldX,player.position.z-oldZ);
@@ -17741,23 +17968,17 @@ function animate(){
   if(emoteT>0){ emoteT-=dt; const E=EMOTES[emoteKind]||EMOTES.wave; E.anim(E.dur-emoteT, armL, armR, model); }
 
   if(!dragging&&moving&&!freeLook) camYaw=lerpA(camYaw,model.rotation.y+Math.PI,0.04);
-  if(scenic)frameScenery(Math.min(.12,frameSeconds));
+  if(scenic)frameScenery(Math.min(scenic.sky ? .5 : .12,frameSeconds));
   else if(cameraOwner==='council')watchCouncil();
   else _updateClearSightCamera(dt,cameraOwner);
   const walkingCamera=cameraOwner==='open-world'&&model.visible;
   const viewFocus=scenic?.focus||(cameraOwner==='council'?chamberFocus:CAMERA_FOCUS);
-  RES_QUARTER?.garden.clearLamps(camera.position,viewFocus);
-  cycling.clearView(camera.position,viewFocus);
-  clearShelterView(camera.position,viewFocus,walkingCamera||cameraOwner==='seated',!!sitting);
-  acornPark.update(clock.elapsedTime,player.position,camera.position);
-  petiteVenise?.update(camera,canalFerryRide&&CANAL_FERRY.group.position);
+  updateShelterDistance(camera.position);
+  acornPark.update(clock.elapsedTime,player.position,camera.position,dt);
+  petiteVenise?.update(camera,canalFerryRide&&CANAL_FERRY.group.position,WATER_TIME.value,GROWTH_REPLAY.active);
   canalGarden?.update(camera,canalFerryRide&&CANAL_FERRY.group.position);
-  GARDEN.focus.set(viewFocus.x,viewFocus.y,viewFocus.z,walkingCamera||scenic?1:0);
-  // A lantern occupies most of the frame if an orbit passes right through it.
-  for(const lamp of streetLamps){
-    const dx=lamp.position.x-camera.position.x,dz=lamp.position.z-camera.position.z;
-    lamp.visible=(!walkingCamera&&!scenic)||camera.position.y>5||dx*dx+dz*dz>(lamp.visible?1.8:2.6);
-  }
+  const sightMode=scenic?-1:walkingCamera||cameraOwner==='seated'?1:0;
+  GARDEN.focus.set(viewFocus.x,viewFocus.y,viewFocus.z,sightMode);
   _updateTownGrowthReplay(dt);
 
   nearest=null; let nd=Infinity;
@@ -17784,6 +18005,7 @@ function animate(){
   nearCarousel = (CAROUSEL && !carousel && player.position.distanceTo(CAROUSEL.board) < 6.0) ? CAROUSEL : null;
   nearCanalFerry = (CANAL_FERRY && !canalFerryRide && player.position.distanceTo(CANAL_FERRY.dock) < 7.5) ? CANAL_FERRY : null;
   nearCycle=ride||sitting||ferris||carousel||canalFerryRide?null:cycling.nearby(player.position);
+  nearSupper=!nearCycle&&!ride&&!sitting&&!cycling.state.riding&&!ferris&&!carousel&&!canalFerryRide&&acornPark.nearby(player.position);
   nearHub=null; if(!nearest){ let hd=HUB_NEAR; for(const h of ZONE_HUBS){ const d=player.position.distanceTo(h.pos); if(d<hd){ hd=d; nearHub=h; } } }   // hubs never override a building's own door (checked only when no house is in reach)
   nearResident=null; if(!nearest && !nearHub){ let rd=RES_REACH; for(const L of RESIDENTS_LIVE){ const d=player.position.distanceTo(L._npc.pos); if(d<rd){ rd=d; nearResident=L._npc; } } }   // residents sit below buildings + hubs — they never hijack a repo door or a district board
   nearInviteCircle=null;   // 👋 a nearby gathering waves the lingering visitor over: linger within invite reach (but past the walk-up reach) of a talking circle and one member calls you
@@ -17814,7 +18036,15 @@ function animate(){
     const dist=player.position.distanceTo(navTarget._pos); document.getElementById('navDist').textContent=Math.round(dist);
     if(dist<(navTarget._landmark==='rack'?2:6)){ navHolder.visible=false; navTarget=null; document.getElementById('navBadge').style.display='none'; } }
 
-  stepSky(dt);
+  if(!scenic?.sky)stepSky(dt);
+  if(shower){
+    const finale=scenic?.views[scenic.index].id==='wishes';
+    if(isNight&&activeWeather!=='rain'&&!rainGardenActive&&!GROWTH_REPLAY.active&&(finale||
+      Math.hypot(viewFocus.x-BANDSTAND.x,viewFocus.z-BANDSTAND.z)<32||
+      (OBS&&Math.hypot(viewFocus.x-OBS._pos.x,viewFocus.z-OBS._pos.z)<28))){
+      shower.frame(camera,finale?scenic.time+1.2:clock.elapsedTime,activeWeather==='snow');
+    }else shower.mesh.visible=false;
+  }
   const ambientDue=_visualGovernorAmbientDue(dt),ambientDt=VISUAL_GOVERNOR_RUNTIME.ambientStepDt||dt;
   const canRest=!cycling.state.riding&&!moving&&!inputBlocked&&!(dragging&&dragBtn===2)&&emoteT<=0&&model.visible&&player.visible
     &&(cameraOwner==='open-world'||cameraOwner==='seated')&&chatEl.classList.contains('hidden')
@@ -17832,6 +18062,7 @@ function animate(){
     updateKoi(clock.elapsedTime);
     updateFountains(ambientDt);
     updateSmoke(clock.elapsedTime);
+    if(!GROWTH_REPLAY.active)porchAir?.update(clock.elapsedTime,camera,sheltering,scenerySeason==='winter');
     updateGarlands(clock.elapsedTime);
     updateSway(clock.elapsedTime);
   }

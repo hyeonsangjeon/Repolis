@@ -1,3 +1,5 @@
+import { plantNews } from './house-garden.js?v=1';
+
 // The cap has two continuous slopes. Its depth and rise stay inside the
 // existing roof camera volume, including on the narrowest cabins.
 export function gableRoofGeometry(THREE,width,rise,halfDepth){
@@ -687,6 +689,7 @@ export function houseTrimGeometry(THREE,geometry,spec,compact){
     bloom(x+.163,.246,z+.134,.166,bud);
     turn=0;
   }
+  if(spec.garden) plantNews(spec,compact,{block,beam,carving,trim,jewel,roundel,dome,bloom});
   geometry.setIndex(indices);
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
   geometry.setAttribute('normal',new THREE.Int8BufferAttribute(normals,3,true));

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import {surveyLanes} from '../assets/country-lanes.js';
+import {surveyLanes,terraceHeight} from '../assets/country-lanes.js';
+import {paperBoatPose} from '../assets/quay-studio.js';
+import {makePorchAir} from '../assets/porch-air.js';
 import {seatLabel,studyCircle} from '../council/study.js';
 
 const rings=[34,60,88,118,150].map(r=>({r}));
@@ -19,7 +21,18 @@ for(const compact of [false,true]){
   assert.equal(plan.bends.length,4);
   assert.equal(plan.courts.length,28);
   assert.ok(plan.signs.length>0);
-  for(const {x,z,r} of [...plan.fields,...plan.fringes.map(([x,z])=>({x,z,r:.67}))]){
+  assert.ok(plan.banks.length>0&&plan.banks.length<=(compact?21:38));
+  for(const b of plan.banks){
+    assert.ok(terraceHeight(plan.banks,b.x,b.z)>.7);
+    assert.equal(terraceHeight(plan.banks,b.x+b.s*b.r,b.z+b.c*b.r),0);
+    let previous=0;
+    for(let i=-100;i<=100;i++){
+      const x=b.x+b.s*i*b.r*.01,z=b.z+b.c*i*b.r*.01,y=terraceHeight(plan.banks,x,z);
+      assert.ok(y>=0&&y<1.15&&Math.abs(y-previous)<.099,'continuous foot and wheel height');
+      previous=y;
+    }
+  }
+  for(const {x,z,r} of [...plan.fields,...plan.banks,...plan.fringes.map(([x,z])=>({x,z,r:.67}))]){
     const d=Math.hypot(x,z);
     assert.ok(rings.every(o=>Math.abs(o.r-d)>=2.98+r));
     assert.ok(lots.every(b=>Math.hypot(x-b._x,z-b._z)>b._yard+r));
@@ -33,7 +46,17 @@ for(const compact of [false,true]){
     }
   }
   const closed=layout(lots,compact,()=>false);
-  assert.deepEqual([closed.bends,closed.courts,closed.fields,closed.signs,closed.fringes],[[],[],[],[],[]]);
+  assert.deepEqual([closed.bends,closed.courts,closed.fields,closed.signs,closed.fringes,closed.banks],[[],[],[],[],[],[]]);
+}
+assert.equal(makePorchAir(null,{reduced:true}),null);
+const points=Array.from({length:161},(_,i)=>({x:0,z:-i})),pose={};
+for(const index of [14,61,100,142])for(const side of [-1,1]){
+  for(let i=0;i<512;i++){
+    assert.equal(paperBoatPose(points,index,side,i*.125,pose),pose);
+    assert.ok(pose.x*side>1.73&&pose.x*side<1.97&&Math.abs(pose.z+index)<4.11);
+    assert.ok(pose.y>0&&pose.y<.075,'keel meets the actual water surface');
+    assert.ok([43,80,117].every(b=>Math.abs(pose.z+b)>6),'clear of lifting bridges');
+  }
 }
 // The study circle must not claim a live call, leak archived records or
 // spend an extra seat when the visitor uses it on a local town.
@@ -48,4 +71,4 @@ for(const lang of ['ko','en']){
   assert.match(seatLabel({reason:'daily_count',remaining:0},lang),/0\/3/);
   assert.doesNotMatch(seatLabel({reason:'disabled',remaining:null},lang),/3\/3/);
 }
-console.log('Country lanes, path clearances, field limits and local study checks passed');
+console.log('Country lanes, terrace heights, paper boats and local study checks passed');

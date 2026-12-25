@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Plant, orchardTree } from './village-garden.js?v=grove-v5';
+import { Plant, orchardTree } from './village-garden.js?v=grove-v6';
 
 const {sin,cos,PI}=Math,TAU=PI*2;
 const color=hex=>new THREE.Color(hex);

@@ -146,7 +146,7 @@ function silhouette(put){
 
 // A single geometry for each part, shared by all five sites. No new texture,
 // material, light, per-frame allocation or shadow pass.
-export function createGardenShelters(T,scene,stone,compact,sites,lights){
+export function createGardenShelters(T,scene,stone,compact,sites,lights,foreground=stone){
   const {put,batch,dispose}=workshop(T,compact);
   const top=new T.Group(),floor=new T.Group(),column=new T.Group(),far=new T.Group();
   silhouette(put); batch(far,'Distant shelter',stone);
@@ -157,45 +157,29 @@ export function createGardenShelters(T,scene,stone,compact,sites,lights){
   floor.add(pool);top.add(halo);
   put('tube',honey,0,5.34,0,.382,.39,.382);
   batch(top,'Roof lantern',light.bulb);
-  top.add(shingles(T,compact,stone));
-  roof(put,compact); batch(top,'Carved canopy',stone);
-  corner(put,compact); batch(column,'Lantern and flower urn',stone);
+  top.add(shingles(T,compact,foreground));
+  roof(put,compact); batch(top,'Carved canopy',foreground);
+  corner(put,compact); batch(column,'Lantern and flower urn',foreground);
   deck(put); batch(floor,'Garden deck',stone);
   dispose();
   const gardens=sites.map(([x,z])=>{
-    const base=floor.clone(),canopy=top.clone(),corners=[];
+    const base=floor.clone(),canopy=top.clone();
     for(let j=0;j<4;j++){
       const post=column.clone(),angle=j*PI/2;
       post.rotation.y=angle;
-      corners.push({post,x:x+2.18*(cos(angle)+sin(angle)),z:z+2.18*(cos(angle)-sin(angle))});
       base.add(post);
     }
     base.add(canopy);base.name='Garden pavilion';base.position.set(x,0,z);scene.add(base);
     const distant=far.clone();
     distant.position.set(x,0,z);scene.add(distant);
-    return {x,z,base,distant,canopy,corners};
+    return {x,z,base,distant};
   });
-  return function clearView(camera,target,active,seated){
-    const dx=camera.x-target.x,dz=camera.z-target.z,dy=camera.y-target.y,span=dx*dx+dz*dz;
-    const nearSq=(Math.sqrt(span)+6)**2;
-    const head=target.y+(seated?.57:.91),rise=camera.y-head;
+  // Near parts share the foreground material. Only distant LOD swaps meshes.
+  return function updateDistance(camera){
     for(const g of gardens){
       const range=compact?44:65, cutoff=range+(g.base.visible?4:0);
       g.base.visible=(g.x-camera.x)**2+(g.z-camera.z)**2+camera.y**2 < cutoff*cutoff;
       g.distant.visible=!g.base.visible;
-      if(g.distant.visible)continue;
-      const x=g.x-target.x,z=g.z-target.z;
-      const nearby=active && x*x+z*z<nearSq;
-      const t=rise>.001?Math.max(0,((g.canopy.visible?3.06:2.91)-head)/rise):2;
-      const k=Math.min(1,Math.max(t,(x*dx+z*dz)/(span||1)));
-      // Cut the canopy away only when the camera-to-head line crosses it.
-      g.canopy.visible=!(nearby && t<1 && head+rise*k<6.45 &&
-        (x-k*dx)**2+(z-k*dz)**2<18.22);
-      for(const c of g.corners){
-        if(!nearby){ c.post.visible=true;continue; }
-        const px=c.x-target.x,pz=c.z-target.z,h=Math.min(1,Math.max(0,(px*dx+pz*dz)/(span||1)));
-        c.post.visible=target.y+dy*h>3.58 || (px-h*dx)**2+(pz-h*dz)**2>.338;
-      }
     }
   };
 }

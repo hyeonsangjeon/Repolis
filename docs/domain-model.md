@@ -56,6 +56,7 @@ see [`AGENTS.md`](../AGENTS.md); for narrative see [`README.md`](../README.md).
 | `archived` | boolean | Archived repos remain in place as warm, gentle ruins with their identity intact. |
 | `default_branch` | string | e.g. `main`. |
 | `release_tag` / `release_date` | string | Latest release badge. |
+| `garden` | object | Optional daily baseline for a verified public house. Stores its public repository ID, a default-branch commit SHA and a contributor count when known, an unknown-star marker when needed, and unexpired observation dates. |
 | `created` / `pushed` | string | Timestamps; `pushed` feeds night-glow recency and deterministic building wear. |
 | `tracked` / `first_seen` | string | When the house was "built" (drives the *since YYYY-MM-DD* note). |
 | `social` / `social_custom` | string/bool | Social-preview image for the card. |
@@ -80,7 +81,26 @@ see [`AGENTS.md`](../AGENTS.md); for narrative see [`README.md`](../README.md).
 | 🪜 creation age <90 generated-clock days | bounded side scaffolding + a local newcomer voice |
 | 🏛 archived | a named **gentle ruin** with moss, vines, and wildflowers |
 
-`score` / `rank` are computed in `scripts/build_repos.py` from these signals. Rank chooses the house tier
+### House gardens
+
+The generated owner's town uses the catalog's UTC day. A new house's miniature grows in three
+stages on days 0–2, 3–6 and 7–13. A published release gets a ribbon and flower basket for 14 days.
+After 180 days without a recorded push, ivy climbs the facade. Archived houses keep their ruins.
+
+The first refresh establishes a baseline. Later builds compare the same public repository with
+its previous snapshot, at most 30 days old. A net star gain flowers for 7 days. A rise from zero
+also gives Rin a greeting once per visit. A new default-branch commit sprouts leaves for 5 days
+when the previous SHA is still among the latest 30 commits. Scheduled refresh commits are skipped.
+A net gain in public non-bot contributor count earns a thank-you plaque for 14 days.
+
+The daily workflow enables `GARDEN_CONTRIBUTORS=1` for up to 40 anonymous GitHub requests per
+build, one page per eligible house. Missing baselines and recent activity trigger checks.
+Incomplete, failed or full (100-entry) pages cannot establish a gain. The garden stores no
+contributor identifiers or personal details. Visitor browsers make no extra requests.
+
+### Ranking and visibility
+
+`scripts/build_repos.py` computes `score` and `rank` from visitors, clones, forks and stars. Rank chooses the house tier
 (`cabin → cottage → house → villa → manor → portico mansion`), while the client-side deterministic
 `zoneOf(repo)` classifier chooses a topic district from repository name, description, topics, and language.
 Every active district receives a map region, walkable hub, board, and representative repositories.

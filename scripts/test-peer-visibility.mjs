@@ -9,7 +9,7 @@ const point=(x=0,y=0,z=0)=>({x,y,z,set(x,y,z){ Object.assign(this,{x,y,z}); }});
 const peers=new Map(),player={position:point(),visible:true},camera={position:point(0,3,10)};
 let inside=false,underground=false;
 const context={
-  canalGarden:{deckHeight:pos=>pos.x===-130?.81:0},
+  canalGarden:{deckHeight:pos=>pos.x===-130?.81:0},landscape:{banks:[]},terraceHeight:()=>0,
   FERRIS_POS:{x:160,z:-58,length:()=>Math.hypot(160,58)},CAROUSEL_POS:{x:180,z:-80},
   peers,player,camera,model:{visible:true},GROWTH_REPLAY:{active:false},STARLESS:{session:null},isNight:false,
   makePeerAvatar:()=>({position:point(),rotation:point(),visible:true}),scene:{add(){}},

@@ -145,7 +145,7 @@ export async function runFirstVisitTests(check){
   document.body=panelFixture(); document.activeElement=document.body;
   const menu=panelFixture(true),passport=panelFixture(true),chat=panelFixture(),trigger=panelFixture();
   const panels=[menu,passport,chat].map(element=>({element,trigger:trigger.control,close:()=>element.classList.add('hidden')}));
-  const panelState={window:{REPOLIS_ARRIVAL:{blocked:true}},document,townPanels:panels,
+  const panelState={ride:null,window:{REPOLIS_ARRIVAL:{blocked:true}},document,townPanels:panels,
     panel:menu,townTools:{open:false},townPanelBackdrop:{hidden:false},
     TOWN_UI:{active:panels[2],previousFocus:trigger.control},FIRST_REPO:{active:false},modalOpen:false,
     clearTownInput:()=>{},refreshNearbyPeople:()=>{},_cacheTownLabelViewport:()=>{},flushStarNudge:()=>{ panelState.starFlushes++; },starFlushes:0,
@@ -166,6 +166,11 @@ export async function runFirstVisitTests(check){
     &&!document.body.classList.contains('town-panel-open')&&document.activeElement===trigger.control,
     'resume reconciles a panel closed during recovery without retaining a hidden focus trap');
   check(panelState.starFlushes===1,'only the last panel closing releases a Star invitation that waited behind it');
+
+  panelState.ride={phase:'coming'};
+  passport.classList.remove('hidden');panelState.sync();
+  passport.classList.add('hidden');document.activeElement=document.body;panelState.sync();
+  check(document.activeElement===document.body,'leaving by taxi preserves the world Enter action instead of refocusing the launcher');
 
   const catalogContext={parseRepoPortalInput};
   runInNewContext(block('FIRST_REPO_CORE')+'\nglobalThis.page=firstRepoPage;',catalogContext);

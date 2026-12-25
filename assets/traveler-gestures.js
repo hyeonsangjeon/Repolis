@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { assembly } from './plaza.js?v=3';
+import { assembly } from './plaza.js?v=4';
 import { createTravelerActions, stepTravelerActions, ease, gesture } from './traveler-actions.js?v=2';
 
 // Folded paper with a river, a route to a red X, or a clothbound book.

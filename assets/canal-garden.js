@@ -258,6 +258,7 @@ uniform float uTime,uNight;
 uniform vec3 uSky;
 uniform vec2 wake[4];
 varying vec2 vUv,vW;
+varying vec3 vLeft,vRight;
 void main(){
   float t=uTime;
   float gap=abs(vUv.y-.5)*2.;
@@ -273,6 +274,18 @@ void main(){
   vec3 deep=mix(vec3(.019,.228,.32),vec3(.012,.046,.108),uNight);
   vec3 water=mix(deep,shallow,edge*.64+.07*(a+b));
   water=mix(water,uSky,.16+.045*bands);
+  // A distorted upside-down roofline with pairs of shuttered windows. The
+  // colour and the gaps between rows come from the actual occupied lots.
+  vec3 plaster=vUv.y<.5?vLeft:vRight;
+  float g=fract((p.y-.17*p.x+.159*a+.127*bands)*.19);
+  float roof=.14+.71*abs(g-.5);
+  float reflected=gap+.047*b+.039*bands;
+  float weight=smoothstep(roof,roof+.16,reflected)*smoothstep(.01,.38,plaster.r);
+  float light=1.-smoothstep(.047,.105,abs(abs(g-.5)-.218));
+  light*=smoothstep(-.22,.39,sin(reflected*24.+1.47));
+  vec3 facade=plaster*mix(vec3(.72,.78,.91),vec3(.108,.142,.246),uNight);
+  facade+=vec3(1.,.538,.156)*light*(.357+1.31*uNight);
+  water=mix(water,facade,weight*(.353+.152*bands+.076*a));
   water*=1.-.39*shade-.29*smoothstep(.88,1.,gap);
   vec3 pearl=mix(vec3(.78,1.,.941),vec3(.31,.54,.83),uNight);
   water+=pearl*flecks*.39;

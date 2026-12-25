@@ -10,6 +10,10 @@ node --check scripts/council-foundry.mjs
 node scripts/test-council-foundry.mjs
 node scripts/test-cycling.mjs
 node scripts/test-country-lanes.mjs
+node scripts/test-living-day.mjs
+node scripts/test-town-evening.mjs
+python3 scripts/test_house_garden.py
+node scripts/test-house-garden.mjs
 node scripts/smoke.mjs
 node scripts/test-visual-governor.mjs
 node scripts/test-town-sound.mjs

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { assembly } from './plaza.js?v=3';
+import { assembly } from './plaza.js?v=4';
 
 const ginger=0xffaa42, cinnamon=0xc75826, cream=0xffefd0, ink=0x301c2a;
 const red=0xf62b27, ruby=0xb71726, gold=0xffbf37;

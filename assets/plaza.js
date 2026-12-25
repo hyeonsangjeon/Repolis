@@ -298,16 +298,19 @@ export function movingShadows(capacity){
   const material=new THREE.ShaderMaterial({
     transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,
     uniforms:{opacity:{value:.5}},
-    vertexShader:`varying vec2 at;
+    vertexShader:`varying vec2 at; varying float reach;
       void main(){
         at=uv*2.-1.;
+        reach=max(1.,length(instanceMatrix[2].xyz)/length(instanceMatrix[0].xyz));
         gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
       }`,
-    fragmentShader:`varying vec2 at; uniform float opacity;
+    fragmentShader:`varying vec2 at; varying float reach; uniform float opacity;
       void main(){
         float edge=length(at*vec2(1.12,1.));
-        float soft=1.-smoothstep(.52,1.,edge);
-        gl_FragColor=vec4(.024,.028,.066,soft*opacity);
+        float feet=length(vec2(at.x,(at.y-1.)*reach+.74));
+        float soft=(1.-smoothstep(.25,1.,edge))*.77;
+        float contact=1.-smoothstep(.06,.64,feet);
+        gl_FragColor=vec4(.036,.035,.092,soft*opacity+.33*contact);
       }`
   });
   const mesh=new THREE.InstancedMesh(new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),material,capacity);

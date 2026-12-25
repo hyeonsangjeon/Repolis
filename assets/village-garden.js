@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { softenForeground } from './foreground-clearance.js?v=1';
 
 // Small shared, indexed meshes. Each plant has a single material slot, from roots
 // through leaves. Linear vertex colours supply shadow under each tier of foliage.
@@ -338,46 +339,13 @@ export function gardenPart(kind){
   return p.finish();
 }
 
-// Clip an entire foreground tree when the camera-to-traveler line crosses its
-// crown. Evaluating the trunk origin keeps every leaf in a batch in sync.
-// This only affects the color pass. The depth material for sun shadows, the
-// instance buffers, the replay visibility flags and player collisions stay intact.
-function treeMaterial(material,focus,radius,height){
-  const mat=material.clone();
-  mat.onBeforeCompile=shader=>{
-    shader.uniforms.walkFocus={value:focus};
-    shader.uniforms.crownSize={value:new THREE.Vector2(radius,height)};
-    shader.vertexShader='uniform vec4 walkFocus; uniform vec2 crownSize;\n'+shader.vertexShader.replace('#include <project_vertex>',`
-      #include <project_vertex>
-      if(walkFocus.w>0.){
-        #ifdef USE_INSTANCING
-          // Cottage trees share a translated parent, avenue trees do not.
-          vec3 root=(modelMatrix*instanceMatrix[3]).xyz;
-          float size=length(instanceMatrix[1].xyz);
-        #else
-          vec3 root=modelMatrix[3].xyz;
-          float size=length(modelMatrix[1].xyz);
-        #endif
-        vec3 line=walkFocus.xyz-cameraPosition;
-        float along=dot(root.xz-cameraPosition.xz,line.xz)/max(.001,dot(line.xz,line.xz));
-        vec3 nearest=cameraPosition+line*clamp(along,0.,1.);
-        vec2 gap=nearest.xz-root.xz;
-        float r=crownSize.x*size+.23;
-        if((along<1. || line.y<-5.) && nearest.y<root.y+crownSize.y*size && dot(gap,gap)<r*r)
-          gl_Position=vec4(0.,0.,2.,1.);
-      }`);
-  };
-  mat.customProgramCacheKey=()=>'town-foreground-tree';
-  return mat;
-}
-
 export function createVillageGarden(season,compact){
   const material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
   const shapes={citrus:tree('citrus',season,compact),olive:tree('olive',season,compact),cypress:tree('cypress',season,compact),
     meadow:meadow(compact),verge:verge(compact),arch:arch(compact),bed:lavenderBed(),fountain:fountainGarden(),lavender:gardenPart('lavender')};
   const focus=new THREE.Vector4(0,0,0,0);
-  const trees={citrus:treeMaterial(material,focus,1.84,4.7),olive:treeMaterial(material,focus,1.34,3.1),
-    cypress:treeMaterial(material,focus,.75,5.2)};
+  const trees={citrus:softenForeground(material.clone(),focus),olive:softenForeground(material.clone(),focus),
+    cypress:softenForeground(material.clone(),focus)};
   return {material,shapes,trees,focus};
 }
 

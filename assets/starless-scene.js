@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { assembly } from './plaza.js?v=3';
+import { assembly } from './plaza.js?v=4';
 import { createTraveler } from './traveler.js?v=compass-v4';
 
 const gold=0xffbf49, teal=0x157478, navy=0x153546, cream=0xffedbf, red=0xdb3c35;

@@ -1,9 +1,10 @@
 // The two hazels flank the animals' paths. Larger trees reuse the town's
 // instanced foliage, including its near-camera fade and seasonal colours.
 import { workshop } from './fairground.js?v=1';
-import { PARK, parkPoint } from './cycling.js?v=1';
+import { PARK, parkPoint } from './cycling.js?v=3';
 import { createAcornGarden } from './acorn-garden.js?v=1';
 import { createParkAnimals } from './park-animals.js?v=1';
+import { createParkFriends, inClearing } from './park-friends.js?v=1';
 const {sin,cos,PI,hypot,atan2}=Math;
 
 export function parkTrees(compact){
@@ -91,9 +92,17 @@ export function createAcornPark(T,{scene,material,compact,reduced,signTexture,be
   kit.batch(root,'HazelWalk',material,true);kit.dispose();
   createAcornGarden(T,{root,material,compact});
   const animals=createParkAnimals(T,{root,material,compact,reduced});
+  const friends=createParkFriends(T,{root,material,compact,reduced});
   const c=cos(PARK.yaw),s=sin(PARK.yaw);
-  return {root,update(t,player,eye){
-    if((eye.x-PARK.x)**2+(eye.z-PARK.z)**2>64**2)return;
+  function nearby(player){
+    const x=player.x-PARK.x,z=player.z-PARK.z;
+    return root.visible&&inClearing(x*c-z*s,x*s+z*c);
+  }
+  return {root,nearby,meal:friends.clock,update(t,player,eye,dt=0){
+    if(!root.visible)return;
+    const d2=(eye.x-PARK.x)**2+(eye.z-PARK.z)**2;
+    friends.update(t,dt,d2);
+    if(d2>64**2)return;
     const x=player.x-PARK.x,z=player.z-PARK.z;
     animals.update(t,x*c-z*s,x*s+z*c);
   }};
