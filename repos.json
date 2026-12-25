@@ -30,9 +30,9 @@
 "stars": 206,
 "forks": 48,
 "fork": false,
-"views": 4634,
-"visitors": 2524,
-"clones": 4449,
+"views": 4656,
+"visitors": 2545,
+"clones": 4619,
 "size": 22642,
 "open_issues": 0,
 "license": "MIT",
@@ -46,8 +46,13 @@
 "first_seen": "2025-07-02",
 "social": "https://repository-images.githubusercontent.com/149748615/c1102e7e-f91d-47fc-b251-23fb36a2fb08",
 "social_custom": true,
-"score": 18.716,
-"rank": 0
+"score": 18.75,
+"rank": 0,
+"garden": {
+"id": 149748615,
+"head": "3c19efebdb86d9050b9970ae894a2052bf549373",
+"people": 11
+}
 },
 {
 "repo": "gdpval-realworks",
@@ -72,10 +77,10 @@
 "stars": 30,
 "forks": 5,
 "fork": false,
-"views": 4847,
-"visitors": 1313,
-"clones": 81389,
-"size": 79959,
+"views": 4887,
+"visitors": 1322,
+"clones": 84757,
+"size": 82729,
 "open_issues": 4,
 "license": "MIT",
 "archived": false,
@@ -83,13 +88,18 @@
 "release_tag": "gdpval-sandbox-v1.0.0",
 "release_date": "2026-07-10",
 "created": "2026-02-24",
-"pushed": "2026-12-24",
+"pushed": "2026-12-25",
 "tracked": true,
 "first_seen": "2026-02-26",
 "social": "https://repository-images.githubusercontent.com/1165924985/01ea1813-25a2-4604-87dd-f71bf795447a",
 "social_custom": true,
-"score": 17.888,
-"rank": 1
+"score": 17.923,
+"rank": 1,
+"garden": {
+"id": 1165924985,
+"head": "3f24f0030dbe83c3176432afa0e03e980d2d7059",
+"people": 2
+}
 },
 {
 "repo": "computing-Korean-STT-error-rates",
@@ -122,9 +132,9 @@
 "stars": 75,
 "forks": 11,
 "fork": false,
-"views": 2119,
-"visitors": 1407,
-"clones": 2313,
+"views": 2126,
+"visitors": 1412,
+"clones": 2329,
 "size": 380,
 "open_issues": 1,
 "license": "MIT",
@@ -138,8 +148,13 @@
 "first_seen": "2025-07-02",
 "social": "https://opengraph.githubassets.com/ace868c7160085f6cac83dd976b29d0e9ece3fd37dd0054a473cf4b4b5a7f400/hyeonsangjeon/computing-Korean-STT-error-rates",
 "social_custom": false,
-"score": 16.329,
-"rank": 2
+"score": 16.337,
+"rank": 2,
+"garden": {
+"id": 478243159,
+"head": "7f3c3b8d280143825586df00ff2e9cb4ef95c2ab",
+"people": 1
+}
 },
 {
 "repo": "Repolis",
@@ -165,24 +180,29 @@
 "stars": 47,
 "forks": 19,
 "fork": false,
-"views": 882,
-"visitors": 477,
-"clones": 6695,
-"size": 88055,
+"views": 893,
+"visitors": 484,
+"clones": 6764,
+"size": 86391,
 "open_issues": 2,
 "license": "MIT",
 "archived": false,
 "default_branch": "main",
-"release_tag": "v1.105.0",
-"release_date": "2026-12-24",
+"release_tag": "v1.110.0",
+"release_date": "2026-12-25",
 "created": "2026-06-21",
-"pushed": "2026-12-24",
+"pushed": "2026-12-25",
 "tracked": true,
 "first_seen": "2026-06-21",
 "social": "https://repository-images.githubusercontent.com/1276174879/ebe84b37-0206-4c76-a29f-3024786b8b75",
 "social_custom": true,
-"score": 16.069,
-"rank": 3
+"score": 16.091,
+"rank": 3,
+"garden": {
+"id": 1276174879,
+"head": "ab99292a2f05df2dba13e83a9ffa661379daac5c",
+"people": 1
+}
 },
 {
 "repo": "gotty-docker",
@@ -209,7 +229,7 @@
 "fork": false,
 "views": 179,
 "visitors": 130,
-"clones": 686,
+"clones": 691,
 "size": 1233,
 "open_issues": 0,
 "license": "MIT",
@@ -223,8 +243,13 @@
 "first_seen": "2026-06-18",
 "social": "https://opengraph.githubassets.com/fcdccd933803b83f247aa9b8f87ead3f8075550e90071db0b37dbfc22759559d/hyeonsangjeon/gotty-docker",
 "social_custom": false,
-"score": 13.011,
-"rank": 4
+"score": 13.016,
+"rank": 4,
+"garden": {
+"id": 136899028,
+"head": "0287ba5e44f4ba4eb92164614f968c00c6150ac6",
+"people": 1
+}
 },
 {
 "repo": "foundry-iq-demo-suite",
@@ -238,7 +263,7 @@
 "fork": false,
 "views": 249,
 "visitors": 136,
-"clones": 4109,
+"clones": 4111,
 "size": 18672,
 "open_issues": 0,
 "license": "",
@@ -253,7 +278,57 @@
 "social": "https://repository-images.githubusercontent.com/1176412666/40a9785e-78a6-4ce3-b389-765d98ebfbf6",
 "social_custom": true,
 "score": 12.862,
-"rank": 5
+"rank": 5,
+"garden": {
+"id": 1176412666,
+"head": "aec59bda57dbcee8af6d157886ec85cc8ffc4eb3",
+"people": 1
+}
+},
+{
+"repo": "Hyperparameters-Optimization",
+"desc": "Reproducible bilingual (EN/KO) HPO lab: equal-budget, multi-seed 95% CI benchmarks for tabular ML & LLM decoding/reasoning/LoRA Pareto search + agent SKILL.md",
+"lang": "Jupyter Notebook",
+"topics": [
+"agent-skills",
+"bayesian-optimization",
+"hyperband",
+"hyperparameter-optimization",
+"llm",
+"lora",
+"multi-objective-optimization",
+"optuna",
+"pareto-optimization",
+"reproducible-research"
+],
+"url": "https://github.com/hyeonsangjeon/Hyperparameters-Optimization",
+"home": "",
+"stars": 17,
+"forks": 3,
+"fork": false,
+"views": 592,
+"visitors": 419,
+"clones": 538,
+"size": 17976,
+"open_issues": 0,
+"license": "MIT",
+"archived": false,
+"default_branch": "master",
+"release_tag": "",
+"release_date": "",
+"created": "2020-09-14",
+"pushed": "2026-12-02",
+"tracked": true,
+"first_seen": "2025-07-02",
+"social": "https://opengraph.githubassets.com/9205f7da0f439c2492be5810adb7c55dc1e9bc94ec71e2c5fd364125696f4300/hyeonsangjeon/Hyperparameters-Optimization",
+"social_custom": false,
+"score": 12.72,
+"rank": 6,
+"garden": {
+"id": 295516059,
+"head": "fc9bd3a83c2811b67d32bb350f6d2cd0f01939fa",
+"people": 1
+}
 },
 {
 "repo": "PDF2LLM-Tuning-Studio",
@@ -285,9 +360,9 @@
 "stars": 10,
 "forks": 3,
 "fork": false,
-"views": 782,
-"visitors": 348,
-"clones": 972,
+"views": 784,
+"visitors": 349,
+"clones": 981,
 "size": 2685,
 "open_issues": 0,
 "license": "",
@@ -301,48 +376,13 @@
 "first_seen": "2025-07-02",
 "social": "https://opengraph.githubassets.com/10e2b0bcbc881e6cf0df94038efb5d59588dc0f2508864e758d5ba9b45f5a08a/hyeonsangjeon/PDF2LLM-Tuning-Studio",
 "social_custom": false,
-"score": 12.702,
-"rank": 6
-},
-{
-"repo": "Hyperparameters-Optimization",
-"desc": "Reproducible bilingual (EN/KO) HPO lab: equal-budget, multi-seed 95% CI benchmarks for tabular ML & LLM decoding/reasoning/LoRA Pareto search + agent SKILL.md",
-"lang": "Jupyter Notebook",
-"topics": [
-"agent-skills",
-"bayesian-optimization",
-"hyperband",
-"hyperparameter-optimization",
-"llm",
-"lora",
-"multi-objective-optimization",
-"optuna",
-"pareto-optimization",
-"reproducible-research"
-],
-"url": "https://github.com/hyeonsangjeon/Hyperparameters-Optimization",
-"home": "",
-"stars": 17,
-"forks": 3,
-"fork": false,
-"views": 590,
-"visitors": 417,
-"clones": 517,
-"size": 17976,
-"open_issues": 0,
-"license": "MIT",
-"archived": false,
-"default_branch": "master",
-"release_tag": "",
-"release_date": "",
-"created": "2020-09-14",
-"pushed": "2026-12-02",
-"tracked": true,
-"first_seen": "2025-07-02",
-"social": "https://opengraph.githubassets.com/9205f7da0f439c2492be5810adb7c55dc1e9bc94ec71e2c5fd364125696f4300/hyeonsangjeon/Hyperparameters-Optimization",
-"social_custom": false,
-"score": 12.687,
-"rank": 7
+"score": 12.711,
+"rank": 7,
+"garden": {
+"id": 991389942,
+"head": "a5acfe1a375eb4fa05781f17ed5f38534d5ad341",
+"people": 1
+}
 },
 {
 "repo": "channel-vault-nas",
@@ -377,7 +417,7 @@
 "fork": false,
 "views": 489,
 "visitors": 268,
-"clones": 1517,
+"clones": 1567,
 "size": 37267,
 "open_issues": 2,
 "license": "MIT",
@@ -391,8 +431,13 @@
 "first_seen": "2026-06-13",
 "social": "https://repository-images.githubusercontent.com/1254165127/30e8c2e8-7e4e-4639-9649-e199cfa9eb94",
 "social_custom": true,
-"score": 12.381,
-"rank": 8
+"score": 12.403,
+"rank": 8,
+"garden": {
+"id": 1254165127,
+"head": "11fa8610ed61134ef11ea8a5ccf530e74720f5ab",
+"people": 1
+}
 },
 {
 "repo": "vertx-embedded-springboot",
@@ -421,9 +466,9 @@
 "stars": 26,
 "forks": 10,
 "fork": false,
-"views": 241,
-"visitors": 80,
-"clones": 744,
+"views": 245,
+"visitors": 83,
+"clones": 764,
 "size": 4726,
 "open_issues": 0,
 "license": "Apache-2.0",
@@ -437,8 +482,13 @@
 "first_seen": "2026-06-19",
 "social": "https://repository-images.githubusercontent.com/79776003/3be0b451-3b6f-4ed3-a127-ccdf6a19fbeb",
 "social_custom": true,
-"score": 12.11,
-"rank": 9
+"score": 12.165,
+"rank": 9,
+"garden": {
+"id": 79776003,
+"head": "8059910a498e7beb3a7d6986f3e2c2a55c885531",
+"people": 1
+}
 },
 {
 "repo": "when-reasoning-pays-off",
@@ -465,7 +515,7 @@
 "fork": false,
 "views": 217,
 "visitors": 110,
-"clones": 4196,
+"clones": 4210,
 "size": 12356,
 "open_issues": 2,
 "license": "MIT",
@@ -479,8 +529,13 @@
 "first_seen": "2026-06-03",
 "social": "https://repository-images.githubusercontent.com/1258087491/b2072549-593d-487c-9e8e-b575f5ede7d3",
 "social_custom": true,
-"score": 11.445,
-"rank": 10
+"score": 11.447,
+"rank": 10,
+"garden": {
+"id": 1258087491,
+"head": "3bca30bc69486e712c86714bb57c66434ee88341",
+"people": 1
+}
 },
 {
 "repo": "AIsketcher",
@@ -513,9 +568,9 @@
 "stars": 15,
 "forks": 0,
 "fork": false,
-"views": 145,
-"visitors": 111,
-"clones": 1538,
+"views": 146,
+"visitors": 112,
+"clones": 1564,
 "size": 28404,
 "open_issues": 3,
 "license": "MIT",
@@ -529,8 +584,13 @@
 "first_seen": "2025-07-02",
 "social": "https://opengraph.githubassets.com/7091dcb45ffa88ba10d58d08428d3f8821830f14d17a69b63796087af7b3ae2b/hyeonsangjeon/AIsketcher",
 "social_custom": false,
-"score": 11.242,
-"rank": 11
+"score": 11.263,
+"rank": 11,
+"garden": {
+"id": 642722592,
+"head": "d34727733a5ed88988835cf6d7828ff2d0a7c52e",
+"people": 1
+}
 },
 {
 "repo": "pyveil",
@@ -563,9 +623,9 @@
 "stars": 3,
 "forks": 0,
 "fork": false,
-"views": 209,
-"visitors": 156,
-"clones": 1859,
+"views": 211,
+"visitors": 158,
+"clones": 1869,
 "size": 1991,
 "open_issues": 0,
 "license": "MIT",
@@ -579,8 +639,13 @@
 "first_seen": "2026-06-18",
 "social": "https://repository-images.githubusercontent.com/1087109477/988980f9-0e15-45bd-baaa-68f903bc4212",
 "social_custom": true,
-"score": 11.019,
-"rank": 12
+"score": 11.036,
+"rank": 12,
+"garden": {
+"id": 1087109477,
+"head": "a6dc5ef5a790099f2bcb95f34ada5525a0a28b51",
+"people": 1
+}
 },
 {
 "repo": "threejs-sculpt-dna",
@@ -615,7 +680,7 @@
 "fork": false,
 "views": 242,
 "visitors": 149,
-"clones": 1377,
+"clones": 1410,
 "size": 73015,
 "open_issues": 0,
 "license": "MIT",
@@ -629,8 +694,13 @@
 "first_seen": "2026-07-11",
 "social": "https://repository-images.githubusercontent.com/1297286251/2356dc07-82ec-4bcc-bba3-51033234186c",
 "social_custom": true,
-"score": 10.62,
-"rank": 13
+"score": 10.636,
+"rank": 13,
+"garden": {
+"id": 1297286251,
+"head": "d7d6ea65b24703694c6942060c92ed11918f5c0f",
+"people": 2
+}
 },
 {
 "repo": "disparity-based-space-vagriant-image-deblurring",
@@ -663,9 +733,9 @@
 "stars": 18,
 "forks": 0,
 "fork": false,
-"views": 167,
-"visitors": 115,
-"clones": 496,
+"views": 170,
+"visitors": 118,
+"clones": 507,
 "size": 48614,
 "open_issues": 0,
 "license": "MIT",
@@ -679,8 +749,13 @@
 "first_seen": "2026-06-19",
 "social": "https://opengraph.githubassets.com/d8d66c59c1973d38a7455d1d47efd822e2b66a8c17908a771e60d2bb6f3c40d3/hyeonsangjeon/disparity-based-space-vagriant-image-deblurring",
 "social_custom": false,
-"score": 10.572,
-"rank": 14
+"score": 10.613,
+"rank": 14,
+"garden": {
+"id": 153885086,
+"head": "a25fadc255a054526bb458a45f67544327dac6fa",
+"people": 1
+}
 },
 {
 "repo": "dataplatform",
@@ -701,9 +776,9 @@
 "stars": 11,
 "forks": 1,
 "fork": false,
-"views": 173,
-"visitors": 156,
-"clones": 160,
+"views": 176,
+"visitors": 158,
+"clones": 162,
 "size": 562,
 "open_issues": 0,
 "license": "",
@@ -717,7 +792,7 @@
 "first_seen": "2026-06-18",
 "social": "https://opengraph.githubassets.com/1d4ef11ee7571e47e27e9985a4821674039f9cb7c20eba07c607189f0429d4bd/hyeonsangjeon/dataplatform",
 "social_custom": false,
-"score": 10.272,
+"score": 10.293,
 "rank": 15
 },
 {
@@ -742,7 +817,7 @@
 "fork": false,
 "views": 158,
 "visitors": 113,
-"clones": 671,
+"clones": 675,
 "size": 331,
 "open_issues": 0,
 "license": "MIT",
@@ -756,8 +831,13 @@
 "first_seen": "2025-07-02",
 "social": "https://opengraph.githubassets.com/9a66837759af056f8cebc5bd1c44fd941ce6a6ab3837ef63075be9ef8a60ed44/hyeonsangjeon/pronunciation-mapper",
 "social_custom": false,
-"score": 10.266,
-"rank": 16
+"score": 10.27,
+"rank": 16,
+"garden": {
+"id": 985087866,
+"head": "cdec9ed23c2d26b8b59d112e1f2c6667d1f2b54d",
+"people": 1
+}
 },
 {
 "repo": "AWS-LLM-SageMaker",
@@ -786,7 +866,7 @@
 "fork": false,
 "views": 108,
 "visitors": 65,
-"clones": 289,
+"clones": 295,
 "size": 2952,
 "open_issues": 0,
 "license": "",
@@ -800,7 +880,7 @@
 "first_seen": "2025-07-03",
 "social": "https://opengraph.githubassets.com/87cc6c172e86b53289c3900707ef1a3b1b6e552d6405233e2e38dfc3f0a5cea0/hyeonsangjeon/AWS-LLM-SageMaker",
 "social_custom": false,
-"score": 10.234,
+"score": 10.249,
 "rank": 17
 },
 {
@@ -829,9 +909,9 @@
 "stars": 8,
 "forks": 1,
 "fork": false,
-"views": 153,
-"visitors": 119,
-"clones": 246,
+"views": 161,
+"visitors": 125,
+"clones": 250,
 "size": 581,
 "open_issues": 1,
 "license": "MIT",
@@ -845,8 +925,13 @@
 "first_seen": "2026-06-18",
 "social": "https://opengraph.githubassets.com/78fa2e2f31ec2a3782267c7e030e512274e842303b4da58fcc6ee3fcb350d521/hyeonsangjeon/strands-bedrock-agents-cookbook",
 "social_custom": false,
-"score": 10.159,
-"rank": 18
+"score": 10.219,
+"rank": 18,
+"garden": {
+"id": 1084254788,
+"head": "b2349259c9442968fc84559af869fde89a51ee30",
+"people": 1
+}
 },
 {
 "repo": "foundry-cost-aware-model-routing",
@@ -894,7 +979,12 @@
 "social": "https://opengraph.githubassets.com/85c735a8d2cdf3d44322f3f9ce6ef95ea60d0482884d3dbb00b87697e5a0bcb1/hyeonsangjeon/foundry-cost-aware-model-routing",
 "social_custom": false,
 "score": 9.999,
-"rank": 19
+"rank": 19,
+"garden": {
+"id": 1280580552,
+"head": "2e0eea42a359d312e3a2dd1b3c29a89ffbb960a4",
+"people": 1
+}
 },
 {
 "repo": "Amazon-Bedrock-Guardrails-Toolkit",
@@ -923,7 +1013,7 @@
 "fork": false,
 "views": 142,
 "visitors": 85,
-"clones": 381,
+"clones": 390,
 "size": 26983,
 "open_issues": 0,
 "license": "MIT",
@@ -937,8 +1027,13 @@
 "first_seen": "2025-07-02",
 "social": "https://opengraph.githubassets.com/b9e7bde3d1874ee4a0a780a4f105244c4af0a2a49604704da3553cb6b7cfe86a/hyeonsangjeon/Amazon-Bedrock-Guardrails-Toolkit",
 "social_custom": false,
-"score": 9.656,
-"rank": 20
+"score": 9.672,
+"rank": 20,
+"garden": {
+"id": 960523015,
+"head": "63571b5bf75ea25a699d7ab30a66dfa3b4d51837",
+"people": 1
+}
 },
 {
 "repo": "prompt-compression-billing-bench",
@@ -963,9 +1058,9 @@
 "stars": 0,
 "forks": 0,
 "fork": false,
-"views": 368,
-"visitors": 51,
-"clones": 1739,
+"views": 370,
+"visitors": 52,
+"clones": 1749,
 "size": 4796,
 "open_issues": 0,
 "license": "MIT",
@@ -979,8 +1074,13 @@
 "first_seen": "2026-09-11",
 "social": "https://opengraph.githubassets.com/11dbc1897db7120198a14b41eddf1419231d9f11fa35105dece7bc08e04a2657/hyeonsangjeon/prompt-compression-billing-bench",
 "social_custom": false,
-"score": 9.174,
-"rank": 21
+"score": 9.197,
+"rank": 21,
+"garden": {
+"id": 1362144915,
+"head": "77ee999b83c601ee1959eeebdcac11bb2e998723",
+"people": 1
+}
 },
 {
 "repo": "foundry-stream-lab",
@@ -1005,9 +1105,9 @@
 "stars": 2,
 "forks": 0,
 "fork": false,
-"views": 43,
-"visitors": 29,
-"clones": 748,
+"views": 44,
+"visitors": 30,
+"clones": 761,
 "size": 9600,
 "open_issues": 1,
 "license": "MIT",
@@ -1021,8 +1121,42 @@
 "first_seen": "2026-07-16",
 "social": "https://opengraph.githubassets.com/e589410d28793e58edc261545a78952b91421da1714f8dcde43481881020c365/hyeonsangjeon/foundry-stream-lab",
 "social_custom": false,
-"score": 8.584,
-"rank": 22
+"score": 8.628,
+"rank": 22,
+"garden": {
+"id": 176433281,
+"head": "61a95d8624ee2d721075dafb918ee55f26fe0906",
+"people": 1
+}
+},
+{
+"repo": "mariadb-galera-cluster",
+"desc": "mariadb 10.1 galera-cluster  docker-compose",
+"lang": "Shell",
+"topics": [],
+"url": "https://github.com/hyeonsangjeon/mariadb-galera-cluster",
+"home": "",
+"stars": 5,
+"forks": 2,
+"fork": false,
+"views": 59,
+"visitors": 35,
+"clones": 115,
+"size": 8,
+"open_issues": 0,
+"license": "",
+"archived": true,
+"default_branch": "master",
+"release_tag": "",
+"release_date": "",
+"created": "2019-05-20",
+"pushed": "2026-11-30",
+"tracked": true,
+"first_seen": "2026-06-19",
+"social": "https://opengraph.githubassets.com/9c780f7d28f5231017930cd6d16a3c890dda1c263ab4445964b1eb37cfc1a908/hyeonsangjeon/mariadb-galera-cluster",
+"social_custom": false,
+"score": 8.466,
+"rank": 23
 },
 {
 "repo": "springboot-properties-docker",
@@ -1057,35 +1191,6 @@
 "social": "https://opengraph.githubassets.com/35e7761da43fcd2c97e938933329bec82f70ceac2dff04196ed56f41227e07a0/hyeonsangjeon/springboot-properties-docker",
 "social_custom": false,
 "score": 8.446,
-"rank": 23
-},
-{
-"repo": "mariadb-galera-cluster",
-"desc": "mariadb 10.1 galera-cluster  docker-compose",
-"lang": "Shell",
-"topics": [],
-"url": "https://github.com/hyeonsangjeon/mariadb-galera-cluster",
-"home": "",
-"stars": 5,
-"forks": 2,
-"fork": false,
-"views": 58,
-"visitors": 34,
-"clones": 115,
-"size": 8,
-"open_issues": 0,
-"license": "",
-"archived": true,
-"default_branch": "master",
-"release_tag": "",
-"release_date": "",
-"created": "2019-05-20",
-"pushed": "2026-11-30",
-"tracked": true,
-"first_seen": "2026-06-19",
-"social": "https://opengraph.githubassets.com/9c780f7d28f5231017930cd6d16a3c890dda1c263ab4445964b1eb37cfc1a908/hyeonsangjeon/mariadb-galera-cluster",
-"social_custom": false,
-"score": 8.438,
 "rank": 24
 },
 {
@@ -1100,7 +1205,7 @@
 "fork": false,
 "views": 208,
 "visitors": 64,
-"clones": 432,
+"clones": 444,
 "size": 27951,
 "open_issues": 0,
 "license": "",
@@ -1114,8 +1219,13 @@
 "first_seen": "2025-07-02",
 "social": "https://opengraph.githubassets.com/babcaded33a44f2866e81894134ce79430d214bce4762382e3e2ef8a56569199/hyeonsangjeon/Hyeonsang-AI-Contributions",
 "social_custom": false,
-"score": 8.424,
-"rank": 25
+"score": 8.443,
+"rank": 25,
+"garden": {
+"id": 856175106,
+"head": "69541f7a754f25a140f5fbe59bbea3bf9b36b7ae",
+"people": 1
+}
 },
 {
 "repo": "vagrant-rancher2.0",
@@ -1138,7 +1248,7 @@
 "fork": false,
 "views": 22,
 "visitors": 22,
-"clones": 132,
+"clones": 133,
 "size": 461,
 "open_issues": 0,
 "license": "",
@@ -1152,7 +1262,7 @@
 "first_seen": "2026-06-18",
 "social": "https://opengraph.githubassets.com/93dd849f7e019b724dd68e0771191cee50936f2ee703f7c71b2361d6581d53ee/hyeonsangjeon/vagrant-rancher2.0",
 "social_custom": false,
-"score": 8.417,
+"score": 8.422,
 "rank": 26
 },
 {
@@ -1181,9 +1291,9 @@
 "stars": 8,
 "forks": 2,
 "fork": false,
-"views": 22,
-"visitors": 21,
-"clones": 136,
+"views": 23,
+"visitors": 22,
+"clones": 137,
 "size": 86,
 "open_issues": 0,
 "license": "",
@@ -1197,7 +1307,7 @@
 "first_seen": "2026-06-19",
 "social": "https://opengraph.githubassets.com/fea12e40b3488ebc57314c6b7d239528e94c1b478b414541b9f9f20874368191/hyeonsangjeon/springboot-examples",
 "social_custom": false,
-"score": 8.293,
+"score": 8.342,
 "rank": 27
 },
 {
@@ -1225,7 +1335,7 @@
 "fork": false,
 "views": 41,
 "visitors": 27,
-"clones": 961,
+"clones": 966,
 "size": 2590,
 "open_issues": 24,
 "license": "MIT",
@@ -1239,8 +1349,13 @@
 "first_seen": "2026-07-10",
 "social": "https://opengraph.githubassets.com/9550e213d76b514a9a03af0264f876d9337d5569fd41f632ce491e979de93dc3/hyeonsangjeon/polaris-agent",
 "social_custom": false,
-"score": 8.141,
-"rank": 28
+"score": 8.144,
+"rank": 28,
+"garden": {
+"id": 1296840747,
+"head": "f155b8acffbe0cc46ed6b286bb4edf2e056d1c5c",
+"people": 1
+}
 },
 {
 "repo": "aws-llm-dashboard",
@@ -1266,9 +1381,9 @@
 "stars": 2,
 "forks": 2,
 "fork": false,
-"views": 21,
-"visitors": 17,
-"clones": 264,
+"views": 22,
+"visitors": 18,
+"clones": 268,
 "size": 526,
 "open_issues": 0,
 "license": "MIT",
@@ -1282,8 +1397,13 @@
 "first_seen": "2025-07-02",
 "social": "https://opengraph.githubassets.com/f91d2de46d5eaaab44e7e9c9476a615b2c64f3321d282e42aece65434498c3ad/hyeonsangjeon/aws-llm-dashboard",
 "social_custom": false,
-"score": 8.005,
-"rank": 29
+"score": 8.069,
+"rank": 29,
+"garden": {
+"id": 935170952,
+"head": "6bc4b2a34582f0f365e241b356c71674b88fef9e",
+"people": 1
+}
 },
 {
 "repo": "yesno",
@@ -1310,7 +1430,7 @@
 "fork": false,
 "views": 40,
 "visitors": 38,
-"clones": 170,
+"clones": 174,
 "size": 25568,
 "open_issues": 0,
 "license": "MIT",
@@ -1324,8 +1444,13 @@
 "first_seen": "2026-06-18",
 "social": "https://opengraph.githubassets.com/a2dfd550b1a47355a77568abed84e0bff817cf81dfcb1fb200b5677d99b38914/hyeonsangjeon/yesno",
 "social_custom": false,
-"score": 7.956,
-"rank": 30
+"score": 7.972,
+"rank": 30,
+"garden": {
+"id": 677137058,
+"head": "e3a4ea5140df4be8daf1763d961e401ef21d5a27",
+"people": 1
+}
 },
 {
 "repo": "tune-shrink-serve",
@@ -1349,9 +1474,9 @@
 "stars": 1,
 "forks": 0,
 "fork": false,
-"views": 69,
-"visitors": 37,
-"clones": 224,
+"views": 70,
+"visitors": 38,
+"clones": 231,
 "size": 2512,
 "open_issues": 0,
 "license": "MIT",
@@ -1365,8 +1490,13 @@
 "first_seen": "2026-11-12",
 "social": "https://opengraph.githubassets.com/48425dfbd2cf558d5126d4bd892862f6fb3f98b1caee86d926698a8e3d7a03f1/hyeonsangjeon/tune-shrink-serve",
 "social_custom": false,
-"score": 7.775,
-"rank": 31
+"score": 7.823,
+"rank": 31,
+"garden": {
+"id": 1459129563,
+"head": "afe44ec63f2b1de0d8d93ecf2d2e6a5c97628f23",
+"people": 1
+}
 },
 {
 "repo": "PEFT-Huggingface-LoRA-Korean-Data",
@@ -1417,7 +1547,7 @@
 "fork": false,
 "views": 53,
 "visitors": 29,
-"clones": 171,
+"clones": 172,
 "size": 4786,
 "open_issues": 0,
 "license": "",
@@ -1431,7 +1561,7 @@
 "first_seen": "2026-07-25",
 "social": "https://opengraph.githubassets.com/93bf909dd58a87b7359754b0fdd438368e9d5d2c69a77e135ad9235a23f06630/hyeonsangjeon/multilingual-oss-map",
 "social_custom": false,
-"score": 7.698,
+"score": 7.702,
 "rank": 33
 },
 {
@@ -1535,8 +1665,8 @@
 "stars": 1,
 "forks": 0,
 "fork": false,
-"views": 39,
-"visitors": 38,
+"views": 40,
+"visitors": 39,
 "clones": 138,
 "size": 2,
 "open_issues": 0,
@@ -1551,7 +1681,7 @@
 "first_seen": "2026-06-18",
 "social": "https://opengraph.githubassets.com/4832ff7f2d8b7fd1459b3fb0bd0dbb15088bc53f7f4992edfa0f62b9ba72c349/hyeonsangjeon/alpine-nginx-perl",
 "social_custom": false,
-"score": 7.464,
+"score": 7.49,
 "rank": 36
 },
 {
@@ -1579,7 +1709,7 @@
 "fork": false,
 "views": 43,
 "visitors": 14,
-"clones": 396,
+"clones": 405,
 "size": 2083,
 "open_issues": 0,
 "license": "MIT",
@@ -1593,8 +1723,13 @@
 "first_seen": "2026-06-24",
 "social": "https://repository-images.githubusercontent.com/1276576416/4e1478c3-d225-4965-b423-c2e4ec4b4a2c",
 "social_custom": true,
-"score": 7.243,
-"rank": 37
+"score": 7.259,
+"rank": 37,
+"garden": {
+"id": 1276576416,
+"head": "c839b633cab0bc188d7cb643ab0af35493e64daf",
+"people": 1
+}
 },
 {
 "repo": "ai-genius-s6e2-demo",
@@ -1608,7 +1743,7 @@
 "fork": false,
 "views": 77,
 "visitors": 29,
-"clones": 201,
+"clones": 208,
 "size": 239,
 "open_issues": 3,
 "license": "",
@@ -1622,8 +1757,13 @@
 "first_seen": "2026-10-27",
 "social": "https://opengraph.githubassets.com/99bf0ca06aee4698d52d14453ee128e5fe4ba64b564ce4b1569dcda9fca423a4/hyeonsangjeon/ai-genius-s6e2-demo",
 "social_custom": false,
-"score": 7.117,
-"rank": 38
+"score": 7.141,
+"rank": 38,
+"garden": {
+"id": 1435467134,
+"head": "e6a32f034813d5e9fa829bccae7969b2fcabc90b",
+"people": 1
+}
 },
 {
 "repo": "job-transcribe",
@@ -1645,7 +1785,7 @@
 "fork": false,
 "views": 19,
 "visitors": 10,
-"clones": 434,
+"clones": 437,
 "size": 2855,
 "open_issues": 0,
 "license": "",
@@ -1659,8 +1799,13 @@
 "first_seen": "2026-06-20",
 "social": "https://opengraph.githubassets.com/f8940b62388b3c98204c30864ec0cc8bcc5953400cbf6cbe95292785fb962638/hyeonsangjeon/job-transcribe",
 "social_custom": false,
-"score": 6.997,
-"rank": 39
+"score": 7.002,
+"rank": 39,
+"garden": {
+"id": 541917550,
+"head": "c2b282b72e5eae64bb232496a9a882a113a51a63",
+"people": 1
+}
 },
 {
 "repo": "kubernetes-dashboard-nodeport",
@@ -1681,7 +1826,7 @@
 "fork": false,
 "views": 13,
 "visitors": 13,
-"clones": 117,
+"clones": 119,
 "size": 6,
 "open_issues": 0,
 "license": "",
@@ -1695,7 +1840,7 @@
 "first_seen": "2026-06-18",
 "social": "https://opengraph.githubassets.com/b27d27dd289fa6ffb5a03d649f55a7048faa274395c32688de92c03f3767e10d/hyeonsangjeon/kubernetes-dashboard-nodeport",
 "social_custom": false,
-"score": 6.944,
+"score": 6.955,
 "rank": 40
 },
 {
@@ -1721,7 +1866,7 @@
 "fork": false,
 "views": 20,
 "visitors": 14,
-"clones": 388,
+"clones": 397,
 "size": 104,
 "open_issues": 0,
 "license": "MIT",
@@ -1735,8 +1880,13 @@
 "first_seen": "2026-08-09",
 "social": "https://opengraph.githubassets.com/ba72446a94825bd9bf5c6b67020a65d35404d19bb6ff1b12c683bbdfdd664a8a/hyeonsangjeon/im-not-ai-en",
 "social_custom": false,
-"score": 6.883,
-"rank": 41
+"score": 6.899,
+"rank": 41,
+"garden": {
+"id": 1329029294,
+"head": "e7c5b1839bfeef403615ed8fb62867e087341f6b",
+"people": 1
+}
 },
 {
 "repo": "jenkins-dind",
@@ -1758,8 +1908,8 @@
 "stars": 2,
 "forks": 0,
 "fork": false,
-"views": 18,
-"visitors": 18,
+"views": 19,
+"visitors": 19,
 "clones": 106,
 "size": 5,
 "open_issues": 0,
@@ -1774,7 +1924,7 @@
 "first_seen": "2026-06-18",
 "social": "https://opengraph.githubassets.com/096ff963141b0bf814df374114beaefbdb07a735787afa0de1c6cc350fe7e271/hyeonsangjeon/jenkins-dind",
 "social_custom": false,
-"score": 6.765,
+"score": 6.816,
 "rank": 42
 },
 {
@@ -1835,7 +1985,7 @@
 "fork": false,
 "views": 5,
 "visitors": 5,
-"clones": 190,
+"clones": 191,
 "size": 2210,
 "open_issues": 0,
 "license": "MIT",
@@ -1849,8 +1999,13 @@
 "first_seen": "2026-11-18",
 "social": "https://opengraph.githubassets.com/cacd50e36b50c9497a03f5a9e13a23096af172405b17e997fe22e6f07a040a74/hyeonsangjeon/kobert-sentiment-api",
 "social_custom": false,
-"score": 6.689,
-"rank": 44
+"score": 6.693,
+"rank": 44,
+"garden": {
+"id": 480731027,
+"head": "695bf5a957e5cd4f8c32546cf00d2f826f32bf88",
+"people": 1
+}
 },
 {
 "repo": "python-threads-queue",
@@ -1933,7 +2088,7 @@
 "fork": false,
 "views": 4,
 "visitors": 3,
-"clones": 102,
+"clones": 103,
 "size": 3,
 "open_issues": 0,
 "license": "",
@@ -1947,7 +2102,7 @@
 "first_seen": "2026-06-19",
 "social": "https://opengraph.githubassets.com/a00adc97f6afa7f9d968be19299d0faa01fbe21718cbd901f90b20bebabb14c1/hyeonsangjeon/ubuntu-dind",
 "social_custom": false,
-"score": 5.596,
+"score": 5.603,
 "rank": 47
 },
 {
@@ -2020,7 +2175,7 @@
 "fork": false,
 "views": 2,
 "visitors": 2,
-"clones": 98,
+"clones": 101,
 "size": 2,
 "open_issues": 0,
 "license": "",
@@ -2034,7 +2189,7 @@
 "first_seen": "2026-06-19",
 "social": "https://opengraph.githubassets.com/d262d7280fd67c2f3bab104c7d7eefb196d9db4ec4864231e6aa2b1f5cdc07fc/hyeonsangjeon/ECS-Immersion-Day",
 "social_custom": false,
-"score": 5.008,
+"score": 5.029,
 "rank": 50
 },
 {
@@ -2060,7 +2215,7 @@
 "fork": false,
 "views": 8,
 "visitors": 3,
-"clones": 154,
+"clones": 164,
 "size": 511,
 "open_issues": 0,
 "license": "MIT",
@@ -2074,8 +2229,13 @@
 "first_seen": "2026-09-16",
 "social": "https://opengraph.githubassets.com/1b46046242c2fafb44e63528cb84e7d4db2366e6fde545f9c22ebbb25631a4da/hyeonsangjeon/my-ai-video-cut",
 "social_custom": false,
-"score": 4.917,
-"rank": 51
+"score": 4.96,
+"rank": 51,
+"garden": {
+"id": 1192248542,
+"head": "9aa1ceccc3feaa8b930c62d9d9ee1c8d9d79b48d",
+"people": 1
+}
 },
 {
 "repo": "multi-agent-orchestration-observability",
@@ -2089,7 +2249,7 @@
 "fork": false,
 "views": 8,
 "visitors": 3,
-"clones": 149,
+"clones": 151,
 "size": 151,
 "open_issues": 0,
 "license": "",
@@ -2103,8 +2263,57 @@
 "first_seen": "2026-06-20",
 "social": "https://repository-images.githubusercontent.com/1209250476/f7a400df-cb32-4050-a35d-ff861e50c84a",
 "social_custom": true,
-"score": 4.894,
+"score": 4.903,
 "rank": 52
+},
+{
+"repo": "nas-copilot-desk",
+"desc": "Self-hosted mobile PWA & desktop control plane for coding agents: pre-execution approval firewall, isolated Git worktrees, Tailscale & 7 official adapters.",
+"lang": "TypeScript",
+"topics": [
+"ai-agents",
+"approval-firewall",
+"claude-code",
+"codex",
+"copilot-cli",
+"docker",
+"git-worktree",
+"mlx",
+"ollama",
+"pwa",
+"self-hosted",
+"synology",
+"tailscale",
+"typescript"
+],
+"url": "https://github.com/hyeonsangjeon/nas-copilot-desk",
+"home": "",
+"stars": 0,
+"forks": 0,
+"fork": false,
+"views": 6,
+"visitors": 6,
+"clones": 63,
+"size": 1226,
+"open_issues": 0,
+"license": "MIT",
+"archived": false,
+"default_branch": "main",
+"release_tag": "",
+"release_date": "",
+"created": "2026-12-02",
+"pushed": "2026-12-02",
+"tracked": true,
+"first_seen": "2026-11-19",
+"social": "https://opengraph.githubassets.com/3818deee62267032a5e1ae38b28494bf079728cc8809f1ec5a0780633f094074/hyeonsangjeon/nas-copilot-desk",
+"social_custom": false,
+"score": 4.857,
+"rank": 53,
+"garden": {
+"id": 1480418329,
+"head": "77a2870fe0e69dc0e78b26044bba5b198606d825",
+"people": 1
+}
 },
 {
 "repo": "m1-my-voice-tts",
@@ -2146,51 +2355,12 @@
 "social": "https://opengraph.githubassets.com/ef3861e53599ffa5dd0be4052eb69fbf49edc843db11baade85e8479c052373b/hyeonsangjeon/m1-my-voice-tts",
 "social_custom": false,
 "score": 4.764,
-"rank": 53
-},
-{
-"repo": "nas-copilot-desk",
-"desc": "Self-hosted mobile PWA & desktop control plane for coding agents: pre-execution approval firewall, isolated Git worktrees, Tailscale & 7 official adapters.",
-"lang": "TypeScript",
-"topics": [
-"ai-agents",
-"approval-firewall",
-"claude-code",
-"codex",
-"copilot-cli",
-"docker",
-"git-worktree",
-"mlx",
-"ollama",
-"pwa",
-"self-hosted",
-"synology",
-"tailscale",
-"typescript"
-],
-"url": "https://github.com/hyeonsangjeon/nas-copilot-desk",
-"home": "",
-"stars": 0,
-"forks": 0,
-"fork": false,
-"views": 5,
-"visitors": 5,
-"clones": 63,
-"size": 1226,
-"open_issues": 0,
-"license": "MIT",
-"archived": false,
-"default_branch": "main",
-"release_tag": "",
-"release_date": "",
-"created": "2026-12-02",
-"pushed": "2026-12-02",
-"tracked": true,
-"first_seen": "2026-11-19",
-"social": "https://opengraph.githubassets.com/3818deee62267032a5e1ae38b28494bf079728cc8809f1ec5a0780633f094074/hyeonsangjeon/nas-copilot-desk",
-"social_custom": false,
-"score": 4.703,
-"rank": 54
+"rank": 54,
+"garden": {
+"id": 1480418325,
+"head": "14dd5e997a2709592443f8ffbf47a16ce762a544",
+"people": 1
+}
 },
 {
 "repo": "General-Immersion-Day",
@@ -2233,7 +2403,7 @@
 "fork": false,
 "views": 2,
 "visitors": 2,
-"clones": 119,
+"clones": 122,
 "size": 6,
 "open_issues": 0,
 "license": "",
@@ -2247,7 +2417,7 @@
 "first_seen": "2026-06-20",
 "social": "https://opengraph.githubassets.com/f80ab8ad96d88340b2922250a2fb3dfb572847c95215c059138af2881fa36912/hyeonsangjeon/sysmon",
 "social_custom": false,
-"score": 4.45,
+"score": 4.467,
 "rank": 56
 },
 {
@@ -2280,6 +2450,53 @@
 "rank": 57
 },
 {
+"repo": "nextpb-jump",
+"desc": "Camera jump-rope pass counter core (Swift) and zero-video synthetic evaluation harness for valid passes, double-unders, and trip rejection.",
+"lang": "Swift",
+"topics": [
+"android",
+"camerax",
+"computer-vision",
+"ios",
+"jump-rope",
+"offline-evaluation",
+"open-schema",
+"signal-processing",
+"sports-analytics",
+"swift",
+"swift-package",
+"synthetic-data"
+],
+"url": "https://github.com/hyeonsangjeon/nextpb-jump",
+"home": "",
+"stars": 0,
+"forks": 0,
+"fork": false,
+"views": 6,
+"visitors": 4,
+"clones": 50,
+"size": 890,
+"open_issues": 0,
+"license": "MIT",
+"archived": false,
+"default_branch": "main",
+"release_tag": "",
+"release_date": "",
+"created": "2026-12-02",
+"pushed": "2026-12-02",
+"tracked": true,
+"first_seen": "2026-11-19",
+"social": "https://opengraph.githubassets.com/ef3861e53599ffa5dd0be4052eb69fbf49edc843db11baade85e8479c052373b/hyeonsangjeon/nextpb-jump",
+"social_custom": false,
+"score": 4.362,
+"rank": 58,
+"garden": {
+"id": 1480418339,
+"head": "d5bfc304223143ec060354684d13ce4b0321d158",
+"people": 1
+}
+},
+{
 "repo": "qwen-h100-korean-serving",
 "desc": "Run Qwen3.8-27B-FP8 on one H100 NVL and check the final Korean answer with a pinned vLLM setup.",
 "lang": "Python",
@@ -2306,49 +2523,12 @@
 "social": "https://opengraph.githubassets.com/ee8bd4f88ffc8815603b678d112a12b6935803bb58b9caae7967344f8af3242b/hyeonsangjeon/qwen-h100-korean-serving",
 "social_custom": false,
 "score": 4.275,
-"rank": 58
-},
-{
-"repo": "nextpb-jump",
-"desc": "Camera jump-rope pass counter core (Swift) and zero-video synthetic evaluation harness for valid passes, double-unders, and trip rejection.",
-"lang": "Swift",
-"topics": [
-"android",
-"camerax",
-"computer-vision",
-"ios",
-"jump-rope",
-"offline-evaluation",
-"open-schema",
-"signal-processing",
-"sports-analytics",
-"swift",
-"swift-package",
-"synthetic-data"
-],
-"url": "https://github.com/hyeonsangjeon/nextpb-jump",
-"home": "",
-"stars": 0,
-"forks": 0,
-"fork": false,
-"views": 4,
-"visitors": 3,
-"clones": 49,
-"size": 890,
-"open_issues": 0,
-"license": "MIT",
-"archived": false,
-"default_branch": "main",
-"release_tag": "",
-"release_date": "",
-"created": "2026-12-02",
-"pushed": "2026-12-02",
-"tracked": true,
-"first_seen": "2026-11-19",
-"social": "https://opengraph.githubassets.com/ef3861e53599ffa5dd0be4052eb69fbf49edc843db11baade85e8479c052373b/hyeonsangjeon/nextpb-jump",
-"social_custom": false,
-"score": 4.125,
-"rank": 59
+"rank": 59,
+"garden": {
+"id": 1477610601,
+"head": "4fbac882b6bf561b7d97b4032d509113144296d8",
+"people": 1
+}
 },
 {
 "repo": "ChatGPT-API-JS",
@@ -2419,7 +2599,12 @@
 "social": "https://opengraph.githubassets.com/ef3861e53599ffa5dd0be4052eb69fbf49edc843db11baade85e8479c052373b/hyeonsangjeon/PDFtoQA-LLM-Trainer",
 "social_custom": false,
 "score": 3.636,
-"rank": 61
+"rank": 61,
+"garden": {
+"id": 1480418335,
+"head": "1f477e53379759c3e7718804374e4bf91ef9fbef",
+"people": 1
+}
 },
 {
 "repo": "competition",
@@ -2433,7 +2618,7 @@
 "fork": false,
 "views": 0,
 "visitors": 0,
-"clones": 97,
+"clones": 99,
 "size": 0,
 "open_issues": 0,
 "license": "",
@@ -2447,8 +2632,42 @@
 "first_seen": "2026-06-18",
 "social": "https://opengraph.githubassets.com/7ad28c8976c4643c45121cb06f59cc5ab2b1d9a90aa13a586a00b92e46d8b4e2/hyeonsangjeon/competition",
 "social_custom": false,
-"score": 3.556,
+"score": 3.57,
 "rank": 62
+},
+{
+"repo": "hyeonsangjeon",
+"desc": "",
+"lang": "Other",
+"topics": [],
+"url": "https://github.com/hyeonsangjeon/hyeonsangjeon",
+"home": "",
+"stars": 0,
+"forks": 0,
+"fork": false,
+"views": 1,
+"visitors": 1,
+"clones": 54,
+"size": 541,
+"open_issues": 0,
+"license": "",
+"archived": false,
+"default_branch": "main",
+"release_tag": "",
+"release_date": "",
+"created": "2026-12-21",
+"pushed": "2026-12-24",
+"tracked": true,
+"first_seen": "2026-12-08",
+"social": "https://opengraph.githubassets.com/af8cb9994c8ff089aefef7492f26391e970222f8db833335f72e461957a9830a/hyeonsangjeon/hyeonsangjeon",
+"social_custom": false,
+"score": 3.498,
+"rank": 63,
+"garden": {
+"id": 1505516135,
+"head": "670fcff55c6803c9bf52c284f210f626d0d002e1",
+"people": 1
+}
 },
 {
 "repo": "morgan-winston-dailylog",
@@ -2485,7 +2704,7 @@
 "social": "https://opengraph.githubassets.com/d6dd63226326300979058b62d9f86da6a328ce83349623bac340270a7239318e/hyeonsangjeon/morgan-winston-dailylog",
 "social_custom": false,
 "score": 3.489,
-"rank": 63
+"rank": 64
 },
 {
 "repo": "minikube-dev-env",
@@ -2499,7 +2718,7 @@
 "fork": false,
 "views": 0,
 "visitors": 0,
-"clones": 81,
+"clones": 82,
 "size": 44,
 "open_issues": 0,
 "license": "",
@@ -2513,36 +2732,7 @@
 "first_seen": "2026-06-19",
 "social": "https://opengraph.githubassets.com/16004e64feca7d9c88f486960e39b48e793443daf1457c0213164ebe04099ca3/hyeonsangjeon/minikube-dev-env",
 "social_custom": false,
-"score": 3.431,
-"rank": 64
-},
-{
-"repo": "hyeonsangjeon",
-"desc": "",
-"lang": "Other",
-"topics": [],
-"url": "https://github.com/hyeonsangjeon/hyeonsangjeon",
-"home": "",
-"stars": 0,
-"forks": 0,
-"fork": false,
-"views": 1,
-"visitors": 1,
-"clones": 43,
-"size": 541,
-"open_issues": 0,
-"license": "",
-"archived": false,
-"default_branch": "main",
-"release_tag": "",
-"release_date": "",
-"created": "2026-12-21",
-"pushed": "2026-12-24",
-"tracked": true,
-"first_seen": "2026-12-08",
-"social": "https://opengraph.githubassets.com/af8cb9994c8ff089aefef7492f26391e970222f8db833335f72e461957a9830a/hyeonsangjeon/hyeonsangjeon",
-"social_custom": false,
-"score": 3.342,
+"score": 3.44,
 "rank": 65
 },
 {
@@ -2567,7 +2757,7 @@
 "fork": false,
 "views": 2,
 "visitors": 1,
-"clones": 38,
+"clones": 44,
 "size": 495,
 "open_issues": 0,
 "license": "",
@@ -2581,8 +2771,13 @@
 "first_seen": "2026-11-20",
 "social": "https://opengraph.githubassets.com/87c1eb9e5e5f2d59326aa4ca11a7066a2c21efff2d50af6e2ecfb51558f06102/hyeonsangjeon/korean-token-compression-benchmark",
 "social_custom": false,
-"score": 3.258,
-"rank": 66
+"score": 3.358,
+"rank": 66,
+"garden": {
+"id": 1348131710,
+"head": "0f3a063b5c41c51a5bb111e43f025deea957c038",
+"people": 1
+}
 },
 {
 "repo": "flask-sentiment-detector",
@@ -2669,7 +2864,12 @@
 "social": "https://opengraph.githubassets.com/b67060880023e192fd867075b36fd7b9b70beb1ac691380b1ab852e83fba7325/hyeonsangjeon/ent-boost-aiml-b05-ch08",
 "social_custom": false,
 "score": 3.173,
-"rank": 69
+"rank": 69,
+"garden": {
+"id": 508028754,
+"head": "7dcdb9e77ff8aa977b8e22e1daac5d6f041d3ff5",
+"people": 1
+}
 },
 {
 "repo": "myipynb",
@@ -2731,7 +2931,11 @@
 "source": "gonsoomoon-ml/Kor-LLM-On-SageMaker",
 "url": "https://github.com/gonsoomoon-ml/Kor-LLM-On-SageMaker"
 },
-"rank": 71
+"rank": 71,
+"garden": {
+"id": 670498749,
+"head": "57809613c219b27c172a2c11dd430261707b39ea"
+}
 },
 {
 "repo": "AccuPreLab",
@@ -2764,7 +2968,11 @@
 "source": "csminpp/AccuPreLab",
 "url": "https://github.com/csminpp/AccuPreLab"
 },
-"rank": 72
+"rank": 72,
+"garden": {
+"id": 366598073,
+"head": "899c571950bf7862cd398be7042f6f5a5e7b212f"
+}
 },
 {
 "repo": "amazon-transcribe-websocket-static",
@@ -2797,7 +3005,11 @@
 "source": "amazon-archives/amazon-transcribe-websocket-static",
 "url": "https://github.com/amazon-archives/amazon-transcribe-websocket-static"
 },
-"rank": 73
+"rank": 73,
+"garden": {
+"id": 474978314,
+"head": "34b82809722b9bd3ff2562360c0a4aeef7400774"
+}
 },
 {
 "repo": "aws-ai-ml-workshop-kr",
@@ -2830,7 +3042,11 @@
 "source": "aws-samples/aws-ai-ml-workshop-kr",
 "url": "https://github.com/aws-samples/aws-ai-ml-workshop-kr"
 },
-"rank": 74
+"rank": 74,
+"garden": {
+"id": 1052681522,
+"head": "a7b90d38078e098ac8ebc0e4019b5215bd3c0fcb"
+}
 },
 {
 "repo": "azure-ai-search-foundry-iq-live-knowledge-sources",
@@ -2863,7 +3079,11 @@
 "source": "microsoft/azure-ai-search-foundry-iq-live-knowledge-sources",
 "url": "https://github.com/microsoft/azure-ai-search-foundry-iq-live-knowledge-sources"
 },
-"rank": 75
+"rank": 75,
+"garden": {
+"id": 1332217242,
+"head": "affa8b427f09a80f6d6fe2d5b478af85151dcf95"
+}
 },
 {
 "repo": "foundry-iq-demo",
@@ -2896,7 +3116,11 @@
 "source": "farzad528/foundry-iq-demo",
 "url": "https://github.com/farzad528/foundry-iq-demo"
 },
-"rank": 76
+"rank": 76,
+"garden": {
+"id": 1171246577,
+"head": "13febc298b2a7b0a4be7d7daf87a7c64de16a365"
+}
 },
 {
 "repo": "genai-ko-LLM",
@@ -2929,7 +3153,11 @@
 "source": "daekeun-ml/genai-ko-LLM",
 "url": "https://github.com/daekeun-ml/genai-ko-LLM"
 },
-"rank": 77
+"rank": 77,
+"garden": {
+"id": 687508933,
+"head": "46c49314da80c41d30f5d07573c3e0aad08c4729"
+}
 },
 {
 "repo": "pptx-translation-with-llm",
@@ -2962,7 +3190,11 @@
 "source": "jesamkim/pptx-translation-with-llm",
 "url": "https://github.com/jesamkim/pptx-translation-with-llm"
 },
-"rank": 78
+"rank": 78,
+"garden": {
+"id": 996003975,
+"head": "662b7b8f10fc6412ed7754e63ef55541aa910de2"
+}
 },
 {
 "repo": "sagemaker-immersion-day",
@@ -2995,7 +3227,11 @@
 "source": "dongjin-ml/sagemaker-immersion-day",
 "url": "https://github.com/dongjin-ml/sagemaker-immersion-day"
 },
-"rank": 79
+"rank": 79,
+"garden": {
+"id": 760291909,
+"head": "abba99409657c0f9ea0e90860a7b989c2915becf"
+}
 },
 {
 "repo": "skcc-accuinsight-examples",
@@ -3028,6 +3264,10 @@
 "source": "AccuInsight/skcc-accuinsight-examples",
 "url": "https://github.com/AccuInsight/skcc-accuinsight-examples"
 },
-"rank": 80
+"rank": 80,
+"garden": {
+"id": 305260112,
+"head": "c96b8502e964a9a9176de7989b3c4bc158868e83"
+}
 }
 ]
