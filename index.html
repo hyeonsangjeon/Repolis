@@ -3137,6 +3137,10 @@ import { JOURNEY_LIMITS, createJourney, recordJourneyHouse, recordJourneyPath, r
 import { DIRECT_ENTRY_LIMITS, PUBLIC_TOWN_CACHE_INDEX_KEY, PUBLIC_TOWN_CACHE_LIMITS, REPO_PORTAL_LIMITS, GITHUB_LOGIN_RE, arrivalRef, compactPublicTown, createPlazaDirectLink, createRepoOwnerTownUrl, createRepoPortalUrl, createRepositoryBlueprintDeepLink, parsePublicTownCacheKey, parseRepoPortalInput, planPublicTownCache, projectPublicRepo, projectPublicRepos, publicTownCacheKey, readPublicTownCache, repoPortalLatencyBucket, resolvePlazaDirectLink, resolveRepoPortalRequest, resolveRepositoryAtelierDirectLink, resolveRepositoryBlueprintDeepLink } from './assets/repo-portal.js?v=repo-portal-v6';
 import { REPO_ROUTE_LIMITS, createRepoRouteUrl, resolveRepoRouteRequest } from './assets/repo-route.js?v=repo-route-v1';
 import { CONTRIBUTION_QUEST_LIMITS, createContributionQuestSearchUrl, selectContributionQuests } from './assets/contribution-quests.js?v=open-source-quests-v1';
+import { createTrioMemory } from './assets/trio-memory.js?v=1';
+import { mountTrioNotebook } from './assets/trio-notebook.js?v=1';
+import { friends as trioIds, welcomeBack, planOuting, outingTitle, outingLines, makeRoom } from './assets/trio-life.js?v=1';
+import { poseTrio, resetTrioPose } from './assets/trio-poses.js?v=1';
 import { streetSetting, localConversation, readConversation, invitation, introduction, ownThought } from './assets/neighbor-talk.js?v=starlight-1';
 import { bindResidentSlots, createResidentProfileStore, loadResidentManifest, residentLocalResponse, residentNewcomerLine } from './assets/resident-profiles.js?v=world-tree-phase4-v1';
 import { allocateElderFragments, createLoreDeliveryState, loadLoreFragments } from './assets/lore-fragments.js?v=world-tree-phase4-v1';
@@ -4478,7 +4482,9 @@ const I18N = {
 };
 const t = k => (I18N[LANG] && I18N[LANG][k]!=null) ? I18N[LANG][k] : (I18N.en[k]!=null ? I18N.en[k] : k);
 const tf = (k,vars) => { let s=String(t(k)); if(vars) for(const kk in vars) s=s.split('{'+kk+'}').join(vars[kk]); return s; };
+let refreshTrioBook;
 function applyLang(){
+  refreshTrioBook?.();
   document.documentElement.lang = LANG;
   document.querySelectorAll('[data-i18n]').forEach(el=>{ const v=t(el.dataset.i18n); if(v!=null) el.textContent=v; });
   document.querySelectorAll('[data-i18n-html]').forEach(el=>{ const v=t(el.dataset.i18nHtml); if(v!=null) el.innerHTML=v; });
@@ -9491,8 +9497,9 @@ function wrapTownSpeech(text,measure,maxWidth,maxLines){
     visible[maxLines-1]=tail.join('')+'…'; }
   return visible;
 }
-function layoutTownSpeech(candidates,width,height,now){
-  const L=TOWN_SPEECH_LIMITS,margin=L.margin,top=Math.min(L.top,height*.2),bottom=Math.max(top,height-L.bottom);
+function layoutTownSpeech(candidates,width,height,now,toastBottom=0){
+  const L=TOWN_SPEECH_LIMITS,margin=L.margin,bottom=Math.max(0,height-L.bottom);
+  const top=Math.min(bottom,Math.max(Math.min(L.top,height*.2),Math.min(height*.4,toastBottom+margin)));
   const sorted=candidates.filter(c=>c.speaking&&(c.eligible||(c.selected&&now-c.lastVisibleAt<L.exitGraceMs)))
     .sort((a,b)=>b.priority-a.priority||Number(b.selected)-Number(a.selected)||a.distance-b.distance||a.id.localeCompare(b.id));
   const chosen=[];
@@ -9513,7 +9520,7 @@ function layoutTownSpeech(candidates,width,height,now){
 /*TOWN_SPEECH_CORE:END*/
 /*TOWN_SPEECH_RUNTIME:START*/
 const TOWN_SPEECH=[],TOWN_SPEECH_WORLD=new THREE.Vector3(),TOWN_SPEECH_VIEW=new THREE.Vector3();
-let _townSpeechText='',townSpeechBoxes=[];
+let _townSpeechText='',townSpeechBoxes=[],waveUntil=0,waveBottom=0;
 function registerTownSpeech(bubble,npc,name){
   const sprite=bubble.sprite;
   TOWN_SPEECH.push({bubble,npc,name,id:npc.id||npc.kind,baseWidth:sprite.scale.x,baseHeight:sprite.scale.y,selected:false,lastVisibleAt:0});
@@ -9530,11 +9537,11 @@ function updateTownSpeech(){
     if(eligible) entry.lastVisibleAt=now;
     const width=Math.min(maxWidth,entry.baseWidth*focal/Math.max(.01,depth));
     return {...entry,depth,distance,eligible,speaking:entry.bubble.speaking||sprite.material.opacity>.08,
-      priority:entry.id==='self'?5:plazaTalk?.cast[plazaTalk.index]?.bub===entry.bubble?4:activeNpc===entry.npc?3:(nearNpc===entry.npc||nearResident===entry.npc?2:0),
+      priority:entry.id==='self'?5:(plazaTalk?.cast[plazaTalk.index]?.bub===entry.bubble||trioTrip?.speaker?.bub===entry.bubble)?4:activeNpc===entry.npc?3:(nearNpc===entry.npc||nearResident===entry.npc?2:0),
       x:(TOWN_SPEECH_WORLD.x+1)*innerWidth/2,y:(1-TOWN_SPEECH_WORLD.y)*innerHeight/2,
       width,height:width*entry.baseHeight/entry.baseWidth};
   });
-  const placements=layoutTownSpeech(candidates,innerWidth,innerHeight,now),blocked=townInputBlocked();
+  const placements=layoutTownSpeech(candidates,innerWidth,innerHeight,now,now<waveUntil?waveBottom:0),blocked=townInputBlocked();
   townSpeechBoxes=blocked?[]:placements;
   for(const entry of TOWN_SPEECH){
     const placement=placements.find(p=>p.id===entry.id),sprite=entry.bubble.sprite;
@@ -9588,13 +9595,22 @@ for(const n of NPCS){ const g=n.group; g._baseRot=g.rotation.y; g._ph=Math.rando
   registerTownSpeech(g._bub,n,()=>n.scholar?.star||n.kind); }
 function updateNpcs(dt){ const tt=clock.elapsedTime;
   for(const n of NPCS){ const g=n.group;
+    // The meeting owns these joints. Only advance Vega's world-space bubble here.
+    if(g===engineer&&(plazaTalk||trioTrip)){
+      g._bub.sprite.position.x=g.position.x;g._bub.sprite.position.z=g.position.z;
+      g._bub.update(dt);
+      if(g._legL&&trioTrip?.vegaWalking){
+        g._legL.rotation.x=Math.sin(tt*7)*.55;g._legR.rotation.x=-g._legL.rotation.x;
+      }
+      continue;
+    }
     const dx=player.position.x-g.position.x, dz=player.position.z-g.position.z, d=Math.hypot(dx,dz);
     const chatting=activeNpc===n && typeof chatEl!=='undefined' && chatEl && !chatEl.classList.contains('hidden');
     let walking=false, walkYaw=g.rotation.y;
     if(n.patrol && !chatting && !document.hidden && d>6.2 && tt>=(n.patrol.waitUntil||0)){ const p=n.patrol.points[n.patrol.index], px=p.x-g.position.x, pz=p.z-g.position.z, pd=Math.hypot(px,pz);
       if(pd<0.7){ n.patrol.index=(n.patrol.index+1)%n.patrol.points.length; n.patrol.waitUntil=tt+2.8+n.patrol.index*0.55; }
       else { const step=Math.min(pd,n.patrol.speed*dt); g.position.x+=px/pd*step; g.position.z+=pz/pd*step; walkYaw=Math.atan2(px,pz); walking=true; } }
-    const tgt = g===engineer&&(plazaTalk||vegaReturn)&&!chatting ? g.rotation.y : walking ? walkYaw : (d<16 ? Math.atan2(dx,dz) : g._baseRot + Math.sin(tt*0.5+g._ph)*0.18);   // patrol, face you when near, else gently look around
+    const tgt = g===engineer&&vegaReturn&&!chatting ? g.rotation.y : walking ? walkYaw : (d<16 ? Math.atan2(dx,dz) : g._baseRot + Math.sin(tt*0.5+g._ph)*0.18);   // patrol, face you when near, else gently look around
     g.rotation.y=lerpA(g.rotation.y,tgt,0.06);
     if(g._head) g._head.position.y = g._head._baseY + Math.sin(tt*1.8+g._ph)*0.03;       // breathing
     if(g._legL){ const swing=walking||(g===engineer&&vegaReturn&&!chatting)?Math.sin(tt*7)*0.55:0; g._legL.rotation.x+=(swing-g._legL.rotation.x)*0.22; g._legR.rotation.x+=(-swing-g._legR.rotation.x)*0.22; }
@@ -9604,7 +9620,7 @@ function updateNpcs(dt){ const tt=clock.elapsedTime;
     g._bub.sprite.position.x=g.position.x; g._bub.sprite.position.z=g.position.z; g._bub.update(dt);
     if(g._armL){ if(g._gt>0){ g._gt-=dt; g._armL.rotation.z=1.0-Math.sin(tt*7)*0.3; }    // wave while speaking
                  else g._armL.rotation.z += (0-g._armL.rotation.z)*0.1; }
-    if(g===engineer)consultTablet(g,tt,REDUCED||document.hidden||plazaTalk||vegaReturn||chatting||g._gt>0||g._bub.speaking||d>28,isNight);
+    if(g===engineer)consultTablet(g,tt,REDUCED||document.hidden||vegaReturn||chatting||g._gt>0||g._bub.speaking||d>28,isNight);
   }
 }
 
@@ -10009,7 +10025,10 @@ const RES_REACT_R=(LOW_END?11:14), RES_REACT_CD=(LOW_END?22:15);   // when you f
 const RES_EMOTE_CD_MIN=(LOW_END?46:30), RES_EMOTE_CD_MAX=(LOW_END?90:64);
 const RES_COMFORT_CD_MIN=(LOW_END?42:26), RES_COMFORT_CD_MAX=(LOW_END?82:58);   // a resident resting a while lets slip a contented, at-home murmur (rare, cosy — never chatter)
 let rinStarGreeting=REPOS.find(repo=>repo._gardenNews?.first)?.label||'';
-function _resGreetLine(res){ const nm=(res[LANG]||res.ko).name, ko=LANG==='ko';
+function _resGreetLine(res){
+  const memory=trioHello(res.id);
+  if(memory)return memory;
+  const nm=(res[LANG]||res.ko).name, ko=LANG==='ko';
   if(res.id==='rin'&&rinStarGreeting){
     const house=rinStarGreeting; rinStarGreeting='';
     return ko?`별이 없던 ${house}에 별꽃이 피었어요. 같이 보러 갈래요?`:`A starflower bloomed at ${house}! Want to see it?`;
@@ -10469,7 +10488,7 @@ function _tryResidentLore(L,tt,force=false,contextOverride=null){
   L._noticeTryAt=Math.max(L._noticeTryAt||0,until); L._routineLock=Math.max(L._routineLock||0,until); _resCd.set(L.res.id,Math.max(_resCd.get(L.res.id)||0,until));
   return {id:picked.fragment.id,context:picked.context,line,hold:+hold.toFixed(2)};
 }
-function _ambientAllowed(){ return NPC_CFG.modeEnabled && !_sharedJoy && !plazaTalk && !townInputBlocked() && !document.hidden && !_resChatActive() && RESIDENTS_LIVE.length>=NPC_CFG.activeMin && (NPC_CFG.scriptedAmbient || (NPC_CFG.aiEnabled&&NPC_CFG.ambientAiEnabled)); }
+function _ambientAllowed(){ return NPC_CFG.modeEnabled && !_sharedJoy && !plazaTalk && !trioTrip && !townInputBlocked() && !document.hidden && !_resChatActive() && RESIDENTS_LIVE.length>=NPC_CFG.activeMin && (NPC_CFG.scriptedAmbient || (NPC_CFG.aiEnabled&&NPC_CFG.ambientAiEnabled)); }
 function _endAmb(reason){ const C=_ambConv; _ambConv=null; if(C){ const until=clock.elapsedTime + NPC_CFG.pairCooldownMin + Math.random()*(NPC_CFG.pairCooldownMax-NPC_CFG.pairCooldownMin);
     _pairCd.set(_pairKey(C.a,C.b), until); for(const m of C.members) _resCd.set(m.res.id, until);   // every circle member rests a beat before joining another gathering (not just the seed pair)
     _emitMetric('npc_ambient_finished',{a:C.a.res.id,b:C.b.res.id,size:C.members.length,turns:C.turns.length,reason}); } _ambNextAt=clock.elapsedTime + 5 + Math.random()*6; }
@@ -10632,8 +10651,8 @@ function _resSit(L,s){ const g=L.group; g.position.set(s.x,SIT_POSE.y,s.z); g.ro
   if(g._legL){ g._legL.rotation.x=SIT_POSE.leg; g._legR.rotation.x=SIT_POSE.leg; } if(g._head) g._head.position.y=2.0; }
 function _resStand(L){ const g=L.group; g.position.y=0; if(g._legL){ g._legL.rotation.x=0; g._legR.rotation.x=0; } }
 function _seatRelease(L){ if(L._rest&&L._rest.seat) L._rest.seat._occ=null; L._rest=null; L._restMate=null; }
-function updateResidents(dt){ if(!RESIDENTS_LIVE.length) return; const tt=clock.elapsedTime; _syncResidentRoutine(tt); if(!plazaTalk) _sharedJoyTick(tt,dt); const C=_ambConv, hidden=document.hidden;
-  for(const L of RESIDENTS_LIVE){ L._bike?.dismount();clearPastime(L); if(L._meeting)continue; const g=L.group; const mood=_resMood(L,tt);
+function updateResidents(dt){ if(!RESIDENTS_LIVE.length) return; const tt=clock.elapsedTime; _syncResidentRoutine(tt); if(!plazaTalk&&!trioTrip) _sharedJoyTick(tt,dt); const C=_ambConv, hidden=document.hidden;
+  for(const L of RESIDENTS_LIVE){ if(L._meeting)continue; L._bike?.dismount();clearPastime(L); const g=L.group; const mood=_resMood(L,tt);
     if(L._dayStop&&(tt>=L._rp||L._rt||L._joy||L._stroll||L._commute))L._dayStop=null;
     const inConv=C&&C.members.indexOf(L)>=0, speaker=C?C.members[C.si]:null;
     const chatBound=_resChatActive()&&activeNpc&&(activeNpc.res===L.res || (activeGroupMembers&&activeGroupMembers.indexOf(L)>=0)); let moving=false;
@@ -14435,7 +14454,11 @@ function openChat(npc){ npc=npc||activeNpc||NPCS.find(n=>n.kind==='taxi');
   if(npc&&npc.resident) courseMark('resident',npc.id);
   if(activeNpc!==npc){ cancelMarketRequest(); activeNpc=npc; chatLog.innerHTML=''; chatGreeted=false; chatHistory=[]; _resHist=[]; _marketThread=false; }   // switching NPC invalidates late market replies
   applyNpcChrome(npc);
-  if(!chatGreeted){ chatGreeted=true; addMsg('bot', npcGreet(npc), {noHist:true}); }
+  if(!chatGreeted){
+    chatGreeted=true;
+    const hello=trioHello(npc?.kind==='msdocs'?'vega':npc?.resident?npc.id:null);
+    addMsg('bot', (hello?esc(hello)+'<br>':'')+npcGreet(npc), {noHist:true});
+  }
   if(npc&&npc.resident) prepareResidentChat(npc);
   trackChatEvent('chat_open', { npc:npcKindOf(npc) });
   setTimeout(()=>{ if((!repositoryAtelierActive()||repositoryAtelierChatActive())&&!chatEl.classList.contains('hidden')) chatText.focus(); },60); return true; }
@@ -17474,6 +17497,238 @@ const starlessButton=document.getElementById('starlessBtn');
 const starlessHouse=cityMode==='owner' && OWNER==='hyeonsangjeon' && TOWN_PROJECTION.kind!=='portable'
   ? REPOS.find(r=>r.repo==='foundry-cost-aware-model-routing' && r._group && !r.archived) : null;
 starlessButton.hidden=!starlessHouse;
+// A local, bounded notebook belongs to this device and the original town.
+// Keep other people's towns and target-first visits out of the social loop.
+const trioTown=cityMode==='owner'&&TOWN_PROJECTION.kind==='owner'&&OWNER==='hyeonsangjeon'&&
+  !_reqFocus&&!['route','growth','repo','user','twin','launch'].some(k=>_QUERY.has(k))&&
+  _residentLive('rin')&&_residentLive('nari');
+const trioDiary=trioTown?createTrioMemory({
+  storage:(()=>{try{return window.localStorage;}catch{return null;}})(),
+  isPublicRepo:slug=>REPOS.some(r=>r.repo===slug)
+}):null;
+const trioHouses=trioDiary?REPOS.filter(r=>r._gardenNews&&r._group&&!r.archived&&!r._ruin)
+  .map(r=>({repo:r.repo,news:r._gardenNews,house:r})):[];
+const vegaDesk=engineer.position.clone();
+let trioTrip=null,trioNext=26,trioRound=0,trioLast=null,trioGreeted={},vegaNear=false;
+function trioHello(id){
+  if(!trioDiary||!trioIds.includes(id))return '';
+  const snapshot=trioDiary.snapshot();
+  trioDiary.meet(id);
+  if(trioGreeted[id]===snapshot.today)return '';
+  trioGreeted[id]=snapshot.today;
+  return welcomeBack(id,snapshot,LANG);
+}
+function trioLabel(row){
+  if(row.kind==='walk'&&row.repo&&row.repo===starlessHouse?.repo)
+    return LANG==='ko'?'별 없는 집 다시 찾기':'Back to the starless house';
+  const name=row.repo&&repoByKey(row.repo)?.label;
+  return outingTitle(row.kind,LANG)+(name?' · '+name:'');
+}
+function trioLocation(){
+  if(trioTrip)return {_trio:true,label:trioLabel(trioTrip.plan),_pos:trioTrip.center};
+  if(plazaTalk)return {_trio:true,label:t('lmPlaza'),_pos:engineer.position.clone()};
+  return null;
+}
+function clearTrioNav(){
+  if(!navTarget?._trio)return;
+  navTarget=null;navHolder.visible=false;document.getElementById('navBadge').style.display='none';
+}
+if(trioDiary)refreshTrioBook=mountTrioNotebook({
+  after:starlessButton,diary:trioDiary,language:()=>LANG,location:trioLocation,label:trioLabel,
+  guide(){ const target=trioLocation(); if(target&&!ride){closeTownPanels();setNav(target);} },
+  onClear(){trioGreeted={};trioLast=null;if(trioTrip)endTrioWalk(false);}
+});
+
+// Resolve three distinct standing places before taking control of any actor.
+// On a busy street a different angle is cheaper and safer than pushing
+// neighbours apart on every frame. No new NPC, texture or scene is created.
+function trioStops(center,yaw,porch=false){
+  const spots=[];
+  // Leave a sight line through the gate to the keepsake. Rin and Vega
+  // take the same side at different depths, with Nari across the path.
+  const angles=porch?[1.55,-1.55,.64]:[1.29,-1.29,0];
+  const radii=porch?[3.48,2.58,2.38]:[2.05,2.05,2.05];
+  for(let i=0;i<3;i++){
+    let spot;
+    for(let attempt=0;attempt<12;attempt++){
+      const a=yaw+angles[i]+attempt*Math.PI/6;
+      const p=new THREE.Vector3(center.x+radii[i]*Math.sin(a),0,center.z+radii[i]*Math.cos(a));
+      resolveColliders(p);
+      if(porch&&Math.abs((p.x-center.x)*Math.cos(yaw)-(p.z-center.z)*Math.sin(yaw))<1.3)continue;
+      if(walkProps.clear(p,scenerySeason==='winter')||p.distanceToSquared(center)>(porch?16:10)||spots.some(s=>s.distanceToSquared(p)<4))continue;
+      spot=p;break;
+    }
+    if(!spot)return null;
+    spots.push(spot);
+  }
+  return spots;
+}
+function beginTrioWalk(opening=null,onward=false){
+  if(!trioDiary||trioTrip||vegaReturn||!NPC_CFG.motionEnabled||!NPC_CFG.modeEnabled||_festival||_ambConv||_sharedJoy)return false;
+  const cast=trioIds.map(id=>{
+    const live=id==='vega'?null:_residentLive(id),group=live?.group||engineer;
+    return {id,live,group,bub:live?.bub||engineer._bub};
+  });
+  const now=clock.elapsedTime;
+  if(!opening&&!onward&&cast.some(({live:l})=>l&&(l._rest||l._meeting||l._joy||l._joinWalk||l._stroll||l._commute||
+      l._rt?.day||l._dayStop&&now<l._rp||l._settleUntil>now||_residentSpeechLocked(l,now))))return false;
+  const distance=r=>r.house._pos.distanceToSquared(player.position);
+  const news=trioHouses.slice().sort((a,b)=>distance(a)-distance(b));
+  const intents={};
+  if(opening)for(const line of opening.lines)intents[line.speaker]=line.action;
+  const keepsake=STARLESS.controller?.memory;
+  const plan=planOuting({diary:trioDiary.snapshot(),news,opening:!!opening,intents,last:trioLast,night:isNight,
+    keepsake:keepsake&&{...keepsake,repo:starlessHouse.repo},
+    round:trioRound,setting:streetSetting(rainGardenActive?'rain':activeWeather,isNight)});
+  if(onward&&!(plan.kind==='walk'&&plan.repo))return false;
+  const house=plan.repo&&repoByKey(plan.repo);
+  let center,yaw=0;
+  if(house?._group){
+    const front=new THREE.Vector3(0,0,1).applyQuaternion(house._group.quaternion);
+    center=house._pos.clone().addScaledVector(front,house._yard+2.4);
+    yaw=Math.atan2(-front.x,-front.z);
+  }else if(plan.kind==='library'&&LIB){
+    center=new THREE.Vector3(4.5,0,LIB._z-33);
+  }else{
+    const stop=opening?{rin:13,nari:15,vega:18}[plan.leader]:plan.kind==='home'?80:plan.kind==='sky'?32:trioRound%2?21:15;
+    const [x,z]=starlightWalk[stop];
+    center=new THREE.Vector3(x,0,z);
+    yaw=Math.atan2(x,z);
+  }
+  center.y=0;
+  resolveColliders(center);
+  const goals=trioStops(center,yaw,!!house);
+  if(!goals)return false;
+  let longest=0;
+  for(const [i,actor] of cast.entries()){
+    const {live,group:g,bub}=actor;
+    resetTrioPose(g);bub.clear();
+    if(live){
+      live._bike?.dismount();clearPastime(live);
+      live._meeting=true;live._rt=null;live._toBond=live._toFav=false;
+      live._gt=0;live._dayStop=null;live._porchReturn=false;
+      _setResidentAtHome(live,false);
+      if(live.house)live.house.occupied=false;
+    }
+    actor.goal=goals[i];
+    const via=_dayRoutes().direct(g.position,actor.goal);
+    actor.route={group:g,_rt:{via,next:0},_wk:0};
+    let length=0,from=g.position;
+    for(const p of [...via,actor.goal]){length+=Math.hypot(p.x-from.x,p.z-from.z);from=p;}
+    longest=Math.max(longest,length);
+    actor.speed=RES_MOVE.commuteSpd*(plan.leader===actor.id?1.04:.95);
+    actor.arrived=false;
+  }
+  _refreshResidentHomeLights(isNight);
+  consultTablet(engineer,now,true,isNight);
+  engineer._bt=9;
+  const lead=cast.find(a=>a.id===plan.leader);
+  const ko=LANG==='ko';
+  const invite=house&&plan.kind==='walk'?(ko?'우리 그 집에 다시 가 봐요!':'Come back to the house with us!'):house?(ko?`${house.label} 쪽으로 같이 가요!`:`Let's walk to ${house.label}!`):
+    plan.kind==='library'?(ko?'도서관 앞에서 만나요!':'Meet us by the library!'):
+    ko?'별무늬 길을 따라와요!':'Follow the starry path!';
+  lead.bub.say(invite,lead.live?_hex(lead.live.res.color):'#878ecb');
+  trioTrip={plan,lang:LANG,center,opening:!!opening||onward,cast,stage:'walking',elapsed:0,index:-1,
+    deadline:18+longest/(RES_MOVE.commuteSpd*.72),speaker:lead,lines:outingLines(plan,LANG)};
+  if(navTarget?._trio)setNav(trioLocation());
+  refreshTrioBook();
+  return true;
+}
+function endTrioWalk(done){
+  const trip=trioTrip;
+  if(!trip)return;
+  trioTrip=null;
+  const now=clock.elapsedTime;
+  if(done){
+    trioDiary.remember(trip.plan.kind,trip.plan.repo,trioIds,trip.plan.sourceDay);
+    trioLast=trip.plan.kind;
+    trioRound++;
+    // Yesterday's choice leads to the actual prop at its own house.
+    if(trip.plan.revisit&&beginTrioWalk(null,true))return;
+  }
+  clearTrioNav();
+  for(const {live,group,bub} of trip.cast){
+    resetTrioPose(group);bub.clear();
+    if(!live)continue;
+    live._meeting=false;
+    live._noticeCd=now+8;live._routineAt=live._rp=now+2;
+    live._routineLock=0;live._greetCd=now+3;
+    _resCd.set(live.res.id,now+12);
+    if(done&&trip.opening&&live.house&&_startResidentCommute(live,{kind:'home',...live.home},now)){
+      live._routineLock=now+85;
+      bub.clear();
+    }
+  }
+  engineer._bt=10;
+  vegaReturn=[..._dayRoutes().direct(engineer.position,vegaDesk),vegaDesk];
+  _ambNextAt=now+4;
+  trioNext=now+(done?(LOW_END?72:55):26);
+  refreshTrioBook();
+}
+function updateTrioWalk(dt){
+  if(plazaTalk||document.hidden)return;
+  const trip=trioTrip;
+  const talking=!chatEl.classList.contains('hidden');
+  if(!trip){
+    if(!vegaReturn&&!talking&&!starlessBusy()&&!townInputBlocked()){
+      const close=engineer.position.distanceToSquared(player.position)<RES_GREET_DIST**2;
+      if(close&&!vegaNear){
+        const hello=trioHello('vega');
+        if(hello){engineer._bub.say(hello,'#878ecb');engineer._bt=11;}
+      }
+      vegaNear=close;
+      if(clock.elapsedTime>=trioNext){
+        trioNext=clock.elapsedTime+2;
+        beginTrioWalk();
+      }
+    }
+    return;
+  }
+  if(talking||_festival||trip.lang!==LANG||!NPC_CFG.motionEnabled||ride||tour?.active)return endTrioWalk(false);
+  if(starlessBusy()||townInputBlocked())return;
+  trip.elapsed+=dt;
+  engineer._bt=9;
+  const {cast,elapsed}=trip;
+  if(trip.stage==='walking'){
+    if(elapsed>trip.deadline)return endTrioWalk(false);
+    let gathered=true;
+    for(const a of cast){
+      if(!a.arrived)a.arrived=_resWalk(a.route,a.goal.x,a.goal.z,a.speed,dt,true);
+      if(a.id==='vega')trip.vegaWalking=!a.arrived;
+      if(!a.arrived)gathered=false;
+      else{
+        const p=a.group.position;
+        a.group.rotation.y=lerpA(a.group.rotation.y,Math.atan2(trip.center.x-p.x,trip.center.z-p.z),.14);
+        if(a.group._legL)a.group._legL.rotation.x=a.group._legR.rotation.x=0;
+      }
+      if(a.live)a.bub.update(dt);
+    }
+    if(!gathered){ makeRoom(cast,resolveColliders);return; }
+    trip.stage='talk';trip.next=elapsed+.7;trip.speaker=null;
+    trip.wait=player.position.distanceToSquared(trip.center)>26**2?10:0;
+  }
+  if(trip.wait>0&&player.position.distanceToSquared(trip.center)>26**2){trip.wait-=dt;return;}
+  trip.wait=0;
+  if(elapsed>=trip.next){
+    const turn=trip.lines[++trip.index];
+    if(!turn)return endTrioWalk(true);
+    for(const a of cast)a.bub.clear();
+    const speaker=trip.speaker=cast.find(a=>a.id===turn.speaker);
+    trip.action=turn.action;trip.at=elapsed;
+    speaker.bub.say(turn.line,speaker.live?_hex(speaker.live.res.color):'#878ecb');
+    trip.next=elapsed+4.4+turn.line.length*.035;
+    if(player.position.distanceToSquared(trip.center)<26**2)trioDiary.meet(turn.speaker);
+    _pushTranscript({t:Math.round(clock.elapsedTime),a:'rin',b:'nari',who:turn.speaker,text:turn.line,ai:false,fb:false});
+  }
+  for(const a of cast){
+    const g=a.group,p=g.position,isSpeaker=a===trip.speaker;
+    const target=isSpeaker?cast[(cast.indexOf(a)+1)%3].group.position:trip.speaker?.group.position||trip.center;
+    g.rotation.y=lerpA(g.rotation.y,Math.atan2(target.x-p.x,target.z-p.z),.14);
+    poseTrio(g,a.id,isSpeaker?trip.action:'listen',elapsed-(trip.at||0),dt,REDUCED,a.live?._craft);
+    if(a.live)a.bub.update(dt);
+  }
+}
+
 // One opening encounter per ordinary owner-town walk. Use the actual actors so
 // clicking a speaker, changing the weather and the commute share the same state.
 function preparePlazaTalk(){
@@ -17503,7 +17758,13 @@ function leavePlaza(invited=false){
   if(!meet)return;
   plazaTalk=null;
   meet.request?.abort();
+  if(invited&&trioDiary){
+    if(beginTrioWalk(meet))return;
+  }
+  clearTrioNav();
+  refreshTrioBook?.();
   for(const {live,group,bub} of meet.cast){
+    resetTrioPose(group);
     bub.clear();
     if(group._head)group._head.rotation.x=0;
     if(live){
@@ -17552,6 +17813,7 @@ async function requestPlazaLines(meet){
 }
 function updatePlazaTalk(dt){
   walkVega(dt);
+  if(trioDiary)updateTrioWalk(dt);
   const m=plazaTalk;
   if(!m)return;
   engineer._bt=9;
@@ -17562,7 +17824,8 @@ function updatePlazaTalk(dt){
   const ko=LANG==='ko', setting=streetSetting(rainGardenActive?'rain':activeWeather,isNight);
   if(!m.lang){
     m.lang=LANG; m.setting=setting;
-    m.cast[1].bub.say(ko?'여행자님, 잘 오셨어요! 여기서 잠깐 쉬어 가요.':'Welcome, traveler! Come take a breather with us.','#cd8b47');
+    const hello=trioHello('nari');
+    m.cast[1].bub.say(hello||(ko?'여행자님, 잘 오셨어요! 여기서 잠깐 쉬어 가요.':'Welcome, traveler! Come take a breather with us.'),'#cd8b47');
   }
   if(m.lang!==LANG || m.setting!==setting || (m.request&&!m.request.signal.aborted&&llmMode!=='grounded')){
     if(m.index>=0)return leavePlaza();
@@ -17585,6 +17848,7 @@ function updatePlazaTalk(dt){
       for(const member of m.cast)member.bub.clear();
       const actor=m.cast[m.index];
       actor.bub.say(turn.line,actor.live?_hex(actor.live.res.color):'#878ecb');
+      trioDiary?.meet(turn.speaker);
       actor.act=turn.action;
       actor.at=m.elapsed;
       m.next=m.elapsed+4.55+turn.line.length*.035;
@@ -17594,7 +17858,7 @@ function updatePlazaTalk(dt){
   for(let i=0;i<m.cast.length;i++){
     const actor=m.cast[i], {live,group:g,bub}=actor, p=g.position;
     const speaking=m.index===i, action=speaking?actor.act:'', age=m.elapsed-actor.at;
-    const other=speaking?1-i:m.index;
+    const other=speaking?(i===0?1:0):m.index;
     const focus=other<0?player.position:m.cast[other].group.position;
     const shift=action==='visit'&&age<2.8?(i===0 ? .82 : -.82):0;
     const walking=live&&!_resWalk(live,actor.x+shift,actor.z,RES_MOVE.meetSpd,dt);
@@ -17603,18 +17867,12 @@ function updatePlazaTalk(dt){
       g.rotation.y=lerpA(g.rotation.y,Math.atan2(target.x-p.x,target.z-p.z),.14);
       if(g._legL){g._legL.rotation.x*=.7;g._legR.rotation.x*=.7;}
     }
-    const bend=action==='garden'||action==='inspect'||action==='record';
-    if(g._head)g._head.rotation.x+=((bend ? .26 : 0)-g._head.rotation.x)*.16;
-    if(g._armL){
-      const wave=action==='visit'||action==='home'||m.index<0&&i===1;
-      const lift=wave?1.14+(REDUCED?0:.22*Math.sin(m.elapsed*6)):action==='record' ? .7 : .1;
-      g._armL.rotation.z+=(lift-g._armL.rotation.z)*.16;
-      g._armR.rotation.z+=((action==='record'?-.65:-.12)-g._armR.rotation.z)*.16;
-    }
+    if(walking)resetTrioPose(g);
+    else poseTrio(g,trioIds[i],action||(m.index<0&&i===1?'visit':'listen'),speaking?age:m.elapsed,dt,REDUCED,live?._craft);
     if(live)bub.update(dt);
   }
 }
-function cancelPlazaRequest(){ if(plazaTalk?.request)leavePlaza(); }
+function cancelPlazaRequest(){ if(plazaTalk?.request)leavePlaza(); if(trioTrip)endTrioWalk(false); }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden)cancelPlazaRequest(); });
 addEventListener('pagehide',cancelPlazaRequest);
 
@@ -17693,13 +17951,21 @@ async function prepareStarless(play){
       house:{...starlessHouse,trafficKnown:starlessHouse.trafficKnown!==false && starlessHouse.tracked===true}, loadScene:loadStarless, onClose:exitStarless,
       onStage(stage,detail){
         STARLESS.session?.rig?.setStage(stage,detail);
-        if(stage==='end') showProp(detail.choice);
+        if(stage==='end'){
+          showProp(detail.choice);
+          if(trioDiary){
+            for(const id of trioIds)trioDiary.meet(id);
+            trioDiary.remember(detail.choice,starlessHouse.repo,trioIds);
+            refreshTrioBook();
+          }
+        }
       }
     });
     if(!play){ showProp(story.memory?.choice); return; }
     if(starlessBusy()||panel.classList.contains('hidden')) return;
     closeTownPanels();
     clearTownInput();
+    if(trioTrip)endTrioWalk(false);
     const actors={rin:RESIDENTS_LIVE.find(l=>l.res.id==='rin')?.group,
       nari:RESIDENTS_LIVE.find(l=>l.res.id==='nari')?.group,vega:engineer,cat:streetLife.ginger};
     const session=STARLESS.session={controller:story,save:new Map(),position:camera.position.clone(),quaternion:camera.quaternion.clone(),
@@ -18008,6 +18274,12 @@ function animate(){
   nearSupper=!nearCycle&&!ride&&!sitting&&!cycling.state.riding&&!ferris&&!carousel&&!canalFerryRide&&acornPark.nearby(player.position);
   nearHub=null; if(!nearest){ let hd=HUB_NEAR; for(const h of ZONE_HUBS){ const d=player.position.distanceTo(h.pos); if(d<hd){ hd=d; nearHub=h; } } }   // hubs never override a building's own door (checked only when no house is in reach)
   nearResident=null; if(!nearest && !nearHub){ let rd=RES_REACH; for(const L of RESIDENTS_LIVE){ const d=player.position.distanceTo(L._npc.pos); if(d<rd){ rd=d; nearResident=L._npc; } } }   // residents sit below buildings + hubs — they never hijack a repo door or a district board
+  // A passing scholar should not steal the interaction at a doorway or
+  // a closer friend's greeting. Direct clicks on Vega still reach her.
+  if(nearNpc?.group===engineer&&(vegaReturn||trioTrip)&&
+    (nearest||nearHub||nearChrono||nearObs||nearStation||nearCreatorHall||nearWorldTree||
+     nearPostcardKiosk||nearRainGarden||nearFerris||nearCarousel||nearCanalFerry||nearestSeat||
+     (nearResident&&player.position.distanceToSquared(nearResident.pos)<player.position.distanceToSquared(engineer.position))))nearNpc=null;
   nearInviteCircle=null;   // 👋 a nearby gathering waves the lingering visitor over: linger within invite reach (but past the walk-up reach) of a talking circle and one member calls you
   if(!nearNpc && !nearest && !nearHub && !nearResident && !modalOpen && !sitting && !ferris && !carousel && !activeGroupMembers && !_resChatActive()
      && _ambConv && _ambConv.phase==='talk' && clock.elapsedTime>=_guestCdUntil){
@@ -18373,7 +18645,13 @@ function tapAt(cx,cy){
   doAct();
 }
 const greetToast=document.createElement('div'); greetToast.id='greetToast'; greetToast.style.cssText='position:fixed;left:50%;top:13%;transform:translateX(-50%);background:rgba(38,28,18,.86);color:#fff7ec;padding:9px 16px;border-radius:14px;font:600 14px system-ui,sans-serif;z-index:30;pointer-events:none;opacity:0;transition:opacity .25s;max-width:80vw;text-align:center'; document.body.appendChild(greetToast); let greetTid=0;
-function showWave(msg,dur){ greetToast.textContent=msg; greetToast.style.opacity='1'; clearTimeout(greetTid); greetTid=setTimeout(()=>{ greetToast.style.opacity='0'; },dur||1900); }
+function showWave(msg,dur){
+  greetToast.textContent=msg; greetToast.style.opacity='1';
+  // Reserve the toast once, including its fade, rather than measuring on each frame.
+  waveBottom=greetToast.getBoundingClientRect().bottom;
+  waveUntil=performance.now()+(dur||1900)+250;
+  clearTimeout(greetTid); greetTid=setTimeout(()=>{ greetToast.style.opacity='0'; },dur||1900);
+}
 function rtSend(o){ if(rtSock&&rtSock.readyState===1) rtSock.send(JSON.stringify(o)); }
 function rtHandle(m){
   if(m.t==='welcome'){ (m.peers||[]).forEach(addPeer); applyStats(m); }
@@ -19212,6 +19490,11 @@ if(_DIAGNOSTICS){ const _debugVec=v=>[+v.x.toFixed(5),+v.y.toFixed(5),+v.z.toFix
     const before=activeGroupMembers?activeGroupMembers.map(m=>m.res.id):null; const ok=_residentLeave(L);
     return { ok, left:ok?L.res.id:null, before, after:activeGroupMembers?activeGroupMembers.map(m=>m.res.id):null, title:chatHeadTtl?chatHeadTtl.textContent:null }; };
   window.__npcBudget=()=>({ ...JSON.parse(JSON.stringify(_npcBudget)), low:_budgetLow(), exhausted:_budgetExhausted() });
+  window.__trioWalk=()=>!trioDiary?null:{
+    diary:trioDiary.snapshot(),next:trioNext,stage:plazaTalk?'plaza':trioTrip?.stage||'free',
+    plan:trioTrip?.plan,spot:trioLocation()?.label,elapsed:trioTrip?.elapsed,
+    cast:trioTrip?.cast.map(a=>({id:a.id,pos:a.group.position.toArray(),goal:[a.goal.x,a.goal.z],arrived:a.arrived,
+      line:a.bub.sprite.userData.currentLine,visible:a.bub.sprite.visible,action:a===trioTrip.speaker?trioTrip.action:'listen'}))};
   window.__plazaTalk=()=>plazaTalk?{index:plazaTalk.index,live:plazaTalk.live,elapsed:plazaTalk.elapsed,pending:!!plazaTalk.pending,
     cast:plazaTalk.cast.map(c=>({line:c.bub.sprite.userData.currentLine,visible:c.bub.sprite.visible,pos:c.group.position.toArray()}))}:null;
   window.__npcTranscript=()=>_npcTranscript.slice(-20);

@@ -596,3 +596,29 @@ LOW_END preserves roof/shutter/transom/box identity but omits the four optional 
 
 The quarter is reachable through Gitber landmark intent and GitHub Station, appears as `🏘️` on the world
 map, and awards the local-only `homes` Explorer Passport stamp.
+
+### Three friends on a walk
+
+In the original owner town, Rin, Nari and Vega can continue their opening conversation on foot.
+The existing `starlight` request carries only the language and street setting. When enabled, Foundry
+provides three turns and action hints. Offline play uses a local exchange. The hints help choose who
+leads the first walk. All later outings use local decisions and authored Korean or English dialogue.
+There is no background model loop. The notebook stays out of the Worker requests.
+
+The friends meet at distinct stops, wait briefly for a trailing visitor and turn to face each speaker.
+They yield to a personal chat, an episode or a ride. Once free, they can visit a house with verified
+garden news or follow a weather or time-of-day cue. The public event day distinguishes two releases
+at the same house. A first star needs a confirmed garden transition. No additional GitHub request
+is made. Direct repository links and other people's towns skip this routine.
+
+**Try the reunion.** Finish *The House Without Stars*, choose a lamp, book or sign, then return
+on a later local day in the same browser. Stay in the plaza until the invitation. Open **Three friends
+on a walk** in the menu for directions. After a stop on the starry path, Nari leads the group back
+to the lamp, Rin to the book, or Vega to the sign. The trip requires a matching keepsake and note
+from the previous visit. Reopening the page on the same day does not count as a new day.
+
+The local notebook (`repolis.trio.v1`) retains up to 14 calendar days of encounters and 12 recent
+events. It stores day labels, actor IDs, event types and optional public house slugs and event days.
+No chat text or player identifiers are stored. Denied storage falls back to page memory. Clearing
+the notebook leaves the separate Starless keepsake intact. The menu shows the latest three events.
+In debug mode, `window.__trioWalk()` exposes the current stage, plan, participants and notebook snapshot.

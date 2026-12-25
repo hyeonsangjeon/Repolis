@@ -35,6 +35,10 @@ node --check scripts/starless-foundry.mjs
 node --check assets/starless-scene.js
 node scripts/test-starless-episode.mjs
 node scripts/test-neighbor-talk.mjs
+node scripts/test-trio-memory.mjs
+node scripts/test-trio-life.mjs
+node scripts/test-trio-poses.mjs
+node --check assets/trio-notebook.js
 node cloudflare-taxi/test/trio-budget.test.mjs
 node cloudflare-taxi/test/starless.test.mjs
 node --check assets/street-life.js

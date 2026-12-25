@@ -23,6 +23,8 @@ export async function runFirstVisitTests(check){
     check(list.length>=1&&list.length<=2&&list.every(p=>p.x>=L.margin&&p.x+p.width<=width-L.margin&&p.y>=0&&p.y+p.height<=height),
       'fixed speech budget fits the viewport with safe gutters');
   }
+  const welcome=layout([candidate('nari',{y:130,priority:4})],390,844,1100,184);
+  check(welcome[0].y>=184+L.margin,'the next-day greeting stays below the welcome toast');
   const crowded=layout([candidate('a'),candidate('b'),candidate('c')],390,844,1100);
   check(crowded.length===2&&Math.abs(crowded[0].y-crowded[1].y)>=crowded[0].height+L.margin,
     'overlapping nearby speakers get distinct screen rows rather than covering each other');
