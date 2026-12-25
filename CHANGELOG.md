@@ -8,6 +8,39 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
+## [1.110.0] — 2026-12-25
+
+### Added
+
+- **Three friends on a walk** lets you follow Rin, Nari and Vega from the
+  plaza in the original town. Open the notebook in the town menu to see
+  the latest three entries and get directions while the friends are together.
+- Finish **The House Without Stars** and return the next day in the same
+  browser. The friends can remember your last choice and lead you back to
+  the house. Nari leads the way to the garden lamp, Rin to the book and
+  Vega to the sign.
+- The notebook keeps up to 14 local calendar days of encounters and 12
+  recent events in your browser. It saves no chat text or player IDs.
+  Clearing it leaves your keepsake at the house. If storage is unavailable,
+  notes last only until you leave the page.
+
+### Changed
+
+- Garden news gives the friends a reason to visit a house. They can mark
+  a first star, notice fresh leaves after a commit or compare ribbons at
+  two houses with new releases. Weather and time of day also shape their walks.
+- The opening plaza conversation can use Microsoft Foundry. The friends
+  choose later stops locally and speak written Korean or English lines.
+  These outings make no extra model or GitHub requests.
+- The friends turn toward the speaker, sketch, tend flowers and point out
+  stars. They leave the gate clear so you can see the keepsake. The gestures
+  respect reduced motion settings.
+
+### Fixed
+
+- Returning visitors can read the greeting bubble below the welcome banner
+  on small screens.
+
 ## [1.109.0] — 2026-12-25
 
 ### Added
