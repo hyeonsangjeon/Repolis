@@ -1,4 +1,4 @@
-// All three Foundry agents and their billable tools share ONE object, independent
+// Starless and Council agents and their billable tools share ONE object, independent
 // of existing daily NPC ledgers. Never derive an object name from a request.
 const OBJECT = "repolis-trio-v1";
 const ORIGIN = "https://trio-budget.internal";
@@ -24,15 +24,23 @@ function capFor(env) {
 
 // Pre-deployment verification was charged outside the DO. Seed that week's
 // ledger once at creation. A restart or next Monday cannot charge it again.
-function pilotDebit(env, week) {
-  const monday = env.TRIO_PILOT_MONDAY;
-  const micro = env.TRIO_PILOT_MICRO_USD;
+function pilotDebit(env, week, prefix = "TRIO_PILOT") {
+  const monday = env[prefix + "_MONDAY"];
+  const micro = env[prefix + "_MICRO_USD"];
   if (monday === undefined && micro === undefined) return 0;
   if (typeof monday !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(monday)
     || typeof micro !== "string" || !/^[1-9]\d{0,8}$/.test(micro) || !validMax(Number(micro))) return null;
   const date = new Date(monday + "T00:00:00Z");
   if (date.getUTCDay() !== 1 || date.toISOString().slice(0, 10) !== monday) return null;
   return weekOf(date.getTime()) === week ? Number(micro) : 0;
+}
+
+// An operator can also test Foundry directly after the ledger has opened.
+// Subtract that week's cumulative estimate from the ceiling, so a redeploy
+// cannot count the same test twice or overwrite the original opening debit.
+function weeklyCap(env, week) {
+  const verification = pilotDebit(env, week, "TRIO_VERIFICATION");
+  return verification === null ? null : Math.max(0, capFor(env) - verification);
 }
 
 // A hold is paid in full up front. Only the DO-issued, single-use receipt
@@ -59,7 +67,8 @@ export class TrioBudgetGovernor {
     const minute = Math.floor(now / 60_000);
     const last = this.sql.exec("SELECT * FROM trio_ledger ORDER BY week DESC LIMIT 1").toArray()[0];
     if (last && (last.week > week || last.minute > minute)) return null;
-    const cap = capFor(this.env);
+    const cap = weeklyCap(this.env, week);
+    if (cap === null) return null;
     if (!last || last.week < week) {
       this.sql.exec("DELETE FROM trio_ledger WHERE week < ?", week - 1);
       this.sql.exec("INSERT INTO trio_ledger VALUES (?, ?, ?, 0, ?, 0)", week, cap, opening, minute);
@@ -89,7 +98,26 @@ export class TrioBudgetGovernor {
     return { id, used };
   }
 
+  // Advisory only. A free Council status request must never create a ledger
+  // row, reserve money or consume an attempt. #reserve remains authoritative.
+  #available(maximum, now) {
+    const week = weekOf(now), minute = Math.floor(now / 60_000);
+    const opening = pilotDebit(this.env,week);
+    if (opening === null) return false;
+    const row = this.sql.exec("SELECT * FROM trio_ledger ORDER BY week DESC LIMIT 1").toArray()[0];
+    const cap = weeklyCap(this.env,week);
+    if (cap === null) return false;
+    if (!row || row.week < week) return opening + maximum <= cap;
+    return row.week === week && row.minute <= minute && row.charged + maximum <= Math.min(row.cap,cap)
+      && row.attempts < WEEK_ATTEMPTS && (row.minute < minute || row.burst < MINUTE_ATTEMPTS);
+  }
+
   async fetch(request) {
+    if (request.method === "POST" && request.url === ORIGIN + "/available") {
+      const data = await request.json().catch(() => null);
+      if (!validMax(data?.maximum)) return new Response(null, {status:400});
+      return Response.json({available:this.#available(data.maximum,Date.now())});
+    }
     const reserve = request.url === ORIGIN + "/reserve";
     if (request.method !== "POST" || (!reserve && request.url !== ORIGIN + "/settle")) {
       return new Response(null, { status: 404 });
@@ -125,6 +153,11 @@ async function command(binding, op, data) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+export async function trioBudgetAvailable(env,maximum) {
+  if (!validMax(maximum) || maximum > capFor(env) || pilotDebit(env,weekOf(Date.now())) === null) return false;
+  return (await command(env.TRIO_BUDGET,"available",{maximum}))?.available === true;
 }
 
 // Call once per dispatch. The trusted Worker computes a conservative maximum

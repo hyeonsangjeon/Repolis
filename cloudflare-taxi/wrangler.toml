@@ -18,6 +18,10 @@ class_name = "NpcBudgetGovernor"
 name = "TRIO_BUDGET"
 class_name = "TrioBudgetGovernor"
 
+[[durable_objects.bindings]]
+name = "COUNCIL_GOVERNOR"
+class_name = "CouncilGovernor"
+
 [[migrations]]
 tag = "v1-npc-budget-governor"
 new_sqlite_classes = ["NpcBudgetGovernor"]
@@ -25,6 +29,10 @@ new_sqlite_classes = ["NpcBudgetGovernor"]
 [[migrations]]
 tag = "v2-starless-trio"
 new_sqlite_classes = ["TrioBudgetGovernor"]
+
+[[migrations]]
+tag = "v3-council"
+new_sqlite_classes = ["CouncilGovernor"]
 
 # ── Resident NPC live on/off (owner dashboard toggle) ─────────────────────────
 # Shared KV with the private repolis-metrics dashboard. The dashboard writes the
@@ -45,12 +53,15 @@ service = "repolis-metrics"
 # Non-secret config. The Search key is a SECRET — never put it here:
 #   wrangler secret put SEARCH_API_KEY
 [vars]
-# Shared ceiling for the three Starless agents, Monday 00:00 UTC.
+# Shared ceiling for Starless and the Council, Monday 00:00 UTC.
 TRIO_ENABLED = "true"
 TRIO_WEEK_CAP_USD = "200"
 # First week's opening debit for the separately metered, pre-deploy Azure pilot.
 TRIO_PILOT_MONDAY = "2026-12-21"
 TRIO_PILOT_MICRO_USD = "1563443"
+# Two operator-only Council checks, outside the visitor endpoint.
+TRIO_VERIFICATION_MONDAY = "2026-12-21"
+TRIO_VERIFICATION_MICRO_USD = "14045"
 TRIO_PROJECT = "repolis-starless"
 SEARCH_KB_NAME = "repolis-github-kb"
 SEARCH_KS_NAME = "github-repos-mcp-ks"
@@ -137,13 +148,10 @@ RESIDENT_DIALOGUE_RATE_WINDOW_S = "60"
 # (Optional) lock CORS to your Pages origin so only your site can call it. Default is "*".
 # ALLOW_ORIGIN = "https://<you>.github.io"
 
-# ── Chronopolis Kronos Council (POST {action:"council"}) ──────────────────────
-# The chamber is Ambient (deterministic, $0) by DEFAULT — a clone works with none of
-# the below. Turning Live on spends real LLM money, so it is gated behind an explicit
-# "true" plus the budget caps. The final verdict ALWAYS comes from the deterministic
-# core engine regardless of the debate (§G), and guards L1–L5 wall off abuse (§I).
-# COUNCIL_LIVE_ENABLED = "false"   # anything but "true" keeps Live OFF (the safe default)
-# COUNCIL_MONTH_CAP_USD = "600"    # budget walls — env only, keep OUT of git if account-specific
-# COUNCIL_DAY_CAP_USD = "24"
-# COUNCIL_DEPLOYMENT = "gpt-4o-mini"   # optional: debate model (falls back to AOAI_DEPLOYMENT)
-# COUNCIL_SALT = "<random>"        # optional salt for the privacy-preserving rate-limit key
+# Curated council examples never invoke Foundry. Only enable free-topic
+# councilLive after provisioning the four prompt agents and the Worker secret
+# COUNCIL_SALT. Their model calls share TRIO_WEEK_CAP_USD with Starless.
+# Set COUNCIL_LIVE_ENABLED via wrangler secret put. Absent means off.
+# A plaintext [vars] entry would conflict with the deployed secret.
+# Optional additional gates: COUNCIL_DAY_LIVE_MAX, COUNCIL_DAY_CAP_USD,
+# COUNCIL_MONTH_CAP_USD. See README.md for quotas and setup.

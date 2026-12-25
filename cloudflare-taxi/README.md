@@ -420,11 +420,14 @@ Failed or interrupted exchanges never populate the cache.
 ### Weekly budget
 
 The [SQLite governor](src/trio-budget.js) bound as `TRIO_BUDGET` shares one
-`TRIO_WEEK_CAP_USD` limit across all three agents and both scenes. The maximum is **$200 per week**
+`TRIO_WEEK_CAP_USD` limit across both Starless scenes and the optional live Kronos Council. The maximum is **$200 per week**
 starting Monday at 00:00 UTC. The daily NPC and visitor dialogue ledgers stay separate.
 The governor allows 30 reservations per UTC minute and 35,000 per week. Optional
 `TRIO_PILOT_MONDAY` and `TRIO_PILOT_MICRO_USD` debit pre-deployment use once at
 the opening of the specified week. Omit both when there was no pilot.
+For direct operator tests after opening, `TRIO_VERIFICATION_MONDAY` and
+`TRIO_VERIFICATION_MICRO_USD` reduce only that week's ceiling by the cumulative
+estimate of those tests. Do not include sessions already charged by the Worker.
 
 Each call reserves its maximum before dispatch. Valid usage releases the difference.
 Unknown usage and expired five-minute holds retain the full charge. Nari's episode
@@ -635,3 +638,68 @@ NPC_DAY_CAP_USD=1
 # Reuses AOAI_ENDPOINT + AAD_* from the scholar-chat block above.
 # Keep NPC_MODEL_PRICING_JSON aligned if NPC_MODEL_DEFAULT is a custom deployment alias.
 ```
+
+## Kronos Council
+
+Curated cases use `POST {"action":"council","topic":"css_center"}` and the deterministic engine.
+Only a visitor starting a free-topic debate can invoke Foundry. Live mode stays
+off until the Worker secret `COUNCIL_LIVE_ENABLED` is set to `true`.
+
+### Local review
+
+Run these from the repository root with Node 24. The first command prints the four proposed
+definitions. The tests use in-memory SQLite and mock HTTP, including provisioning and concurrency.
+Neither command signs in, contacts Azure, reads a secrets file or runs a model.
+
+```sh
+node scripts/council-foundry.mjs
+node --test scripts/test-council-foundry.mjs cloudflare-taxi/test/*.test.mjs
+```
+
+### Optional operator setup
+
+1. Use the Starless project, identity and pinned price gates described above. Keep agent-editing
+   permissions with a separate signed-in Azure CLI operator. The Worker needs Agent Consumer only.
+   Review the prompt agents [in source](src/council-agents.js). Their dedicated names start with
+   `repolis-council-` and end in `olddoc`, `livewire`, `hearsay` and `kronos`.
+2. Set `PROJECT_ENDPOINT` to your existing HTTPS project endpoint ending in
+   `/api/projects/repolis-starless`. After approval, create any missing definitions with
+   `node scripts/council-foundry.mjs "$PROJECT_ENDPOINT" --create`. For a reviewed update
+   to an existing Council definition, use `--revise`. Check the versions, then use `--pin`
+   to route traffic to the reviewed latest versions. Verify with `--check`. These operations
+   manage agent definitions and routing without inference. Never attach hosted tools to these agents.
+3. Set a dedicated random Worker secret named `COUNCIL_SALT` (at least 16 characters) through
+   `wrangler secret put COUNCIL_SALT`. Keep it stable across deploys. The canonical Pages origin
+   and Cloudflare's connecting address are required. The effective AI, ambient and player-chat
+   switches and the Starless billing prerequisites must all be enabled.
+4. Run `bash scripts/check-hermetic.sh` before any deployment. Deploy with the
+   `v3-council` migration and `COUNCIL_GOVERNOR` binding. Only after the agents and billing
+   gates have been verified, run `npx wrangler secret put COUNCIL_LIVE_ENABLED` and
+   enter `true`. Keep this setting out of the plaintext `[vars]` table.
+   The free status request below checks local gates without testing upstream credentials or
+   agent availability. A real debate incurs charges. To stop new sessions update the same
+   secret to `false`, keeping the Durable Object and its migration intact.
+
+### Limits and interface
+
+- `POST {"action":"councilStatus"}` returns `enabled`, `remaining`, `limit`, `resetAt`, `reason`
+  and (during cooldown) `retryAt`. It reserves no session or model credit.
+- `POST {"action":"councilLive","lang":"en","topic":"Who should the plaza serve?","first":"hearsay"}`
+  streams SSE. The optional opener can be any of the three sages. Each gets a first turn,
+  then speakers may nominate a colleague for a rebuttal or ask the chair to conclude.
+  Tool events carry public facts from the catalog bundled at deployment. The chair sees the
+  exchange and the evidence. Its verdict is explicitly unverified. A failed debate never
+  receives a simulated verdict. Send a single line of at most 300 characters without personal data.
+- One global SQLite object enforces **three debates per connecting IP per UTC day**, the existing
+  one-hour cooldown and concurrency ceiling. People behind one public address share a quota.
+  The object stores a keyed digest of the address, timestamps, random receipts and metering,
+  never the topic or transcript. Browser fingerprints do not control quota. The Worker sends
+  the topic and dialogue to Foundry with `store:false`. Pre-dispatch failures release the
+  reservation. A started model request consumes one session even if the browser disconnects.
+- Each call uses the [shared weekly budget](src/trio-budget.js), including tool continuations.
+  A session permits up to six statements, three read-only catalog calls with model continuations
+  and one chair response, for ten model dispatches at most. Each sage has one local tool for
+  its opening. The chair has none. Additional operator gates are `COUNCIL_DAY_LIVE_MAX`
+  (defaults to 300 total sessions), `COUNCIL_DAY_CAP_USD` and `COUNCIL_MONTH_CAP_USD`.
+  Dollar gates reserve ten maximum calls at the configured 90% cutoff, then settle against
+  observed usage. Missing settlement keeps the conservative hold.

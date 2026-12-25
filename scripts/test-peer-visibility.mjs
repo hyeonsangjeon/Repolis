@@ -9,6 +9,8 @@ const point=(x=0,y=0,z=0)=>({x,y,z,set(x,y,z){ Object.assign(this,{x,y,z}); }});
 const peers=new Map(),player={position:point(),visible:true},camera={position:point(0,3,10)};
 let inside=false,underground=false;
 const context={
+  canalGarden:{deckHeight:pos=>pos.x===-130?.81:0},
+  FERRIS_POS:{x:160,z:-58,length:()=>Math.hypot(160,58)},CAROUSEL_POS:{x:180,z:-80},
   peers,player,camera,model:{visible:true},GROWTH_REPLAY:{active:false},STARLESS:{session:null},isNight:false,
   makePeerAvatar:()=>({position:point(),rotation:point(),visible:true}),scene:{add(){}},
   repositoryAtelierActive:()=>inside,undercroftActive:()=>underground,guestId:()=>'self',
@@ -16,6 +18,7 @@ const context={
   REDUCED:false,poseTraveler(_model,_l,_r,_ll,_lr,stride){assert.ok(Number.isFinite(stride));}
 };
 runInNewContext([
+  block('function walkingSurface(','function _updateSessionFootprints('),
   block('function peerObscuresTraveler(','function removePeer('),
   block('function peerAtScreen(','function worldTreeAtScreen('),
   block('function _realtimeExteriorPose(','function rtConnect('),
@@ -77,4 +80,12 @@ inside=false; underground=true;
 assert.deepEqual({...context._realtimeExteriorPose()},{x:-4,z:6,yaw:-2.8});
 underground=false;
 assert.deepEqual({...context._realtimeExteriorPose()},{x:0,z:0,yaw:.1});
+context.addPeer({id:'walk',x:-130,z:0});
+const walker=peers.get('walk');
+assert.equal(walker.group.position.y,.81,'joining on a bridge lifts the whole visitor');
+for(const [x,z,y] of [[180,-75,.91],[160,-51,.53],[34,0,0]]){
+  walker.tx=walker.group.position.x=x;walker.tz=walker.group.position.z=z;
+  tick();tick();
+  assert.equal(walker.group.position.y,y,'the visitor and shadow follow the deck and return to ground without drift');
+}
 console.log('Peer visibility: spawn, camera, tap, motion, room return and replay passed');

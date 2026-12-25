@@ -16,8 +16,8 @@ export const TRIO_TIMEOUT_MS=50000;
 // Reserve two full contexts for one bounded hosted search plus its continuation.
 // Charge a conservative $0.05 for the one search even if the provider omits its count.
 const TOOL=50000;
-const maximum = web => (web?2:1) * (INPUT + OUTPUT * 5) + (web?TOOL:0);
-function usage(r,web) {
+export const maximum = web => (web?2:1) * (INPUT + OUTPUT * 5) + (web?TOOL:0);
+export function usage(r,web) {
   const u=r.usage, n=u?.input_tokens, m=u?.output_tokens;
   if(!Number.isSafeInteger(n)||n<1||n>INPUT*(web?2:1)||!Number.isSafeInteger(m)||m<1||
       m>OUTPUT*(web?2:1)||u.total_tokens!==n+m||!/^gpt-5\.4-mini(?:-\d{4}-\d{2}-\d{2})?$/.test(r.model)) return null;
@@ -29,7 +29,12 @@ export function projectEndpoint(env) {
   requireValue(base && env.TRIO_PROJECT==='repolis-starless','configuration');
   return 'https://'+base[1]+'.services.ai.azure.com/api/projects/'+env.TRIO_PROJECT;
 }
-async function tokenForProject(env,signal) {
+export function trioProject(env) {
+  requireValue(env.TRIO_ENABLED==='true' && env.AOAI_DEPLOYMENT===MODEL && env.TRIO_BUDGET &&
+    env.MODEL_PRICE_IN_PER_1M_USD==='0.75' && env.MODEL_PRICE_OUT_PER_1M_USD==='4.5','disabled');
+  return projectEndpoint(env);
+}
+export async function tokenForProject(env,signal) {
   requireValue(/^[0-9a-f-]{36}$/i.test(env.AAD_TENANT)&&env.AAD_CLIENT_ID&&env.AAD_CLIENT_SECRET,'identity');
   const body=new URLSearchParams({client_id:env.AAD_CLIENT_ID,client_secret:env.AAD_CLIENT_SECRET,
     scope:'https://ai.azure.com/.default',grant_type:'client_credentials'});
@@ -40,7 +45,7 @@ async function tokenForProject(env,signal) {
   requireValue(typeof token==='string'&&token.length>0,'token');
   return token;
 }
-async function boundedText(r, max) {
+export async function boundedText(r, max) {
   requireValue(r.ok && r.body && Number(r.headers.get('content-length')||0)<=max,'source');
   const reader=r.body.getReader(), decoder=new TextDecoder();
   let result='',size=0;
@@ -164,9 +169,7 @@ export async function playTrio(body,env,signal,deps) {
   requireValue(['ko','en'].includes(lang) && Object.keys(body).length===keys.length && keys.every(k=>Object.hasOwn(body,k)) && (street
     ? typeof setting==='string' && Object.hasOwn(STREET,setting)
     : action==='starless' && [null,'garden','record','sign'].includes(memory)),'input');
-  requireValue(env.TRIO_ENABLED==='true' && env.AOAI_DEPLOYMENT===MODEL && env.TRIO_BUDGET &&
-    env.MODEL_PRICE_IN_PER_1M_USD==='0.75' && env.MODEL_PRICE_OUT_PER_1M_USD==='4.5','disabled');
-  const project=projectEndpoint(env);
+  const project=trioProject(env);
   requireValue(!signal.aborted,'aborted');
   if(!street) return dispatch(body,env,signal,project,deps);
   const key=lang+'/'+setting, cap=env.TRIO_WEEK_CAP_USD;

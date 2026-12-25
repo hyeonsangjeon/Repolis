@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { assembly } from './plaza.js?v=2';
+import { assembly } from './plaza.js?v=3';
 
 const ginger=0xffaa42, cinnamon=0xc75826, cream=0xffefd0, ink=0x301c2a;
 const red=0xf62b27, ruby=0xb71726, gold=0xffbf37;
@@ -121,16 +121,21 @@ export function createScarfCat(compact, toon, napping=false){
     for(let j=0;j<=n;j++) colors.setXYZ(ring*(n+1)+j,tint.r,tint.g,tint.b);
   }
   // Time in seconds. Attention and the petting envelope are both in [0,1].
-  function pose(time,attention,pet,reduced){
+  function pose(time,attention,pet,reduced,sleep=0){
     const t=reduced?0:time;
     const breathe=Math.sin(t*2.37), rub=pet*Math.sin(t*6);
     const blink=t%4.81>4.68;
-    head.position.y=.91+.008*breathe-.027*pet;
+    torso.scale.y=1-sleep*(.15+.022*breathe);
+    head.position.set(0,.91+.008*breathe-.027*pet-sleep*(.232+.013*breathe),.07+sleep*.152);
     head.rotation.set(-.36*attention+.23*pet,.075*Math.sin(t*.92)+.114*rub,.07*Math.sin(t*1.42)+.13*rub);
-    head.geometry.setDrawRange(0,blink||pet>.28?full-openCount:full);
+    head.rotation.x+=sleep*.38;
+    head.rotation.z+=sleep*.22;
+    head.geometry.setDrawRange(0,blink||sleep>.38||pet>.28?full-openCount:full);
     earPair.rotation.x=.085*attention-.51*pet+.19*Math.pow(Math.max(0,Math.sin(t*3.41)),24);
     plume.rotation.y=.195*Math.sin(2*t)+.115*rub;
-    plume.rotation.z=.062*Math.sin(t*1.53);
+    earPair.rotation.x-=sleep*.26;
+    plume.rotation.y*=1-.87*sleep;
+    plume.rotation.z=.062*Math.sin(t*1.53)-.25*sleep;
   }
   pose(0,0,0,true);
   let nap;

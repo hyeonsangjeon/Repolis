@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Plant, orchardTree } from './village-garden.js?v=grove-v2';
+import { Plant, orchardTree } from './village-garden.js?v=grove-v5';
 
 const {sin,cos,PI}=Math,TAU=PI*2;
 const color=hex=>new THREE.Color(hex);
@@ -104,7 +104,7 @@ function beds(season,compact){
   return p.finish();
 }
 
-export function createSeasonDecor({batches,material,compact,reduced,lamps,createChristmas}){
+export function createSeasonDecor({square,batches,material,compact,reduced,lamps,createChristmas}){
   const orchard=batches.find(batch=>batch.name==='Avenue_citrus'),original=orchard.geometry;
   const christmas=createChristmas?.({lamps,orchard,material,compact,reduced});
   const group=new THREE.Group(),cache=new Map();
@@ -143,7 +143,10 @@ export function createSeasonDecor({batches,material,compact,reduced,lamps,create
   }
   function update(dt,scale,clear,position){
     if(christmas?.group.visible)christmas.update(dt,scale);
-    drift.visible=!reduced&&clear&&(season==='spring'||season==='autumn')&&position.x**2+position.z**2<44**2;
+    // Reuse the plaza's bounded petal batch at the second green.
+    const homes=square&&(position.x-square.x)**2+(position.z-square.z)**2<40**2;
+    drift.visible=!reduced&&clear&&(season==='spring'||season==='autumn')&&(!!homes||position.x**2+position.z**2<44**2);
+    drift.position.set(homes?square.x:0,0,homes?square.z:0);
     if(!drift.visible)return;
     time=(time+dt)%7200;
     drift.count=Math.round(count*scale);

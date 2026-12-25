@@ -1,4 +1,4 @@
-// Each sound is drawn once into a short mono loop at first opt-in. Unequal
+// Each ambient sound is drawn once into a short mono loop at first opt-in. Unequal
 // lengths let them drift past each other without timers or new source nodes.
 const RATE = 16000;
 const TAU = Math.PI * 2;
@@ -135,14 +135,127 @@ function createVoices(ctx, master) {
   };
 }
 
-export function createTownSound(host = globalThis) {
+// One source, one decoder and no clock timers. Each file can be skipped
+// or looped even on a simple static host that does not serve byte ranges.
+export const townThemes = Object.freeze([
+  ['Sparrow Post','sparrow-post'], ['The Flower Cart','flower-cart'],
+  ['Apricot Sky','apricot-sky'], ['Lanterns','lanterns'],
+  ['Windowful of Stars','window-stars'], ['Moonlit Pages','moonlit-pages'],
+].map(([title,file])=>Object.freeze({title,url:new URL('./music/'+file+'.mp3',import.meta.url).href})));
+const opening = phase => phase==='dawn'?0:phase==='dusk'?2:phase==='night'?4:1;
+export function createTownSound(host = globalThis, onMusicChange = () => {}) {
   let ctx = null, master = null, voices = null, enabled = false, disposed = false;
   let room = 'town', weather = 'clear', night = false, fountain = 0, pan = 0;
   let serial = 0, timer = null, paused = false, nextPosition = 0;
   const hidden = () => paused || host.document?.hidden;
+  let media, source, level, limiter, volume = 55, failed = false, attempt = 0;
+  let track = 1, phase = 'day', pending = null, single = false, soft = false;
+  const musicState = () => ({
+    title:townThemes[track].title, track, volume, failed, single, soft,
+    playing:!!media && !media.paused, time:media?.currentTime || 0,
+  });
+  function musicError() {
+    failed = true;
+    onMusicChange(musicState());
+  }
+  function mixMusic() {
+    const scale = room === 'town' ? (weather === 'rain' ? .0066 : .008) : room === 'atelier' ? .005 : 0;
+    level?.gain.setTargetAtTime(volume * scale * (soft ? .78 : 1), ctx.currentTime, .15);
+    limiter?.threshold.setTargetAtTime(soft ? -21 : 0, ctx.currentTime, .09);
+  }
+  function pauseMusic() {
+    attempt++;
+    media?.pause();
+  }
+  function releaseMusic() {
+    pauseMusic();
+    source?.disconnect();
+    limiter?.disconnect();
+    level?.disconnect();
+    if (media) {
+      media.removeEventListener('ended', advance);
+      media.removeEventListener('error', musicError);
+      media.removeAttribute('src');
+      media.load();
+    }
+    media = source = limiter = level = null;
+  }
+  function playMusic() {
+    if (!volume || !enabled || hidden()) return;
+    try {
+      if (!host.Audio || !ctx.createMediaElementSource) return musicError();
+      if (failed) { releaseMusic(); failed = false; }
+      if (!media) {
+        media = new host.Audio();
+        media.preload = 'none';
+        source = ctx.createMediaElementSource(media);
+        level = ctx.createGain();
+        level.gain.value = 0;
+        if(ctx.createDynamicsCompressor){
+          limiter=ctx.createDynamicsCompressor();
+          limiter.threshold.value=soft?-21:0;
+          limiter.knee.value=4;
+          limiter.ratio.value=2.4;
+          limiter.attack.value=.016;
+          limiter.release.value=.31;
+          source.connect(limiter);
+          limiter.connect(level);
+        } else source.connect(level);
+        level.connect(master);
+        media.addEventListener('ended', advance);
+        media.addEventListener('error', musicError);
+      }
+      media.loop = single;
+      if(media.src !== townThemes[track].url) media.src = townThemes[track].url;
+      mixMusic();
+      const id = ++attempt;
+      media.play()?.catch(() => { if (attempt === id) musicError(); });
+    } catch {
+      releaseMusic();
+      musicError(); // Keep the wind, birds and fountain if a file is unavailable.
+    }
+  }
+  function setMusicVolume(value) {
+    if (disposed || !Number.isFinite(value)) return;
+    const muted = !volume;
+    volume = Math.max(0, Math.min(100, value));
+    if (!volume) pauseMusic();
+    else if (muted) playMusic();
+    else mixMusic();
+  }
+  function selectTrack(index){
+    if(disposed || !enabled || hidden() || !Number.isInteger(index) || !townThemes[index])return;
+    pending=null;
+    track=index;
+    playMusic();
+    onMusicChange(musicState());
+  }
+  function nextTrack(){ selectTrack((track+1)%townThemes.length); }
+  function advance(){
+    if(single || !enabled || failed || !volume || hidden())return;
+    // Finish the current piece before a new time of day changes the order.
+    if(pending!==null && pending!==track)selectTrack(pending);
+    else nextTrack();
+  }
+  function setSingle(value){
+    single=!!value;
+    if(media)media.loop=single;
+    onMusicChange(musicState());
+  }
+  function setSoft(value){
+    soft=!!value;
+    mixMusic();
+    onMusicChange(musicState());
+  }
 
-  function update({room:place='town', weather:sky='clear', night:dark=false, fountainDistance=Infinity, fountainPan=0} = {}) {
-    const changed = room !== place || weather !== sky || night !== dark;
+  function update({room:place='town', weather:sky='clear', night:dark=false, phase:period=dark?'night':'day', fountainDistance=Infinity, fountainPan=0} = {}) {
+    if(period!==phase){
+      phase=period;
+      if(!media || (!enabled && !single)){ track=opening(phase); pending=null; }
+      else pending=opening(phase);
+    }
+    const roomChanged = room !== place;
+    const changed = roomChanged || weather !== sky || night !== dark;
     room = place;
     weather = sky;
     night = dark;
@@ -151,11 +264,13 @@ export function createTownSound(host = globalThis) {
     fountain = room === 'town' ? Math.round(u * u * (3 - 2 * u) * 64) / 64 : 0;
     pan = fountain ? Math.round(Math.max(-1, Math.min(1, fountainPan)) * 24) / 32 || 0 : 0;
     if (!enabled || !voices || hidden()) return;
+    if (changed) mixMusic();
     nextPosition = ctx.currentTime + .08;
     voices.mix(room, weather, night, fountain, pan);
   }
 
   function release() {
+    releaseMusic();
     voices?.stop();
     master?.disconnect();
     if (ctx && ctx.state !== 'closed') ctx.close?.()?.catch(() => {});
@@ -164,6 +279,7 @@ export function createTownSound(host = globalThis) {
   }
 
   function suspend() {
+    pauseMusic();
     if (!ctx || ctx.state === 'closed') return;
     if (master) master.gain.value = 0;
     ctx.suspend?.()?.catch(() => {});
@@ -186,17 +302,20 @@ export function createTownSound(host = globalThis) {
         if (!Audio) { enabled = false; return false; }
         ctx = new Audio({ latencyHint:'playback' });
       }
-      // Resume inside the visitor's gesture, before any asynchronous work.
-      await ctx.resume();
-      // A newer toggle or visibility change supersedes this request. It
-      // should not make the UI display an unsupported-audio warning.
-      if (request !== serial) return true;
+      // Both autoplay gates must see the original visitor gesture.
+      const resume = ctx.resume();
       if (!master) {
         master = ctx.createGain();
         master.gain.value = 0;
         master.connect(ctx.destination);
-        voices = createVoices(ctx, master);
       }
+      playMusic();
+      await resume;
+      // A newer toggle or visibility change supersedes this request. It
+      // should not make the UI display an unsupported-audio warning.
+      if (request !== serial) return true;
+      if (!voices) voices = createVoices(ctx, master);
+      mixMusic();
       voices.mix(room, weather, night, fountain, pan);
       master.gain.setTargetAtTime(.77, ctx.currentTime, .16);
       return true;
@@ -204,6 +323,7 @@ export function createTownSound(host = globalThis) {
       if (request !== serial) return true;
       enabled = false;
       release();
+      onMusicChange(musicState());
       return false;
     }
   }
@@ -229,10 +349,10 @@ export function createTownSound(host = globalThis) {
   host.addEventListener?.('pagehide', hide);
   host.addEventListener?.('pageshow', show);
   return {
-    get enabled() { return enabled; }, update, setEnabled, dispose,
+    get enabled() { return enabled; }, update, setEnabled, dispose, setMusicVolume, nextTrack, selectTrack, setSingle, setSoft,
     snapshot:() => ({
       enabled, state:ctx?.state || 'idle', room, weather, night, fountain, pan,
-      voices:voices?.count || 0, bytes:voices?.bytes || 0,
+      voices:voices?.count || 0, bytes:voices?.bytes || 0, music:musicState(),
     }),
   };
 }

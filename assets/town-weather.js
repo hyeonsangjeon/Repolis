@@ -156,8 +156,16 @@ function finishPaving(mat,grass,amount,sky){
           water=(1.-lawn)*smoothstep(.49,.71,n+.096-stone*.27);
           diffuseColor.rgb*=mix(vec3(.63,.71,.83),vec3(.35,.48,.66),water);
         }else{
-          float cover=smoothstep(.36,.96,n+stone*.24+lawn*.52);
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.88,.98)*(.8+.21*stone),.88*cover);
+          // Lavender hollows and warmer ridges. Snow lies thick on the
+          // meadow; on swept streets leave the stone joints visible.
+          float cover=mix(smoothstep(.44,1.,n+stone*.19),.96,lawn);
+          // Long, wind-combed drifts between the houses. A softer blue
+          // shadow and broken highlights separate the lawn from swept paths.
+          float drift=patches(townXZ*vec2(.093,.192)+2.31);
+          float ridge=smoothstep(.14,1.09,mix(n,.47*n+.62*drift,lawn));
+          vec3 snowTint=mix(vec3(.54,.68,.87),vec3(1.,.962,.924),ridge);
+          snowTint+=lawn*.051*smoothstep(.72,.92,drift)*vec3(.6,.86,1.);
+          diffuseColor.rgb=mix(diffuseColor.rgb,snowTint*(.79+.34*stone),cover*mix(.75,.98,lawn));
         }
       }
     `).replace('#include <opaque_fragment>',`

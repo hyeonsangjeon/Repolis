@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { createTownSound } from '../assets/town-sound.js';
+import { statSync } from 'node:fs';
+import { createTownSound, townThemes } from '../assets/town-sound.js';
 
 // Run the actual signal generators against an in-memory Web Audio graph.
 // The clock moves only when the test advances it.
@@ -124,3 +125,114 @@ assert.ok(ctx.sources.every(source => source.stopped));
 assert.equal(await sound.setEnabled(true), false);
 assert.equal(sound.snapshot().bytes, 0);
 console.log('Town sound passed (opt-in, weather, indoor filtering, fountain, lifecycle and reuse)');
+
+// One streaming element survives switches and bfcache. These operations
+// leave the seven ambient sources running even when the score is muted.
+const jukebox = fixture(), streams = [], changes = [];
+jukebox.Audio = class extends EventTarget {
+  constructor() { super(); streams.push(this); }
+  currentTime = 0;
+  seekable = {length:1, end:() => 169.65};
+  play() { this.paused = false; return Promise.resolve(); }
+  pause() { this.paused = true; }
+  removeAttribute(name) { delete this[name]; }
+  load() { this.released = !this.src; }
+};
+jukebox.AudioContext.prototype.createMediaElementSource = function () {
+  assert.equal(this.link?.live || false, false);
+  return this.link = { live:true, connect() {}, disconnect() { this.live = false; } };
+};
+const town = createTownSound(jukebox, music => changes.push(music.title));
+town.update({phase:'dawn'});
+town.setMusicVolume(40);
+assert.equal(streams.length, 0);
+const opening = town.setEnabled(true);
+const [stream] = streams, [audio] = jukebox.contexts;
+assert.ok(!stream.loop && !stream.paused && stream.preload === 'none');
+assert.ok(stream.src.endsWith('/assets/music/sparrow-post.mp3'));
+assert.equal(new Set(townThemes.map(t=>t.url)).size,6);
+for(const item of townThemes){
+  const size=statSync(new URL(item.url)).size;
+  assert.ok(size>0 && size<900*1024);
+}
+assert.equal(await opening, true);
+const gain = audio.gains[1];
+assert.equal(gain.value, .32);
+for(let i=1;i<=6;i++){
+  stream.dispatchEvent(new Event('ended'));
+  assert.equal(stream.src,townThemes[i%6].url);
+}
+assert.deepEqual(changes,['The Flower Cart','Apricot Sky','Lanterns','Windowful of Stars','Moonlit Pages','Sparrow Post']);
+town.update({phase:'dusk'});
+assert.equal(town.snapshot().music.track,0); // let the morning piece finish
+stream.dispatchEvent(new Event('ended'));
+assert.equal(town.snapshot().music.track,2);
+town.setSingle(true);
+assert.ok(stream.loop);
+stream.dispatchEvent(new Event('ended'));
+assert.equal(town.snapshot().music.track,2);
+town.setSingle(false);
+stream.seekable = {length:1, end:() => 0};
+town.nextTrack();
+assert.equal(town.snapshot().music.track,3);
+town.selectTrack(100);
+assert.equal(town.snapshot().music.track,3);
+town.setSoft(true);
+assert.ok(gain.value < .32);
+town.setSoft(false);
+town.update({phase:'night',weather:'rain'});
+assert.ok(gain.value < .32);
+stream.dispatchEvent(new Event('ended'));
+assert.equal(town.snapshot().music.track,4);
+town.update({room:'atelier'});
+assert.equal(gain.value, .2);
+town.update({room:'quiet'});
+assert.equal(gain.value, 0);
+town.setMusicVolume(0);
+assert.ok(stream.paused && town.enabled);
+town.update({room:'town'});
+town.setMusicVolume(48);
+assert.ok(!stream.paused && gain.value > 0);
+// Muting at dusk and resuming at night discards the superseded dusk cue.
+town.update({phase:'dusk'});
+await town.setEnabled(false);
+jukebox.flush();
+town.update({phase:'night'});
+await town.setEnabled(true);
+assert.equal(stream.src,townThemes[4].url);
+stream.dispatchEvent(new Event('ended'));
+assert.equal(stream.src,townThemes[5].url);
+for (let i=0; i<100; i++) {
+  jukebox.visible(false);
+  assert.ok(stream.paused);
+  jukebox.visible(true);
+  assert.ok(!stream.paused);
+  await town.setEnabled(false);
+  jukebox.flush();
+  assert.ok(stream.paused);
+  await town.setEnabled(true);
+}
+assert.equal(streams.length, 1);
+assert.equal(audio.sources.length, 7);
+stream.dispatchEvent(new Event('error'));
+assert.ok(town.snapshot().music.failed && town.enabled);
+await town.setEnabled(false);
+await town.setEnabled(true);
+assert.ok(stream.released && streams.length === 2 && !town.snapshot().music.failed);
+town.dispose();
+assert.ok(streams[1].released && !audio.link.live && audio.state === 'closed');
+assert.equal(jukebox.tasks.size, 0);
+let synced;
+const delayed=createTownSound(jukebox,()=>{synced=delayed.enabled;});
+const resume=delayed.setEnabled(true);
+delayed.update({room:'quiet'});
+await resume;
+assert.equal(jukebox.contexts.at(-1).gains[1].value,0);
+jukebox.visible(false);
+jukebox.contexts.at(-1).resume=async()=>{throw new Error('Blocked after tab restore');};
+jukebox.visible(true);
+await Promise.resolve();
+assert.equal(synced,false);
+assert.ok(streams.at(-1).released && !delayed.enabled);
+delayed.dispose();
+console.log('Town score passed (opt-in, transitions, seeking, ambience only, retry, pause and release)');

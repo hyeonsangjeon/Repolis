@@ -6,6 +6,10 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 set -x
 node council/test.mjs
 node council/test-live.mjs
+node --check scripts/council-foundry.mjs
+node scripts/test-council-foundry.mjs
+node scripts/test-cycling.mjs
+node scripts/test-country-lanes.mjs
 node scripts/smoke.mjs
 node scripts/test-visual-governor.mjs
 node scripts/test-town-sound.mjs

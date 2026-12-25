@@ -138,6 +138,62 @@ export function resolveCameraObstruction(query, blockers, out) {
   return out;
 }
 
+// The walkable ring around a building does not cover its square corners.
+// Keep a traveller (and the elevated camera's sightline) outside those
+// corners without enlarging the circle across the front steps or side paths.
+export function houseFootprint(x, z, yaw, halfWidth, halfDepth, front = halfDepth) {
+  return { x, z, cos: Math.cos(yaw), sin: Math.sin(yaw), halfWidth, halfDepth, front,
+    reach: Math.hypot(halfWidth, Math.max(halfDepth, front)) };
+}
+
+export function clearHouseCorner(point, box) {
+  const dx = point.x - box.x, dz = point.z - box.z;
+  if (Math.abs(dx) >= box.reach || Math.abs(dz) >= box.reach) return false;
+  const x = dx * box.cos - dz * box.sin, z = dx * box.sin + dz * box.cos;
+  const px = box.halfWidth - Math.abs(x), pz = (z >= 0 ? box.front : box.halfDepth) - Math.abs(z);
+  if (px <= EPSILON || pz <= EPSILON) return false;
+  const sx = px < pz ? (x < 0 ? -px : px) : 0;
+  const sz = px < pz ? 0 : (z < 0 ? -pz : pz);
+  point.x += sx * box.cos + sz * box.sin;
+  point.z += sz * box.cos - sx * box.sin;
+  return true;
+}
+
+// The ray can end right at the focus when a traveller walks inside a wall's
+// padding. Keep the clipped arm for the spring, but raise the rendered camera
+// above the traveller. Pushing it back along the ray would cross the wall.
+export function liftCloseCamera(focus, arm, requested, blockers, out) {
+  let x = arm.x - focus.x, y = arm.y - focus.y, z = arm.z - focus.z;
+  const distance = Math.sqrt(x * x + y * y + z * z);
+  out.x = arm.x; out.y = arm.y; out.z = arm.z;
+  // Leave space for follow lag and keep the deliberate 6-unit zoom intact.
+  const threshold = clamp(requested - 1.25, 5.75, 8.5);
+  if (!(distance < threshold)) return 0;
+  const t = 1 - distance / threshold;
+  const lift = t * t * (3 - 2 * t);
+  y = Math.max(0, y) + 9.8 * lift;
+
+  // A wall may be clear at shoulder height but have eaves above us. Project
+  // the sightline onto the outside of the eave at its lower edge. Use the
+  // static cylinders, not a raycast through all the decorative geometry.
+  for (let i = 0; i < blockers.length; i++) {
+    const b = blockers[i];
+    if (!b || b.cameraBlocking === false || b.enabled === false) continue;
+    const rise = b.cameraMinY - focus.y;
+    if (!(rise > 0 && rise < y)) continue;
+    const dx = focus.x - b.x, dz = focus.z - b.z;
+    const square = dx * dx + dz * dz, radius = b.cameraR + 0.06;
+    if (!(square > EPSILON && square < (radius + distance) ** 2)) continue;
+    const r = Math.sqrt(square), nx = dx / r, nz = dz / r;
+    const push = (radius - r) * y / rise - (x * nx + z * nz);
+    if (push <= 0) continue;
+    const offset = Math.min(push, 2.55 * lift);
+    x += nx * offset; z += nz * offset;
+  }
+  out.x = focus.x + x; out.y = focus.y + y; out.z = focus.z + z;
+  return lift;
+}
+
 function frameAlpha(base, dt) {
   if (!(base > 0)) return 0;
   if (base >= 1) return 1;

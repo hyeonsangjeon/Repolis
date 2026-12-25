@@ -93,11 +93,40 @@ function openBook(T,mesh){
     }
     attr.needsUpdate=true;leaf.geometry.computeVertexNormals();
   }
-  book.visible=false;return {book,turn};
+  function pose(time,head,left,right){
+    const breath=Math.sin(time*1.91),t=(time+2.1)%6.6,u=Math.max(0,Math.min(1,(t-4.9)/1.31));
+    const f=u*u*(3-2*u),lift=Math.sin(f*Math.PI);
+    head.rotation.set(.28+.03*breath-.055*lift,.091*Math.sin(time*1.17),.026*Math.sin(time*.86));
+    left.rotation.set(-1.055,0,-.257);
+    right.rotation.set(-1.055-.45*lift,-.38*lift,.257-.25*lift);
+    book.position.set(0,1.196+.009*breath,.714);book.rotation.x=-.86+.021*breath;
+    turn(f);
+  }
+  book.visible=false;return {book,pose};
+}
+
+// Keep the borrowed book next to the traveller, outside the model cloned
+// for the Atelier and Undercroft. One copy serves every garden visit.
+export function createGardenReader(T,player,{model,head,armL,armR}){
+  const {book,pose}=openBook(T,(geometry,material)=>new T.Mesh(geometry,material));
+  const stand=new T.Group();
+  stand.add(book); player.add(stand);
+  let time=0;
+  return {
+    read(dt,reduced){
+      time=reduced?0:time+dt;
+      stand.position.copy(model.position); stand.rotation.copy(model.rotation);
+      book.visible=model.visible; pose(time,head,armL,armR);
+    },
+    close(){
+      time=0; book.visible=false;
+      for(const part of [head,armL,armR])part.rotation.set(0,0,0);
+    }
+  };
 }
 
 export function createReadingNook(T,A,mesh){
-  const {book,turn}=openBook(T,mesh),head=A.avatar.getObjectByName('Face'),bag=A.avatar.getObjectByName('Satchel');
+  const {book,pose}=openBook(T,mesh),head=A.avatar.getObjectByName('Face'),bag=A.avatar.getObjectByName('Satchel');
   A.avatar.add(book);
   const chair=A.readingChair,eye=new T.Vector3(),target=new T.Vector3();
   const focus=new T.Vector3(),start=new T.Vector3(),startRotation=new T.Quaternion();
@@ -118,16 +147,11 @@ export function createReadingNook(T,A,mesh){
     const time=reduced?0:elapsed,breath=Math.sin(time*1.91);
     const portrait=camera.aspect<.84;
     if(mode==='read'){
-      const t=(time+2.1)%6.6,f=smooth(Math.max(0,Math.min(1,(t-4.9)/1.31))),lift=Math.sin(f*Math.PI);
       A.avatar.position.set(chair.x-.043,.213+.006*breath,chair.z+.39);
       A.avatar.rotation.set(0,chair.yaw,0);
-      head.rotation.set(.28+.03*breath-.055*lift,.091*Math.sin(time*1.17),.026*Math.sin(time*.86));
       A.avatarLegL.rotation.set(-1.16+.047*breath,-.12,0);
       A.avatarLegR.rotation.set(-1.16-.047*breath,.12,0);
-      A.avatarArmL.rotation.set(-1.055,0,-.257);
-      A.avatarArmR.rotation.set(-1.055-.45*lift,-.38*lift,.257-.25*lift);
-      book.position.set(0,1.196+.009*breath,.714);book.rotation.x=-.86+.021*breath;
-      turn(f);
+      pose(time,head,A.avatarArmL,A.avatarArmR);
       eye.set(portrait?2.66:2.35,portrait?3.18:2.64,portrait?.69:.34);
       target.set(portrait?3.08:3.47,portrait?1.61:1.54,-4.19);
     }else{

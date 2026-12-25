@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { assembly } from './plaza.js?v=2';
+import { assembly } from './plaza.js?v=3';
 
 // Woolly collars, a little blue tongue and a plume that curls over the back.
 // Fur highlights are vertex colors. The entire town shares three sets of

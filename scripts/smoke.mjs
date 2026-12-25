@@ -15,7 +15,12 @@ import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 import { createHash } from 'crypto';
 import { runInNewContext } from 'vm';
-import { starlightHomeOffset, onStarlightWalk, starlightWalk } from '../assets/starlight-row.js';
+import { inHomeRange, atCottage, cottageLightStep, residentPastime } from '../assets/resident-life.js';
+import { cottageRoofData, cottagePaint, starlightHomeOffset, onStarlightWalk, starlightWalk } from '../assets/starlight-row.js';
+import { duckPose, bridgeAngle, guideBridgeStep } from '../assets/canal-garden.js';
+import { appendFoothills } from '../assets/town-atmosphere.js';
+import { scenicViews, frameScenicView, scenicSeconds } from '../assets/scenic-walk.js';
+import { gardenPockets, readingLampAngle } from '../assets/reading-garden.js';
 import { createStarlightRoutes } from '../assets/starlight-routes.js';
 import { runNpcBudgetGovernorTests } from './test-npc-budget-governor.mjs';
 import { runVisualGovernorTests } from './test-visual-governor.mjs';
@@ -30,16 +35,19 @@ import { runIssueCodeScoutTests } from './test-issue-code-scout.mjs';
 import { runTaxiBoundaryTests } from './test-taxi-boundary.mjs';
 import { runTaxiVoiceTests } from './test-taxi-voice.mjs';
 import { JOURNEY_COPY_KEYS } from '../assets/journey.js';
-import { gableRoofGeometry, houseTrimGeometry } from '../assets/house-architecture.js';
+import { alignRoofShingles, gableRoofGeometry, houseCrestDepth, houseGardenPalette, houseTrimGeometry } from '../assets/house-architecture.js';
 import {
   CAMERA_OBSTRUCTION_DEFAULTS,
   CAMERA_ARRIVAL_OFFSETS,
   resolveCameraObstruction,
+  houseFootprint, clearHouseCorner, liftCloseCamera,
   stepCameraResolvedDistance,
   chooseCameraArrivalYaw
 } from '../assets/camera-obstruction.js';
 import { CANAL_FERRY_DEFAULTS, sampleCanalFerryRoute } from '../assets/canal-ferry.js';
 import { weatherCount } from '../assets/town-weather.js';
+import { lanternLevel, lanternLight } from '../assets/town-night.js';
+import { dressStreets, wrapStreet } from '../assets/town-streets.js';
 import { createAtelierWeather } from '../assets/atelier-weather.js';
 import { createPromenades } from '../assets/promenades.js';
 import { furnishRootHall } from '../assets/undercroft-craft.js';
@@ -1618,10 +1626,11 @@ ok(/Issue-to-Code Scout/.test(README_EN)&&/Issue-to-Code Scout/.test(README_KO)
   &&/assets\/issue-code-scout\.js/.test(LLMS_INDEX)&&/Issue-to-Code Scout/.test(AGENTS_GUIDE),
   'Scout boundaries and entry points stay discoverable in public and agent-facing docs');
 
-const townVisuals = ['house-architecture','plaza','town-atmosphere','traveler','chow','village-garden','town-weather','travel-umbrella',
-  'atelier-weather','atelier-reading','town-night','town-seasons','town-sound','christmas-plaza'].map(name=>'assets/'+name+'.js');
+const townVisuals = ['cycling','acorn-park','chronopolis-council','creator-pavilion','country-lanes','district-crafts',
+  'garden-pavilions','library-architecture','petite-venise','fairground','carousel','canal-garden','house-architecture','plaza','town-streets','town-atmosphere','traveler','chow','village-garden','town-weather','travel-umbrella',
+  'atelier-weather','atelier-reading','reading-garden','town-night','town-seasons','town-sound','scenic-walk','christmas-plaza'].map(name=>'assets/'+name+'.js');
 const runtimeLocalFiles = [
-  ...townVisuals,'assets/christmas-crafts.js',
+  ...townVisuals,'assets/christmas-crafts.js','assets/acorn-garden.js','assets/park-animals.js','assets/town-bicycles.js','council/study.js',
   'index.html','repolis.config.js','scholars.js','repos.json','data/city-state.json','assets/contribution-library.json',
   'assets/world-tree/createRepolisHero.js','assets/camera-obstruction.js','assets/canal-ferry.js',
   'assets/public-town-proof.js','assets/rain-garden.js','assets/town-postcard.js','assets/twin-towns.js','assets/town-creator.js','assets/town-growth.js','assets/repo-portal.js','assets/repo-route.js','assets/contribution-quests.js','assets/issue-code-scout.js','assets/city-time.js',
@@ -1630,7 +1639,126 @@ const runtimeLocalFiles = [
 const runtimeLocalBytes = runtimeLocalFiles.reduce((sum,file)=>sum+readFileSync(join(ROOT,file)).length,0);
 ok(runtimeLocalBytes < 5*1024*1024, 'the complete uncompressed local runtime remains below the 5 MiB transfer ceiling');
 
+group('valley skyline and Petite Venise');
+for(const compact of [true,false]){
+  const p=[],c=[],p2=[],c2=[];
+  appendFoothills(p,c,compact);
+  appendFoothills(p2,c2,compact);
+  ok(p.length===c.length&&p.length%9===0&&p.length>0&&p.length/9<=(compact?6200:16000)
+    &&p.every((v,i)=>Number.isFinite(v)&&v===p2[i]&&(i%3!==0||Math.hypot(v,p[i+2])>215))
+    &&c.every((v,i)=>Number.isFinite(v)&&v===c2[i]),'the seeded hillside stays beyond the walking boundary within its triangle budget, compact='+compact);
+}
+{
+  let safe=true;
+  for(let frame=0;frame<360;frame++){
+    const poses=Array.from({length:4},(_,i)=>duckPose(frame/12,i,{}));
+    for(const d of poses){
+      if(!Number.isFinite(d.yaw+d.bob+d.x+d.along)||d.across<1.17||d.across>2.41||d.along<2.7||d.along>7.1)safe=false;
+      for(const b of poses)if(d!==b&&Math.hypot(d.x-b.x,d.along-b.along)<.59)safe=false;
+    }
+  }
+  ok(safe,'all four ducks round both bends without bunching or entering the ferry lane');
+  for(const yaw of [0,.27,Math.PI/2]){
+    const c=Math.cos(yaw),s=Math.sin(yaw),crossings=[{c,s,group:{position:{x:0,z:0}}}];
+    const p={x:s*4.6,z:c*4.6};
+    let inside=true;
+    for(let i=0;i<45;i++){
+      const {x,z}=p;
+      p.x+=c*.075-s*.2;p.z-=s*.075+c*.2;
+      guideBridgeStep(p,x,z,crossings);
+      if(Math.abs(p.x*s+p.z*c)<3.7&&Math.abs(p.x*c-p.z*s)>.471)inside=false;
+    }
+    ok(inside&&p.x*s+p.z*c< -4.3,'diagonal steps follow the railing to the far bank, yaw='+yaw);
+  }
+  ok(bridgeAngle(0)===bridgeAngle(2.7)&&bridgeAngle(0)>1.2&&bridgeAngle(5)<bridgeAngle(2.7)
+    &&bridgeAngle(5)>0&&bridgeAngle(8.8)===0&&bridgeAngle(90)===0,'both leaves are open before the bow reaches a crossing and closed at the dock');
+}
+
+group('scenic walk — passive camera, stable shots, portable towns and reduced motion');
+{
+  const square={x:0,z:0},wheel={x:160,z:-58},q={x:81,z:81},home={rot:.2,porch:{x:87,z:67}};
+  const views=scenicViews(q,home,square,wheel,{x:-17,z:-12});
+  const solo=scenicViews(null,null,square,wheel,null);
+  ok(views.length===20&&new Set(views.map(v=>v.id)).size===views.length&&views.every(v=>v.ko&&v.en)
+    &&solo.map(v=>v.id).join(',')==='cat,square,bread,wheel,canal,carousel,mosaic,park,shelter,quay,hall,library,council,rose','town and solo views do not depend on resident services');
+  const vector=()=>({set(x,y,z){this.x=x;this.y=y;this.z=z;}});
+  const eye=vector(),focus=vector();
+  for(const aspect of [390/844,1,16/9,2.4]){
+    let steady=true,covered=true,clear=true;
+    for(const view of views){
+      for(const reduced of [false,true]){
+        let start;
+        for(const time of [0,.05,1,7,scenicSeconds-.05,scenicSeconds]){
+          const fade=frameScenicView(view,time,aspect,reduced,eye,focus);
+          if(!time) start={...eye};
+          if(reduced&&Math.hypot(eye.x-start.x,eye.y-start.y,eye.z-start.z)>1e-6)steady=false;
+          if(fade!==(time<.1||time>scenicSeconds-.1?1:0))covered=false;
+          if(!Number.isFinite(eye.x+eye.y+eye.z)||eye.y<.3||focus.x!==view.x||focus.y!==view.y||focus.z!==view.z)clear=false;
+        }
+      }
+    }
+    ok(steady&&covered&&clear,'scenic cameras stay above ground, cover cuts and respect reduced motion at aspect '+aspect);
+  }
+  const walk=HTML.slice(HTML.indexOf('const scenicScreen='),HTML.indexOf("if(_DBG)window.__scenicWalk="));
+  ok(walk.includes('camera.position.copy(scenic.eye)')&&walk.includes('camera.quaternion.copy(scenic.rotation)')
+    &&walk.includes('player.visible=scenic.player')&&!/player\.position|townSound\.setEnabled|fetch\(|requestAnimationFrame|setInterval/.test(walk),
+    'one existing camera is restored without transporting the player, new timers, new calls or audio opt-in');
+}
 group('town visuals — local procedural meshes, compact silhouettes and bounded shading');
+{
+  const zones=[-1,0,1,2,3,4,5];
+  ok(zones.every(b=>lanternLevel(.5,b)===0&&lanternLevel(.75,b)===1&&lanternLevel(0,b)===1&&lanternLevel(.25,b)===1),
+    'lanterns reach the same endpoint on instant arrival and eased phase changes');
+  let ordered=true;
+  for(let step=500;step<=750;step++){
+    const t=step/1000;
+    for(const zone of zones){
+      const k=lanternLevel(t,zone);
+      ordered&&=k>=0&&k<=1&&k>=lanternLevel(t-.001,zone)&&Math.abs(k-lanternLevel(1-t,zone))<1e-10
+        &&(zone<0||k<=lanternLevel(t,zone-1));
+    }
+  }
+  ok(ordered&&lanternLevel(.65,-1)>lanternLevel(.65,0)&&lanternLevel(.65,0)>lanternLevel(.65,4),
+    'the lanes, square and five road rings light in order, reversing at sunrise');
+  let made=0;
+  class Color { lerpColors(a,b,k){this.k=k;} }
+  class Material {
+    constructor(){ made++; this.color=new Color(); }
+    clone(){return new Material();}
+  }
+  const lights=lanternLight({SpriteMaterial:Material,MeshBasicMaterial:Material,Color,CircleGeometry:class{}},{});
+  lights.alley.push({bulb:new Material(),halo:new Material(),pool:new Material()});
+  const initial=made;
+  for(let n=0;n<500;n++) lights.setTime(n/500);
+  lights.setTime(.75);
+  ok(lights.rings.length===6&&made===initial&&lights.rings.every(l=>l.halo.visible&&l.halo.opacity===.92&&l.pool.opacity===.44)
+    &&lights.alley[0].pool.opacity===.4,'whole light palette reuses the same materials during a full day');
+  lights.setTime(.5);
+  ok(lights.rings.every(l=>!l.halo.visible&&!l.pool.visible)&&!lights.alley[0].halo.visible,
+    'street and alley glow passes are hidden in daylight');
+}
+{
+  const pairs=[];
+  const ring={attributes:{uv:{count:222,setXY(i,u,v){pairs[i]=[u,v];}}}};
+  ok(wrapStreet(ring)===ring && pairs.length===222 &&
+    pairs.every(([u,v],i)=>u===Math.floor(i/111)&&v===(i%111)/110),
+    'both edges of a ring road wrap at the same angle and meet at a complete last tile');
+  // Record colours and brush positions, with no Canvas or Three.js dependency.
+  function paint(){
+    const strokes=[[],[],[]];
+    const maps=strokes.map(list=>{
+      const ctx={save(){},restore(){},beginPath(){},closePath(){},arc(){},fill(){},stroke(){},translate(){},
+        scale(){},lineTo(){},moveTo(...p){list.push([this.fillStyle,...p]);},roundRect(){},fillRect(...p){list.push([this.fillStyle,...p]);}};
+      return {image:{getContext:()=>ctx}};
+    });
+    dressStreets(...maps);
+    return strokes;
+  }
+  const first=paint();
+  ok(first.every(list=>list.length>900&&list.every(([c,...p])=>c&&p.every(Number.isFinite))) &&
+    JSON.stringify(first)===JSON.stringify(paint()) && !/Math\.random/.test(readFileSync(join(ROOT,'assets/town-streets.js'),'utf8')),
+    'stone fans, limestone and grass reuse the existing canvases without consuming scene randomness');
+}
 for(const file of townVisuals){
   const source=readFileSync(join(ROOT,file),'utf8');
   execFileSync(process.execPath,['--check',join(ROOT,file)]);
@@ -1656,15 +1784,40 @@ ok(/TOWN_CONTACTS=renderer\.capabilities\.isWebGL2&&!LOW_END&&!IS_MOBILE/.test(H
   ok(roof.position.array.length===8*9&&roof.uv.array.length===8*6&&roof.uv.array.every(v=>v>=0&&v<=1)
     &&roof.position.array.every((v,i)=>i%3===1?v===0||v===2.6:Math.abs(v)<=3),
     'a closed gable stays inside the roof volume and maps both slopes to a single tile');
+  const apex=[];
+  alignRoofShingles({type:'ConeGeometry',parameters:{radialSegments:4},attributes:{uv:{setX(i,u){apex[i]=u;}}}},'hip');
+  ok(apex.slice(1).join(',')==='0.125,0.375,0.625,0.875','each hip roof ridge centers its rows of tiles on the eave');
+  const arc=[];
+  alignRoofShingles({type:'ExtrudeGeometry',attributes:{
+    position:{count:3,getX:i=>[3,0,-3][i],getY:i=>[0,3,0][i],getZ:()=>2},
+    normal:{getZ:()=>0},uv:{setXY(i,u,v){arc[i]=[u,v];}}
+  }},'barrel');
+  ok(arc.every(([u])=>u===2)&&arc[0][1]===0&&arc[2][1]===0&&arc[1][1]===3*Math.PI/2,
+    'barrel shingles follow the arc length on both slopes');
+  const seasons=['spring','summer','autumn','winter'];
+  ok(new Set(seasons.map(s=>houseGardenPalette(s,'clear',false).plot)).size===4
+    &&seasons.every(s=>houseGardenPalette(s,'snow',false).top===0xf5faff&&houseGardenPalette(s,'snow',true).plot===0xe2ebf3)
+    &&seasons.every(s=>houseGardenPalette(s,'clear',true).plot===0xe0c592),
+    'a snow cover follows the weather and clears to seasonal grass or the original stone paving');
   for(const [kind,roof] of Object.entries({cabin:'aframe',cottage:'gable',house:'hip',shop:'flat',tower:'shed',villa:'barrel',manor:'mansard',mansion:'gambrel'})){
     const spec={kind,roof,w:6,h:9,d:6,topW:6,topH:11,tier:1,flags:true,yardRadius:7,
       accent:0x175658,roofColor:0xc56c48,entranceColor:0xae4534,windows:{xs:[-1.5,0,1.5],rows:[4,6,8],scaleX:1,scaleY:1}};
     const variants=[false,true].map(compact=>houseTrimGeometry(three,new Geometry(),spec,compact));
-    ok(variants[0].indices.length>variants[1].indices.length&&variants.every(g=>{
+    ok(variants[0].indices.length>variants[1].indices.length&&variants.every((g,i)=>{
       const n=g.position.array.length;
-      return n>0&&g.position.array.every(Number.isFinite)&&g.normal.array.length===n&&g.color.array.length===n
+      const bytes=n*(4+1+1)+g.indices.length*2;
+      return bytes<=(i?82:144)*1024&&n>0&&n/3<65535&&g.position.array.every(Number.isFinite)&&g.normal.array.length===n&&g.color.array.length===n
         &&g.indices.length%3===0&&g.indices.every(i=>Number.isInteger(i)&&i>=0&&i<n/3);
-    }),kind+' has finite, indexed trim with a lighter compact mesh');
+    }),kind+' has finite, packed trim under the desktop and compact mesh budgets');
+    if(['gable','aframe','hip','barrel','mansard','gambrel'].includes(roof)){
+      const crest=houseCrestDepth(roof,spec.w);
+      ok(variants.every(g=>{
+        const p=g.position.array;
+        let face=-Infinity;
+        for(let i=0;i<p.length;i+=3) if(Math.abs(p[i])<.67&&Math.abs(p[i+1]-spec.h-1.05)<.61) face=Math.max(face,p[i+2]);
+        return face<crest&&crest-face<.18;
+      }),kind+' keeps the street emblem in front of its decorated gable');
+    }
   }
 }
 
@@ -1911,6 +2064,35 @@ resolveCameraObstruction(cameraQuery([2, 1.7, -3], [11, 7, 4], 13), [], clear);
 ok(clear.valid && !clear.blocked && clear.distance === 13 && clear.fraction === 1,
   'clear space preserves the requested camDist and the existing desired pose exactly');
 
+{
+  // Back the camera into a cottage from the front step. The wall padding
+  // overlaps the focus even though the visitor is outside the building.
+  const wall = { x: 0, z: 0, cameraR: 3.15, cameraMinY: 0, cameraMaxY: 3.3 };
+  const roof = { x: 0, z: 0, cameraR: 3.9, cameraMinY: 3.05, cameraMaxY: 6.15 };
+  const focus = { x: 0, y: 1.7, z: 3.55 }, arm = { ...focus }, pose = {};
+  const step = resolveCameraObstruction(cameraQuery([0, 1.7, 3.55], [0, 3.85, -5.96], 9.8,
+    CAMERA_OBSTRUCTION_DEFAULTS), [wall, roof], {});
+  const lift = liftCloseCamera(focus, arm, 9.8, [wall, roof], pose);
+  ok(step.blocked && step.distance === 0 && lift === 1 && pose.y > roof.cameraMaxY && pose.z > focus.z
+    && arm.y === 1.7 && arm.z === focus.z,
+    'a fully collapsed arm at the cottage door lifts clear of the beret and shifts out from the eaves without feeding the spring');
+  let shortest = Infinity;
+  for (const requested of [6, 9.8, 11, 28]) for (let i = 0; i <= 200; i++) {
+    const d = requested * i / 200;
+    arm.z = focus.z - d; arm.y = focus.y + d * .1;
+    liftCloseCamera(focus, arm, requested, [], pose);
+    shortest = Math.min(shortest, Math.hypot(pose.z - focus.z, pose.y - focus.y));
+  }
+  ok(shortest > 4 && liftCloseCamera(focus, arm, 28, [wall, roof], pose) === 0
+    && pose.x === arm.x && pose.y === arm.y && pose.z === arm.z,
+    'the camera clears the traveller throughout recovery and returns exactly to the unobstructed pose');
+  const box = houseFootprint(4, -5, Math.PI / 2, 3.55, 3.22, 3.5);
+  const corner = { x: 6.4, z: -7.5 }, porch = { x: 7.55, z: -5 };
+  ok(Math.hypot(corner.x - 4, corner.z + 5) > 3.15 && clearHouseCorner(corner, box)
+    && !clearHouseCorner(corner, box) && !clearHouseCorner(porch, box) && porch.x === 7.55,
+    'the rotated cottage corner clears a traveller missed by the original circle and keeps the porch accessible');
+}
+
 const starlightBlockers = [], starlightX = 81, starlightZ = 81, starlightRadius = 17.5;
 for (let i = 0; i < 9; i++) {
   const angle = i / 9 * Math.PI * 2 + starlightHomeOffset(9);
@@ -1974,6 +2156,11 @@ ok(clearSightUpdate.length > 0 && !/new\s+|scene\.traverse|Raycaster|raycast|mat
   && /resolveCameraObstruction\(CAMERA_QUERY,CAMERA_BLOCKERS,CAMERA_RESULT\)/.test(clearSightUpdate)
   && /resolveCameraObstruction\(CAMERA_POST_QUERY,CAMERA_BLOCKERS,CAMERA_POST_RESULT\)/.test(clearSightUpdate),
   'steady-state ClearSight reuses fixed storage and bounded collider math without allocation or scene raycasts');
+ok((clearSightBlock.match(/_frameWalkingCamera\(\);/g)||[]).length === 2
+  && /if\(destination\._landmark==='homes'\) camPitch=Math\.max\(camPitch,\.42\)/.test(clearSightBlock)
+  && /else if\(state\.lift\) camera\.position\.copy\(CAMERA_CLIPPED_ARM\)/.test(clearSightUpdate)
+  && /if\(CLEAR_SIGHT_CAMERA\.lift\) tF\.set\(-Math\.sin\(camYaw\),0,-Math\.cos\(camYaw\)\)/.test(HTML),
+  'walk and arrival use the same lift with independent spring storage and a nonzero heading directly above the player');
 ok(/_registerCameraBlocker\(c,'resident-quarter','cottage'[\s\S]*?3\.15,0,3\.3\)/.test(HTML)
   && /_registerCameraBlocker\(\{x:c\.x,z:c\.z,r:3\.9\},'resident-quarter','cottage-roof'[\s\S]*?3\.9,3\.05,6\.15\)/.test(HTML)
   && /'repo','roof'/.test(HTML), 'repo and Starlight blockers separate wall and roof height ranges');
@@ -3900,6 +4087,19 @@ ok(starlightSweep.every(n=>Array.from({length:n},(_,i)=>{
   const a=i/n*2*Math.PI+starlightHomeOffset(n);
   return !onStarlightWalk(starlightX+starlightRadius*Math.cos(a),starlightZ+starlightRadius*Math.sin(a),3.15);
 }).every(Boolean)), 'one through nine residents all leave the entrance path clear, including portable towns');
+ok(starlightSweep.every(n=>{
+  const center={x:starlightX,z:starlightZ};
+  const homes=Array.from({length:n},(_,i)=>{
+    const theta=i/n*2*Math.PI+starlightHomeOffset(n);
+    return {x:center.x+starlightRadius*Math.cos(theta),z:center.z+starlightRadius*Math.sin(theta)};
+  });
+  const sites=gardenPockets(homes,center,starlightWalk);
+  return sites.length===2*(n-1)&&sites.every(p=>{
+    const x=center.x+p.x,z=center.z+p.z;
+    return Math.hypot(p.x,p.z)>15.5&&!onStarlightWalk(x,z,1.78)
+      &&homes.every(h=>Math.hypot(x-h.x,z-h.z)>5.2);
+  });
+}), 'seasonal planting stays off the stone ring, each doorstep and the open approach in every cottage layout');
 const starlightLots=Array.from({length:100},(_,rank)=>({_zone:'test',rank}));
 const streetLayout=HTML.slice(HTML.indexOf('const RINGS=['),HTML.indexOf('/* Stone avenues.'));
 runInNewContext(streetLayout,{REPOS:starlightLots,ZONES:[{id:'test'}]});
@@ -3911,7 +4111,7 @@ const rinBarriers=[{x:-29.445,z:-17,r:9.173},{x:-39.187,z:-18.535,r:.7},{x:-38.7
   ...starlightBlockers.filter(item=>item.minY===0)];
 const rinWork={x:-39.6,z:-22.8},rinPorch={x:67.5,z:84.6};
 const planRin=createStarlightRoutes([...rinBarriers,{x:starlightX,z:starlightZ,r:5.7}],starlightWalk);
-const walkRin=runInNewContext(HTML.match(/function resolveColliders\(p\)\{[\s\S]*?\n\}/)[0]+'\n'+
+const walkRin=runInNewContext(HTML.match(/function resolveColliders\(p,footprints=null\)\{[\s\S]*?\n\}/)[0]+'\n'+
   HTML.slice(HTML.indexOf('function _resWalk('),HTML.indexOf('// ---- next wander waypoint'))+'\n_resWalk',
   {COLLIDERS:rinBarriers,RES_MOVE:{arrive:.5,gait:2.2},lerpA:(_,v)=>v});
 function tryRin(from,to,via){
@@ -3926,19 +4126,70 @@ ok(!tryRin(rinWork,rinPorch,[]) && tryRin(rinWork,rinPorch,rinOutward)
   'Rin leaves the former collision pocket, walks past the lanterns and returns to work using actual locomotion');
 ok(/overflow\.some\(s=>Math\.hypot\(s\.x-OVERFLOW_GREEN\.x,s\.z-OVERFLOW_GREEN\.z\)<OVERFLOW_GREEN\.reserve\)/.test(HTML)
   &&/overflow\.length=0; const qa=Math\.atan2\(OVERFLOW_GREEN\.z,OVERFLOW_GREEN\.x\)/.test(HTML), 'public-town overflow slots preserve the original outer-ring clearing');
-ok(/new THREE\.InstancedMesh\(new THREE\.BoxGeometry\(5,3\.2,4\.2\)[\s\S]*?roofHip=new THREE\.InstancedMesh\(new THREE\.ConeGeometry\(3\.8,2\.1,4\)/.test(homesBlock)
-  &&/roofGable=new THREE\.InstancedMesh\(_gableHomeRoofGeometry\(\)/.test(homesBlock)
-  &&/roofHex=new THREE\.InstancedMesh\(new THREE\.ConeGeometry\(3\.55,2\.3,6\)/.test(homesBlock)
+ok(/new THREE\.InstancedMesh\(new THREE\.BoxGeometry\(5,3\.2,4\.2\)[\s\S]*?roofHip=new THREE\.InstancedMesh\(cottageRoof\(THREE,'hip'\)/.test(homesBlock)
+  &&/roofGable=new THREE\.InstancedMesh\(cottageRoof\(THREE,'gable'\)/.test(homesBlock)
+  &&/roofHex=new THREE\.InstancedMesh\(cottageRoof\(THREE,'hex'\)/.test(homesBlock)
   &&/new THREE\.InstancedMesh\(new THREE\.PlaneGeometry\(0\.84,0\.98\)/.test(homesBlock), 'walls, roofs, and eighteen front windows stay draw-batched');
 ok(/const RES_HOME_STYLES=Object\.freeze\(\{[\s\S]*?sol:\{roof:'hip'\}[\s\S]*?jun:\{roof:'gable',chimney:true\}[\s\S]*?nari:\{roof:'hex',canopy:true,boxes:true\}/.test(homesBlock)
   &&/roofCounts=\{hip:0,gable:0,hex:0\}; styles\.forEach\(s=>roofCounts\[s\.roof\]\+\+\)/.test(homesBlock), 'resident IDs deterministically resolve to three bounded roof-style batches');
-ok(/function _gableHomeRoofGeometry\(\)[\s\S]*?g\.setIndex\(\[0,1,2,4,3,5/.test(homesBlock)
-  &&/const hard=g\.toNonIndexed\(\); g\.dispose\(\);[\s\S]*?hard\.computeVertexNormals\(\); hard\.computeBoundingSphere\(\)/.test(homesBlock), 'gable cottages duplicate hard-face vertices before computing normals and bounds');
+for(const style of ['hip','gable','hex']){
+  const {pos,uv}=cottageRoofData(style);
+  let valid=pos.length>=144&&pos.length<900&&pos.length%9===0&&uv.length===pos.length/3*2;
+  for(let a=0,b=0;a<pos.length;a+=9,b+=6){
+    const [x,y,z,u,v,w,p,q,r]=pos.slice(a,a+9);
+    const [x0,y0,x1,y1,x2,y2]=uv.slice(b,b+6);
+    const up=(w-z)*(p-x)-(u-x)*(r-z);
+    valid &&= up>0&&Math.abs((x1-x0)*(y2-y0)-(x2-x0)*(y1-y0))>0
+      &&Math.max(Math.hypot(x,z),Math.hypot(u,w),Math.hypot(p,r))<=3.9
+      &&Math.min(y,v,q)>=0&&Math.max(y,v,q)<=2.47;
+  }
+  ok(valid&&JSON.stringify({pos,uv})===JSON.stringify(cottageRoofData(style)),
+    'starlight '+style+' roof uses bounded deterministic hard faces with upward pitch and nondegenerate tile UVs');
+}
+ok(new Set(['sol','jun','nari','tae','rin','mira','kai','noa','auri'].map(id=>cottagePaint({id})[1])).size===9
+  &&cottagePaint({id:'visitor',color:0xffa123})[1]===0xffa123,'nine resident roofs and portable public-town paint keep their identities');
+{
+  const actor={res:{id:'rin'},house:{},_atHome:true,home:{x:0,z:0},group:{position:{x:0,z:0}},bub:{speaking:false}};
+  const house={lampTime:0},frame=(night=true,occupied=true,reduced=false)=>cottageLightStep(house,night,occupied,.05,reduced);
+  ok(inHomeRange(.5,false)&&!inHomeRange(15,false)&&inHomeRange(15,true)&&!inHomeRange(23,true),
+    'the neighbourhood roaming radius does not complete the final porch approach');
+  actor.group.position.x=5;
+  ok(!atCottage(actor,false)&&atCottage(actor,true),'only existing occupants keep the kettle on while tending nearby planters');
+  actor.group.position.x=0;
+  ok(atCottage(actor,false)&&!atCottage({...actor,_meeting:true},true)&&!atCottage({...actor,_commute:'work'},true)&&!atCottage(null,false),
+    'only an arrived resident lights the cottage, including in partial rosters');
+  for(let i=0;i<10;i++)frame();
+  ok(house.reading>0&&!house.kitchen&&!house.attic,'the desk lamp comes on first');
+  for(let i=0;i<13;i++)frame();
+  ok(house.reading===1&&house.kitchen>0&&!house.attic,'the second room lights after the reading nook');
+  for(let i=0;i<32;i++)frame();
+  ok(house.attic===1&&!frame(),'the attic follows and a steady window needs no uploads');
+  for(let i=0;i<35;i++)frame(true,false);
+  ok(!house.occupied&&!house.reading&&!house.kitchen&&!house.attic,'departure dims only the vacated cottage');
+  frame(true,true,true);
+  ok(house.reading===1&&house.kitchen===1&&house.attic===1,'reduced motion settles every window immediately');
+  frame(false,true);
+  ok(!house.reading&&!house.kitchen&&!house.attic,'daylight restores the shared day panes');
+  const jobs={rin:'read',nari:'tend',jun:'mend',tae:'count',sol:'study',mira:'paint',kai:'navigate',noa:'stargaze',auri:'ledger'};
+  ok(Object.entries(jobs).every(([id,job])=>residentPastime({...actor,res:{id}},5)===job)&&
+    residentPastime({...actor,res:{id:'jun'},_rest:{phase:'sit',seat:{_readingGarden:true}}},5)==='read',
+    'all nine residents have a local gesture and can borrow a book at the reading garden');
+  ok(['_meeting','_commute','_rt','_joinWalk','_stroll','_joy','_gt','_stretch','_speechLockUntil','_restMate'].every(k=>!residentPastime({...actor,[k]:8},5))
+    &&!residentPastime({...actor,bub:{speaking:true}},5),'scripted scenes, travel, company and speech take priority over leisure');
+  ok(npcBlock.includes('if(a===sitting||a._occ||a._residentHome)')&&npcBlock.includes('if(b===sitting||b._occ||b._residentHome)'),
+    'friends never choose a seat already occupied by the visitor');
+}
+const starlightArt=readFileSync(join(ROOT,'assets/starlight-row.js'),'utf8');
+ok(HTML.includes("group._frost.visible=value==='winter'")&&starlightArt.includes("if(data===snow)scene._frost=mesh"),
+  'switching seasons also toggles the cottage snow batch');
+ok(starlightArt.includes('shadows.push([x,z,rot,')&&starlightArt.includes('map:glow,color:0x312339')&&
+  starlightArt.includes('lod.addLevel(near,0)')&&starlightArt.includes('data===fine||data===snow?near:scene'),
+  'the nine yards share soft contact shadows and finer trim is culled with distance');
 ok(/for\(let i=0;i<RESIDENTS\.length;i\+\+\)[\s\S]*?RESIDENT_HOMES\.push\(home\)/.test(homesBlock)
-  &&/signTexture\('🏠 '\+\(res\[LANG\]\|\|res\.ko\)\.name,res\.color\)/.test(homesBlock), 'the roster truthfully creates one colored, named cottage per resident');
+  &&/cottageSign\(THREE,res,LANG,MAXANISO\)/.test(homesBlock), 'the roster truthfully creates one colored, named cottage per resident');
 ok(/_addResidentQuarterCollider\(\{x:wx,z:wz,r:3\.15,_residentHome:res\.id\}\)/.test(homesBlock)
   &&/function _addResidentQuarterCollider\(c\)\{\s*RES_QUARTER_COLLIDERS\.push\(c\); EXTRA_COLLIDERS\.push\(c\); COLLIDERS\.push\(c\)/.test(homesBlock), 'every cottage and landscape obstacle joins resident-target and player collision registries');
-ok(/q\.add\(yard,body,roofHip,roofGable,roofHex,door,windows,shutters,transoms,windowBoxes\)/.test(homesBlock)
+ok(/q\.add\(body,roofHip,roofGable,roofHex,door,windows,shutters,transoms,windowBoxes\)/.test(homesBlock)
   &&/if\(!LOW_END\) q\.add\(canopies,canopyPosts,chimneys,finials\)/.test(homesBlock)
   &&/batches:LOW_END\?6:10/.test(homesBlock)&&/if\(!LOW_END\) makeGlowFlowers/.test(homesBlock)
   &&!/PointLight|fetch\(|_npcFetch|npcModelCall/.test(homesBlock), 'LOW_END keeps core style batches, drops four optional batches, and adds no light, network, or model call');
@@ -3949,14 +4200,14 @@ ok(/new THREE\.InstancedMesh\(new THREE\.BoxGeometry\(0\.22,0\.94,0\.1\)/.test(h
 ok(/new THREE\.InstancedMesh\(new THREE\.BoxGeometry\(2\.35,0\.14,0\.82\)/.test(homesBlock)
   &&/new THREE\.InstancedMesh\(new THREE\.BoxGeometry\(0\.14,1,0\.14\)/.test(homesBlock)
   &&/new THREE\.OctahedronGeometry\(0\.25,0\)/.test(homesBlock), 'desktop canopies, support posts, and roof finials stay shared and instanced');
-ok(/const sp=_homeLocal\(lx,lz,rot,0,Math\.max\(2\.58,facadeZ\+0\.34\)\)/.test(homesBlock)
-  &&/board\.position\.set\(sp\.x,3\.72\*height,sp\.z\)/.test(homesBlock)
+ok(/const sp=_homeLocal\(lx,lz,rot,0,2\.704\)/.test(homesBlock)
+  &&/board\.position\.set\(sp\.x,3\.2\*height\+\.324,sp\.z\)/.test(homesBlock)
   &&canopyPostSeatGap>0.6&&canopyOuterRadius<3.15&&minWindowCanopyGap>0, 'signs clear gable facades and canopy assemblies clear windows, seats, and cottage collision');
 ok(/roofStyles:roofCounts,shutters:RESIDENTS\.length\*4,transoms:RESIDENTS\.length,windowBoxes:boxCount/.test(homesBlock)
   &&/style:style\.roof,details:\{canopy:!LOW_END&&!!style\.canopy,boxes:!!style\.boxes,chimney:!LOW_END&&!!style\.chimney,finial:!LOW_END\}/.test(homesBlock), 'debug state reports truthful style and rendered detail counts on every quality tier');
 ok(/SEATS\.push\(\{x:seat\.x,z:seat\.z,rot:rot\+Math\.PI,pos:new THREE\.Vector3\(seat\.x,0,seat\.z\),_residentHome:res\.id\}/.test(homesBlock)
-  &&/if\(L\._atHome\)\{ if\(s\._residentHome!==L\.res\.id\) continue; \} else if\(s\._residentHome\) continue/.test(npcBlock)
-  &&/function _coRestSeats\(L,W\)\{ if\(L\._atHome\|\|W\._atHome\) return null/.test(npcBlock), 'at-home residents use only their own porch seat and never leak into friend co-rest pairing');
+  &&/if\(s===sitting\|\|s\._occ\) continue;[\s\S]*?if\(L\._atHome\)\{[\s\S]*?if\(s\._readingGarden&&RES_QUARTER\)[\s\S]*?else if\(s\._residentHome!==L\.res\.id\) continue;[\s\S]*?else if\(s\._residentHome\) continue/.test(npcBlock)
+  &&/function _coRestSeats\(L,W\)\{ if\(L\._atHome\|\|W\._atHome\) return null/.test(npcBlock), 'at-home residents use only their own porch or a free reading garden seat, never a friend’s porch or the visitor’s seat');
 ok(/home:homeRec\?\{x:homeRec\.porch\.x,z:homeRec\.porch\.z\}[\s\S]*?work:\{x:work\.x,z:work\.z\}/.test(npcBlock)
   &&/const h=L\.work\|\|L\.home/.test(npcBlock), 'each resident keeps a real cottage home while cherished haunts remain tied to the work district');
 ok(/if\(!hub\)\{ const base=_resFavPhase\(res\),golden=Math\.PI\*\(3-Math\.sqrt\(5\)\)/.test(npcBlock)
@@ -3980,10 +4231,28 @@ ok(/const broadA=LOW_END\?\[0\.05,1\.28,2\.38,4\.82,5\.82\]/.test(homeLandscapeB
   &&/shrubN=LOW_END\?10:18/.test(homeLandscapeBlock)&&broadVisualMax<205, 'LOW_END keeps a reduced tree perimeter and the full broadleaf canopy stays inside the map radius');
 ok(/const entranceA=Math\.PI\*1\.25/.test(homeLandscapeBlock)
   &&/if\(d>0\.48\) shrubAngles\.push\(a\)/.test(homeLandscapeBlock), 'the town-facing entrance remains open through the perimeter hedge');
+const readingGardenSource=readFileSync(join(ROOT,'assets/reading-garden.js'),'utf8');
 ok(/lampN=LOW_END\?2:4/.test(homeLandscapeBlock)
-  &&/const a=i\/lampN\*Math\.PI\*2,r=5\.25/.test(homeLandscapeBlock)
-  &&/new THREE\.InstancedMesh\(new THREE\.BoxGeometry\(0\.13,2\.1,0\.13\)/.test(homeLandscapeBlock)
-  &&!/PointLight|fetch\(|_npcFetch|npcModelCall/.test(homeLandscapeBlock), 'shared-garden lanterns avoid the 225° taxi entrance and add no point light, network, or model cost');
+  &&/const a=readingLampAngle\(i,lampN\),r=5\.25/.test(homeLandscapeBlock)
+  &&readingGardenSource.includes('a.flush(lampPosts.geometry)')
+  &&[2,4].every(n=>Array.from({length:n},(_,i)=>readingLampAngle(i,n)).every(a=>
+    Math.abs(Math.sin(a-Math.PI*1.25))*5.25>2 && Math.abs(Math.sin(a))*5.25>1.5))
+  &&/lampPosts=new THREE\.InstancedMesh\(new THREE\.BufferGeometry\(\)/.test(homeLandscapeBlock)
+  &&HTML.includes('garden.clearLamps(camera.position,viewFocus)')
+  &&readingGardenSource.includes('lampGlows[i].visible=!hide')
+  &&!/PointLight|fetch\(|_npcFetch|npcModelCall/.test(homeLandscapeBlock+readingGardenSource),
+  'both garden tiers keep lamps off the 225° entrance and seated sightlines without extra lights or network calls');
+ok(HTML.includes('RES_QUARTER?.garden.setSeason(value)')&&readingGardenSource.includes('paint.needsUpdate=true')
+  &&(readingGardenSource.match(/batches\.push\(a\.bake\(/g)||[]).length===2
+  &&!/Texture\(|Material\(|requestAnimationFrame|Math\.random/.test(readingGardenSource),
+  'the reading garden recolours two existing batches and shares its paint without new textures, clocks or scene RNG');
+ok(/if\(ride\|\|modalOpen\|\|sitting\|\|seat\._occ\) return/.test(HTML)
+  && /if\(!sitting && !nearest\).*if\(s\._occ\) continue/.test(HTML)
+  &&/SEATS\.push\(\{x,z,rot,y:0\.58,pos:new THREE\.Vector3\(x,0,z\),_readingGarden:reading\}\)/.test(HTML),
+  'the book exchange uses the public bench anchors and a visitor cannot claim a resident’s occupied seat');
+ok(HTML.includes("gardenReader??=_surfacePrivateUuid('garden-reader'")&&HTML.includes('gardenReader.read(dt,REDUCED)')
+  &&HTML.includes('if(sitting._readingGarden) gardenReader.close()')&&HTML.includes('정원에서 책 읽기')&&HTML.includes('read in the garden'),
+  'garden benches borrow one lazy page-turning book and release the reading pose when standing');
 ok(/L\._commute=null; L\._rt=null; L\._toFav=false; L\._toBond=false/.test(npcBlock)
   &&/L\._routineAt=now\+1\+i\*\(LOW_END\?1\.4:0\.8\)/.test(npcBlock), 'festival ownership clears stale routes and staggers a fresh home/work evaluation on release');
 ok(/case 'homes': return RES_QUARTER\?/.test(HTML)
@@ -4621,7 +4890,9 @@ if(buildingLodReadabilitySource){
     const a=buildReadability({_lodSpec:spec}),b=buildReadability({_lodSpec:spec}),src=a.userData.sources,entrance=kind==='cabin'||kind==='cottage'?'entrance-cottage-awning':`entrance-${kind}-${kind==='house'?'porch':kind==='shop'?'awning':kind==='tower'?'hood':kind==='villa'?'balcony':'portico'}`;
     const roofCue=roof==='flat'?'roof-flat-tech':roof==='aframe'?'roof-aframe-ridge':`roof-${roof}-chimney`,bytes=a.index.array.byteLength+a.attributes.position.array.byteLength+a.attributes.color.array.byteLength;
     const common=['yard-plot','yard-hedge','path-stone','plinth','door','door-panel','door-lantern','facade-cornice','window-frame','window-sill',entrance,roofCue,'metric-star','metric-banner','garden-bed'];
-    features&&=common.every(name=>src.includes(name))&&(tier[kind]<2||src.includes('facade-quoin'))&&(tier[kind]<3||(src.includes('window-box')&&src.includes('window-box-bloom')))
+    const {plotEnd,hedgeEnd}=a.userData.garden;
+    features&&=plotEnd>0&&plotEnd<hedgeEnd&&hedgeEnd<a.attributes.position.count
+      &&common.every(name=>src.includes(name))&&(tier[kind]<2||src.includes('facade-quoin'))&&(tier[kind]<3||(src.includes('window-box')&&src.includes('window-box-bloom')))
       &&a.attributes.position.count===a.attributes.color.count&&!a.attributes.normal&&Array.from(a.attributes.position.array).every(Number.isFinite);
     deterministic&&=JSON.stringify(src)===JSON.stringify(b.userData.sources)&&Buffer.from(a.index.array.buffer).equals(Buffer.from(b.index.array.buffer))&&Buffer.from(a.attributes.position.array.buffer).equals(Buffer.from(b.attributes.position.array.buffer))&&Buffer.from(a.attributes.color.array.buffer).equals(Buffer.from(b.attributes.color.array.buffer));
     maxBytes=Math.max(maxBytes,bytes); covered++;

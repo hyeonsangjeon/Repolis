@@ -8,6 +8,48 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
+## [1.108.0] — 2026-12-25
+
+### Added
+
+- **The Council of Time.** In Chronopolis, choose who speaks first and ask
+  your own question in Korean or English. Four Microsoft Foundry agents play
+  the three sages and the chair. Each sage can challenge a colleague and
+  consult one read-only tool. Olddoc looks up a
+  repository, Livewire finds related projects and Hearsay counts houses in
+  the public catalog snapshot. Kronos weighs their arguments and explains
+  a provisional verdict. The chamber shows the evidence as the debate unfolds.
+- **Practice with town records** keeps the question on your device and uses
+  no live seat. Live debates send the question to Foundry. Leave out personal
+  details. Visitors on one public IP share three starts per UTC day, with a one-hour
+  cooldown between starts. Closing a debate after the first model request
+  still uses a seat. Shared spending and capacity limits also apply.
+- Borrow a bicycle at any of nine racks. Press **B** or tap the bike button
+  to ride, park along the way or return it at another rack. Green dots on the
+  map mark the racks. Look for birds and squirrels in **Acorn Park**.
+- **Scenic walk** cycles through up to 20 views while your traveler stays
+  put. Swipe or use the arrow keys to change views. Turn on **Ambience &
+  music** for six town themes, with a track picker, repeat, volume and Gentle
+  mode. Set the music volume to zero to keep just the ambient sounds.
+
+### Changed
+
+- Explore the waterfront cafés and timber houses of Petite Venise, the
+  carousel, the Contribution Library and Town Creator Hall. Residents tend
+  their porches on Starlight Row, where windows light up as they come home.
+- Repository houses have deeper window trim, softer garden edges and curved
+  paths. Compass mosaics, planted crossings and five lantern-lit shelters
+  line the roads. A windmill and varied rooftops break up the distant hills.
+- Repository cards open with metrics expanded. The description, Atelier,
+  available demo and social preview share one scrollable panel.
+
+### Fixed
+
+- Kept the camera clear of cottage roofs and nearby travelers. The council
+  camera keeps the speaker visible even when the visitor stands in the hall.
+- Moved shelters clear of house plots, kept plantings off footpaths and
+  restored the soil color under the World Tree.
+
 ## [1.107.0] — 2026-12-25
 
 ### Added

@@ -33,6 +33,14 @@ export function createMoon(T, glow) {
   return moon;
 }
 
+// The lanterns wake up from the small lanes out to the last ring road.
+// All are on at the fixed dusk stop. At sunrise they dim in reverse order.
+export function lanternLevel(t,band){
+  const start=band<0?.599:.625+band*.014;
+  const u=Math.min(1,Math.max(0,((t<.5?1-t:t)-start)/.055));
+  return u*u*(3-2*u);
+}
+
 export function lanternLight(T, glow) {
   const options={map:glow,transparent:true,opacity:0,depthWrite:false,fog:false,blending:T.AdditiveBlending};
   const halo=new T.SpriteMaterial(options);
@@ -58,7 +66,37 @@ export function lanternLight(T, glow) {
       diffuseColor.a*=light*(1.-smoothstep(.04,.96,d))*(1.-.67*d);
     `);
   };
-  return {halo,pool,disc:new T.CircleGeometry(5.05,28)};
+  // A small fixed material palette keeps the original shader cache keys,
+  // texture and disc geometry shared, without per-object render callbacks.
+  const copy=material=>{
+    const variant=material.clone();
+    variant.onBeforeCompile=material.onBeforeCompile;
+    return variant;
+  };
+  const rings=Array.from({length:6},(_,i)=>({
+    halo:i?copy(halo):halo,pool:i?copy(pool):pool,
+    bulb:new T.MeshBasicMaterial({color:0xffe6a8}),level:-1
+  }));
+  const alley=[],day=new T.Color(0xffe6a8),lit=new T.Color(0xffcf72);
+  function fade(light,k,haloStrength,poolStrength){
+    if(light.level===k) return;
+    light.level=k;
+    light.bulb.color.lerpColors(day,lit,k);
+    light.halo.visible=light.pool.visible=k>0;
+    light.halo.opacity=haloStrength*k;
+    light.pool.opacity=poolStrength*k;
+  }
+  let lastAlley=-1;
+  function setTime(t){
+    const alleyLevel=lanternLevel(t,-1);
+    if(lastAlley!==alleyLevel){
+      for(const light of alley) fade(light,alleyLevel,.9,.4);
+      lastAlley=alleyLevel;
+    }
+    for(let i=0;i<rings.length;i++) fade(rings[i],lanternLevel(t,i),.92,.44);
+  }
+  // Pages can serve an older index during rollout. Keep its one-pair API.
+  return {halo,pool,rings,alley,setTime,disc:new T.CircleGeometry(5.05,28)};
 }
 
 // One dynamic point buffer for the whole garden. The visitor can brush past

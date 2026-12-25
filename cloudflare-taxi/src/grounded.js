@@ -31,22 +31,13 @@
 //   METRICS_INGEST_TOKEN   shared Observatory secret (X-Repolis-Metrics-Key; never commit)
 //   REPOLIS_METRICS        optional Service Binding to repolis-metrics (preferred over global fetch)
 //
-// Chronopolis Kronos Council (POST {action:"council"}) — see councilHandler near the bottom.
-//   COUNCIL_LIVE_ENABLED   "true" turns on the money-spending Live debate. DEFAULT OFF: every
-//                          other value (incl. unset) keeps the chamber Ambient at $0, so a
-//                          clone with no Azure still works and never spends. The verdict ALWAYS
-//                          comes from the deterministic core engine, debate or not (§G).
-//   COUNCIL_MONTH_CAP_USD / COUNCIL_DAY_CAP_USD   budget walls (USD) — env only, never committed.
-//   COUNCIL_SALT           optional salt for the privacy-preserving rate-limit key.
-
-// The Council brain is shared with the client (council/*.js, UMD). esbuild/wrangler bundles
-// these CommonJS modules into the Worker. engine = deterministic verdict, guards = L1–L5 cost
-// walls, live = the AMBIENT→…→VERDICT state machine, fixtures/config = the debate data + dials.
+// Curated Council examples are deterministic. Only explicit councilLive requests
+// may reach Foundry, with the durable visitor gate and shared weekly budget.
+import { handleCouncil } from "./council-foundry.js";
+export { CouncilGovernor } from "./council-governor.js";
 import CouncilEngine from "../../council/engine.js";
-import CouncilGuards from "../../council/guards.js";
 import CouncilLive from "../../council/live.js";
 import CouncilFixtures from "../../council/fixtures.js";
-import COUNCIL_CFG from "../../council/council.config.json";
 import {
   NpcBudgetGovernor,
   npcControlStatus,
@@ -1079,194 +1070,19 @@ async function groundedRetrieve(cfg, messages, env) {
   }
 }
 
-// ── Chronopolis Kronos Council ──────────────────────────────────────────────
-// One module-scope memory store per Worker isolate. Live is OFF this release, so
-// no real spend is ever recorded; when Live is turned on, swap this for a D1/KV/DO
-// adapter exposing the same method shape (§N) so guards survive isolate recycling.
-const COUNCIL_STORE = CouncilGuards.makeMemStore();
-
-function councilNum(v) { const n = Number(v); return Number.isFinite(n) ? n : undefined; }
-function clientIp(request) {
-  return request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "0.0.0.0";
-}
-
-// The Live LLM client (persona testimony). Wired but ONLY constructed when
-// COUNCIL_LIVE_ENABLED==='true' (golden rule). Reuses the keyless Entra→AOAI path;
-// returns {text,usageIn,usageOut} so guards can price the debate (L5/C8).
-function makeCouncilLLM(env) {
-  return async function ({ system, user, maxTokens, signal }) {
-    if (!env.AAD_CLIENT_ID || !env.AAD_CLIENT_SECRET || !env.AAD_TENANT || !env.AOAI_ENDPOINT) {
-      return { text: "", usageIn: 0, usageOut: 0 }; // no-key → empty turn (debate degrades, verdict still core)
-    }
-    const token = await aadToken(env);
-    const dep = env.COUNCIL_DEPLOYMENT || env.AOAI_DEPLOYMENT || "gpt-4o-mini";
-    const ver = env.AOAI_API_VERSION || "2025-04-01-preview";
-    const url = `${env.AOAI_ENDPOINT.replace(/\/$/, "")}/openai/deployments/${dep}/chat/completions?api-version=${ver}`;
-    const r = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify({
-        messages: [{ role: "system", content: system }, { role: "user", content: user }],
-        max_completion_tokens: Math.min(Number(maxTokens) || 320, 600),
-      }),
-      signal,
-    });
-    if (!r.ok) throw new Error("council llm " + r.status);
-    const j = await r.json();
-    return {
-      text: (j.choices?.[0]?.message?.content || "").trim(),
-      usageIn: j.usage?.prompt_tokens || 0,
-      usageOut: j.usage?.completion_tokens || 0,
-    };
-  };
-}
-
-// The KRONOS Chair LLM — a STRONGER model (gpt-5.4) + reasoning, used ONLY for the
-// free-topic verdict (the 6 curated fixtures keep the deterministic math verdict).
-// runFreeDebate calls it as chairLLM({topic,transcript,lang,maxTokens}) and expects
-// {verdict,signature,basis,confidence,usageIn,usageOut}. Free-topic verdicts are an
-// AI inference (no math ground truth) → the client labels them "⚡ unverified".
-function chairSystem(lang) {
-  return lang === "en"
-    ? 'You are KRONOS, the Chair of Time, presiding over a free-topic debate between three panellists: an ADVOCATE (argues the upside), a SKEPTIC (argues the risks) and an ANALYST (weighs trade-offs). Read the WHOLE debate, fairly synthesise all three positions, then deliver YOUR OWN reasoned judgement — pick a side, or a clearly-stated conditional middle ground. Decide by force of argument, not by who spoke loudest or newest. Output STRICT JSON ONLY: {"verdict":"one or two sentences with the decisive conclusion in the user\'s language","basis":"one or two sentences on how you weighed the advocate, skeptic and analyst","signature":"a short aphorism about time and judgement","confidence":0.0-1.0}. This is an AI inference for entertainment, not verified fact. No markdown, JSON object only.'
-    : '너는 자유주제 토론을 주재하는 시간의 의장 KRONOS다. 토론자는 셋 — 옹호가(이점을 주장), 회의가(위험을 주장), 분석가(트레이드오프를 저울질). 토론 전체를 읽고 세 입장을 공정히 종합한 뒤, 네 스스로 논리적인 판단을 내려라 — 한쪽 손을 들거나, 조건을 명시한 절충안을 제시한다. 목소리가 크거나 최신이라서가 아니라 논거의 설득력으로 가린다. 엄격한 JSON만 출력: {"verdict":"사용자 언어로 결정적 결론을 담은 한두 문장","basis":"옹호·회의·분석을 어떻게 저울질했는지 한두 문장","signature":"시간과 판단에 관한 짧은 경구","confidence":0.0~1.0}. 이것은 오락용 AI 추론이며 검증된 사실이 아니다. 마크다운 금지, JSON 객체만.';
-}
-function verdictPrompt(topic, transcript, lang) {
-  const full = (transcript || []).map((t) => `${t.sage}: ${t.text}`).join("\n");
-  return lang === "en"
-    ? `Topic under debate: ${topic}\n\nFull transcript (advocate=livewire, skeptic=olddoc, analyst=hearsay):\n${full}\n\nSynthesise the three positions, then deliver your reasoned verdict as a strict JSON object.`
-    : `토론 주제: ${topic}\n\n토론 전문(옹호=livewire, 회의=olddoc, 분석=hearsay):\n${full}\n\n세 입장을 종합한 뒤, 네 판단을 엄격한 JSON 객체로 선고하라.`;
-}
-function parseVerdict(text) {
-  const out = { verdict: "", signature: "", basis: "", confidence: 0.6 };
-  if (!text) return out;
-  let s = String(text).replace(/^```(?:json)?/i, "").replace(/```\s*$/, "").trim();
-  const m = s.match(/\{[\s\S]*\}/);
-  if (m) {
-    try {
-      const j = JSON.parse(m[0]);
-      out.verdict = String(j.verdict || j.summary || "").trim();
-      out.signature = String(j.signature || "").trim();
-      out.basis = String(j.basis || "").trim();
-      if (j.confidence != null && isFinite(Number(j.confidence))) out.confidence = Number(j.confidence);
-    } catch { /* fall through */ }
-  }
-  if (!out.verdict) out.verdict = s.slice(0, 220);
-  return out;
-}
-function makeChairLLM(env) {
-  return async function ({ topic, transcript, lang, maxTokens, signal }) {
-    if (!env.AAD_CLIENT_ID || !env.AAD_CLIENT_SECRET || !env.AAD_TENANT || !env.AOAI_ENDPOINT) {
-      return { verdict: "", signature: "", basis: "", confidence: null, usageIn: 0, usageOut: 0 };
-    }
-    const token = await aadToken(env);
-    const dep = env.COUNCIL_CHAIR_DEPLOYMENT || "gpt-5.4-chair";
-    const ver = env.AOAI_API_VERSION || "2025-04-01-preview";
-    const url = `${env.AOAI_ENDPOINT.replace(/\/$/, "")}/openai/deployments/${dep}/chat/completions?api-version=${ver}`;
-    const reqBody = {
-      messages: [
-        { role: "system", content: chairSystem(lang) },
-        { role: "user", content: verdictPrompt(topic, transcript, lang) },
-      ],
-      max_completion_tokens: Number(maxTokens) || Number(env.COUNCIL_CHAIR_MAXTOK) || 700,
-    };
-    const effort = env.COUNCIL_CHAIR_REASONING || "high";
-    if (effort && effort !== "none") reqBody.reasoning_effort = effort;
-    const r = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify(reqBody),
-      signal,
-    });
-    if (!r.ok) throw new Error("chair llm " + r.status);
-    const j = await r.json();
-    const p = parseVerdict((j.choices?.[0]?.message?.content || "").trim());
-    return {
-      verdict: p.verdict, signature: p.signature, basis: p.basis, confidence: p.confidence,
-      usageIn: j.usage?.prompt_tokens || 0,
-      usageOut: j.usage?.completion_tokens || 0,
-    };
-  };
-}
-
 async function councilHandler(body, request, env) {
   const lang = body.lang === "en" ? "en" : "ko";
   const topic = body.topic || body.fixture || body.id;
   const fixture = topic ? CouncilFixtures.get(topic) : null;
   if (!fixture) return json({ error: "unknown topic", topics: CouncilFixtures.ORDER }, 400, env);
 
-  const liveOn = env.COUNCIL_LIVE_ENABLED === "true";
-  const dials = Object.assign({}, COUNCIL_CFG.dials, { LIVE_ENABLED: liveOn });
-  const sages = COUNCIL_CFG.sages.filter((s) => s.active);
-
-  const r = await CouncilLive.councilLive({
-    fixture, sages, lang,
-    engine: CouncilEngine, guards: CouncilGuards, dials,
-    price: COUNCIL_CFG.price,
-    caps: { monthCap: councilNum(env.COUNCIL_MONTH_CAP_USD), dayCap: councilNum(env.COUNCIL_DAY_CAP_USD) },
-    dayLiveMax: councilNum(env.COUNCIL_DAY_LIVE_MAX) ?? COUNCIL_CFG.budget?.day_live_max,
-    budgetGateRatio: COUNCIL_CFG.budget?.gate_ratio ?? 0.9,
-    salt: env.COUNCIL_SALT || "repolis",
-    signals: { ip: clientIp(request), fp: body.fp, cookie: body.cookie },
-    store: COUNCIL_STORE,
-    llm: liveOn ? makeCouncilLLM(env) : null, // golden rule: null unless Live is explicitly on
-  });
-
+  const r = CouncilLive.ambient({ fixture, lang, engine: CouncilEngine }, "spectator");
   return json({
     topic: fixture.id,
     state: r.state, live: r.live, reason: r.reason || null, notice: r.notice || "",
     verdict: r.verdict, signature: r.signature, transcript: r.transcript,
     endedBy: r.endedBy || null, cost: r.cost,
   }, 200, env);
-}
-
-// Free-topic LIVE debate, streamed as Server-Sent Events (text/event-stream).
-// The client opens this with POST {action:"councilLive", topic, lang, fp}, closes
-// the popup, and watches the 3 sages debate the free topic line-by-line in 3D,
-// then KRONOS (gpt-5.4 + reasoning) delivers an UNVERIFIED verdict. Guards (same
-// state machine as councilHandler) run inside councilLiveFree; a block streams a
-// single notice + done(blocked). LLMs are only built when Live is on (golden rule).
-async function councilStreamHandler(body, request, env) {
-  const lang = body.lang === "en" ? "en" : "ko";
-  const topic = String(body.topic || "").replace(/\s+/g, " ").trim().slice(0, 300);
-  const headers = corsHeaders(env);
-  if (!topic) return json({ error: "topic required" }, 400, env);
-
-  const liveOn = env.COUNCIL_LIVE_ENABLED === "true";
-  const dials = Object.assign({}, COUNCIL_CFG.dials, COUNCIL_CFG.live_free, { LIVE_ENABLED: liveOn });
-  const sages = COUNCIL_CFG.sages.filter((s) => s.active);
-
-  const { readable, writable } = new TransformStream();
-  const writer = writable.getWriter();
-  const enc = new TextEncoder();
-  const send = (o) => writer.write(enc.encode("data: " + JSON.stringify(o) + "\n\n"));
-
-  (async () => {
-    try {
-      await CouncilLive.councilLiveFree({
-        topic, sages, lang,
-        guards: CouncilGuards, dials,
-        freeDials: COUNCIL_CFG.live_free,
-        price: COUNCIL_CFG.price,
-        caps: { monthCap: councilNum(env.COUNCIL_MONTH_CAP_USD), dayCap: councilNum(env.COUNCIL_DAY_CAP_USD) },
-        dayLiveMax: councilNum(env.COUNCIL_DAY_LIVE_MAX) ?? COUNCIL_CFG.live_free?.DAY_LIVE_MAX ?? COUNCIL_CFG.budget?.day_live_max,
-        budgetGateRatio: COUNCIL_CFG.budget?.gate_ratio ?? 0.9,
-        salt: env.COUNCIL_SALT || "repolis",
-        signals: { ip: clientIp(request), fp: body.fp, cookie: body.cookie },
-        store: COUNCIL_STORE,
-        llm: liveOn ? makeCouncilLLM(env) : null,        // golden rule: built only when Live is on
-        chairLLM: liveOn ? makeChairLLM(env) : null,
-      }, send);
-    } catch (e) {
-      try { send({ phase: "error", message: String(e).slice(0, 160) }); } catch { /* closed */ }
-    } finally {
-      try { await writer.close(); } catch { /* already closed */ }
-    }
-  })();
-
-  return new Response(readable, {
-    headers: { ...headers, "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" },
-  });
 }
 
 /* ============================ 🧑‍🌾 Resident NPC social layer (additive; existing behavior untouched) ============================
@@ -2041,7 +1857,9 @@ export default {
     // Chronopolis Kronos Council — its own action (no `question` required; uses `topic`).
     if (body && body.action === "council") return councilHandler(body, request, env);
     // Free-topic LIVE debate streamed as SSE (popup closes, watch in 3D, KRONOS verdict).
-    if (body && body.action === "councilLive") return councilStreamHandler(body, request, env);
+    if (body?.action === "councilLive" || body?.action === "councilStatus") {
+      return handleCouncil(body, request, env, corsHeaders(env), npcResolveFlags);
+    }
     // 🧑‍🌾 Resident NPC social layer — townspeople config/budget/ambient/player-chat (no `question`).
     if (body && body.npc_action) return npcHandler(body, request, env, ctx);
 

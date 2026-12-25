@@ -64,6 +64,27 @@ test("pre-deployment charges reduce only their UTC Monday week, exactly once", a
   assert.deepEqual(f.ledger().map(row => row.charged), [20, 20]);
 });
 
+test("operator verification reduces an open week's available budget once, and rolls off Monday", async t => {
+  const f = fixture(t, "0.000030");
+  f.env.TRIO_PILOT_MONDAY = "2026-12-28";
+  f.env.TRIO_PILOT_MICRO_USD = "5";
+  await f.pay(10);
+  f.env.TRIO_VERIFICATION_MONDAY = "2026-12-28";
+  await assert.rejects(f.pay(1), /reserve_denied/);
+  f.env.TRIO_VERIFICATION_MICRO_USD = "7";
+  const available = async maximum => (await (await f.send("available", { maximum })).json()).available;
+  assert.equal(await available(9), false);
+  await assert.rejects(f.pay(9), /reserve_denied/);
+  await f.pay(3);
+  f.restart();
+  await f.pay(5);
+  assert.equal(f.ledger()[0].charged, 23);
+  assert.equal(await available(1), false);
+  f.tick(30_000);
+  assert.equal(await available(30), true);
+  await f.pay(30);
+});
+
 test("partial or malformed pilot charges block reservations even outside the pilot week", async t => {
   const f = fixture(t);
   const monday = "2026-12-21";

@@ -70,7 +70,7 @@ export class Plant {
   }
 }
 
-function crown(p,x,y,z,r,h,palette,dabs,fruit=null){
+function crown(p,x,y,z,r,h,palette,dabs){
   const [shadow,green,light]=palette;
   p.rings(8,[
     [x,y-h,z,.01,.01,shadow],
@@ -85,12 +85,6 @@ function crown(p,x,y,z,r,h,palette,dabs,fruit=null){
     const bx=x-r*.08*t+d*cos(a),by=y+h*t,bz=z+d*sin(a)*.93;
     p.leaf(bx,by,bz,a+.44,r*.35,h*.24,r*.102,green,light);
     p.leaf(bx,by,bz,a-.43,r*.32,h*.36,r*.09,green,blend(green,light,.83));
-    if(fruit&&i%6===1){
-      const fx=bx+cos(a)*r*.225,fz=bz+sin(a)*r*.225,fr=.095*r;
-      p.rings(5,[[fx,by-fr,fz,.01,.01,fruit],[fx,by-fr*.4,fz,fr,fr,fruit],
-        [fx,by+fr*.4,fz,fr,fr,fruit],
-        [fx,by+fr,fz,.015,.015,paint(0xffdc70)]]);
-    }
   }
 }
 
@@ -101,35 +95,120 @@ const LEAVES={
 export function orchardTree(season,compact){
   return tree('citrus',season,compact,true);
 }
+// Alternating flutes run up the trunk and into the fork. The wide ridges
+// at the foot turn into roots without extra bark textures or geometry.
+function timber(p,r,fork,bark,wood){
+  const n=10,start=p.positions.length/3;
+  for(let i=0;i<n;i++){
+    const a=i*TAU/n,flute=i%2?1:1.74;
+    const vein=blend(bark,wood,i%2?.06:.85);
+    const ring=(x,y,z,w,turn,c)=>p.point(x+r*w*cos(a+turn),y,z+r*w*sin(a+turn),c);
+    const k=ring(0,0,0,flute,0,bark);
+    ring(-.061,.29,0,flute*.54+.41,.17,vein);
+    ring(.06,.69*fork,.035,.53+.316*flute,.25,blend(vein,wood,.26));
+    ring(0,fork+.19,-.054,.71,-.07,vein);
+    ring(.04,fork+.82,-.078,.17,0,bark);
+    const next=i===n-1?start:k+5;
+    for(let t=0;t<4;t++)p.indices.push(k+t,k+t+1,next+t+1,k+t,next+t+1,next+t);
+  }
+}
+
+// A slightly bent fan of scales, staggered to break the smooth cone outline.
+function cypressFans(p,compact,[shade,green,light]){
+  const n=compact?8:10;
+  const layers=[[.62,.41],[1.01,.67],[1.79,.75],[2.55,.68],[3.24,.57],[3.97,.412],[4.58,.236],[5.13,.016]];
+  let previous;
+  for(let k=0;k<layers.length;k++){
+    const [y,w]=layers[k],tip=k===layers.length-1;
+    const mid=blend(green,light,.13+.62*(k/7)**2);
+    const bottom=blend(shade,green,k*.081);
+    const start=p.positions.length/3;
+    for(let i=0;i<n;i++){
+      const a=i*TAU/n+.336*k,b=sin(i*2.54+3.78*k),r=w*(1+b*.103);
+      const tint=k===0?shade:blend(bottom,mid,.47+.45*b);
+      p.point(.143*(k/7)**3+r*cos(a),y+.134*b*(tip?0:1),r*sin(a),tip?light:tint);
+      if(k){
+        const j=start+i,l=start+(i+1)%n,u=previous+i,v=previous+(i+1)%n;
+        p.indices.push(u,j,l,u,l,v);
+      }
+    }
+    previous=start;
+    if(tip||!k)continue;
+    for(let i=0;i<n;i+=compact?2:1){
+      const a=i*TAU/n+.336*k,b=sin(i*2.54+3.78*k),r=w*(1+b*.103);
+      const tint=blend(bottom,mid,.47+.45*b);
+      // Overlapping fronds point upward while their outer edges curl down.
+      const base=blend(tint,shade,.38),t=.12+.055*cos(5*a);
+      const u=p.point(cos(a)*r*.72,y+.22,sin(a)*r*.72,base);
+      p.point(cos(a-.35)*r*.99,y-.07,sin(a-.35)*r*.99,tint);
+      p.point(cos(a)*(r+t),y-.29+.12*b,sin(a)*(r+t),mid);
+      p.point(cos(a+.4)*r*.94,y-.09,sin(a+.4)*r*.94,blend(tint,light,.43));
+      p.indices.push(u,u+1,u+2,u,u+2,u+3);
+    }
+  }
+}
+
+function bough(p,x,y,z,r,h,[shade,green,light],compact,cherry,fruit){
+  const n=compact?6:8;
+  const phase=x*3.1+z*1.5;
+  const below=p.point(x,y-h,z,shade),above=p.point(x-r*.102,y+h,z,light);
+  const start=p.positions.length/3;
+  for(let i=0;i<n;i++){
+    const a=i*TAU/n+phase;
+    const lobe=sin(3.17*i+phase),t=sin(1.52*i+phase);
+    const ring=(d,v,col,b)=>p.point(x+d*r*cos(b),y+h*v,z+d*r*.96*sin(b),col);
+    const k=ring(.75+.074*t,-.58+.13*lobe,blend(shade,green,.21+.15*t),a);
+    ring(1+.113*lobe,.04+.196*t,blend(shade,green,.76+.23*lobe),a+.094);
+    ring(.76-.06*t,.65+.122*lobe,blend(green,light,.51+.39*t),a+.236);
+    const next=i===n-1?start:k+3;
+    p.indices.push(below,k,next, k,k+1,next+1,k,next+1,next,
+      k+1,k+2,next+2,k+1,next+2,next+1, k+2,above,next+2);
+  }
+  if(cherry)return;
+  // Attach each spray to a real edge of the foliage, including at the
+  // shrunken shoulder near the top. This keeps fruit and stems connected.
+  const sprays=compact?n:2*n;
+  for(let i=0;i<sprays;i++){
+    const v=sin(i*1.93+phase),index=start+i%n*3+1;
+    const other=i<n?index+(v<0?-1:1):start+(i+1)%n*3+1;
+    const edge=j=>p.positions[index*3+j]*(1-.81*Math.abs(v))+p.positions[other*3+j]*.81*Math.abs(v);
+    const u=edge(0),w=edge(2),t=edge(1),a=Math.atan2(w-z,u-x);
+    const tip=blend(green,light,.51+.41*cos(a*3)),base=blend(green,shade,.41-.26*v);
+    p.leaf(u,t,w,a+.96,r*.265,h*(.139+.19*v),r*.096,base,tip);
+    p.leaf(u,t,w,a-.69,r*.202,h*(.227-.1*v),r*.087,green,light);
+    if(fruit&&i%6===0){
+      const fx=u+.067*r*cos(a),fz=w+.067*r*sin(a),fr=.11*r;
+      const k=p.point(fx,t-.153*r,fz,paint(0xe04d0b));
+      p.point(fx,t+.072*r,fz,paint(0xffde59));
+      for(let j=0;j<5;j++){
+        const b=j*TAU/5,l=k+2+j*2,m=k+2+(j+1)%5*2;
+        p.point(fx+fr*cos(b),t-.087*r,fz+fr*sin(b),fruit);
+        p.point(fx+fr*cos(b),t+.018*r,fz+fr*sin(b),paint(0xffad1e));
+        p.indices.push(k,l,m, l,l+1,m+1, l,m+1,m, k+1,m+1,l+1);
+      }
+    }
+  }
+}
+
 function tree(kind,season,compact,decorated=false){
   const p=new Plant(), olive=kind==='olive', cypress=kind==='cypress';
   const cherry=decorated&&season==='spring';
-  const leaf=(cherry?[0x953359,0xf587aa,0xffdfde]:olive?[0x255343,0x719f59,0xc9d779]:cypress?[0x154345,0x267754,0x82bb50]:LEAVES[season]).map(paint);
-  const bark=paint(0x543530), wood=paint(0x966142);
+  const leaf=(cherry?[0x953359,0xf587aa,0xffdfde]:olive?[0x1d473e,0x669957,0xd7dd83]:cypress?[0x113841,0x227451,0x8fbf56]:LEAVES[season]).map(paint);
+  const bark=paint(0x4d2c26), wood=paint(0xb67b49);
   const r=cypress ? .17 : olive ? .21 : .26, fork=olive?1.25:1.78;
-  p.rings(8,[[0,0,0,r*1.45,r*1.45,bark],[-.06,.38,0,r,r,wood],[.08,fork*.72,0,r*.81,r*.8,bark],
-    [0,fork+.3,0,r*.67,r*.67,wood],[0,fork+.8,0,.02,.02,bark]],.1);
+  timber(p,r,fork,bark,wood);
   if(cypress){
-    const [shade,green,light]=leaf,tip=blend(green,light,.65);
-    p.rings(10,[[0,.51,0,.08,.08,shade],[0,.69,0,.53,.54,shade],
-      [0,1.15,0,.69,.69,blend(green,shade,.54)],[0,1.96,0,.73,.69,green],
-      [-.025,2.69,0,.65,.63,green],[0,3.41,0,.49,.46,blend(green,light,.3)],
-      [.07,4.28,0,.29,.27,tip],[.19,5.14,0,.013,.013,light]],.1);
-    for(let i=0;i<(compact?20:48);i++){
-      const a=i*2.4,y=.74+(i%17)*.18,w=.54-.2*Math.max(0,y-2);
-      const x=cos(a)*w,z=sin(a)*w;
-      p.leaf(x,y,z,a,.21,.61,.12,green,tip);
-      p.leaf(x,y,z,a+.76,.22,.43,.085,green,light);
-    }
+    cypressFans(p,compact,leaf);
   }else{
-    const citrus=!olive&&!cherry&&(season==='spring'||season==='summer')?paint(0xff8421):null;
+    const citrus=!olive&&!cherry&&(season==='spring'||season==='summer')?paint(0xff9226):null;
     for(let i=0;i<5;i++){
       const a=i*TAU/5, reach=olive ? .84 : 1.19, x=reach*cos(a), z=reach*sin(a), y=fork+(i%3)*.26;
-      p.rings(6,[[0,fork*.53,0,r*.6,r*.6,bark],[x*.64,y-.32,z*.64,r*.43,r*.43,wood],
-        [x,y+.22,z,.05,.05,bark]]);
-      crown(p,x*.86,y+.34,z*.86,olive ? .72 : .94,olive ? .5 : .79,leaf,cherry?0:compact?5:12,citrus);
+      p.rings(compact?5:6,[[0,fork*.53,0,r*.6,r*.6,bark],[x*.64+.073*sin(a),y-.32,z*.64,r*.43,r*.43,wood],
+        [x,y+.22,z,.05,.05,bark]],.09);
+      const stretch=cherry?1:1+.13*sin(i*4.53);
+      bough(p,x*.86,y+.34,z*.86,(olive ? .72 : .94)*stretch,(olive ? .5 : .79)/stretch,leaf,compact,cherry,citrus);
     }
-    crown(p,0,fork+(olive?1.04:1.63),0,olive ? .92 : 1.34,olive ? .65 : 1.12,leaf,cherry?0:compact?9:18,citrus);
+    bough(p,0,fork+(olive?1.04:1.63),0,olive ? .92 : 1.34,olive ? .65 : 1.12,leaf,compact,cherry,citrus);
     if(cherry){
       const blush=paint(0xffb7ce),cream=paint(0xfff5ef),rose=paint(0xf77598);
       for(let i=0;i<6;i++){
@@ -166,6 +245,38 @@ function meadow(compact){
     const x=sin(i*1.67)*.9, z=cos(i*2.4)*.52;
     groundCover(p,x,0,z,.39+.12*cos(i),compact?5:7);
     if(i%2===0) p.daisy(x,.14,z,.115,paint(i%4?0xffbb30:0xfff6de),sin(i)*.7);
+  }
+  return p.finish();
+}
+
+// One tiny grove: tiered fir, a low cushion of berries, and wildflowers.
+// It shares the olive's snow and foreground cutaway, including on mobile.
+function verge(compact){
+  const p=new Plant(), bark=paint(0x744931),shade=paint(0x143d3b),pine=paint(0x286655);
+  const mint=paint(0x87bd76),grass=paint(0x438250),gold=paint(0xffbe48),red=paint(0xe54445);
+  const x=-.39;
+  p.rings(5,[[x,0,0,.13,.13,bark],[x,.87,0,.07,.07,bark]]);
+  for(let tier=0;tier<3;tier++){
+    const y=.42+tier*.61,r=.91-.165*tier;
+    p.rings(compact?7:9,[[x,y+.14,0,.012,.012,shade],[x,y,0,r,r,pine],
+      [x,y+.21,0,r*.92,r*.87,pine],[x+.06,y+1.28,0,.01,.01,mint]],.105);
+    for(let i=0;i<(compact?7:12);i++){
+      const a=i*2.4+tier;
+      p.leaf(x+r*.62*cos(a),y+.44,r*.62*sin(a),a,r*.53,-.48+.068*cos(i),r*.22,mint,pine);
+    }
+  }
+  p.rings(7,[[.51,.04,.14,.53,.45,shade],[.51,.32,.14,.73,.53,grass],
+    [.45,.7,.12,.49,.34,mint],[.42,.85,.11,.01,.01,mint]],.13);
+  for(let j=0;j<(compact?4:8);j++){
+    const a=j*2.4,u=.51+.58*cos(a),v=.14+.42*sin(a);
+    const h=.48+.13*sin(j*1.7);
+    p.rings(4,[[u,h-.104,v,.002,.002,red],[u,h,v,.089,.089,red],[u,h+.102,v,.002,.002,gold]]);
+  }
+  groundCover(p,-.39,0,.78,.68,compact?6:12);
+  if(!compact)for(let j=0;j<4;j++){
+    const u=-.84+.25*j, v=.72+.18*sin(2*j);
+    p.leaf(u,0,v,1.68,.14,.52+.2*sin(j),.058,grass,mint);
+    p.daisy(u,.51+.2*sin(j),v+.125,.147,paint(j%2?0xfdf2df:0xda8ccd),.67);
   }
   return p.finish();
 }
@@ -240,7 +351,8 @@ function treeMaterial(material,focus,radius,height){
       #include <project_vertex>
       if(walkFocus.w>0.){
         #ifdef USE_INSTANCING
-          vec3 root=instanceMatrix[3].xyz;
+          // Cottage trees share a translated parent, avenue trees do not.
+          vec3 root=(modelMatrix*instanceMatrix[3]).xyz;
           float size=length(instanceMatrix[1].xyz);
         #else
           vec3 root=modelMatrix[3].xyz;
@@ -251,7 +363,7 @@ function treeMaterial(material,focus,radius,height){
         vec3 nearest=cameraPosition+line*clamp(along,0.,1.);
         vec2 gap=nearest.xz-root.xz;
         float r=crownSize.x*size+.23;
-        if(along<1. && nearest.y<root.y+crownSize.y*size && dot(gap,gap)<r*r)
+        if((along<1. || line.y<-5.) && nearest.y<root.y+crownSize.y*size && dot(gap,gap)<r*r)
           gl_Position=vec4(0.,0.,2.,1.);
       }`);
   };
@@ -262,18 +374,58 @@ function treeMaterial(material,focus,radius,height){
 export function createVillageGarden(season,compact){
   const material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
   const shapes={citrus:tree('citrus',season,compact),olive:tree('olive',season,compact),cypress:tree('cypress',season,compact),
-    meadow:meadow(compact),arch:arch(compact),bed:lavenderBed(),fountain:fountainGarden(),lavender:gardenPart('lavender')};
+    meadow:meadow(compact),verge:verge(compact),arch:arch(compact),bed:lavenderBed(),fountain:fountainGarden(),lavender:gardenPart('lavender')};
   const focus=new THREE.Vector4(0,0,0,0);
   const trees={citrus:treeMaterial(material,focus,1.84,4.7),olive:treeMaterial(material,focus,1.34,3.1),
     cypress:treeMaterial(material,focus,.75,5.2)};
   return {material,shapes,trees,focus};
 }
 
+// The avenue batches span the entire town. Compact only the two non-shadow
+// plant batches into the existing instance buffers. Keep the full bounding
+// sphere and the original transforms for the next orbit, teleport or resize.
+export function gardenView(batches){
+  const clip=new THREE.Matrix4(),previous=new THREE.Matrix4(),frustum=new THREE.Frustum();
+  const ball=new THREE.Sphere();
+  const groups=batches.filter(b=>b.name==='Avenue_verge'||b.name==='Avenue_meadow'||b.isInstancedMesh&&b.name.startsWith('Wayside_')).map(batch=>{
+    batch.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    batch.geometry.computeBoundingSphere();
+    const size=batch.geometry.boundingSphere;
+    const far=batch.name==='Wayside_meadow'?55:batch.name.startsWith('Wayside_')?158:Infinity;
+    return {batch,far,height:size.center.y,radius:size.radius+Math.hypot(size.center.x,size.center.z),poses:batch.instanceMatrix.array.slice(),ids:new Int32Array(batch.count).fill(-1)};
+  });
+  return camera=>{
+    camera.updateMatrixWorld();
+    clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+    if(previous.equals(clip))return;
+    previous.copy(clip);
+    frustum.setFromProjectionMatrix(clip);
+    for(const {batch,poses,ids,height,radius,far} of groups){
+      if(!batch.visible)continue;
+      let n=0,changed=false;
+      for(let i=0;i<poses.length;i+=16){
+        const scale=poses[i+5];
+        ball.center.set(poses[i+12],height*scale,poses[i+14]);
+        ball.radius=radius*scale;
+        if(ball.center.distanceToSquared(camera.position)>far*far||!frustum.intersectsSphere(ball))continue;
+        if(ids[n]!==i){
+          for(let k=0;k<16;k++)batch.instanceMatrix.array[n*16+k]=poses[i+k];
+          ids[n]=i;
+          changed=true;
+        }
+        n++;
+      }
+      batch.count=n;
+      if(changed)batch.instanceMatrix.needsUpdate=true;
+    }
+  };
+}
+
 // The square and its six avenues. The placements are visual only; no collision,
 // raycast, time-of-day or AI state is attached to the instance batches.
-export function plantAvenues({garden,scene,compact,random,glow,clear}){
+export function plantAvenues({garden,scene,compact,random,glow,clear,rings,water,inChannel,trees=[]}){
   const batches=[];
-  const patches={citrus:[],olive:[],cypress:[],shadow:[],meadow:[]};
+  const patches={citrus:[],olive:[],cypress:[],shadow:[],meadow:[],verge:[]};
   function grass(x,z,scale){
     patches.meadow.push([x,z,scale,random()*TAU]);
   }
@@ -308,15 +460,47 @@ export function plantAvenues({garden,scene,compact,random,glow,clear}){
       }
     }
   }
+  // Distribute the same small budget across all five districts, including
+  // the outer neighbourhoods on low-end devices. Leave the crossings,
+  // canals, house plots and the trail to Starlight Row unobstructed.
+  function grove(x,z,s,yaw){
+    const space=1.43*s;
+    if(!clear(x,z,space)||water.some(c=>Math.hypot(x-c.x,z-c.z)<10+space)) return;
+    if(patches.shadow.some(([u,v,size])=>Math.hypot(x-u,z-v)<size*.87+space)) return;
+    patches.verge.push([x,z,s,yaw]);
+    patches.shadow.push([x,z,1.95*s,0]);
+  }
+  for(const {r} of rings){
+    const start=patches.verge.length,limit=compact?12:23;
+    for(let i=0;i<100&&patches.verge.length-start<limit;i++){
+      const a=i*2.4+r*.425,d=r+(i%2?1:-1)*(4.84+random()*3);
+      if(Math.abs(sin(a*3))*d<16)continue;
+      grove(cos(a)*d,sin(a)*d,.68+random()*.68,a+random()*TAU);
+    }
+  }
+  for(let i=0;i<6;i++){
+    const a=i*TAU/6;
+    for(const d of [27,46,76,103,135]){
+      const v=(i+d)%2?4.52:-4.52;
+      grove(cos(a)*d-sin(a)*v,sin(a)*d+cos(a)*v,.85+random()*.34,a);
+    }
+  }
+  if(inChannel)for(const name in patches){
+    patches[name]=patches[name].filter(([x,z])=>!inChannel(x,z));
+  }
+  for(const tree of trees)plant(...tree);
   const dummy=new THREE.Object3D();
-  for(const [name,items] of Object.entries(patches)){
+  for(const [name,all] of Object.entries(patches)){
+    // Filter after planting to keep the random sequence for the other streets.
+    const items=all;
     if(!items.length) continue;
     const shade=name==='shadow';
     const geo=shade?new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2):garden.shapes[name];
-    const mat=shade?new THREE.MeshBasicMaterial({map:glow,color:0x19302a,transparent:true,opacity:.5,depthWrite:false}):(garden.trees[name]||garden.material);
+    const mat=shade?new THREE.MeshBasicMaterial({map:glow,color:0x19302a,transparent:true,opacity:.5,depthWrite:false}):
+      (name==='verge'?garden.trees.olive:garden.trees[name]||garden.material);
     const batch=new THREE.InstancedMesh(geo,mat,items.length);
     batch.name='Avenue_'+name;
-    batch.castShadow=!shade&&name!=='meadow';
+    batch.castShadow=!shade&&name!=='meadow'&&name!=='verge';
     batch.receiveShadow=!shade;
     items.forEach(([x,z,s,yaw],i)=>{
       dummy.position.set(x,shade ? .033 : 0,z);
@@ -326,5 +510,6 @@ export function plantAvenues({garden,scene,compact,random,glow,clear}){
     batch.computeBoundingSphere();
     scene.add(batch); batches.push(batch);
   }
+  garden.frame=gardenView(batches);
   return batches;
 }
