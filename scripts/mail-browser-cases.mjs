@@ -8,6 +8,7 @@ const outside="!__mailBoat()&&!document.querySelector('#mailView[open]')&&!docum
 const isBoatModule=({url})=>/\/assets\/mail-(?!mooring\.js$)[\w-]+\.js$/.test(new URL(url).pathname);
 const getPose=page=>page.evaluate('(()=>{const {camYaw,camPitch,camDist,camera,player}=__cam();return {camYaw,camPitch,camDist,camera,player};})()');
 const select=action=>'#mailView[open] [data-mail="'+action+'"]';
+const caption='#mailView .mailCaption input';
 async function keypress(page,key){
   for(const type of ['rawKeyDown','keyUp']){
     await page.send('Input.dispatchKeyEvent',{type,key,code:key,windowsVirtualKeyCode:key==='Escape'?27:13});
@@ -87,6 +88,13 @@ async function collectReplies({page,tap,wait,route,first,screenshot,name}){
   const bonus=await page.evaluate('__mailBoat()');
   assert.equal(bonus.lead,first);assert.deepEqual(bonus.route,route);
   assert.equal(bonus.mask,7);assert.equal(bonus.sky,1);
+  assert.deepEqual(await page.evaluate(`[document.querySelector('${caption}').placeholder,document.querySelector('${caption}').value]`),
+    ['세 집의 답장이 강을 밝혔어요.',''],'the festival starts with its own caption');
+  await tap(caption);
+  await page.send('Input.insertText',{text:'오늘도 함께 걸어요 🌙'});
+  await keypress(page,'Enter');
+  assert(await page.evaluate("document.activeElement.dataset.mail==='save'"),'finish editing without auto-saving');
+  await screenshot(page,name+'-caption');
   assert(await page.evaluate(festival+'?.visible'),'the prize scene is rendered');
   await tap('view');await page.until('__mailBoat().quiet');
   await screenshot(page,name+'-festival');
@@ -125,6 +133,10 @@ export async function runMailBrowserCases({run,ready,activate,screenshot,ownerCa
       if(await page.evaluate("document.getElementById('growthSkip').getClientRects().length"))await tap('#growthSkip');
       await page.until('__homecoming().cardOpen');await tap('#intentCardSkip');
       await page.until("window.__mailBoat&&__browserGate.draws>0&&!__homecoming().cardOpen");
+      // On phones the intent sheet tilts the camera. Sample the first walking
+      // frame after dismissal, not the last render with the sheet still up.
+      const closedAt=await page.evaluate('__clearSightCamera().resolver.frames');
+      await page.until(`__clearSightCamera().resolver.frames>${closedAt}`);
       await page.evaluate('__browserGate.townId=__browserGate.scene.uuid');
       assert(!requestInfo.some(isBoatModule),'no boat code until boarding');
       const start=await getPose(page),requestsBefore=requestInfo.length;
@@ -184,6 +196,15 @@ export async function runMailBrowserCases({run,ready,activate,screenshot,ownerCa
       await tap('wish');
       const chosen=await page.evaluate('__mailBoat().chosen');
       assert(chosen>=0,'the closest constellation star turns gold');
+      const message=mobile?'오늘의 별을 너에게 ✨':'A star for you ✨';
+      await tap(caption);
+      await page.send('Input.insertText',{text:'별'.repeat(33)});
+      assert(await page.evaluate("document.querySelector('[data-mail=save]').disabled"),'long captions need an edit');
+      await tap('reset-caption');
+      assert(await page.evaluate(`document.querySelector('${caption}').value===''&&!document.querySelector('[data-mail=save]').disabled`));
+      await page.send('Input.insertText',{text:message});
+      await keypress(page,'Escape');
+      assert(await page.evaluate(dialog+"?.open"),'Escape leaves the editor without leaving the boat');
       await tap('view');await page.until('__mailBoat().quiet');
       await screenshot(page,name+'-sky');
       await tap('#mailContent');await page.until('!__mailBoat().quiet');
@@ -192,6 +213,7 @@ export async function runMailBrowserCases({run,ready,activate,screenshot,ownerCa
       assert.equal(await page.evaluate("document.getElementById('mailCount').textContent"),'0 / 3','delivery count and postmarks stay distinct');
       await tap('return');await wait('done');
       assert.equal(await page.evaluate('__mailBoat().chosen'),chosen,'sky selection survives the address book');
+      assert.equal(await page.evaluate(`document.querySelector('${caption}').value`),message,'the draft survives the address book');
       await tap('more');
       const names=await page.evaluate("[...document.querySelectorAll('#mailView [data-mail^=guide-]')].map(b=>b.textContent)");
       assert.deepEqual(names,route.map(row=>row.repo));
@@ -219,7 +241,8 @@ export async function runMailBrowserCases({run,ready,activate,screenshot,ownerCa
   await run({name:'mail-film',group:'mail',query:'?film=1',lang:'en'},async({page,requestInfo})=>{
     await ready(page);
     await page.until("document.documentElement.classList.contains('townFilm')&&document.querySelector('#filmCaption:not([hidden]) span')?.textContent");
-    assert(await page.evaluate("['mailStart','mailDock','mailJournal'].every(id=>document.getElementById(id).hidden)&&!document.getElementById('mailView').open"));
+    assert(await page.evaluate("['mailStart','mailDock','mailJournal','lagoonStart','lagoonDock'].every(id=>document.getElementById(id).hidden)&&!document.querySelector('#mailView[open],#lagoonDialog[open]')"));
+    assert(!requestInfo.some(({url})=>new URL(url).pathname.includes('/assets/lagoon-')),'anonymous film omits the lagoon games');
     assert(!requestInfo.some(isBoatModule),'anonymous film keeps the mail route out of memory');
     return {anonymous:true};
   });

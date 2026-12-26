@@ -1,5 +1,23 @@
 import assert from 'node:assert/strict';
 import {couriers,lanes,mailRoute,mailJourney,replyBook} from '../assets/mail-route.js';
+import {defaultCaption,cardCaption,captionLimit} from '../assets/mail-card.js';
+
+for(const [pattern,ko,en] of [
+  ['bird','세 통의 편지에 날개가 돋았어요.','Three letters grew wings.'],
+  ['flower','마지막 편지가 별꽃으로 피었어요.','The last letter bloomed into stars.'],
+  ['cat','고양이와 나란히 별을 셌어요.','The cat and I counted stars.']
+]){
+  assert.equal(defaultCaption({pattern,lang:'ko'}),ko);
+  assert.equal(defaultCaption({pattern,lang:'en'}),en);
+  assert.equal(defaultCaption({pattern,lang:'ko',festival:true}),'세 집의 답장이 강을 밝혔어요.');
+  assert.equal(defaultCaption({pattern,lang:'en',festival:true}),'Three replies lit up the river.');
+}
+assert.deepEqual(cardCaption(' \n\t\u3000'),{text:'',count:0,valid:true});
+assert.equal(cardCaption('<별빛>').text,'<별빛>');
+assert.equal(captionLimit,32);
+const dedication='별'.repeat(31)+'👩‍🚀';
+assert.deepEqual(cardCaption(dedication),{text:dedication,count:32,valid:true});
+assert.deepEqual(cardCaption(dedication+'빛'),{text:dedication+'빛',count:33,valid:false});
 
 const day='2028-02-29';
 const house=(repo,data={})=>Object.freeze({repo,stars:0,...data});

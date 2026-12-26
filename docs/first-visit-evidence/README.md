@@ -198,6 +198,13 @@ node scripts/test-first-visit-browser.mjs
 
 Optional `FIRST_VISIT_GROUP` selects one or more comma-separated groups from `matrix,failures,policy,viewport,regressions`; `FIRST_VISIT_CASE=<substring>` narrows a run further. `FIRST_VISIT_OUTPUT` selects an evidence directory; otherwise the runner creates a fresh temporary directory. Non-local hosts and selectors matching no cases fail closed. `FIRST_VISIT_REFERENCE=76f3b1d` with only `FIRST_VISIT_GROUP=viewport` reads historical HTML via `git show` for observations only; it never checks out or alters the working tree. Shared modules/catalog must remain matched for an A/B comparison. Historical violation counts are observations, not assertions that old behavior passes the new bounds.
 
+For Petite Venise, select `FIRST_VISIT_GROUP=lagoon,mail` to check Lagoon Games
+and Starlight Post together. The lagoon group covers all five games, two
+simultaneous touch points or paired keys, English and Korean, standard and
+reduced motion, the album, the prize and the return to the same town camera.
+It uses Chrome device emulation. A physical phone is still useful for checking
+the native keyboard and shared-screen rowing.
+
 For Gallery Walk, select `FIRST_VISIT_GROUP=gallery`. It clicks the owner tile and submits an external
 repo URL in the maker at 390 × 844 and 1440 × 900, both KO and EN, with the opposite town language saved.
 It also checks legacy and conflicting links, owner submit, and the empty, failed, partial and cached town

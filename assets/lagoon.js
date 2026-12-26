@@ -1,0 +1,298 @@
+import * as T from 'three';
+import {souvenir} from './lagoon-flight.js?v=1';
+import {enamelPin} from './lagoon-pins.js?v=1';
+import {pier} from './lagoon-pier.js?v=1';
+import {lagoonWorld} from './lagoon-world.js?v=1';
+import {games,lagoonBook,shelfKey} from './lagoon-book.js?v=1';
+import {fishBook,fishingSpots} from './lagoon-fish-rules.js?v=1';
+import {drawFish} from './lagoon-fish-art.js?v=1';
+
+const entry={
+  row:()=>import('./lagoon-row.js?v=1'),fish:()=>import('./lagoon-fish.js?v=1'),
+  stars:()=>import('./lagoon-sky.js?v=1'),moon:()=>import('./lagoon-sky.js?v=1'),
+  bird:()=>import('./lagoon-bird.js?v=1')
+};
+const styles=new Map();
+function stylesheet(id){
+  const key=id==='moon'||id==='stars'?'sky':id;
+  if(!styles.has(key))styles.set(key,new Promise((resolve,reject)=>{
+    const link=document.createElement('link');
+    link.rel='stylesheet';link.href=new URL('./lagoon-'+key+'.css?v=1',import.meta.url).href;
+    link.onload=resolve;
+    link.onerror=()=>{styles.delete(key);link.remove();reject(new Error('Missing lagoon sheet'));};
+    document.head.append(link);
+  }));
+  return styles.get(key);
+}
+
+const effects={tap:'fold',splash:'spark',good:'spark',miss:'fold',tick:'stamp',catch:'harbor',
+  win:'harbor',beat:'stamp',row:'spark',shine:'spark',cast:'fold',reel:'stamp'};
+const symbols={
+  exit:'M18 5H7v14h11M13 9l-4 3 4 3m-4-3h12',
+  back:'M10 5l-7 7 7 7M3 12h11q7 0 7 7',
+  pause:'M8 5v14m8-14v14',
+  book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9l4 1m-4 3 4 1M15 10l4-1m-4 5 4-1',
+  stars:'M4 6l4 6 7-7 4 11-8 3-3-7M4 4v4M2 6h4M15 3v4m-2-2h4M19 14v4m-2-2h4',
+};
+function node(tag,cls,text){
+  const e=document.createElement(tag);
+  e.className=cls;if(text)e.textContent=text;
+  return e;
+}
+function icon(name){
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('lagoonGlyph');
+  path.setAttribute('d',symbols[name]);svg.append(path);return svg;
+}
+function button(action,text,fn,cls='lagoonBtn',glyph){
+  const b=node('button',cls);
+  b.type='button';b.dataset.lagoon=action;b.onclick=fn;
+  if(glyph)b.append(icon(glyph));
+  if(cls==='lagoonRound'){b.title=text;b.setAttribute('aria-label',text);}
+  else b.append(text);
+  return b;
+}
+
+// A borrowed actor can share GPU buffers with the frozen exterior. Only free
+// owned children, deduplicating the meshes used for twins and flocks.
+export function disposeGroup(root){
+  const live=new Set();
+  function visit(obj){
+    if(obj.userData.lagoonBorrowed)return;
+    if(obj.isInstancedMesh)live.add(obj);
+    if(obj.geometry&&!obj.isSprite)live.add(obj.geometry);
+    for(const mat of [].concat(obj.material||[])){
+      if(live.has(mat))continue;
+      for(const value of Object.values(mat))if(value?.isTexture)live.add(value);
+      live.add(mat);
+    }
+    for(const child of obj.children)visit(child);
+  }
+  visit(root);root.removeFromParent();root.clear();
+  for(const part of live)part.dispose();
+}
+
+let session;
+function readBook(){
+  let raw;
+  try{raw=sessionStorage.getItem(shelfKey);}catch{}
+  return lagoonBook(raw);
+}
+function persist(book){
+  try{sessionStorage.setItem(shelfKey,book.export());}catch{}
+}
+
+export function mountLagoon(api){
+  const {view,lang,leave}=api,ko=lang==='ko';
+  const local=(kr,en)=>ko?kr:en;
+  const title=local('물빛 놀이터','Lagoon Games');
+  const names=ko?['낚시','노 젓기','별자리','달 모양','새 찾기']:['Fishing','Rowing','Stars','Moon','Birds'];
+  const label=id=>names[games.indexOf(id)];
+  const book=session??=readBook();
+  const world=lagoonWorld(api),controller=new AbortController();
+  const {scene,camera}=world,signal=controller.signal;
+  const name=node('span','lagoonReader',title);name.id='lagoonTitle';
+  const bar=node('div','lagoonBar'),play=node('div','lagoonPlay'),sheet=node('div','lagoonSheet');
+  view.replaceChildren(name,play,bar,sheet);
+  const home=local('놀이터로','Games'),town=local('마을로 돌아가기','Return to town');
+  let active,phase;
+  const refresh=()=>{if(active)active.dirty=true;};
+  const set=p=>{phase=p;view.dataset.phase=p;};
+  const focus=e=>e?.focus({preventScroll:true});
+  const sfx=kind=>{if(Object.hasOwn(effects,kind))api.effect(effects[kind]);};
+  function drop(){
+    if(active){
+      const previous=active;active=null;previous.controller.abort();
+      try{previous.game?.dispose();}finally{disposeGroup(previous.group);}
+    }
+    play.inert=false;play.replaceChildren();bar.hidden=false;bar.replaceChildren();sheet.replaceChildren();sheet.hidden=true;
+  }
+  function take(id){
+    drop();world.set(id);
+    const group=new T.Group();scene.add(group);group.name='Lagoon · '+id;
+    active={id,group,controller:new AbortController(),dirty:true,elapsed:0};
+    view.dataset.game=id;
+    name.textContent=id==='hub'?title:id==='festival'?local('별고래의 밤','Starwhale Night'):label(id);
+    return active;
+  }
+  function controls(back,pause){
+    bar.replaceChildren(button('back',back===leave?town:home,()=>back(),'lagoonRound',back===leave?'exit':'back'));
+    if(pause)bar.append(button('pause',local('잠시 멈추기','Pause'),pause,'lagoonRound','pause'));
+  }
+  function hub(last){
+    const turn=take('hub');set('hub');controls(leave);
+    turn.display=pier({...api,camera,group:turn.group,stamps:book.stamps.length,caught:book.caught});
+    const entry=node('div','lagoonHome'),heading=node('div','lagoonHeading');
+    heading.append(node('small','','PETITE VENISE'),node('h1','',title));
+    const nav=node('nav','lagoonGames');
+    nav.setAttribute('aria-label',title);
+    for(const id of games){
+      const b=button(id,label(id),()=>start(id),'lagoonGame');
+      b.prepend(enamelPin(id));
+      if(book.stamps.includes(id))b.append(node('b','','✦'));
+      nav.append(b);
+    }
+    const shelf=button('book',local('물빛 도감','Album')+' · '+book.stamps.length+'/5',album,'lagoonBtn','book');
+    const pet=button('pet',local('별고래에게 인사하기','Greet the starwhale'),()=>{
+      turn.display.pet();refresh();sfx('splash');
+    },'lagoonPet');
+    const footer=node('div','lagoonFooter');
+    footer.append(shelf);
+    if(book.festival)footer.append(festivalTicket());
+    entry.append(heading,pet,nav,footer);play.append(entry);
+    focus(last?entry.querySelector('[data-lagoon="'+last+'"]'):view);
+  }
+  function festivalTicket(){
+    return button('festival',local('별고래의 밤','Starwhale Night'),()=>{
+      if(!book.festival)return;
+      const turn=take('festival');set('festival');controls(()=>hub('festival'));sfx('win');
+      turn.display=pier({...api,camera,group:turn.group,stamps:5,festival:true,caught:book.caught});
+      turn.card=souvenir({...api,root:play,signal:turn.controller.signal,button,effect:sfx});
+      focus(view);
+    },'lagoonBtn gold','stars');
+  }
+  function panel(p,title,summary){
+    set(p);play.inert=true;bar.hidden=true;sheet.hidden=false;
+    const box=node('section','lagoonPanel');
+    box.setAttribute('role','group');box.setAttribute('aria-label',title);
+    sheet.replaceChildren(box);
+    box.append(node('small','','PETITE VENISE'),node('h2','',title));
+    if(summary)box.append(node('p','',summary));
+    return box;
+  }
+  function dismiss(){
+    sheet.hidden=true;sheet.replaceChildren();bar.hidden=false;play.inert=false;
+  }
+  function album(){
+    const back=()=>{dismiss();set('hub');focus(play.querySelector('[data-lagoon="book"]'));};
+    const box=panel('album',local('물빛 도감','Lagoon album'),book.festival?
+      local('다섯 도장을 모았어요. 별고래와 함께 날아볼까요?','All five stamps! The starwhale is ready to fly.'):
+      local('다섯 놀이에서 도장을 하나씩 모으면 별고래가 하늘을 날아요.','Earn a stamp in every game to see the starwhale fly.'));
+    const scores=node('div','lagoonScores');
+    for(const id of games){
+      const stamped=book.stamps.includes(id);
+      const e=button('play-'+id,'',()=>start(id),stamped?'earned':'');
+      e.setAttribute('aria-label',label(id)+' · '+(stamped?local('도장 획득','Stamped'):local('도전하기','Play'))+' · '+book.best[id]+'/3');
+      e.append(enamelPin(id),node('span','',label(id)),node('b','','★'.repeat(book.best[id])+'☆'.repeat(3-book.best[id])));
+      scores.append(e);
+    }
+    box.append(scores,node('h3','',local('물고기','Fish')+' · '+book.caught.length+'/6'));
+    const shelf=node('div','lagoonFishbook');
+    fishingSpots[lang].forEach((place,spot)=>{
+      const column=button('spot-'+spot,'',()=>start('fish',spot),'');
+      const names=[];
+      column.append(node('strong','',place+' ›'));
+      for(const f of fishBook.slice(spot*2,spot*2+2)){
+        const item=node('span',''),canvas=node('canvas',''),seen=book.caught.includes(f.id);
+        canvas.width=160;canvas.height=110;drawFish(canvas.getContext('2d'),f.id);
+        if(seen)names.push(f[lang]);else item.className='unknown';
+        item.append(canvas,seen?f[lang]:'?');column.append(item);
+      }
+      column.setAttribute('aria-label',[local('낚시하러 가기','Go fishing'),place,names.length+'/2',...names].join(' · '));
+      shelf.append(column);
+    });
+    const done=button('close',home,back);
+    box.append(shelf,node('p','',local('도감에 모은 물고기는 선착장에 놀러 와요.','Fish you collect swim back to visit the pier.')));
+    if(book.festival)box.append(festivalTicket());
+    box.append(done);
+    // A short screen may only fit the top of the album. Start inside the
+    // scrollable panel so keyboard users can read it from the first stamp.
+    box.tabIndex=-1;
+    focus(box.scrollHeight>box.clientHeight?box:done);
+  }
+  function pause(){
+    if(phase!=='playing')return;
+    const {game}=active;
+    game.pause?.(true);
+    const box=panel('paused',local('잠시 쉬어 가요','Take a breather'));
+    const resume=button('resume',local('계속하기','Resume'),()=>{
+      dismiss();set('playing');game.pause?.(false);focus(view);
+    },'lagoonBtn gold');
+    box.append(resume,button('home',home,()=>hub(active.id)));focus(resume);
+  }
+  function finish(take,result){
+    if(active!==take||phase!=='playing')return;
+    const {id}=take;
+    const stamp=book.record(id,result);persist(book);sfx(result.won?'win':'tap');
+    const box=panel('results',result.won?local('해냈어요!','You did it!'):local('한 번 더 해 볼까요?','Try again?'),result.summary);
+    box.prepend(enamelPin(id));
+    const stars=node('div','lagoonStars','★'.repeat(result.score)+'☆'.repeat(3-result.score));
+    box.querySelector('h2').after(stars);
+    if(stamp)box.append(node('strong','lagoonStamp',label(id)+local(' 도장 · ',' stamp · ')+book.stamps.length+'/5'));
+    const spot=id==='fish'?take.game.status().spot:undefined;
+    const retry=button('retry',local('한 번 더','Play again'),()=>start(id,spot),'lagoonBtn gold');
+    const next=button('home',home,()=>hub(id));
+    let primary=result.won?next:retry;
+    if(stamp&&book.festival){
+      primary=festivalTicket();
+      box.append(node('p','',local('별고래가 하늘로 날아올라요!','The starwhale is taking flight!')),primary,node('br',''));
+    }
+    box.append(retry,next);
+    focus(primary);
+    primary.scrollIntoView({block:'nearest'});
+  }
+  async function start(id,spot){
+    const round=take(id);set('loading');bar.hidden=false;controls(()=>hub(id));sfx('tap');
+    const wait=node('div','lagoonLoading',local('준비 중…','Getting ready…'));
+    play.append(wait);
+    try{
+      const [source]=await Promise.all([entry[id](),stylesheet(id)]);
+      if(active!==round)return;
+      wait.remove();set('playing');controls(()=>hub(id),pause);focus(view);
+      const blocked=()=>active!==round||phase!=='playing'||document.hidden;
+      round.game=source.createGame({
+        id,lang,spot,scene,camera,refresh,group:round.group,root:play,signal:round.controller.signal,
+        compact:api.compact,reduced:api.reduced,traveler:api.traveler,
+        seed:crypto.getRandomValues(new Uint32Array(1))[0],effect:sfx,blocked,
+        finish:result=>finish(round,result),collected:book.caught,collect:fish=>{
+          if(blocked()||id!=='fish'||!book.collect(fish))return false;
+          persist(book);return true;
+        }
+      });
+      if(document.hidden)pause();
+    }catch(error){
+      if(active!==round)return;
+      console.warn('Lagoon game unavailable',error);
+      drop();
+      const box=panel('error',local('놀이를 열지 못했어요','Game unavailable'));
+      const back=button('home',home,()=>hub(id));box.append(back);focus(back);
+    }
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else refresh();},{signal});
+  function cancel(){
+    if(phase==='hub')return false;
+    if(phase==='playing')pause();
+    else if(phase==='paused')sheet.querySelector('[data-lagoon="resume"]').click();
+    else if(phase==='album')sheet.querySelector('[data-lagoon="close"]').click();
+    else hub(active?.id);
+    return true;
+  }
+  function frame(dt,redraw){
+    if(!active||phase==='loading'||(!redraw&&(phase==='paused'||phase==='album'||phase==='results')))return;
+    // A still quiz or a paused book has no GPU work. Timed inputs still
+    // run every tick. Only the background uses a lower cadence on phones.
+    const turn=active;
+    if(phase==='playing'&&(!api.reduced||turn.game?.ticking||turn.dirty||redraw)){
+      world.resize();
+      turn.game?.frame(dt);
+    }
+    if(turn.display?.tick(dt))turn.dirty=true;
+    turn.elapsed+=dt;
+    if(!redraw&&!turn.dirty&&!turn.card?.pending&&!turn.game?.ticking){
+      if(api.reduced||api.compact&&turn.elapsed<.032)return;
+    }
+    turn.dirty=false;
+    world.resize();turn.display?.draw();
+    world.draw(turn.elapsed,turn.group);turn.elapsed=0;
+    turn.card?.afterDraw(turn.display.ready);
+  }
+  function status(){
+    const {calls,triangles}=api.renderer.info.render;
+    return {phase,id:active?.id,ready:active?.card?.ready,quiet:active?.card?.quiet,render:{calls,triangles},game:active?.game?.status(),stamps:book.stamps,best:book.best,caught:book.caught};
+  }
+  function dispose(){
+    controller.abort();drop();world.dispose();view.replaceChildren();delete view.dataset.game;
+  }
+  try{hub();}catch(error){dispose();throw error;}
+  return {frame,status,cancel,dispose};
+}

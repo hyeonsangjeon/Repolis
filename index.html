@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <link rel="stylesheet" href="./assets/seventh.css?v=2">
-<link rel="stylesheet" href="./assets/mail.css?v=1">
+<link rel="stylesheet" href="./assets/mail.css?v=3">
+<link rel="stylesheet" href="./assets/lagoon.css?v=1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <script>
 /*GALLERY_DIRECT_LINK:START*/
@@ -2218,6 +2219,8 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
 <div id="loading"><span id="loadingPortal" aria-hidden="true"></span><span id="loadingText" data-i18n="loading"><span data-boot-lang="ko">레포 도시를 짓는 중…</span><span data-boot-lang="en">Building Repolis…</span></span></div>
 
 <button type="button" id="mailDock" hidden><span aria-hidden="true">✦</span> <span data-i18n="mailStart">별빛 우편선</span></button>
+<button type="button" id="lagoonDock" hidden><span aria-hidden="true">☼</span> <span data-i18n="lagoonStart">물빛 놀이터</span></button>
+<dialog id="lagoonDialog" aria-labelledby="lagoonTitle"></dialog>
 <dialog id="mailView" aria-labelledby="mailTitle">
   <header><strong id="mailTitle" data-i18n="mailStart">별빛 우편선</strong><span id="mailCount"></span>
     <button type="button" id="mailExit" data-i18n-aria="mailExit" aria-label="마을로 돌아가기" autofocus>
@@ -2251,6 +2254,10 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   <button id="mailStart" hidden type="button" class="badge">
     <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 14 4 5h12l4-5H2Zm4 0V6h12v8M6 6l6 5 6-5M3 22q2 1 5 0t4 0 4 0 5 0M12 1v3m-1.5-1.5h3"/></svg>
     <span data-i18n="mailStart">별빛 우편선</span>
+  </button>
+  <button id="lagoonStart" hidden type="button" class="badge">
+    <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15q7-10 16 0-9 10-16 0m16 0 3-3v6zm-10-4v8M5 15h.8M7 7h.1"/><circle cx="12" cy="4" r="2"/></svg>
+    <span data-i18n="lagoonStart">물빛 놀이터</span>
   </button>
   <button id="mailJournal" hidden type="button" class="badge">
     <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2zM2 5l10 8L22 5"/></svg>
@@ -3607,6 +3614,7 @@ const I18N = {
     loading:'레포 도시를 짓는 중…',
     visited:'탐험', wayfinding:'길찾기', searchPh:'레포·언어·주제 검색…', todayWord:'오늘', totalWord:'누적',
     weatherTitle:'마을 날씨', weatherClear:'맑음', weatherRain:'보슬비', weatherSnow:'눈',
+    lagoonStart:'물빛 놀이터',lagoonLoading:'선착장에 불을 켜는 중…',lagoonError:'놀이터를 열 수 없어요. 마을로 돌아가 다시 시도해 주세요.',
     mailStart:'별빛 우편선',mailJournal:'세 집의 답장',mailExit:'마을로 돌아가기',mailLoading:'우편선에 등불을 켜는 중…',mailFailed:'우편선을 준비하지 못했어요. 마을에서 다시 시도해 주세요.',
     eveningStart:'노을 산책 · 2분',scenicStart:'풍경 감상', filmStart:'익명 촬영 · 새로 입장', scenicEnd:'풍경 감상 끝내기', scenicHint:'탭 또는 Esc로 돌아가기 · 쓸기 또는 ← →로 넘기기',
     decorTitle:'계절 장식', ambientSound:'환경음과 음악', musicPick:'곡 선택', musicRepeat:'한 곡 반복', musicSoft:'잔잔하게', musicNext:'다음 곡', musicLevel:'음악 볼륨', musicOff:'환경음만 재생 중', soundUnavailable:'이 브라우저에서 소리를 재생할 수 없어요.',
@@ -4078,6 +4086,7 @@ const I18N = {
     loading:'Building Repolis…',
     visited:'Explored', wayfinding:'Wayfinding', searchPh:'Search repo · language · topic…', todayWord:'today', totalWord:'total',
     weatherTitle:'Town weather', weatherClear:'Clear', weatherRain:'Drizzle', weatherSnow:'Snow',
+    lagoonStart:'Lagoon Games',lagoonLoading:'Lighting the pier…',lagoonError:'The lagoon could not load. Return to town and try again.',
     mailStart:'Starlight Post',mailJournal:'Three replies',mailExit:'Return to town',mailLoading:'Lighting the lanterns…',mailFailed:'The boat could not launch. Return to town and try again.',
     eveningStart:'Sunset stroll · 2 min',scenicStart:'Scenic walk', filmStart:'Film anonymously · restart', scenicEnd:'End scenic walk', scenicHint:'Tap or Esc to exit · Swipe or use ← →',
     decorTitle:'Seasonal decorations', ambientSound:'Ambience & music', musicPick:'Choose music', musicRepeat:'Repeat one', musicSoft:'Gentle', musicNext:'Next track', musicLevel:'Music volume', musicOff:'Ambience only', soundUnavailable:'This browser could not play audio.',
@@ -18263,6 +18272,8 @@ if(trioDiary)seventh=_surfacePrivateUuid('seventh-lane',()=>seventhTown({
 const mailView=document.getElementById('mailView'),mailContent=document.getElementById('mailContent'),
   mailStart=document.getElementById('mailStart'),mailDock=document.getElementById('mailDock');
 const mailJournal=document.getElementById('mailJournal');
+const lagoonView=document.getElementById('lagoonDialog'),lagoonStart=document.getElementById('lagoonStart'),
+  lagoonDock=document.getElementById('lagoonDock');
 let mailTrip=null,mailTrail=null;
 function refreshMailJournal(){
   mailJournal.hidden=!mailTrail?.book.letters.length;
@@ -18277,7 +18288,7 @@ function resetMail(){
   }
   refreshMailJournal();
 }
-mailStart.hidden=!trioDiary||FILM;
+lagoonStart.hidden=mailStart.hidden=!trioDiary||FILM;
 if(!mailStart.hidden&&mailSign){
   mailOrnament=_surfacePrivateUuid('mail-mooring',()=>decorateMooring(THREE,mailSign,{compact:SURFACE_COMPACT,winter:scenerySeason==='winter'}));
   mailOrnament.update(mailMask,isNight);
@@ -18291,10 +18302,14 @@ function leaveMailBoat(target,byTaxi=false){
   const previous=mailTrip;
   mailTrip=null;
   if(previous.trip){
-    mailMask|=previous.trip.status().mask;
-    mailOrnament?.update(mailMask,isNight);
+    if(!previous.lagoon){
+      mailMask|=previous.trip.status().mask;
+      mailOrnament?.update(mailMask,isNight);
+    }
     previous.trip.dispose();
   }
+  if(lagoonView.open)lagoonView.close();
+  lagoonView.replaceChildren();
   if(mailView.open)mailView.close();
   mailContent.replaceChildren();
   document.getElementById('mailTitle').textContent=t('mailStart');
@@ -18313,20 +18328,39 @@ function leaveMailBoat(target,byTaxi=false){
 function mailUnavailable(take){
   if(take!==mailTrip)return;
   take.trip?.dispose();take.trip=null;
-  mailContent.textContent=t('mailFailed');
+  if(take.lagoon)lagoonNotice('lagoonError');
+  else mailContent.textContent=t('mailFailed');
 }
+function lagoonNotice(key){
+  const message=document.createElement('strong'),exit=document.createElement('button');
+  message.id='lagoonTitle';message.textContent=t(key);
+  exit.type='button';exit.className='lagoonBtn';exit.textContent=t('mailExit');exit.onclick=()=>leaveMailBoat();
+  lagoonView.replaceChildren(message,exit);lagoonView.dataset.phase='notice';
+}
+// Both canal destinations borrow the same renderer and exterior simulation gate.
 async function boardMailBoat(mode='start',near=-1){
   if(!mailAvailable())return;
-  if(mode!=='start'&&(!mailTrail||!mailTrail.book.letters.length))return;
+  const lagoon=mode==='lagoon';
+  if(!lagoon&&mode!=='start'&&(!mailTrail||!mailTrail.book.letters.length))return;
   if(mode==='festival'&&mailTrail.book.mask!==7)return;
-  const take=mailTrip={trip:null,journal:mode==='journal',redraw:false};
+  const take=mailTrip={trip:null,lagoon,journal:mode==='journal',redraw:false};
   closeTownPanels();closeIntentCard('ignored');_hideGuideToast();clearTownInput();
-  mailDock.hidden=true;
-  mailContent.textContent=t('mailLoading');
+  lagoonDock.hidden=mailDock.hidden=true;
   document.body.classList.add('mailAboard');
-  mailView.showModal();
   try{
-    const {mountMail,mountReplies,replyTrail}=await import('./assets/mail-runtime.js?v=1');
+    if(lagoon){
+      lagoonNotice('lagoonLoading');lagoonView.showModal();
+      const {mountLagoon}=await import('./assets/lagoon.js?v=1');
+      if(take!==mailTrip)return;
+      take.trip=_surfacePrivateUuid('lagoon',()=>mountLagoon({
+        renderer,traveler,compact:SURFACE_COMPACT,reduced:REDUCED,winter:scenerySeason==='winter',
+        effect:kind=>townSound.postEffect(kind),lang:LANG,day:trioDiary.snapshot().today,view:lagoonView,leave:leaveMailBoat
+      }));
+      return;
+    }
+    mailContent.textContent=t('mailLoading');
+    mailView.showModal();
+    const {mountMail,mountReplies,replyTrail}=await import('./assets/mail-runtime.js?v=2');
     if(take!==mailTrip)return;
     if(!mailTrail)mailTrail=replyTrail({
       scene,player,compact:SURFACE_COMPACT,reduced:REDUCED,glow:GLOW_TEX,blockers:CAMERA_BLOCKERS,
@@ -18364,6 +18398,22 @@ function renderMailBoat(dt){
   }
   catch(error){console.warn('Starlight Post interrupted',error);mailUnavailable(mailTrip);}
 }
+lagoonStart.onclick=lagoonDock.onclick=()=>boardMailBoat('lagoon');
+// Handle repeated keyboard pauses before the native dialog close request.
+// Keep cancel for a system back gesture without a corresponding keydown.
+window.addEventListener('keydown',e=>{
+  if(!mailTrip?.lagoon||e.isComposing||e.keyCode===229)return;
+  // Enter may focus a new button (including Print). Only a fresh key
+  // press should activate it. Leave held Space and typing alone.
+  if(e.key!=='Escape'&&!(e.key==='Enter'&&e.repeat))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(!e.repeat&&!mailTrip.trip?.cancel())leaveMailBoat();
+},true);
+lagoonView.addEventListener('cancel',e=>{
+  e.preventDefault();
+  if(mailTrip?.lagoon&&!mailTrip.trip?.cancel())leaveMailBoat();
+});
+lagoonView.addEventListener('close',()=>{if(!lagoonView.open&&mailTrip?.lagoon)leaveMailBoat();});
 mailStart.onclick=()=>boardMailBoat();
 mailJournal.onclick=()=>boardMailBoat('journal');
 mailDock.onclick=()=>{
@@ -18372,15 +18422,16 @@ mailDock.onclick=()=>{
   else if(nearCanalFerry)boardMailBoat();
 };
 townTools.addEventListener('toggle',()=>{
-  if(townTools.open)mailJournal.disabled=mailStart.disabled=!mailAvailable();
+  if(townTools.open)lagoonStart.disabled=mailJournal.disabled=mailStart.disabled=!mailAvailable();
 });
 document.getElementById('mailExit').onclick=()=>leaveMailBoat();
 mailView.addEventListener('cancel',e=>{e.preventDefault();leaveMailBoat();});
-mailView.addEventListener('close',()=>{if(!mailView.open)leaveMailBoat();});
+mailView.addEventListener('close',()=>{if(!mailView.open&&!mailTrip?.lagoon)leaveMailBoat();});
 renderer.domElement.addEventListener('webglcontextlost',()=>leaveMailBoat());
 window.addEventListener('pagehide',()=>leaveMailBoat());
 if(_DBG){
-  window.__mailBoat=()=>mailTrip?.trip?.status()||null;
+  window.__lagoon=()=>mailTrip?.lagoon?mailTrip.trip?.status()||null:null;
+  window.__mailBoat=()=>mailTrip?.lagoon?null:mailTrip?.trip?.status()||null;
   window.__mailReplies=()=>mailTrail?.debug()||null;
 }
 /* STARLIGHT_POST:END */
@@ -18512,7 +18563,7 @@ function animate(){
   if(_undercroftFrame(dt)) return;
   if(_repositoryAtelierFrame(dt)) return;   // one explicit gate: room or frozen transition, never the exterior simulation too
   if(STARLESS.session && starlessFrame(dt)) return;
-  if(mailTrip){renderMailBoat(dt);return;}
+  if(mailTrip){renderMailBoat(mailTrip.lagoon?Math.min(frameSeconds,.1):dt);return;}
   if(seventh?.render(dt))return;
   starlessProp();
   updateFerris(dt);
@@ -18719,6 +18770,8 @@ function animate(){
     if(mailTrail)mailTrail.tick(clock.elapsedTime,isNight,GROWTH_REPLAY.active||!!scenic);
     const hide=(!nearCanalFerry&&near<0)||inputBlocked||scenic||starlessBusy()||sitting||_hudShown()||homecomingCardOpen()||cycling.state.riding;
     if(mailDock.hidden!==!!hide)mailDock.hidden=!!hide;
+    const hideGames=!!hide||!nearCanalFerry;
+    if(lagoonDock.hidden!==hideGames)lagoonDock.hidden=hideGames;
     if(!hide){
       const label=mailDock.lastElementChild,key=near<0?'mailStart':'mailJournal';
       if(label.dataset.i18n!==key){label.dataset.i18n=key;label.textContent=t(key);}

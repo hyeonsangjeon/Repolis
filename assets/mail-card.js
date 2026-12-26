@@ -1,10 +1,22 @@
-// Printed on demand from the current WebGL frame. Only the constellation,
-// language and an optional Gregorian postmark enter the print compositor.
+// Printed on demand from the current WebGL frame, with an optional local caption.
 const memories={
+  whale:['다섯 개의 별을 모아 하늘을 헤엄쳤어요.','With five stars, we swam across the sky.'],
   cat:['고양이와 나란히 별을 셌어요.','The cat and I counted stars.'],
   bird:['세 통의 편지에 날개가 돋았어요.','Three letters grew wings.'],
   flower:['마지막 편지가 별꽃으로 피었어요.','The last letter bloomed into stars.']
 };
+export const captionLimit=32;
+const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
+export function cardCaption(value=''){
+  const text=value.replace(/[\s\u0000-\u001f\u007f]+/gu,' ').trim();
+  const count=Array.from(segmenter?segmenter.segment(text):text).length;
+  return {text,count,valid:count<=captionLimit};
+}
+export function defaultCaption({pattern,lang,festival}){
+  const pair=festival?['세 집의 답장이 강을 밝혔어요.','Three replies lit up the river.']:
+    Object.hasOwn(memories,pattern)?memories[pattern]:memories.cat;
+  return pair[lang==='ko'?0:1];
+}
 const tau=2*Math.PI;
 const cream='#fff5d6',ink='#163350',gilt='#c58b3f';
 function oval(ctx,color,x,y,w,h=w,angle=0){
@@ -76,6 +88,25 @@ function flower(ctx){
   star(ctx,cream,0,0,17);
   ctx.restore();
 }
+function whale(ctx){
+  path(ctx,'#379dcc','M77 76 Q103 92 108 60 Q91 58 92 40 Q107 44 110 53 Q115 39 130 41 Q128 58 115 60 Q112 97 79 96');
+  path(ctx,'#7ed9df','M88 88 Q105 88 112 63 Q110 92 88 95');
+  oval(ctx,'#45b5dc',58,76,43,34,-.1);
+  path(ctx,cream,'M17 87 Q50 106 94 81 Q86 110 48 110 Q25 108 17 87');
+  path(ctx,'#1b81c5','M75 87 Q88 81 100 97 Q87 101 75 87');
+  for(const x of [33,63]){
+    oval(ctx,ink,x,75,4.1,5.4);oval(ctx,cream,x-1,73,1.5);
+    oval(ctx,'#ff9690',x+(x<48?-5:5),82,4.6,2.6);
+  }
+  path(ctx,ink,'M42 83 Q48 89 54 83',2);
+  ctx.save();ctx.translate(46,42);ctx.rotate(-.27);
+  oval(ctx,ink,0,5,19,4);
+  oval(ctx,cream,0,-4,16,8);
+  ctx.fillStyle=ink;ctx.fillRect(-13,-3,26,9);
+  path(ctx,'#ffb42c','M-13 4 H13',2);
+  star(ctx,'#ffd452',0,1,6);ctx.restore();
+  for(const [x,y,r] of [[84,58,7],[77,64,2.5],[88,69,3.7],[72,54,2.1]])star(ctx,cream,x,y,r);
+}
 function postage(ctx,x,y,size,pattern){
   ctx.save();ctx.translate(x,y);ctx.rotate(.071);ctx.scale(size/140,size/140);ctx.translate(-70,-70);
   // Four edges cut with the same circular perforation die.
@@ -99,7 +130,8 @@ function postage(ctx,x,y,size,pattern){
   for(const [u,v,r] of [[16,68,4.5],[23,22,7],[115,33,5],[71,18,3],[39,120,4],[118,75,7],[54,30,3],[91,25,4],[28,41,3]])
     star(ctx,'#ffe687',u,v,r);
   for(let i=0;i<25;i++)oval(ctx,cream,14+i*43%113,14+i*31%110,i%2?.86:1.22);
-  if(pattern==='bird')bird(ctx);
+  if(pattern==='whale')whale(ctx);
+  else if(pattern==='bird')bird(ctx);
   else if(pattern==='flower')flower(ctx);
   else tabby(ctx);
   ctx.strokeStyle='#ffdc7f';ctx.lineWidth=2;ctx.strokeRect(10,10,120,120);ctx.restore();
@@ -138,7 +170,7 @@ function cancel(ctx,x,y,r,day){
 
 // The canvas is never mounted. Work in print units to keep borders, type
 // and stamps proportional on both wide desktop and tall mobile captures.
-export function paintMailCard(source,{pattern,lang,day,festival=false}){
+export function paintMailCard(source,{pattern,lang,day,festival=false,caption=''}){
   if(!source?.width||!source.height)throw new Error('Empty mail frame');
   if(!Object.hasOwn(memories,pattern))pattern='cat';
   const ko=lang==='ko',tall=source.height>source.width;
@@ -166,7 +198,7 @@ export function paintMailCard(source,{pattern,lang,day,festival=false}){
   const sub=tall?37:28;
   const lineY=center-(tall?56:43);
   ctx.textBaseline='middle';
-  const title=festival?(ko?'세 집의 등불 축제':'LANTERN NIGHT'):(ko?'별빛 우편선':'STARLIGHT POST');
+  const title=pattern==='whale'?(ko?'별고래의 밤':'STARWHALE NIGHT'):festival?(ko?'세 집의 등불 축제':'LANTERN NIGHT'):(ko?'별빛 우편선':'STARLIGHT POST');
   ctx.font='bold '+sub+'px "Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif';
   ctx.letterSpacing='5px';ctx.fillStyle='#995723';
   star(ctx,gilt,left+15,lineY,21);
@@ -175,9 +207,17 @@ export function paintMailCard(source,{pattern,lang,day,festival=false}){
   ctx.letterSpacing='0px';ctx.strokeStyle=foil;ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(end,lineY);ctx.lineTo(right-20,lineY);ctx.stroke();
   star(ctx,gilt,right-18,lineY,8);
-  ctx.font=ko?'bold 55px AppleMyungjo,Batang,"Noto Serif KR",serif':'italic 62px Georgia,serif';
+  const {text,valid}=cardCaption(caption);
+  const line=valid&&text?text:defaultCaption({pattern,lang,festival});
+  const font=size=>ko?'bold '+size+'px AppleMyungjo,Batang,"Noto Serif KR",serif':'italic '+size+'px Georgia,serif';
+  const size=ko?55:62;
+  ctx.font=font(size);
+  if(valid&&text){
+    // Keep a long dedication proportional, clear of the postmark on either aspect.
+    const width=ctx.measureText(line).width;
+    if(width>right-left)ctx.font=font(Math.max(24,Math.floor(size*(right-left)/width)));
+  }
   ctx.fillStyle=ink;
-  const line=festival?(ko?'세 집의 답장이 강을 밝혔어요.':'Three replies lit up the river.'):memories[pattern][ko?0:1];
   ctx.fillText(line,left,center+(tall?39:31),right-left);
   return print;
 }

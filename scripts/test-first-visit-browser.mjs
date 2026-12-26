@@ -3,7 +3,8 @@
  * FIRST_VISIT_GROUP=matrix,failures,policy,viewport,regressions,atelier-chat,readable-town,exhibit,discovery,gallery,outdoor-hud and FIRST_VISIT_CASE=<comma-separated substrings> select a smaller run.
  * FIRST_VISIT_GROUP=seventh opts into the owner-town letter, delivery and cottage tests.
  * FIRST_VISIT_GROUP=mail opts into the Starlight Post boat, deliveries and return to town.
- * REPOLIS_THREE_DIR points atelier-chat, outdoor-hud, seventh and mail to an extracted Three.js 0.160.0 npm package instead of the CDN.
+ * FIRST_VISIT_GROUP=lagoon plays all five Lagoon Games on both devices.
+ * REPOLIS_THREE_DIR points atelier-chat, outdoor-hud, seventh, mail and lagoon to an extracted Three.js 0.160.0 npm package instead of the CDN.
  * REPOLIS_HUD_THREE_DIR remains supported for outdoor-hud.
  * FIRST_VISIT_REFERENCE=<commit SHA> replays only viewport observations against historical HTML.
  */
@@ -23,6 +24,7 @@ import { runDiscoveryBrowserCases } from './discovery-browser-cases.mjs';
 import { runGalleryBrowserCases } from './gallery-browser-cases.mjs';
 import { runOutdoorHudBrowserCases } from './outdoor-hud-browser-cases.mjs';
 import { runSeventhBrowserCases } from './seventh-browser-cases.mjs';
+import { runLagoonBrowserCases } from './lagoon-browser-cases.mjs';
 import { runMailBrowserCases } from './mail-browser-cases.mjs';
 import { exhibitDocumentFixture } from './repository-exhibit-fixtures.mjs';
 
@@ -35,7 +37,7 @@ const results=[],groups=(process.env.FIRST_VISIT_GROUP||'').split(',').filter(Bo
 const reference=process.env.FIRST_VISIT_REFERENCE||'';
 const threeDir=process.env.REPOLIS_THREE_DIR;
 const hudThreeDir=process.env.REPOLIS_HUD_THREE_DIR;
-assert(groups.every(group=>['matrix','failures','policy','viewport','regressions','atelier-chat','readable-town','exhibit','discovery','gallery','outdoor-hud','seventh','mail'].includes(group)),'Unknown browser gate group');
+assert(groups.every(group=>['matrix','failures','policy','viewport','regressions','atelier-chat','readable-town','exhibit','discovery','gallery','outdoor-hud','seventh','mail','lagoon'].includes(group)),'Unknown browser gate group');
 assert(process.env.GALLERY_BASELINE!=='1'||(groups.length===1&&groups[0]==='gallery'),'Gallery baseline requires the gallery group and an untouched static server');
 if(reference) assert(groups.length===1&&(groups[0]==='viewport'||(groups[0]==='readable-town'&&process.env.READABLE_BASELINE==='1')
   ||(groups[0]==='exhibit'&&process.env.EXHIBIT_BASELINE==='1')||(groups[0]==='discovery'&&process.env.DISCOVERY_BASELINE==='1'))
@@ -188,7 +190,7 @@ async function atelierTransportFixture(){
 
 async function session(test){
   let fixture=null;
-  const localThreeDir=['atelier-chat','seventh','mail'].includes(test.group)?threeDir:test.group==='outdoor-hud'?threeDir||hudThreeDir:null;
+  const localThreeDir=['atelier-chat','seventh','mail','lagoon'].includes(test.group)?threeDir:test.group==='outdoor-hud'?threeDir||hudThreeDir:null;
   const browser=new CDP(version.webSocketDebuggerUrl),context=await browser.send('Target.createBrowserContext');
   const tab=await browser.send('Target.createTarget',{url:'about:blank',browserContextId:context.browserContextId});
   const tabs=await (await fetch(new URL('/json/list',endpoint))).json();
@@ -214,7 +216,7 @@ async function session(test){
       'image/svg+xml');
     if(test.emptyOwner&&url.origin===base.origin&&url.pathname===new URL('repos.json',base).pathname) return fulfill(event,200,[]);
     if(['opengraph.githubassets.com','avatars.githubusercontent.com'].includes(url.hostname)
-        ||(['outdoor-hud','seventh','mail'].includes(test.group)&&url.hostname==='repository-images.githubusercontent.com')){
+        ||(['outdoor-hud','seventh','mail','lagoon'].includes(test.group)&&url.hostname==='repository-images.githubusercontent.com')){
       const pixel=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7ioAAAAASUVORK5CYII=','base64');
       return fulfill(event,200,pixel,'image/png');
     }
@@ -281,7 +283,7 @@ async function session(test){
       assert(path,'Local replay serves only the pinned Three.js modules');
       return fulfill(event,200,await readFile(join(localThreeDir,path)),'text/javascript');
     }
-    if(['atelier-chat','seventh','mail'].includes(test.group)&&url.origin!==base.origin&&url.origin!==fixture?.origin){
+    if(['atelier-chat','seventh','mail','lagoon'].includes(test.group)&&url.origin!==base.origin&&url.origin!==fixture?.origin){
       const pinnedCdn=url.hostname==='cdn.jsdelivr.net'&&url.pathname.startsWith('/npm/three@0.160.0/');
       if(!pinnedCdn) return page.send('Fetch.failRequest',{requestId:event.requestId,errorReason:'BlockedByClient'});
     }
@@ -292,7 +294,7 @@ async function session(test){
   };
   page.on('Fetch.requestPaused',event=>{ intercept(event).catch(error=>interceptionErrors.push(String(error))); });
   await page.send('Fetch.enable',{patterns:[{urlPattern:'*api.github.com/*'},{urlPattern:'*opengraph.githubassets.com/*'},{urlPattern:'*avatars.githubusercontent.com/*'},...(test.failPath?[{urlPattern:'*'+test.failPath+'*'}]:[]),
-    ...(['gallery','outdoor-hud','atelier-chat','seventh','mail'].includes(test.group)?[{urlPattern:'*'}]:[]),
+    ...(['gallery','outdoor-hud','atelier-chat','seventh','mail','lagoon'].includes(test.group)?[{urlPattern:'*'}]:[]),
     ...(referenceHtml||test.bootstrapReject?[{urlPattern:base.origin+base.pathname+'*',resourceType:'Document'}]:[])]});
   await page.send('Network.setBlockedURLs',{urls:['*workers.dev*']});
   await page.send('Emulation.setDeviceMetricsOverride',{width:test.mobile?390:1440,height:test.mobile?844:900,deviceScaleFactor:1,mobile:!!test.mobile});
@@ -1089,6 +1091,7 @@ await runDiscoveryBrowserCases({run,ready,click,screenshot,delay,inside,outside,
 await runGalleryBrowserCases({run,ready,click,screenshot,delay,apiRequests});
 await runOutdoorHudBrowserCases({run,ready,click,screenshot,inside,outside});
 if(groups.includes('seventh')) await runSeventhBrowserCases({run,ready,click,screenshot});
+if(groups.includes('lagoon')) await runLagoonBrowserCases({run,ready,activate:activateExhibitControl,screenshot});
 if(groups.includes('mail')) await runMailBrowserCases({run,ready,activate:activateExhibitControl,screenshot,ownerCatalog});
 assert(results.length>0,'No browser scenarios matched the requested selector');
 console.log(`First-visit browser gate: ${results.length} passed; evidence: ${output}`);

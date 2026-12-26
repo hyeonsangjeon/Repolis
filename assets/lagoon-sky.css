@@ -1,0 +1,104 @@
+/* A single illuminated plate floats above the lagoon. Navigation at the
+   two top corners belongs to the shared game shell. */
+.lagoonSky{
+  --night:#101b38;
+  --ivory:var(--lagoon-paper,#fff3d7);
+  --brass:var(--lagoon-gold,#ffda88);
+  position:absolute;inset:0;pointer-events:none;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);
+  padding:calc(13px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(clamp(14px,3.6vh,38px) + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  background:linear-gradient(#060e2c45,transparent 19%,transparent 62%,#07122b75 85%,#08112ec4);
+  text-align:center;color:var(--ivory);font-weight:700;
+}
+.lagoonSky [hidden]{display:none!important}
+.lagoonSky .skyMeter{
+  display:flex;align-items:center;justify-content:center;gap:13px;min-height:44px;
+  justify-self:center;white-space:nowrap;color:var(--ivory);
+  text-shadow:0 2px 4px #091529,0 0 12px #091529;font-size:clamp(14px,1.95vh,18px)
+}
+.lagoonSky .skyCount{font-size:.9em;color:var(--brass);font-variant-numeric:tabular-nums}
+.lagoonSky .skyMarks{display:flex;align-items:center;gap:7px}
+.lagoonSky .skyMarks span{
+  display:grid;place-items:center;width:12px;height:12px;line-height:12px;
+  font-size:16px;border-radius:50%;border:1.5px solid #ffedbf95;color:var(--brass)
+}
+.lagoonSky .skyMarks .earned{border-color:transparent;text-shadow:0 0 9px #ffab38}
+.lagoonSky .skyMarks .here{border-color:var(--brass);box-shadow:0 0 7px #ffd582,inset 0 0 0 2px var(--night);background:var(--brass)}
+.lagoonSky .skyMarks .missed{background:#bbaeb6;border-color:#ecdde2}
+.lagoonSky .skyArt{min-width:0;min-height:0;position:relative}
+.lagoonSky .skyArt canvas{
+  display:block;position:absolute;inset:0;margin:auto;
+  width:100%;height:100%;max-height:64vh;object-fit:contain;pointer-events:none;
+}
+.lagoonSky[data-sky=moon][data-phase=reveal] canvas{pointer-events:auto;touch-action:manipulation}
+.lagoonSky .skyTray{justify-self:center;width:min(100%,810px)}
+#lagoonDialog[data-phase=results] .lagoonSky .skyTray{visibility:hidden}
+.lagoonSky .skyReport{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  justify-content:center;min-height:72px;margin-bottom:12px;
+  color:var(--ivory);text-shadow:0 2px 2px #020620,0 0 7px #020620,0 0 16px #020620,0 0 26px #081c41;
+  word-break:keep-all;text-wrap:balance;line-height:1.35
+}
+.lagoonSky .skyPrompt{font:700 clamp(21px,3.35vh,34px)/1.25 Georgia,"AppleMyungjo","Nanum Myeongjo",serif}
+.lagoonSky[data-phase=reveal] .skyPrompt{color:#ffe397}
+.lagoonSky .skyNote{font-size:clamp(14px,1.95vh,18px);color:#fff9ed}
+.lagoonSky .skyChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lagoonSky .skyReveal{display:flex;justify-content:center;gap:10px}
+#lagoonDialog .lagoonSky button.lagoonBtn{
+  pointer-events:auto;min-height:clamp(48px,6.6vh,62px);padding:6px 12px;
+  gap:9px;line-height:1.15;font-size:clamp(14px,1.9vh,18px);word-break:keep-all;
+}
+#lagoonDialog .lagoonSky .skyOption{
+  justify-content:flex-start;padding-left:10px;
+  background:linear-gradient(120deg,#14223eea,#1e3555f2);
+  border:1px solid #c9edef80;color:var(--ivory)
+}
+#lagoonDialog .lagoonSky .skyOption b{
+  flex:none;width:27px;height:27px;display:grid;place-items:center;
+  font:700 16px/1 Georgia,serif;color:var(--brass);border-radius:50%;
+  border:1px solid #f1ce886b;background:#08122d8a
+}
+#lagoonDialog .lagoonSky .skyOption span{min-width:0;text-align:left}
+#lagoonDialog .lagoonSky .skyOption:disabled{opacity:.77;color:#d7c5c8;cursor:default}
+#lagoonDialog .lagoonSky .skyOption:disabled b{color:#ffc2b4;border-color:#e4a7a4}
+#lagoonDialog .lagoonSky .skyTurn b{font:400 26px/.8 Georgia,serif}
+#lagoonDialog .lagoonSky .skyTurn:nth-child(2){flex-direction:row-reverse}
+#lagoonDialog .lagoonSky .skyContinue{min-width:155px}
+@media(hover:hover){
+  #lagoonDialog .lagoonSky .skyOption:hover:not(:disabled){background:#2d4b69;border-color:var(--brass)}
+}
+@media(max-width:850px){
+  .lagoonSky .skyTray{width:min(100%,495px)}
+  .lagoonSky .skyChoices{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .lagoonSky .skyNote{max-width:440px}
+  .lagoonSky .skyReport{min-height:78px}
+  .lagoonSky .skyReveal{gap:7px}
+  #lagoonDialog .lagoonSky button.lagoonBtn{padding:6px 10px;gap:6px;font-size:clamp(14px,3.7vw,16px)}
+  #lagoonDialog .lagoonSky .skyContinue{min-width:120px}
+}
+@media(max-width:540px){
+  .lagoonSky .skyArt canvas{width:130%;left:-15%;right:auto}
+  .lagoonSky .skyMeter{gap:9px}
+}
+@media(max-width:365px){
+  .lagoonSky .skyMeter{gap:7px;font-size:13px}
+  .lagoonSky .skyMarks{gap:5px}
+  #lagoonDialog .lagoonSky button.lagoonBtn{padding:5px 6px;gap:5px;font-size:13px}
+  #lagoonDialog .lagoonSky .skyOption b{width:23px;height:23px;font-size:14px}
+}
+@media(max-height:540px){
+  .lagoonSky .skyReport{margin-bottom:8px;min-height:0}
+  .lagoonSky .skyNote{font-size:13px}
+  .lagoonSky .skyPrompt{font-size:19px}
+  #lagoonDialog .lagoonSky button.lagoonBtn{min-height:44px}
+}
+@media(max-height:540px) and (min-width:550px){
+  .lagoonSky{grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(284px,45%);column-gap:8px}
+  .lagoonSky .skyMeter{grid-column:1/-1}
+  .lagoonSky .skyArt canvas{max-height:100%;width:110%;left:-5%;right:auto}
+  .lagoonSky .skyTray{align-self:center}
+  .lagoonSky .skyChoices{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .lagoonSky .skyReveal{gap:6px}
+  #lagoonDialog .lagoonSky button.lagoonBtn{padding:5px 7px;gap:6px;font-size:14px}
+  #lagoonDialog .lagoonSky .skyContinue{min-width:110px}
+}

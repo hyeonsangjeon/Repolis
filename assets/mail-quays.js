@@ -489,7 +489,7 @@ function beacon(b,index){
 
 // The clock is intentionally static. Its little hands point at the hour
 // of the story, independent of the player's actual wall clock.
-function skyline(b,winter){
+function skyline(b,winter,spread=1){
   const {frame,face,box,panel,disk,glow,beam}=b;
   // Layered contours stay low enough for all three sky drawings.
   for(const z of [-72,-63]){
@@ -518,7 +518,7 @@ function skyline(b,winter){
     glow(gold,x,1.22,z+.21,1.74);
   }
   for(const [x,z,s] of [[-5.32,-39,1],[7.78,-45,.812]]){
-    frame((u,v,d)=>[x+u*s,-.53+v*s,z+d*s]);
+    frame((u,v,d)=>[x+u*s/spread,-.53+v*s,z+d*s]);
     box(0xc28567,0,4.19,0,2.46,8.8,2.42,.66);
     panel(0xe8ae6f,0,7.19,1.217,2.15,2.46,.55,.91);
     for(const y of [5.832,8.512,10.237]){
@@ -549,18 +549,27 @@ function skyline(b,winter){
   frame();
 }
 
-export function buildQuays(THREE,{scene,compact,reduced,winter}){
+export function buildQuays(THREE,{scene,compact,reduced,winter,lagoon=false}){
   const root=new THREE.Group();
-  root.name='Petite Venise · evening post';
+  root.name=lagoon?'Petite Venise · lagoon':'Petite Venise · evening post';
   const stations=new THREE.Vector3(),wickTime={value:0};
   const b=workshop(THREE,root,{stations:{value:stations},wickTime});
-  for(const s of [-1,1]){
-    for(let i=-2;i<(compact?7:9);i++)house(b,s,-1.73-i*5.103,i<0?i+6:i,winter,compact);
-    towpath(b,s,winter,compact);
+  // The games open onto a basin twice the width of the mail route. Move
+  // whole streets (not individual facades), keeping one pair of draw calls.
+  function place(dx,sx,dz){
+    return {...b,frame(local=(x,y,z)=>[x,y,z]){
+      b.frame((...v)=>{const [x,y,z]=local(...v);return [dx+x*sx,y,z+dz];});
+    }};
   }
-  bridge(b,winter,compact);
-  for(let i=0;i<3;i++)beacon(b,i);
-  skyline(b,winter);b.finish();scene.add(root);
+  for(const s of [-1,1]){
+    const bank=lagoon?place(s*6,1,0):b;
+    for(let i=-2;i<(compact?7:9);i++)house(bank,s,-1.73-i*5.103,i<0?i+6:i,winter,compact);
+    towpath(bank,s,winter,compact);
+  }
+  bridge(lagoon?place(0,2,-16):b,winter,compact);
+  if(!lagoon)for(let i=0;i<3;i++)beacon(b,i);
+  const far=lagoon?place(0,1.6,-10):b;
+  far.frame();skyline(far,winter,lagoon?1.6:1);b.finish();scene.add(root);
   return {
     root,
     update(time,litMask){

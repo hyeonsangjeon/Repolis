@@ -1,0 +1,156 @@
+/* The same menu and waterfront give access to both canal departures. */
+#townTools #lagoonStart:not([hidden]),#lagoonDock:not([hidden]){
+  display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:46px;border-radius:14px;
+  background:linear-gradient(115deg,#0b535e,#267766);color:#fff6d8;
+  border:1px solid #efc68373;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+#townTools #lagoonStart{margin-top:5px;width:100%}
+#lagoonStart .townIcon,#lagoonDock>span:first-child{color:#ffdb8b}
+#lagoonStart::after{content:'›';margin-left:auto;color:#ffe0a0;font:24px/1 Georgia,serif}
+#lagoonStart:disabled{opacity:.55;cursor:default}
+#lagoonDock{position:fixed;z-index:9;left:calc(50% + 4px);top:calc(80px + env(safe-area-inset-top));font:inherit;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 3px 14px #16243645}
+body:has(>#lagoonDock:not([hidden])) #mailDock{left:calc(50% - 4px);transform:translateX(-100%)}
+#lagoonDialog{
+  --lagoon-paper:#fff6da;--lagoon-ink:#112b43;--lagoon-gold:#ffcf71;
+  border:0;padding:0;margin:0;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  background:transparent;color:var(--lagoon-paper);font:inherit;font-size:16px;outline:0;
+  overflow:hidden;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+#lagoonDialog::backdrop{background:transparent}
+#lagoonDialog,#lagoonDialog *{box-sizing:border-box}
+#lagoonDialog [hidden]{display:none!important}
+#lagoonDialog button{cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+#lagoonDialog button:focus-visible{outline:3px solid #ffeed0;outline-offset:3px;box-shadow:0 0 0 5px #145269}
+#lagoonDialog .lagoonReader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#lagoonDialog[data-phase=notice][open]{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#092341bb;gap:18px;text-align:center}
+.lagoonPlay,.lagoonHome,.lagoonSheet{position:absolute;inset:0}
+.lagoonPlay,.lagoonBar{pointer-events:none}
+.lagoonBar{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));display:flex;justify-content:space-between;z-index:8}
+.lagoonGlyph{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.lagoonBtn,.lagoonRound,.lagoonGame{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #f8d78dba;min-height:46px;
+  padding:9px 18px;background:#112b43f5;color:var(--lagoon-paper);box-shadow:0 3px 0 #06132799,0 5px 18px #09164a33;
+  font:inherit;font-size:16px;font-weight:800;line-height:1.25;border-radius:28px;touch-action:manipulation;
+}
+.lagoonBtn.gold{background:linear-gradient(#ffe6a1,#ffbb55);color:#472911;border-color:#fff1b5;box-shadow:0 3px 0 #975626,0 5px 14px #17265438}
+.lagoonRound{width:44px;height:44px;padding:0;min-height:44px;background:#10243bd9}
+.lagoonRound[data-lagoon=pause] path{stroke-width:3}
+.lagoonLoading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#152b42e8;padding:12px 20px;border-radius:24px}
+.lagoonSheet{display:grid;place-items:center;z-index:10;padding:12px;background:#08143666;overflow:auto;overscroll-behavior:contain}
+.lagoonPanel{width:min(440px,100%);max-height:100%;text-align:center;overflow:auto;border-radius:30px;padding:26px 16px;color:var(--lagoon-ink);
+  background:linear-gradient(135deg,#fff2cd,#fffaed 45%,#ffedc6);border:3px solid #fff6d9;box-shadow:inset 0 0 0 1px #c0853c,0 12px 46px #07132470}
+.lagoonPanel small,.lagoonHeading small{font:700 12px/1.2 Georgia,serif;letter-spacing:.24em;color:#935a23}
+.lagoonPanel h2{font-size:clamp(21px,6vw,28px);margin:6px 0 10px;word-break:keep-all}
+.lagoonPanel p{font-size:16px;line-height:1.55;margin:6px 0;word-break:keep-all}
+.lagoonPanel .lagoonStamp{display:block;margin-top:12px;color:#a53e2c}
+.lagoonPanel .lagoonBtn{margin:16px 4px 4px;scroll-margin-block:8px}
+.lagoonPanel:focus-visible{outline:3px solid #85e2de;outline-offset:3px}
+.lagoonStars{font-size:36px;color:#dc841b;text-shadow:0 1px #793908;letter-spacing:6px}
+.lagoonHome{background:linear-gradient(#090d335e,transparent 30%,transparent 65%,#07133796);text-align:center}
+.lagoonHeading{position:absolute;top:max(15px + env(safe-area-inset-top),7%);left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 13px #280d3c77,0 2px 0 #4c2642}
+.lagoonHeading small{color:#ffe5ab;font-size:clamp(11px,2vw,15px)}
+.lagoonHeading h1{font-size:clamp(29px,7.5vw,58px);font-family:Georgia,'Nanum Myeongjo',serif;margin:4px 0}
+.lagoonGames{position:absolute;display:flex;justify-content:center;gap:clamp(3px,1vw,20px);left:0;right:0;bottom:calc(88px + env(safe-area-inset-bottom))}
+.lagoonGame{position:relative;flex-direction:column;width:clamp(56px,18.7vw,102px);padding:12px 1px;border-radius:24px;font-size:clamp(12px,3.35vw,17px)}
+.lagoonPin{width:62%;display:block;overflow:visible;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.lagoonGame .lagoonPin{filter:drop-shadow(0 3px 2px #07193875)}
+.lagoonGame{gap:4px;background:linear-gradient(#154961,#102740);box-shadow:inset 0 0 0 3px #00182f70,0 3px 0 #071935af,0 6px 14px #0316375c}
+.lagoonGame[data-lagoon=row]{background:linear-gradient(#1a676c,#103446)}
+.lagoonGame[data-lagoon=stars]{background:linear-gradient(#403666,#18213f)}
+.lagoonGame[data-lagoon=moon]{background:linear-gradient(#4e467f,#18244e)}
+.lagoonGame[data-lagoon=bird]{background:linear-gradient(#155775,#18385d)}
+.lagoonPanel>.lagoonPin,.lagoonScores .lagoonPin{border-radius:50%;background:linear-gradient(#1f5969,#1a274d);border:2px solid #e8ba6b;aspect-ratio:1}
+.lagoonPanel>.lagoonPin{width:77px;margin:0 auto 8px}
+.lagoonScores .lagoonPin{width:min(50px,13vw)}
+.lagoonScores div:not(.earned) .lagoonPin{opacity:.69;filter:grayscale(.58)}
+@media(prefers-reduced-motion:no-preference){
+ .lagoonGame{transition:transform .2s ease}
+ .lagoonGame:focus-visible{transform:translateY(-5px)}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .lagoonGame:hover{transform:translateY(-5px)}
+}
+.lagoonGame b{position:absolute;top:-8px;right:0;padding:2px 6px;border-radius:20px;background:#ffc04a;color:var(--lagoon-ink)}
+.lagoonFooter{display:flex;gap:9px;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(21px + env(safe-area-inset-bottom));white-space:nowrap}
+.lagoonScores{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin:17px 0}
+.lagoonScores button,.lagoonFishbook button{
+  display:grid;justify-items:center;gap:4px;padding:4px 0;border:0;border-radius:14px;
+  background:transparent;font:inherit;font-size:13px;font-weight:750;color:#536174;
+}
+.lagoonScores button{position:relative}
+.lagoonScores .earned::after{content:'✦';position:absolute;top:0;right:4%;color:#562707;background:#ffca54;border-radius:50%;width:17px;line-height:17px}
+.lagoonScores button:active,.lagoonFishbook button:active{background:#f4da96}
+@media(hover:hover){
+  .lagoonScores button:hover,.lagoonFishbook button:hover{background:#f8dfa2}
+}
+.lagoonScores .earned{color:#05716a}
+.lagoonScores b{color:#a45c1a}
+.lagoonPanel h3{font-size:15px;margin:6px}
+.lagoonFishbook{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lagoonFishbook strong{color:#056364}
+.lagoonFishbook span{width:100%;background:#eedcb2a8;padding:4px 1px 7px;border-radius:16px;font-size:12px;color:var(--lagoon-ink)}
+.lagoonFishbook canvas{width:100%;height:auto;display:block;max-width:120px;margin:auto}
+.lagoonFishbook .unknown canvas{filter:brightness(0);opacity:.17}
+@media(min-width:550px) and (max-height:540px){
+  .lagoonHeading{top:12px}.lagoonHeading h1{font-size:26px}
+  .lagoonGames{bottom:calc(18px + env(safe-area-inset-bottom))}
+  .lagoonFooter{right:12px;top:10px;bottom:auto;left:auto;transform:none}
+  .lagoonFooter .lagoonBtn{font-size:13px;padding:7px 12px}
+  .lagoonPanel{padding:12px}.lagoonPanel>.lagoonPin{width:46px}.lagoonGame .lagoonPin{width:43px}
+}
+@media(min-width:550px) and (max-width:820px) and (max-height:540px){
+  .lagoonHeading{left:31%}
+  .lagoonFooter .lagoonBtn{font-size:12px;padding:6px 10px}
+  .lagoonFooter .lagoonGlyph{display:none}
+}
+@media(hover:hover){
+  :is(.lagoonBtn,.lagoonRound,.lagoonGame):enabled:hover{filter:brightness(1.19)}
+}
+.lagoonPet{position:absolute;top:50%;left:50%;width:min(45vh,80vw);height:min(33vh,69vw);transform:translate(-50%,-50%);font-size:0;color:transparent;background:transparent;border:0;border-radius:50%}
+.lagoonPrize,.lagoonPrizeRow{
+  position:absolute;left:50%;transform:translateX(-50%);max-width:96%;pointer-events:auto;
+  --prize-bottom:max(20px + env(safe-area-inset-bottom),100dvh - var(--town-ui-top,0px) - var(--town-ui-height,100dvh) + 10px);
+}
+.lagoonPrize{width:min(90%,480px);bottom:calc(64px + var(--prize-bottom));text-align:center}
+.lagoonPrize>span{display:block;font-size:18px;font-weight:850;text-shadow:0 1px 7px #1e1b41,0 1px 1px #172e39;margin-bottom:10px}
+.lagoonPrize label{display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--lagoon-paper);color:var(--lagoon-ink);min-height:48px;border-radius:18px;border:2px solid #f0bd6c}
+.lagoonPrize input{flex:1;width:0;min-width:0;outline:0;font:inherit;font-size:16px;line-height:34px;background:none;border:0;color:inherit;user-select:text;-webkit-user-select:text}
+.lagoonPrize label:focus-within{outline:3px solid #6fe7dc}
+.lagoonPrize label span{font-size:13px;font-weight:750}
+.lagoonPrize input[aria-invalid=true]+span{color:#a43213}
+.lagoonPrizeRow{bottom:var(--prize-bottom);display:flex;gap:10px;white-space:nowrap}
+.lagoonPrizeRow :disabled{opacity:.64}
+@media(max-width:540px){
+  .lagoonFooter .lagoonBtn,.lagoonPrizeRow .lagoonBtn{font-size:14px;padding:8px 14px;gap:6px}
+  .lagoonFooter .lagoonGlyph{width:18px}
+}
+@media(max-width:365px){
+  .lagoonFooter .lagoonGlyph{display:none}
+  .lagoonFooter .lagoonBtn{font-size:13px;padding:7px 11px}
+  .lagoonPanel .lagoonBtn{font-size:14px;padding:8px 13px}
+}
+@media(max-height:590px){
+  .lagoonPrize,.lagoonPrizeRow{--prize-bottom:max(7px + env(safe-area-inset-bottom),100dvh - var(--town-ui-top,0px) - var(--town-ui-height,100dvh) + 6px)}
+  .lagoonPrize{bottom:calc(55px + var(--prize-bottom))}
+  .lagoonPrize>span{display:none}
+}
+html[data-compact-files] .lagoonPrize>span{display:none}
+@media(max-height:430px){
+  #lagoonDialog[data-phase=results] .lagoonPanel{padding:10px}
+  #lagoonDialog[data-phase=results] .lagoonPanel>.lagoonPin{display:none}
+  #lagoonDialog[data-phase=results] .lagoonPanel :is(h2,p,.lagoonStamp,.lagoonBtn){margin-block:3px}
+  .lagoonStars{font-size:23px}
+}
+@media(max-width:549px) and (max-height:590px){
+  .lagoonHeading{top:16px}.lagoonHeading h1{font-size:21px;margin:0}
+  .lagoonFooter{bottom:calc(7px + env(safe-area-inset-bottom))}
+  .lagoonGames{bottom:calc(65px + env(safe-area-inset-bottom))}
+  .lagoonGame{min-height:52px;padding:4px;gap:3px;border-radius:18px;font-size:12px}
+  .lagoonGame .lagoonPin{width:32px;height:25px}
+}
+/* Ferry arrival toasts share the depth of the dock. Keep their text clear
+   of both departures even when the phone is in landscape orientation. */
+body:has(>#mailDock:not([hidden])) #greetToast{top:max(13%,calc(134px + env(safe-area-inset-top)))!important}
+@media(max-width:350px){
+  #lagoonDock:not([hidden]),#mailDock:not([hidden]){font-size:13px;gap:6px;padding-inline:9px}
+}

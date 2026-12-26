@@ -45,6 +45,14 @@ node scripts/test-seventh-walks.mjs
 node scripts/test-trio-celebration.mjs
 node scripts/test-town-film.mjs
 node scripts/test-mail-route.mjs
+node scripts/test-lagoon-book.mjs
+node scripts/test-lagoon-fish.mjs
+node scripts/test-lagoon-row.mjs
+node scripts/test-lagoon-sky.mjs
+node scripts/test-lagoon-bird.mjs
+for source in assets/lagoon*.js scripts/lagoon-*.mjs; do
+  node --check "$source"
+done
 for source in assets/mail-*.js scripts/mail-browser-cases.mjs; do
   node --check "$source"
 done

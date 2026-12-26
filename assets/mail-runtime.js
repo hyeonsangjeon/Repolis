@@ -1,6 +1,6 @@
 import {mailRoute,mailJourney,couriers} from './mail-route.js?v=1';
 import {mailScene} from './mail-scene.js?v=1';
-import {paintMailCard} from './mail-card.js?v=1';
+import {paintMailCard,cardCaption,captionLimit,defaultCaption} from './mail-card.js?v=2';
 
 export {replyTrail} from './mail-trail.js?v=1';
 
@@ -11,6 +11,8 @@ const icons={
   bird:'M2 6q7 1 9 5Q12 3 20 3l-3 7 5 1-4 2q-3 6-9 4l-6 3 2-6Z',
   cat:'M4 11 4 4l6 4h4l6-4v7c5 12-21 12-16 0ZM9 12v1m6-1v1m-4 2h2',
   save:'M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6',
+  pencil:'M4 15 16 3q1-1 2 0l3 3q1 1 0 2L9 20l-6 1ZM14 5l5 5M4 15l5 5',
+  reset:'M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7',
   taxi:'M4 10l2-5h12l2 5m-17 0h18v8H3zM6 13v1m12-1v1M6 18v2m12-2v2M10 2h4',
   tick:'M4 12l5 5L20 6',
   back:'M3 12h18m-7-7 7 7-7 7',
@@ -141,6 +143,8 @@ export function mountMail(api){
   const constellations=L(['우편새','데이지','치즈 고양이'],['Mailbird','Daisy','Ginger Cat']);
   const count=view.querySelector('#mailCount');
   const game=mailJourney(api.bonus?api.trail.book:null),stage=mailScene(api,game);
+  const postcard=()=>({pattern:couriers[game.lead].pattern,lang,day,festival:api.bonus});
+  let draft='';
   let drawn='',pending=false,printing=false,disposed=false;
   let stars=[],trail=[],drag=null,quiet=false,save=null,panel=null;
   let wish=null,knots=[],chosen=-1,dirty=false;
@@ -180,25 +184,26 @@ export function mountMail(api){
     draw();
   }
   function saveCard(){
-    if(!save||pending||disposed)return;
-    pending=true;save.disabled=true;
+    if(!save||pending||disposed||save.disabled)return;
+    // The next render supplies the pixels. Freeze the line at the tap, too.
+    pending={draft};save.disabled=true;
   }
   function print(){
-    const current=save;
+    const current=save,requested=pending.draft;
     const reset=(ok)=>{
       if(disposed||save!==current)return;
       pending=printing=false;
-      current.disabled=false;
-      current.querySelector('span').textContent=ok?L('한 장 더 저장','Save again'):L('저장 재시도','Retry save');
+      current.disabled=!cardCaption(draft).valid;
+      if(draft===requested)current.querySelector('span').textContent=ok?L('한 장 더 저장','Save again'):L('저장 재시도','Retry save');
     };
     try{
-      const pattern=couriers[game.lead].pattern;
-      const card=paintMailCard(renderer.domElement,{pattern,lang,day,festival:api.bonus});
+      const options=postcard();
+      const card=paintMailCard(renderer.domElement,{...options,caption:requested});
       card.toBlob(blob=>{
         if(!blob||disposed||save!==current){reset(false);return;}
         const url=URL.createObjectURL(blob);
         const a=document.createElement('a');a.href=url;
-        a.download=(api.bonus?'lanterns-':'starlight-')+pattern+'.png';a.click();
+        a.download=(api.bonus?'lanterns-':'starlight-')+options.pattern+'.png';a.click();
         setTimeout(()=>URL.revokeObjectURL(url),1000);reset(true);
       },'image/png');
     }catch{reset(false);}
@@ -271,6 +276,50 @@ export function mountMail(api){
     wish.setAttribute('aria-label',L('금빛 별 고르기 · 누를 때마다 다음 별로','Choose a golden star. Press again for the next star.'));
     placeWish();
   }
+  function postcardControls(){
+    const strip=add(panel,'div','mailCaption');
+    const label=add(strip,'label');
+    label.append(icon('pencil'));
+    const count=add(label,'span');
+    const input=add(label,'input');
+    input.type='text';input.maxLength=512;input.autocomplete='off';input.enterKeyHint='done';
+    input.placeholder=defaultCaption(postcard());
+    input.setAttribute('aria-label',L('엽서 문구','Postcard message'));
+    input.value=draft;
+    const reset=button(strip,'reset-caption',null,'reset',()=>{
+      input.value='';update();focus(input);
+    });
+    reset.title=L('기본 문구로 되돌리기','Restore original message');
+    reset.setAttribute('aria-label',reset.title);
+    const warning=add(panel,'div','mailCaptionWarning');
+    warning.id='mailCaptionWarning';warning.setAttribute('role','status');
+    input.setAttribute('aria-describedby',warning.id);
+    const row=add(panel,'div','mailRow');
+    save=button(row,'save',L('엽서 저장','Save postcard'),'save',saveCard,'mailGold');
+    button(row,'view',L('감상','View'),'view',()=>setQuiet(true),'mailSmall');
+    button(row,'more',L('편지함','Letters'),'letter',archive,'mailSmall');
+    function update(){
+      draft=input.value;
+      const state=cardCaption(draft);
+      reset.hidden=!draft;
+      count.textContent=draft?state.count+'/'+captionLimit:L('문구','Caption');
+      input.setAttribute('aria-invalid',String(!state.valid));
+      warning.textContent=state.valid?'':L('엽서 문구는 '+captionLimit+'자까지 쓸 수 있어요.','Use up to '+captionLimit+' characters.');
+      save.disabled=!!pending||!state.valid;
+      save.querySelector('span').textContent=L('엽서 저장','Save postcard');
+    }
+    input.oninput=e=>{if(!e.isComposing)update();};
+    input.addEventListener('compositionend',update);
+    input.onkeydown=e=>{
+      e.stopPropagation();
+      if(e.isComposing||e.keyCode===229)return;
+      if(e.key==='Escape'||e.key==='Enter'){
+        e.preventDefault();
+        if(save.disabled)input.blur();else focus(save);
+      }
+    };
+    update();
+  }
   function done(){
     const lead=game.lead;
     const title=add(panel,'div','mailFinal');
@@ -278,10 +327,7 @@ export function mountMail(api){
     add(title,'strong','',api.bonus?L('세 집의 등불 축제','Lantern Night'):
       L('오늘 밤은 '+constellations[lead]+'자리',constellations[lead]+' in the stars'));
     wishOnStar();
-    const row=add(panel,'div','mailRow');
-    save=button(row,'save',L('엽서 저장','Save postcard'),'save',saveCard,'mailGold');
-    button(row,'view',L('감상','View'),'view',()=>setQuiet(true),'mailSmall');
-    button(row,'more',L('편지함','Letters'),'letter',archive,'mailSmall');
+    postcardControls();
   }
   function archive(){
     pending=printing=false;save=null;
@@ -293,7 +339,7 @@ export function mountMail(api){
     const row=add(list,'div','mailFoot');
     button(row,'return',L('하늘로','Back to sky'),null,draw,'mailGold');
     if(!api.bonus)button(row,'repeat',L('다시 띄우기','Play again'),'repeat',()=>{
-      if(game.replay()){chosen=-1;stage.choose(null);draw();}
+      if(game.replay()){draft='';chosen=-1;stage.choose(null);draw();}
     },'mailGold');
     focus(list.querySelector('button:enabled'));
   }
@@ -309,7 +355,7 @@ export function mountMail(api){
     else if(phase==='letter'){read();api.effect('harbor');}
     else if(phase==='sail')sail();
     else if(phase==='done')done();
-    if(phase!=='sail')focus(panel.querySelector('button:enabled'));
+    if(phase!=='sail')focus(save&&!save.disabled?save:panel.querySelector('button:enabled'));
   }
   function place(){
     const p=stars.map((el,i)=>{

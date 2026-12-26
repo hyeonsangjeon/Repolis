@@ -10,7 +10,7 @@
 #mailStart::after{content:'›';margin-left:auto;font:24px/1 Georgia,serif;color:#ffdb8b}
 #mailStart:disabled{opacity:.6;cursor:default}
 #mailDock{position:fixed;left:50%;transform:translateX(-50%);top:calc(80px + env(safe-area-inset-top));z-index:9;font-family:inherit;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 3px 14px #16243645}
-body.mailAboard > :not(#app):not(#mailView){visibility:hidden!important;pointer-events:none!important}
+body.mailAboard > :not(#app):not(#mailView):not(#lagoonDialog){visibility:hidden!important;pointer-events:none!important}
 #mailView,#mailView *{box-sizing:border-box}
 #mailView{
   color:#fff8df;font:inherit;font-size:16px;inset:0;border:0;padding:0;margin:0;
@@ -85,6 +85,41 @@ body.mailAboard > :not(#app):not(#mailView){visibility:hidden!important;pointer-
 #mailView.mailQuiet header,#mailView.mailQuiet .mailDeck,#mailView.mailQuiet .mailWish{display:none}
 #mailView button.mailWish{position:absolute;cursor:crosshair}
 #mailView .mailWishHint{color:#fff4d6;font-size:14px;margin:-5px 0 10px;text-shadow:0 1px 4px #120c29,0 0 8px #15132d,1px 1px 2px #161c34}
+#mailView[data-phase=done] .mailDeck{
+  bottom:max(clamp(12px,3.4vh,35px) + env(safe-area-inset-bottom),100dvh - var(--town-ui-top,0px) - var(--town-ui-height,100dvh) + 10px);
+}
+#mailView .mailCaption{
+  display:flex;align-items:center;width:min(100%,424px);margin:0 auto 12px;min-height:48px;
+  border:1px solid #ffe1a3;border-radius:12px;color:#884c22;background:linear-gradient(110deg,#fffbee,#ffefce);
+  box-shadow:inset 0 0 0 3px #fff7de,inset 0 0 0 4px #c58b3f88,0 4px 12px #09122b66;
+}
+#mailView .mailCaption:focus-within{outline:2px solid var(--brass);outline-offset:2px}
+#mailView .mailCaption label{display:flex;align-items:center;flex:1;min-width:0;gap:6px;padding-left:15px;cursor:text}
+#mailView .mailCaption label svg{width:18px;height:18px}
+#mailView .mailCaption label span{font-size:13px;font-weight:750;border-right:1px solid #cb9f69;padding-right:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#mailView .mailCaption input{
+  flex:1;min-width:0;height:44px;padding:0 10px 0 4px;outline:none;border:none;background:none;
+  color:var(--ink);font:600 16px Georgia,AppleMyungjo,Batang,"Noto Serif KR",serif;
+  user-select:text;-webkit-user-select:text;touch-action:manipulation;
+}
+#mailView .mailCaption input::placeholder{color:#485775;opacity:1}
+#mailView .mailCaption button[hidden]{display:none}
+#mailView .mailCaption button{margin-right:3px}
+#mailView .mailCaption button svg{width:19px;height:19px}
+#mailView .mailCaptionWarning:not(:empty){margin:-5px auto 10px;padding:2px 10px;width:fit-content;color:#ffeabf;background:#622636;border-radius:6px;font-size:14px}
+@media(max-width:420px){
+ #mailView .mailCaption label{gap:3px;padding-left:11px}
+ #mailView .mailCaption label span{padding-right:7px;font-size:12px}
+ #mailView .mailCaption label svg{width:16px;height:16px}
+}
+@media(max-width:359px){
+ #mailView .mailCaption label:has(input:placeholder-shown) span,
+ #mailView .mailCaption label:has(input:not(:placeholder-shown)) svg{display:none}
+}
+html[data-compact-files] #mailView[data-phase=done] .mailDeck{bottom:max(6px + env(safe-area-inset-bottom),100dvh - var(--town-ui-top,0px) - var(--town-ui-height,100dvh) + 5px)}
+html[data-compact-files] #mailView[data-phase=done] .mailWishHint{display:none}
+html[data-compact-files] #mailView .mailCaption{margin-bottom:6px}
+html[data-short-chat] #mailView[data-phase=done] .mailFinal{display:none}
 @media(max-height:530px) and (min-aspect-ratio:6/5){
  #mailView .mailWishHint{font-size:12px;margin:0 0 4px}
 }
@@ -135,4 +170,15 @@ body.mailAboard > :not(#app):not(#mailView){visibility:hidden!important;pointer-
 @media(max-width:360px){
  #mailView .mailRow .mailSmall,#mailView .mailRow .mailGold{padding:6px 9px;font-size:13px}
  #mailView .mailSmall svg,#mailView .mailGold svg{width:17px;height:17px}
+}
+/* Leave the stern and the reflection visible across the wide shot. */
+@media(min-width:780px){
+ #mailView[data-phase=done]:not(.mailQuiet) .mailDeck{
+   width:min(calc(100% - 32px),830px);display:grid;align-items:center;
+   grid-template-columns:minmax(0,1fr) auto;column-gap:12px;
+ }
+ #mailView[data-phase=done] .mailCaption{margin:0 0 0 auto}
+ #mailView .mailFinal,#mailView .mailWishHint,#mailView .mailCaptionWarning{grid-column:1/-1}
+ #mailView .mailCaptionWarning{order:1}
+ #mailView .mailCaptionWarning:not(:empty){margin:10px auto 0}
 }

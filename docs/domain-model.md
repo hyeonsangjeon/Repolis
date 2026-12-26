@@ -693,6 +693,11 @@ Nari a daisy and Vega a ginger cat. Tap a star in the finished constellation to
 turn it gold, or focus the constellation and press Enter to cycle through its
 stars. The selected star appears on the postcard for this viewing.
 
+Before saving a postcard, you can write a line of up to 32 characters in the
+caption field. Leave it empty or use the reset arrow for the original line.
+The draft stays on the boat while you view the sky or open Letters. Replaying
+the voyage or leaving the boat clears it. Only the downloaded PNG retains it.
+
 The [address picker](../assets/mail-route.js) uses three distinct public houses
 already built in town. It checks each friend's lit gate from The Seventh House
 first, then favours zero-star projects. A tracked clone count, tracked view count,
@@ -712,6 +717,46 @@ and releases its own resources on exit. Reduced motion uses still frames between
 In `?dbg`, inspect `window.__mailBoat()` and `window.__mailReplies()`. Run
 `node scripts/test-mail-route.mjs` for state transitions and `FIRST_VISIT_GROUP=mail`
 with the [local browser runner](first-visit-evidence/README.md) for the playable route.
+
+### Lagoon Games
+
+Choose **Town · visits → Lagoon Games** or use the second departure at the
+Petite Venise landing in the original town. Step off the ferry first. The pier
+opens onto a wider canal with room to play. The ordinary ferry, Starlight Post
+and the games share the landing and keep separate progress.
+
+| Game | How to play | How to earn a stamp |
+|---|---|---|
+| Fishing | Choose a spot with 1–3 or tap it. Cast, wait for the bite, then hold the button or Space. Ease off when the line gets tight. | Reel in a fish and release it. Each spot has two species. |
+| Rowing | Pick Nari for solo play or share one screen. Match the gold arrow on the beat. In a duet use A/D and ←/→, or touch both sets of paddles together. | Make seven good strokes in eleven beats. Both players must press the indicated direction within 300 ms of one another. |
+| Stars | Pick one of four names with a tap or 1–4. A first miss gives a clue. The reveal draws the figure through the stars. | Identify at least two of three constellations. |
+| Moon | Use the same four controls. Explore the phases after a reveal. The last question asks which phase comes next. | Answer at least two of three questions. |
+| Birds | Follow the blue bird in the red scarf, then pick a flower island with a tap or 1–3. Watch the same flight again if needed. | Find the bird in at least two of three flights. |
+
+The sky games use six illustrated constellations and eight Moon phases with
+north up. They show recognizable patterns independently of the date and location.
+See [IAU astroEDU on Orion](https://astroedu.iau.org/activities/orion-constellation-in-3d/)
+and [NASA on Moon phases](https://science.nasa.gov/moon/moon-phases/).
+
+Open **Album** to pick a game or a fishing spot. Collected fish swim by the
+pier. Tap the whale to greet it. All five stamps unlock **Starwhale Night**
+and an optional PNG postcard with a line of up to 32 characters. The picture
+and message stay out of the album and the network. Only the Save button
+starts a download.
+
+The [album](../assets/lagoon-book.js) keeps five stamps, five best scores and
+six species IDs in this tab's `sessionStorage` under `repolis:lagoon:v1`. If
+storage is unavailable, it uses page memory. The games have no online pairing,
+model calls or leaderboard. The anonymous filming mode omits both departures.
+
+Escape pauses or resumes play. The back arrow returns to the pier and the
+exit button returns to town. Switching tabs pauses the round. Reduced motion
+gives the player manual control of the bird flight, a longer bite window and
+28 seconds for rowing with a 500 ms duet window. Standard rowing takes up to
+20 seconds. The [lagoon](../assets/lagoon.js) borrows the existing renderer,
+pauses the exterior and releases each game's scene and controls on exit. In
+`?dbg`, inspect `window.__lagoon()`. Run `FIRST_VISIT_GROUP=lagoon,mail` with
+the [local browser runner](first-visit-evidence/README.md) to check both routes.
 
 ### Anonymous filming
 

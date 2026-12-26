@@ -1,0 +1,98 @@
+/* Keep the water clear. The three little enamel signs sit just above
+   their ripples and the winding controls stay within thumb reach. */
+.lagoonFish{
+  position:absolute;inset:0;pointer-events:none;text-align:center;
+  color:var(--lagoon-paper);font-weight:700;word-break:keep-all;
+  background:linear-gradient(#130f3042,transparent 16%,transparent 74%,#200f2178);
+  --fish-shadow:0 2px 2px #1a132b,0 0 6px #201024,0 0 15px #120d25;
+}
+.lagoonFish .fishTitle{
+  position:absolute;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));
+  display:flex;align-items:center;height:44px;font-size:clamp(15px,2.35vh,21px);
+  text-shadow:var(--fish-shadow);white-space:nowrap
+}
+.lagoonFish .fishTitle::before,.lagoonFish .fishTitle::after{
+  content:'✧';font-size:.9em;color:var(--lagoon-gold);margin:0 .52em
+}
+.lagoonFish .fishSpot,.lagoonFish .fishCue{
+  position:absolute;transform:translate(-50%,calc(-100% - clamp(14px,2.6vh,28px)));
+  min-height:45px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;
+  padding:4px 13px 4px 7px;gap:6px;border-radius:24px;
+  border:1px solid #ffdf9dc4;background:#132941eb;color:var(--lagoon-paper);
+  box-shadow:0 3px 8px #1a193b66;white-space:nowrap;font:inherit;font-size:clamp(13px,1.95vh,17px);
+  touch-action:manipulation
+}
+.lagoonFish .fishSpot::after,.lagoonFish .fishCue::after{
+  content:'';position:absolute;left:0;top:100%;width:100%;height:clamp(36px,7.7vh,84px)
+}
+.lagoonFish .fishSpot b{
+  display:grid;place-items:center;width:26px;height:26px;border-radius:50%;
+  background:#071b2c94;color:var(--lagoon-gold);font-variant-numeric:tabular-nums
+}
+.lagoonFish .fishSpot[aria-pressed=true]{
+  background:linear-gradient(#fff3bb,#ffc151);border-color:#fff3bc;color:#44280d;
+  box-shadow:0 2px 0 #a05528,0 0 18px #ffc854aa
+}
+.lagoonFish .fishSpot[aria-pressed=true] b{background:#513122;color:var(--lagoon-paper)}
+.lagoonFish .fishCue{
+  width:51px;height:51px;border-radius:50%;padding:0;border:2px solid #ffe194;touch-action:none;
+  color:#331f29;font:bold 31px/1 Georgia,serif;
+  background:radial-gradient(circle closest-side,#ffda7d 71%,transparent 75%),
+    conic-gradient(#fffbe2 var(--left),#13243f var(--left));
+  box-shadow:0 0 0 2px #72372091,0 0 24px #ffc753
+}
+.lagoonFish .fishTray{
+  position:absolute;left:50%;bottom:calc(clamp(14px,3.6vh,38px) + env(safe-area-inset-bottom));
+  transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;
+  gap:clamp(8px,1.3vh,16px);width:min(96%,440px);
+}
+.lagoonFish .fishHint{font-size:clamp(16px,2.23vh,21px);line-height:1.35;text-wrap:balance;text-shadow:var(--fish-shadow)}
+.lagoonFish[data-phase=caught] .fishHint,.lagoonFish[data-phase=bite] .fishHint{
+  font:700 clamp(20px,3.1vh,32px)/1.25 Georgia,'Nanum Myeongjo',serif;color:#fff3bd
+}
+#lagoonDialog .lagoonFish .fishAct{
+  min-width:min(96%,228px);height:clamp(48px,6.45vh,64px);
+  font-size:clamp(16px,2.14vh,20px);font-variant-numeric:tabular-nums;touch-action:none;
+  -webkit-touch-callout:none
+}
+.lagoonFish .fishAct kbd{
+  background:#fff4b961;border:1px solid #a372349e;padding:3px 7px;
+  border-radius:6px;font:inherit;font-weight:650;font-size:.68em
+}
+#lagoonDialog .lagoonFish .fishAct[aria-disabled=true]{
+  background:#122442de;color:var(--lagoon-paper);box-shadow:0 3px 0 #08182faa;cursor:default;filter:none
+}
+.lagoonFish .fishTension{
+  position:relative;width:min(82%,260px);height:15px;border:3px solid #182541;
+  background:linear-gradient(90deg,#56d0b0,#fce079 63%,#e35748 63%,#ed554d);
+  border-radius:16px;box-shadow:0 0 0 1px #ffebb5c2,0 2px 6px #0b1438a1
+}
+.lagoonFish .fishTension i{
+  position:absolute;top:50%;transform:translate(-50%,-50%);background:#fffbe5;
+  border:2px solid #0a2339;border-radius:50%;width:22px;height:22px;
+  box-shadow:0 1px 4px #0814278c;
+}
+#lagoonDialog .lagoonFish[data-line=hot] .fishAct{
+  color:#fff6df;background:#ad3735;border-color:#ffaf85;box-shadow:0 3px 0 #5d2426,0 0 16px #e47235a3
+}
+.lagoonFish[data-line=hot] .fishHint{color:#ffeed0}
+.lagoonFish[data-line=hot] kbd,.lagoonFish .fishAct[aria-disabled=true] kbd{display:none}
+@media(pointer:coarse),(max-width:540px){
+  .lagoonFish .fishAct kbd{display:none}
+}
+@media(max-width:600px),(max-height:490px){
+  .lagoonFish .fishSpot{font-size:13px;padding:4px 8px 4px 5px;gap:4px}
+  .lagoonFish .fishSpot b{width:21px;height:21px}
+}
+@media(max-width:355px){
+  .lagoonFish .fishSpot{font-size:12px;gap:3px}
+  .lagoonFish .fishSpot b{width:17px;height:17px}
+}
+@media(max-height:545px){
+  .lagoonFish .fishTray{bottom:calc(8px + env(safe-area-inset-bottom));gap:6px}
+  .lagoonFish .fishHint{font-size:14px}
+  .lagoonFish[data-phase=caught] .fishHint,.lagoonFish[data-phase=bite] .fishHint{font-size:18px}
+  #lagoonDialog .lagoonFish .fishAct{height:44px;min-height:44px;min-width:164px;padding:7px 13px}
+  .lagoonFish .fishTension{width:184px;height:12px}
+  .lagoonFish .fishTension i{width:17px;height:17px}
+}
