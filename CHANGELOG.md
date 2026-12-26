@@ -8,6 +8,45 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
+## [1.112.0] — 2026-12-26
+
+### Added
+
+- **Starlight Post** sets sail from the red mailbox at the Petite Venise
+  landing in the original town. Pick Rin, Nari or Vega, then tap or trace
+  three stars on the water to deliver a letter. The route visits three
+  public repository houses, favouring gates you lit in **The Seventh House**
+  and projects without stars.
+- Your first stamp becomes a mailbird, a daisy or a ginger cat in the
+  night sky. Pick a star to turn it gold and save the view as a PNG.
+  Back in town, walk or ride with Gitber to collect three replies and
+  postmarks. The third unlocks **Lantern Night**. Reloading the page or
+  clearing the notebook resets the route and its postmarks.
+- Each of the six room keepsakes now leads to a walk with the friends.
+  A companion can greet you in the plaza the next day. Folded paper
+  decorations mark a first star, new contributors or a release at a lit gate.
+- **Film anonymously** starts a separate take in the original town with
+  house aliases and local dialogue. It hides other visitors and keeps
+  notes in memory. Use your own recorder and check the browser frame.
+- The [English](README.md#starlight-post) and [Korean](README.ko.md#별빛-우편선)
+  galleries link to three original postcards, the departure, the lantern
+  festival and a six-scene view of the voyage.
+
+### Changed
+
+- Solve a Foundry clue in **The Seventh House** to see all three votes.
+  The gate lantern bears the winning friends' seals. Local choices and
+  older saves show the guide's seal.
+- The voyage loads on demand, shares the town renderer and releases its
+  scene on exit. It supports keyboard controls, still frames with reduced
+  motion and four new sound cues. The letters use local English and Korean
+  dialogue, with no model calls, outgoing messages or GitHub writes.
+
+### Fixed
+
+- Gitber stops within reach of each reply. Tapping a moving envelope
+  still selects its gate if the camera moves between press and release.
+
 ## [1.111.0] — 2026-12-26
 
 ### Added

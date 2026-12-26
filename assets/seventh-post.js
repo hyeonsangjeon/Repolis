@@ -1,13 +1,18 @@
-import {friends,affinity,availableSouvenirs,candidates,clueValue,gardenChoices,localDecision,reunion,visitPlan} from './seventh-house.js?v=1';
+import {friends,affinity,availableSouvenirs,candidates,clueValue,clueVotes,gardenChoices,localDecision,reunion,visitPlan} from './seventh-house.js?v=2';
 import {askSeventh} from './seventh-agents.js?v=1';
 import {voteIndex} from './seventh-ballot.js?v=1';
-import {outingTitle} from './trio-life.js?v=2';
+import {outingTitle} from './trio-life.js?v=3';
 
 // Only the fixed paper illustrations use markup. Every catalog string,
 // garden fact and line from a speaker goes into its own text node.
 const seal='<svg viewBox="0 0 44 44" aria-hidden="true"><g transform="rotate(-10 22 22)" stroke-linejoin="round"><path d="M4 13 22 2l18 11v25H4Z" fill="#e1a459"/><path d="M8 7h28v23H8Z" fill="#fffbdf"/><path d="M13 12h16m-16 4h12" stroke="#be7951" stroke-width="1.6"/><path d="M4 13 22 27 40 13v25H4Z" fill="#f6c982"/><path d="m4 37 18-14 18 14Z" fill="#ffe8ae"/><circle cx="23" cy="26" r="8" fill="#ab352b"/><path d="m23 20 1.6 4 4.3.2-3.5 2.7 1.2 4.3-3.6-2.4-3.5 2.4 1-4.3-3.3-2.7 4.2-.2Z" fill="#ffda76"/></g></svg>';
 const village='<svg aria-hidden="true" viewBox="0 0 430 92" class="s-art"><defs><linearGradient id="sv-sky" x2="0" y2="1"><stop stop-color="#16484b"/><stop offset="1" stop-color="#568081"/></linearGradient><g id="sv-tree"><path d="M0 0v-16" stroke="#452e27" stroke-width="3"/><path fill="#143d40" d="M0-52-11-29h5l-9 14h6L-19-3h38L9-15h6L6-29h5Z"/><path fill="#8ebbb2" d="M0-52-9-33l9-4 8 4Z"/></g><g id="sv-house"><path d="M-24 0v-35L0-55l24 20V0" fill="#ffe7b8"/><path fill="#6f4233" d="M-24-36h48v5h-48Zm0 17h48v3h-48Zm0-15h3V0h-3Zm45 0h3V0h-3Z"/><path fill="#704035" d="M-7 0v-11a7 7 0 0 1 14 0V0Z"/><path fill="#b54e36" d="M-30-33 0-62l30 29-3 4L0-52l-27 23Z"/><path d="M-31-34 0-63l31 29" fill="none" stroke="#ebf3dd" stroke-width="4" stroke-linecap="round"/><circle cy="-41" r="5" stroke="#733d2d" stroke-width="2" fill="#ffbd44"/><path d="M-16-26h9m13 0h9m-31 19h4m22 0h4" stroke="#6d422f" stroke-width="10"/><path d="M-16-26h9m13 0h9m-31 19h4m22 0h4" stroke="#ffd954" stroke-width="6"/></g></defs><path fill="url(#sv-sky)" d="M0 0h430v92H0Z"/><path d="M0 76 65 33l47 23 61-34 47 40 45-24 45 14 60-32 60 42v30H0Z" fill="#609188"/><path d="M319 11a14 14 0 1 0 15 19q-21 1-15-19" fill="#ffdf8b"/><path d="M0 76Q80 38 175 74T430 61v31H0" fill="#aacdc1"/><use href="#sv-tree" transform="translate(43 83) scale(1.35)"/><use href="#sv-tree" transform="translate(79 81) scale(.8)"/><use href="#sv-tree" transform="translate(367 79) scale(.88)"/><use href="#sv-tree" transform="translate(391 90) scale(1.28)"/><use href="#sv-house" transform="translate(151 76) scale(.73)"/><use href="#sv-house" transform="translate(285 76) scale(.87)"/><use href="#sv-house" transform="translate(216 83) scale(1.13)"/><use href="#sv-tree" transform="translate(184 86) scale(.67)"/><path d="M0 83q135-12 216 0t214-5v14H0Z" fill="#edf0d9"/><path fill="#ffde7a" d="m213 6 2 5 6 2-6 1-2 5-1-5-6-1 6-2Z"/><path stroke="#ffe9a9" stroke-linecap="round" stroke-width="3" d="M32 9h.2m45 8h.2m28 13h.2m30-26h.2m26 16h.2m19-11h.2m75 8h.2m30-10h.2m56 24h.2m24-17h.2m45 11h.2"/></svg>';
 const names={rin:['린','Rin'],nari:['나리','Nari'],vega:['베가','Vega']};
+const insignia={
+  rin:'<path d="M7 27l4-7C10 10 16 6 28 3l-2 8-5 3 4-1c-2 5-6 8-12 8l-4 7Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M11 22 22 10"/>',
+  nari:'<path d="M7 22C4 7 21 10 27 4c2 13-4 22-17 20l-4 4-2-2Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M7 25Q12 17 22 12M13 18l5 1"/>',
+  vega:'<path d="m16 2 4 9 10 1-7.4 7 1.9 10L16 24l-8.5 5L9.4 19 2 12l10-1Z"/>'
+};
 const rooms={rin:['린의 서재','Rin’s study'],nari:['나리의 온실','Nari’s greenhouse'],vega:['베가의 별자리 연구실','Vega’s star room']};
 const keeps={
   petal:['꽃잎','petal'],ticket:['기차표','ticket'],poppy:['양귀비','poppy'],daisy:['데이지','daisy'],cat:['고양이자리','cat constellation'],bird:['파랑새자리','bluebird constellation']
@@ -43,7 +48,7 @@ export function mountPost(api){
   const pair=arr=>L(...arr),who=id=>pair(names[id]);
   const story=()=>L('일곱 번째 집','The Seventh House');
   const room=id=>pair(rooms[id]);
-  const title=repo=>api.house(repo)?.label||repo;
+  const title=repo=>api.house(repo)?.label||(api.film?L('작은 집','Cottage'):repo);
   const choices=()=>candidates(catalog,letters.read().lights,origin);
   const updates=()=>gardenChoices(houses,diary.snapshot(),letters.read().lights);
   const button=(parent,id,label,fn,cls='')=>{
@@ -130,7 +135,30 @@ export function mountPost(api){
     add(row,'b','s-name',who(id));add(row,'span','',text);
     return row;
   }
+  function clueName(kind){
+    return ({clones:L('클론','Clones'),visits:L('조회','Views'),quiet:L('지은 날','Date built'),
+      release:L('릴리스','Release')})[kind];
+  }
+  function showSeals(lamp){
+    const {id,kind,votes}=lamp;
+    const row=add(body,'div','s-seals');
+    row.dataset.mode=votes?'foundry':'guide';
+    for(const friend of votes?friends:[id]){
+      const mark=add(row,'div','s-mark');
+      mark.dataset.id=friend;
+      const chosen=votes?.[friends.indexOf(friend)];
+      mark.dataset.chosen=String(!votes||chosen===kind);
+      if(chosen)mark.dataset.clue=chosen;
+      const icon=add(mark,'i');
+      icon.innerHTML='<svg aria-hidden="true" viewBox="0 0 32 32" fill="#ffeba5">'+insignia[friend]+'</svg>';
+      add(mark,'b','',who(friend));
+      add(mark,'span','',votes?clueName(chosen):L('길잡이','Guide'));
+    }
+    if(votes)note(L('친구들이 남긴 최종 투표예요. 이 단서에 표를 준 친구들의 문양이 등불에 빛나요.',
+      'These are the final votes. The lantern bears the seals of friends who chose this clue.'),row);
+  }
   function fact(kind,v){
+    if(api.film)return clueName(kind);
     const value=typeof v==='number'?v.toLocaleString('en-US'):v;
     return ({clones:L('클론 '+value+'회',value+' clones'),visits:L('조회 '+value+'회',value+' views'),
       quiet:L(value+'에 만든 집','Built on '+value),release:L('릴리스 '+value,'Release '+value)})[kind];
@@ -146,6 +174,7 @@ export function mountPost(api){
     else if(choices().length)card(stack,'letter','7',last?L('다음 집을 찾아서','Find another house'):L('린이 보낸 첫 편지','A letter from Rin'),
       L('여섯 개의 핀 너머, 별 없는 집을 찾아요.','Beyond six pins, a house without a star.'),()=>consult('discover'),true);
     else note(L('지금 기록으로 찾을 수 있는 별 없는 집이 없어요.','There is no starless house with a usable clue right now.'),stack);
+    api.extraMail?.(stack,card,close);
     const feed=updates();
     const starflower=feed.find(e=>e.kind==='first'&&b.lights.some(h=>h.repo===e.repo));
     if(feed.length)card(stack,'news','❀',starflower?L('등불을 켠 집에 첫 별이 떴어요!','A first star above our lantern!'):
@@ -170,6 +199,8 @@ export function mountPost(api){
     reply(L('우리가 켜 둔 등불이 아직 환해요. 오늘은 셋이서 그 집을 다시 찾아가기로 했어요. 같이 갈래요?',
       'Our lamp is still glowing. The three of us are going back to the house. Will you come?'));
     add(body,'b','s-route',title(late.repo));
+    const lamp=letters.read().lights.find(l=>l.repo===late.repo);
+    if(lamp)showSeals(lamp);
     button(body,'revisit',L('같이 걷기','Walk together'),()=>{close();api.dispatch(late);});
   }
   function invite(id){
@@ -177,7 +208,10 @@ export function mountPost(api){
     letters.mark(id);const book=letters.read();
     page('invite',room(id),inbox,true);
     const personal=book.lights.find(x=>x.id===id);
-    if(personal)line(body,id,L(title(personal.repo)+' 앞에서 함께 켠 등불, 기억해요?','Remember the lantern we lit at '+title(personal.repo)+'?'));
+    if(personal){
+      line(body,id,L(title(personal.repo)+' 앞에서 함께 켠 등불, 기억해요?','Remember the lantern we lit at '+title(personal.repo)+'?'));
+      showSeals(personal);
+    }
     const msg=souvenirLine(id,book,api.lang())||pair(roomStory[id][0]);
     reply(msg);
     const deep=affinity(book,id);
@@ -207,7 +241,7 @@ export function mountPost(api){
     }else{
       reply(L('여행자님, GitHub 프로필에 고정할 수 있는 여섯 칸을 다 채워도 마을엔 더 많은 집이 남아요. 오늘은 지붕에 별이 없는 집에 불을 밝혀 줄래요?',
         'We can fill all six pins on a GitHub profile and still have a town full of stories. Will you help me light a house with no stars?'));
-      if(r?.stars===0&&clueValue(r,'clones')!==null){
+      if(!api.film&&r?.stars===0&&clueValue(r,'clones')!==null){
         const paper=add(body,'div','s-paper');
         add(paper,'strong','',L('별 0개 · ','0 stars · ')+fact('clones',r.clones));
         note(L('‘별 없는 집’의 GitHub 누적 기록이에요. 자동화된 클론도 포함될 수 있어요.','GitHub totals for The House Without Stars. Automated clones may be included.'),paper);
@@ -257,7 +291,7 @@ export function mountPost(api){
     const paper=add(body,'div','s-paper');
     add(paper,'strong','',String.fromCharCode(65+answer.pick)+' · '+outingTitle(entry.kind,api.lang()));
     add(paper,'b','',title(entry.repo));
-    note(L('기록일 ','Observed ')+entry.sourceDay+' · '+who(plan.leader)+L(' 안내',' leads'),paper);
+    note((api.film?'':L('기록일 ','Observed ')+entry.sourceDay+' · ')+who(plan.leader)+L(' 안내',' leads'),paper);
     button(body,'join',L('함께 축하하러 가기','Join the celebration'),()=>{
       close();api.dispatch(plan);
     });
@@ -274,7 +308,7 @@ export function mountPost(api){
       quiet:L('이 집이 처음 생긴 날짜예요.','This is the day the house was built.')
     }[correct.kind];
     line(paper,guide,clue);
-    add(paper,'strong','',String(correct.value.toLocaleString('en-US')));
+    add(paper,'strong','',api.film?clueName(correct.kind):String(correct.value.toLocaleString('en-US')));
     note(L('장부에서 이 단서와 맞는 주소를 골라요.','Match the clue to an address in the ledger.'),paper);
     const rows=group(),feedback=add(body,'p','s-feedback');feedback.setAttribute('role','status');
     for(const [i,option] of items.entries()){
@@ -285,7 +319,7 @@ export function mountPost(api){
             'That record tells a different story. Look for '+fact(correct.kind,correct.value)+'.');
           feedback.scrollIntoView({block:'nearest'});return;
         }
-        if(!letters.choose(correct,guide))return inbox();
+        if(!letters.choose(correct,guide,clueVotes(items,answer)))return inbox();
         api.changed();
         address(letters.read().route);
       });
@@ -304,8 +338,11 @@ export function mountPost(api){
     add(body,'h3','',title(route.repo));
     const box=add(body,'div','s-paper');
     add(box,'strong','',L('별 0개 · ','0 stars · ')+fact(route.kind,clueValue(house,route.kind)));
-    if(house.desc)note(house.desc.length>165?house.desc.slice(0,162)+'…':house.desc,box);
-    note('GitHub · '+house.repo+(route.kind==='clones'?L(' · 자동화된 복제 포함 가능',' · May include automation'):''),box);
+    if(!api.film){
+      if(house.desc)note(house.desc.length>165?house.desc.slice(0,162)+'…':house.desc,box);
+      note('GitHub · '+house.repo+(route.kind==='clones'?L(' · 자동화된 복제 포함 가능',' · May include automation'):''),box);
+    }
+    showSeals(route);
     if(here){
       line(body,route.id,L('여기서 불을 켜면 다음 여행자도 길을 찾을 수 있을 거예요.','Light the way for the next traveler?'));
       button(body,'light',L('대문에 등불 걸기','Hang the lantern'),()=>{
@@ -364,8 +401,8 @@ export function mountPost(api){
       });
     }else{
       const label=pair(keeps[item]);
-      line(caption,id,L('‘'+label+'’ 이야기를 수첩에 적었어요. 다음에 또 놀러 와요!',
-        'I made a note about our '+label+'. Come back soon!'));
+      line(caption,id,L('‘'+label+'’ 이야기를 적어 뒀어요. 우편함에서 다음 산책길을 골라 봐요!',
+        'I wrote down our '+label+' story. Check your mail to pick our next walk!'));
       button(caption,'done',L('마을로 돌아가기','Back to town'),close);
     }
     const focus=caption.querySelector('button');focus.focus({preventScroll:true});
@@ -388,6 +425,9 @@ export function mountPost(api){
     }
     if(target.type==='mail'){
       showPrompt('mail',L('린의 편지','A letter from Rin'),false,inbox);return;
+    }
+    if(target.type==='stroll'){
+      showPrompt('stroll',target.label,false,inbox);return;
     }
     if(target.type==='delivery'){
       showPrompt('route-'+target.repo,L(target.near?'등불 걸기':'배달 편지',target.near?'Hang the lantern':'Delivery letter'),target.near,()=>{
@@ -412,6 +452,6 @@ export function mountPost(api){
     }
   },true);
   refresh();
-  return {refresh,nearby,close,get reading(){return dialog.open;},
+  return {refresh,nearby,close,showInbox:inbox,get reading(){return dialog.open;},
     get atAddress(){return dialog.open&&['gate','address'].includes(dialog.dataset.view);}};
 }

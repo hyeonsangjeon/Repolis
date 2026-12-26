@@ -7,7 +7,7 @@ import { createTownSound, townThemes } from '../assets/town-sound.js';
 function fixture() {
   const host = new EventTarget(), tasks = new Set(), contexts = [];
   const param = () => ({ value:0, setTargetAtTime(value) { this.value = value; } });
-  const node = () => ({ connect() {}, disconnect() {} });
+  const node = () => ({ connect(target) { this.target=target; }, disconnect() { this.target=null; } });
   class AudioContext {
     destination = node();
     state = 'suspended';
@@ -20,7 +20,7 @@ function fixture() {
       return { length, getChannelData:() => data };
     }
     createBufferSource() {
-      const source = { ...node(), start() {}, stop() { this.stopped = true; } };
+      const source = { ...node(), start() { this.started=true; }, stop() { this.stopped = true; } };
       this.sources.push(source);
       return source;
     }
@@ -125,6 +125,96 @@ assert.ok(ctx.sources.every(source => source.stopped));
 assert.equal(await sound.setEnabled(true), false);
 assert.equal(sound.snapshot().bytes, 0);
 console.log('Town sound passed (opt-in, weather, indoor filtering, fountain, lifecycle and reuse)');
+
+// Starlight Post is entirely gesture driven. A burst of clicks must neither
+// create a fresh context nor accumulate unplayed work for the next visit.
+const pier=fixture(), post=createTownSound(pier);
+assert.equal(post.postEffect('harbor'),false);
+assert.equal(pier.contexts.length,0);
+const starting=post.setEnabled(true);
+assert.equal(post.postEffect('fold'),false);
+assert.ok(await starting);
+const [dock]=pier.contexts, base=post.snapshot().bytes;
+dock.state='interrupted';
+assert.equal(post.postEffect('stamp'),false);
+dock.state='running';
+for(const invalid of ['__proto__','toString','bell',null,1,['spark']]){
+  assert.equal(post.postEffect(invalid),false);
+}
+assert.equal(dock.sources.length,7);
+assert.equal(post.snapshot().bytes,base);
+for(const kind of ['spark','fold','harbor','stamp']){
+  assert.ok(post.postEffect(kind));
+  const clip=dock.sources.at(-1);
+  assert.ok(clip.started && !clip.loop && !clip.stopped);
+  const samples=clip.buffer.getChannelData(0);
+  assert.ok(samples.length<16000 && samples[0]===0 && samples.at(-1)===0);
+  assert.ok(samples.some(v=>v>.02) && samples.every(v=>Math.abs(v)<.38));
+}
+const cached=post.snapshot().bytes;
+assert.ok(cached===base+4*16000*1.44 && cached<4*1024*1024);
+const shots=dock.sources.slice(7), bus=shots[0].target;
+assert.equal(bus.target.gain,dock.gains[0]);
+assert.ok(shots.every(s=>s.target===bus));
+assert.equal(post.snapshot().effects,4);
+for(let i=0;i<200;i++)assert.equal(post.postEffect('spark'),false);
+assert.equal(dock.sources.length,11);
+for(const clip of shots){
+  clip.onended();
+  assert.ok(!clip.target && !clip.onended);
+}
+assert.equal(post.snapshot().effects,0);
+const originalSource=dock.createBufferSource;
+dock.createBufferSource=function(){
+  const clip=originalSource.call(this);
+  clip.start=()=>{throw new Error('Start interrupted');};
+  return clip;
+};
+assert.equal(post.postEffect('spark'),false);
+assert.ok(!dock.sources.at(-1).target && !dock.sources.at(-1).onended);
+assert.equal(post.snapshot().effects,0);
+dock.createBufferSource=originalSource;
+post.setSoft(true);
+assert.ok(post.postEffect('fold'));
+assert.ok(bus.gain.value>0 && bus.gain.value<1);
+assert.equal(dock.sources.at(-1).buffer,shots[1].buffer);
+assert.equal(post.snapshot().bytes,cached);
+post.setMusicVolume(0);
+assert.ok(dock.sources.at(-1).stopped && !dock.sources.at(-1).target);
+assert.equal(post.postEffect('fold'),false);
+post.setMusicVolume(55);
+assert.ok(post.postEffect('stamp'));
+post.update({room:'quiet'});
+assert.equal(post.snapshot().effects,0);
+assert.equal(post.postEffect('spark'),false);
+post.update({room:'town'});
+assert.ok(post.postEffect('harbor'));
+pier.visible(false);
+assert.equal(post.snapshot().effects,0);
+assert.equal(post.postEffect('spark'),false);
+pier.visible(true);
+await Promise.resolve();
+assert.ok(post.postEffect('spark'));
+pier.dispatchEvent(Object.assign(new Event('pagehide'),{persisted:true}));
+assert.equal(post.postEffect('spark'),false);
+assert.equal(post.snapshot().effects,0);
+pier.dispatchEvent(new Event('pageshow'));
+await Promise.resolve();
+assert.ok(post.postEffect('fold'));
+await post.setEnabled(false);
+assert.equal(post.postEffect('fold'),false);
+assert.equal(post.snapshot().effects,0);
+await post.setEnabled(true);
+assert.equal(post.snapshot().bytes,cached);
+assert.ok(post.postEffect('stamp'));
+assert.equal(pier.contexts.length,1);
+assert.equal(pier.tasks.size,0);
+post.dispose();
+assert.equal(post.postEffect('stamp'),false);
+assert.ok(!bus.target && dock.sources.every(s=>!s.target && !s.onended));
+assert.equal(post.snapshot().effects,0);
+assert.equal(post.snapshot().bytes,0);
+console.log('Starlight Post sound passed (four bounded effects, shared master, mute, pause, release)');
 
 // One streaming element survives switches and bfcache. These operations
 // leave the seven ambient sources running even when the score is muted.

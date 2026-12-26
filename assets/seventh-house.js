@@ -1,5 +1,7 @@
 // "Seventh" means a story beyond the six profile pins. We have no pin list.
 // Work only with the caller's current public, rendered houses. No new traffic lookup.
+import {voteIndex} from './seventh-ballot.js?v=1';
+
 export const friends=['rin','nari','vega'];
 export const seals=['clones','visits','release','quiet'];
 const newsTypes=['first','thanks','release','leaves','star','build'];
@@ -57,6 +59,7 @@ export function gardenChoices(houses,diary,lights=[]){
 // A character can earn one stamp per kind of shared activity on each day.
 // A stamp does not grow by reopening a panel or repeatedly clicking a prop.
 const souvenirs={rin:['petal','ticket'],nari:['poppy','daisy'],vega:['cat','bird']};
+const mailCodes=['start','news','reply','hello','out',...friends,...Object.values(souvenirs).flat()];
 export const availableSouvenirs=id=>friends.includes(id)?souvenirs[id].slice():[];
 export function affinity(book,id){
   const activities=new Set(book.stamps.filter(s=>s.id===id).map(s=>s.kind));
@@ -83,6 +86,31 @@ export function reunion(book,diary){
   return visitPlan(last,last.id,'return');
 }
 
+// Positions in a ballot are meaningful only during the consultation. Keep
+// the clue types in speaking order so tomorrow's catalog cannot change them.
+export function clueVotes(items,answer){
+  if(answer?.live!==true||answer.turns?.length!==friends.length||![2,3].includes(items.length))return;
+  const votes=[];
+  let index=0;
+  for(const id of friends){
+    const turn=answer.turns[votes.length];
+    if(turn?.speaker!==id)return;
+    index=voteIndex(id,turn.action,items.length,index);
+    const kind=items[index]?.kind;
+    if(!seals.includes(kind))return;
+    votes.push(kind);
+  }
+  return votes;
+}
+
+function voteRecord(id,kind,votes){
+  if(!Array.isArray(votes)||votes.length!==3||!votes.every(v=>seals.includes(v)))return {};
+  // Only display a complete ballot whose winning clue and first supporter
+  // agree with the route. A legacy letter retains the single guide seal.
+  const winner=votes[0]===votes[1]?votes[0]:votes[2];
+  return winner===kind&&friends[votes.indexOf(winner)]===id?{kind,votes:votes.slice()}:{};
+}
+
 // Stored records contain enum values, local calendar days and current public
 // slugs only. Generated text, player input, profiles and traffic never persist.
 export function createLetters({storage,day,publicHouse}){
@@ -100,8 +128,9 @@ export function createLetters({storage,day,publicHouse}){
     const today=day();
     const recent=d=>date(d)&&d<=today&&Date.parse(today)-Date.parse(d)<14*dayMs;
     const entries=(k,n)=>Array.isArray(data[k])?data[k].slice(0,n).filter(s=>s&&recent(s.day)):[];
-    for(const {id,repo,day:d} of entries('lights',3))
-      if(friends.includes(id)&&current(repo)&&!state.lights.some(l=>l.repo===repo))state.lights.push({id,repo,day:d});
+    for(const {id,repo,day:d,kind,votes} of entries('lights',3))
+      if(friends.includes(id)&&current(repo)&&!state.lights.some(l=>l.repo===repo))
+        state.lights.push({id,repo,day:d,...voteRecord(id,kind,votes)});
     for(const {id,kind,item,day:d} of entries('stamps',24)){
       if(!friends.includes(id)||!stampKinds.includes(kind)||kind==='room'&&!souvenirs[id].includes(item))continue;
       state.stamps.push({id,kind,day:d,...(kind==='room'?{item}:{})});
@@ -109,9 +138,9 @@ export function createLetters({storage,day,publicHouse}){
     for(const {repo,day:d} of entries('returns',3))if(current(repo))state.returns.push({repo,day:d});
     const route=data.route;
     if(recent(route?.day)&&current(route.repo)&&seals.includes(route.kind)&&friends.includes(route.id))
-      state.route={repo:route.repo,id:route.id,day:route.day,kind:route.kind};
+      state.route={repo:route.repo,id:route.id,day:route.day,kind:route.kind,...voteRecord(route.id,route.kind,route.votes)};
     for(const {day:d,code} of entries('read',12))
-      if(['start','news','reply',...friends].includes(code))state.read.push({day:d,code});
+      if(mailCodes.includes(code))state.read.push({day:d,code});
     return state;
   }
   function save(state){
@@ -125,27 +154,30 @@ export function createLetters({storage,day,publicHouse}){
     state.stamps.unshift({id,kind,day:d,...(item?{item}:{})});
     state.stamps.length=Math.min(state.stamps.length,24);
   }
-  function choose(entry,id){
+  function choose(entry,id,votes){
     if(!friends.includes(id)||!current(entry?.repo)||!seals.includes(entry.kind))return false;
     const state=read();
-    state.route={repo:entry.repo,id,kind:entry.kind,day:day()};
+    state.route={repo:entry.repo,id,kind:entry.kind,day:day(),...voteRecord(id,entry.kind,votes)};
     save(state);
     return true;
   }
   function light(repo){
     const state=read();
     if(!state.route||state.route.repo!==repo)return false;
-    const {id}=state.route;
-    state.lights=[{repo,id,day:day()},...state.lights.filter(l=>l.repo!==repo)].slice(0,3);
+    const {id,kind,votes}=state.route;
+    state.lights=[{repo,id,day:day(),...voteRecord(id,kind,votes)},...state.lights.filter(l=>l.repo!==repo)].slice(0,3);
     stamp(state,id,'lamp');
     state.route=null;
     save(state);
     return true;
   }
   function walk(plan){
-    if(!current(plan.repo)||!friends.includes(plan.leader))return;
+    if(!friends.includes(plan.leader))return;
+    const stroll=plan.repo===null&&(souvenirs[plan.leader].includes(plan.kind)||
+      ['walk','library','home','day','rain','night','snow','sky'].includes(plan.kind));
+    if(!stroll&&!current(plan.repo))return;
     const state=read();
-    if(plan.theme==='return')
+    if(!stroll&&plan.theme==='return')
       state.returns=[{repo:plan.repo,day:day()},...state.returns.filter(r=>r.repo!==plan.repo)].slice(0,3);
     stamp(state,plan.leader,'walk');
     save(state);
@@ -157,10 +189,13 @@ export function createLetters({storage,day,publicHouse}){
     return true;
   }
   function mark(code){
-    if(!['start','news','reply',...friends].includes(code))return;
+    if(!mailCodes.includes(code))return;
     const state=read(),d=day();
     if(state.read.some(r=>r.code===code&&r.day===d))return;
-    state.read=[{code,day:d},...state.read.filter(e=>e.code!==code)].slice(0,12);
+    // Keep completed activities and the once-daily greeting ahead of older
+    // read receipts, even when all six keepsakes are tried in a single day.
+    const rank=e=>e.day!==d?2:['news','reply','start',...friends].includes(e.code)?1:0;
+    state.read=[{code,day:d},...state.read.filter(e=>e.code!==code)].sort((a,b)=>rank(a)-rank(b)).slice(0,12);
     save(state);
   }
   function cancel(){

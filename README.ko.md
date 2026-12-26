@@ -21,7 +21,7 @@
 
 <a href="https://hyeonsangjeon.github.io/Repolis/?lang=ko"><img src="assets/demo.ko.gif" alt="여행자가 머리를 쓰다듬자 치즈 고양이가 눈을 감습니다. 빵집 앞에 자전거가 서 있고, 꽃 아치 너머로 해가 지면 세계수가 빛납니다." width="92%"></a>
 
-<sub><strong>15초로 보는 마을의 하루</strong> · 분수 옆 치즈 고양이와 노을이 물든 꽃길 · <a href="#실제로-살아가는-마을">다른 풍경 보기 ↓</a></sub><br>
+<sub><strong>15초로 보는 마을의 하루</strong> · 분수 옆 치즈 고양이와 노을이 물든 꽃길 · <a href="#별빛-우편선">별빛 엽서 ↓</a> · <a href="#실제로-살아가는-마을">다른 풍경 보기 ↓</a></sub><br>
 <sub><code>WASD</code> / 터치로 걷기 · 깃버에게 묻기 · <code>Enter</code> / 탭으로 열기 · 가입이나 빌드 없음 · <strong><a href="#60초-로컬-실행">로컬 실행</a></strong> · ⭐ <strong><a href="https://github.com/hyeonsangjeon/Repolis">Star 남기기</a></strong></sub><br>
 <sub>첫 화면에 GitHub username, <code>owner/repo</code>, 또는 레포 URL을 입력하세요. 공개 메타데이터만 사용합니다.</sub>
 
@@ -31,6 +31,38 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-a0a0a0?style=flat-square)](LICENSE)
 
 </div>
+
+## 별빛 우편선
+
+<a href="assets/readme/starlight-post/lantern-night.jpg"><img src="assets/readme/starlight-post/thumbs/lantern-night.webp" width="100%" alt="쁘띠 베니스의 등불 축제. 여행자와 치즈 고양이가 탄 우편선 위로 고양이를 꼭 닮은 별자리가 떠 있습니다."></a>
+
+첫 편지는 누구에게 보낼까요? 베가를 고르면 옆에 앉은 치즈 고양이가 밤하늘에도 나타나요. 뭍으로 돌아와 GitHub 레포로 지은 세 집에서 소인을 하나씩 모으면 운하에 **등불 축제**가 열립니다.
+
+<table>
+  <tr>
+    <td width="40%">
+      <a href="assets/readme/starlight-post/mailbird.png"><img src="assets/readme/starlight-post/thumbs/mailbird.webp" width="100%" alt="린의 우편새 엽서. 별을 이어 그린 새가 편지를 물고 운하 위를 날아요."></a>
+    </td>
+    <td width="60%">
+      <a href="assets/readme/starlight-post/daisy.png"><img src="assets/readme/starlight-post/thumbs/daisy.webp" width="100%" alt="나리의 데이지 엽서. 마지막 편지가 금빛 별꽃으로 피었어요."></a><br>
+      <a href="assets/readme/starlight-post/ginger-cat.png"><img src="assets/readme/starlight-post/thumbs/ginger-cat.webp" width="100%" alt="베가의 치즈 고양이 엽서. 한쪽 귀에 금별을 단 고양이 곁으로 풍등이 떠올라요."></a>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="assets/readme/starlight-post/mailbird.png">린의&nbsp;우편새</a> ·
+  <a href="assets/readme/starlight-post/daisy.png">나리의&nbsp;데이지</a> ·
+  <a href="assets/readme/starlight-post/ginger-cat.png">베가의&nbsp;치즈&nbsp;고양이</a><br>
+  <sub>엽서를 누르면 게임에서 저장한 PNG 원본이 열려요.</sub>
+</p>
+
+<details>
+  <summary>출항부터 등불 축제까지 더 보기</summary>
+  <p>샘플 마을에서 <strong>마을 · 방문 → 별빛 우편선</strong>을 고르거나 쁘띠 베니스 선착장의 빨간 우체통을 눌러 보세요.</p>
+  <a href="assets/readme/starlight-post/departure.jpg"><img src="assets/readme/starlight-post/thumbs/departure.webp" width="100%" alt="해 질 무렵 우편선에서 린, 나리, 베가 중 첫 편지를 받을 친구를 고르는 모습"></a><br>
+  <a href="assets/readme/starlight-post/voyage.png"><img src="assets/readme/starlight-post/thumbs/voyage.webp" width="100%" alt="물 위의 별을 잇고 눈 내리는 집 앞에서 답장을 읽은 뒤 등불 축제로 돌아오는 여섯 장면"></a>
+</details>
 
 ## 마을이 만들어지는 방식
 

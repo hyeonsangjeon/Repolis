@@ -111,10 +111,91 @@ function createVoices(ctx, master) {
   const fire = voice(logs, -.21);
   // Separate phases give droplets width without another buffer.
   const left = voice(rain, -.62, shelter), right = voice(rain, .62, shelter, 2.12);
-  const bytes = [birds, crickets, breeze, spray, rain, logs].reduce((n, buf) => n + 4 * buf.length, 0);
+  let bytes = [birds, crickets, breeze, spray, rain, logs].reduce((n, buf) => n + 4 * buf.length, 0);
+
+  // Draw short foley buffers only on the first corresponding gesture. They
+  // share the ambient noise stream after all seven loops have been built.
+  const effects = {
+    spark: () => loop(.18, data => {
+      wash(data, .33, .19, .06);
+      // The air trapped by a droplet contracts as the ripple dies away.
+      for (let i = 0; i < data.length; i++) {
+        const t = i / RATE;
+        const bubble = Math.sin(TAU * t * (610 + 4300 * t)) * Math.exp(-42 * t);
+        data[i] = data[i] * Math.exp(-23 * t) + .124 * bubble;
+      }
+    }),
+    fold: () => loop(.27, data => {
+      wash(data, .18, .21, .086);
+      flecks(data, 37, 960, 0, .017);
+      for (let i = 0; i < data.length; i++) {
+        const t = i / RATE;
+        const crease = Math.exp(-Math.abs(t - .047) * 41) + .74 * Math.exp(-Math.abs(t - .146) * 23);
+        data[i] *= crease;
+      }
+    }),
+    harbor: () => loop(.83, data => {
+      wash(data, .91, .23, .028);
+      flecks(data, 32, 640, .3, .032);
+      for (let i = 0; i < data.length; i++) {
+        const u = i / data.length;
+        data[i] *= Math.sin(Math.PI * u) ** 2 * (1 + .18 * Math.sin(17 * u));
+      }
+    }),
+    stamp: () => loop(.16, data => {
+      wash(data, .58, .39, .12);
+      for (let i = 0; i < data.length; i++) {
+        const t = i / RATE;
+        const thud = Math.sin(TAU * t * (167 - 411 * t)) * Math.exp(-49 * t);
+        const lift = .36 * Math.exp(-95 * Math.abs(t - .089));
+        data[i] = .162 * thud + data[i] * (Math.exp(-85 * t) + lift);
+      }
+    }),
+  };
+  const buffers = new Map(), live = new Set();
+  let foley;
+  function detach(clip) {
+    clip.onended = null;
+    clip.disconnect();
+    live.delete(clip);
+  }
+  function hush() {
+    for (const clip of live) {
+      detach(clip);
+      clip.stop();
+    }
+  }
+  function postEffect(kind, volume) {
+    if (typeof kind !== 'string' || !Object.hasOwn(effects, kind) || live.size >= 4) return false;
+    let clip;
+    try {
+      if (!buffers.has(kind)) {
+        const buffer = effects[kind]();
+        buffers.set(kind, buffer);
+        bytes += buffer.length * 4;
+      }
+      if (!foley) {
+        foley = ctx.createGain();
+        foley.connect(master);
+      }
+      foley.gain.value = volume;
+      clip = ctx.createBufferSource();
+      clip.buffer = buffers.get(kind);
+      clip.connect(foley);
+      clip.onended = () => detach(clip);
+      clip.start();
+      live.add(clip);
+      return true;
+    } catch {
+      if (clip) detach(clip);
+      return false;
+    }
+  }
   let indoors;
   return {
-    count:sources.length, bytes,
+    count:sources.length, postEffect, hush,
+    get bytes() { return bytes; },
+    get effects() { return live.size; },
     mix(room, weather, dark, fountain, pan) {
       const town = room === 'town', inside = room === 'atelier';
       const wet = weather === 'rain', snow = weather === 'snow';
@@ -130,6 +211,9 @@ function createVoices(ctx, master) {
       right(patter);
     },
     stop() {
+      hush();
+      buffers.clear();
+      foley?.disconnect();
       for (const source of sources) { source.stop(); source.disconnect(); }
     },
   };
@@ -219,7 +303,7 @@ export function createTownSound(host = globalThis, onMusicChange = () => {}) {
     if (disposed || !Number.isFinite(value)) return;
     const muted = !volume;
     volume = Math.max(0, Math.min(100, value));
-    if (!volume) pauseMusic();
+    if (!volume) { voices?.hush(); pauseMusic(); }
     else if (muted) playMusic();
     else mixMusic();
   }
@@ -247,6 +331,10 @@ export function createTownSound(host = globalThis, onMusicChange = () => {}) {
     mixMusic();
     onMusicChange(musicState());
   }
+  function postEffect(kind) {
+    if (!enabled || hidden() || !volume || room !== 'town' || ctx?.state !== 'running' || !voices) return false;
+    return voices.postEffect(kind, Math.min(1, volume / 55) * (soft ? .69 : 1));
+  }
 
   function update({room:place='town', weather:sky='clear', night:dark=false, phase:period=dark?'night':'day', fountainDistance=Infinity, fountainPan=0} = {}) {
     if(period!==phase){
@@ -255,6 +343,7 @@ export function createTownSound(host = globalThis, onMusicChange = () => {}) {
       else pending=opening(phase);
     }
     const roomChanged = room !== place;
+    if (roomChanged && place !== 'town') voices?.hush();
     const changed = roomChanged || weather !== sky || night !== dark;
     room = place;
     weather = sky;
@@ -290,6 +379,7 @@ export function createTownSound(host = globalThis, onMusicChange = () => {}) {
     if (timer !== null) { host.clearTimeout(timer); timer = null; }
     enabled = !!on && !disposed;
     if (!enabled || hidden()) {
+      voices?.hush();
       if (!enabled && master && !hidden() && ctx.state === 'running') {
         master.gain.setTargetAtTime(0, ctx.currentTime, .031);
         timer = host.setTimeout(() => { timer = null; suspend(); }, 190);
@@ -349,10 +439,10 @@ export function createTownSound(host = globalThis, onMusicChange = () => {}) {
   host.addEventListener?.('pagehide', hide);
   host.addEventListener?.('pageshow', show);
   return {
-    get enabled() { return enabled; }, update, setEnabled, dispose, setMusicVolume, nextTrack, selectTrack, setSingle, setSoft,
+    get enabled() { return enabled; }, update, setEnabled, dispose, postEffect, setMusicVolume, nextTrack, selectTrack, setSingle, setSoft,
     snapshot:() => ({
       enabled, state:ctx?.state || 'idle', room, weather, night, fountain, pan,
-      voices:voices?.count || 0, bytes:voices?.bytes || 0, music:musicState(),
+      voices:voices?.count || 0, effects:voices?.effects || 0, bytes:voices?.bytes || 0, music:musicState(),
     }),
   };
 }

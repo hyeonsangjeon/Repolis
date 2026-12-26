@@ -1,11 +1,12 @@
 // Owner-town diary. The caller supplies the storage and the public catalog check.
 // No visitor text, generated lines, account IDs or precise timestamps are saved.
+import {keepsakeKinds} from './seventh-walks.js?v=1';
 const KEY = 'repolis.trio.v1';
 const DAYS = 14, EVENTS = 12;
 const ACTORS = ['rin','nari','vega'];
 export const gifts=Object.freeze(['garden','record','sign']);
 export const newsKinds=Object.freeze(['first','thanks','release','leaves','star','build']);
-const KINDS = new Set(['walk','lamp','return','rain','snow','night','day','library','home','sky',...newsKinds,...gifts]);
+const KINDS = new Set(['walk','lamp','return','rain','snow','night','day','library','home','sky',...newsKinds,...gifts,...keepsakeKinds]);
 
 function calendarDay(day){
   return typeof day==='string' && /^\d{4}-\d\d-\d\d$/.test(day) && Number.isFinite(Date.parse(day)) &&
@@ -33,6 +34,7 @@ export function createTrioMemory({storage=null, now=()=>new Date(), isPublicRepo
   let fallback=null, pageOnly=!storage;
   function eventOK(kind,repo,actors){
     if(!KINDS.has(kind)||!validActors(actors)||!actors.length)return false;
+    if(keepsakeKinds.includes(kind))return repo===null;
     return repo===null || (typeof repo==='string' && /^[A-Za-z0-9_.-]{1,100}$/.test(repo)
       && repo!=='.' && repo!=='..' && isPublicRepo(repo)===true);
   }

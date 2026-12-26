@@ -40,6 +40,14 @@ node scripts/test-trio-life.mjs
 node scripts/test-trio-poses.mjs
 node --check assets/trio-notebook.js
 node scripts/test-seventh-house.mjs
+node scripts/test-seventh-seals.mjs
+node scripts/test-seventh-walks.mjs
+node scripts/test-trio-celebration.mjs
+node scripts/test-town-film.mjs
+node scripts/test-mail-route.mjs
+for source in assets/mail-*.js scripts/mail-browser-cases.mjs; do
+  node --check "$source"
+done
 node cloudflare-taxi/test/seventh.test.mjs
 node --check assets/seventh-post.js
 node --check assets/seventh-runtime.js

@@ -128,8 +128,26 @@ export async function runSeventhBrowserCases({run,ready,click,screenshot}){
         if(!mobile)assert.equal(await page.evaluate('document.activeElement.id'),'menuBtn','keyboard focus returns to a visible control');
         assert.deepEqual(await page.evaluate('__pos()'),start,'returning from the room preserves the traveller’s position');
         assert.deepEqual(await page.evaluate("__seventh().book.stamps.filter(s=>s.id==='rin'&&s.kind==='room').map(s=>s.item)"),['ticket']);
+        await open();
+        await tap('stroll-ticket');
+        await page.until("__trioWalk()?.plan?.stop==='station'&&__trioWalk().stage==='walking'");
+        assert.equal(await page.evaluate("__trioWalk().plan.leader"),'rin');
+        assert.match(await page.evaluate("document.getElementById('navName').textContent"),lang==='ko'?/기차표/:/ticket/i);
+        await screenshot(page,name+'-station');
         assert(requestInfo.every(({url,method})=>method==='GET'&&new URL(url).hostname!=='api.github.com'),'no API or model requests');
-        return {clueOptions:choice.count,cancelled:true,restoredProp:'ticket',returned:true};
+        return {clueOptions:choice.count,cancelled:true,restoredProp:'ticket',returned:true,destination:'station'};
+      });
+    await run({name:name+'-film',group:'seventh',query:'?film=1',lang,mobile,lowEnd:mobile,reduced:mobile},
+      async({page,requestInfo})=>{
+        await ready(page);
+        await page.until("document.querySelector('#filmCaption:not([hidden]) span')?.textContent");
+        assert(await page.evaluate("document.documentElement.classList.contains('townFilm')"));
+        assert.equal(await page.evaluate("document.getElementById('menuBtn').getClientRects().length"),0);
+        assert.doesNotMatch(await page.evaluate("document.title+' '+document.body.innerText"),/hyeonsang|wingnut|https?:|@|repolis/i);
+        assert(await page.evaluate("!localStorage.getItem('repolis.trio.v1')&&!localStorage.getItem('repolis.seventh.v1')"));
+        assert(requestInfo.every(({url,method})=>method==='GET'&&new URL(url).hostname!=='api.github.com'));
+        await screenshot(page,name+'-film');
+        return {anonymous:true,caption:true};
       });
   }
 }

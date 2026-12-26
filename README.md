@@ -21,7 +21,7 @@
 
 <a href="https://hyeonsangjeon.github.io/Repolis/?lang=en"><img src="assets/demo.gif" alt="The ginger cat closes its eyes as the traveler strokes its head. A bicycle rests by the bakery, the sun sets over a flower arch, and the World Tree lights up." width="92%"></a>
 
-<sub><strong>15 seconds in Repolis</strong> · A ginger cat and a flower-lined lane · <a href="#a-village-that-lives">More scenes ↓</a></sub><br>
+<sub><strong>15 seconds in Repolis</strong> · A ginger cat and a flower-lined lane · <a href="#starlight-post">Postcards ↓</a> · <a href="#a-village-that-lives">More scenes ↓</a></sub><br>
 <sub><code>WASD</code> / touch to walk · ask Gitber · <code>Enter</code> / tap to open · no sign-up or build · <strong><a href="#run-in-60-seconds">Run locally</a></strong> · ⭐ <strong><a href="https://github.com/hyeonsangjeon/Repolis">Star Repolis</a></strong></sub><br>
 <sub>Type a GitHub username, <code>owner/repo</code>, or repository URL on the first screen. Repolis uses public metadata only.</sub>
 
@@ -31,6 +31,38 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-a0a0a0?style=flat-square)](LICENSE)
 
 </div>
+
+## Starlight Post
+
+<a href="assets/readme/starlight-post/lantern-night.jpg"><img src="assets/readme/starlight-post/thumbs/lantern-night.webp" width="100%" alt="Lantern Night in Petite Venise. A traveler and a ginger cat share a mailboat beneath a constellation shaped like the cat."></a>
+
+Who gets the first letter? Pick Vega and the ginger cat beside you will appear among the stars. Back on shore, collect a postmark at each of three GitHub repository houses to light up the canal for **Lantern Night**.
+
+<table>
+  <tr>
+    <td width="40%">
+      <a href="assets/readme/starlight-post/mailbird.png"><img src="assets/readme/starlight-post/thumbs/mailbird.webp" width="100%" alt="Rin’s Mailbird postcard. A bird made of stars carries an envelope over the canal."></a>
+    </td>
+    <td width="60%">
+      <a href="assets/readme/starlight-post/daisy.png"><img src="assets/readme/starlight-post/thumbs/daisy.webp" width="100%" alt="Nari’s Daisy postcard. The last letter blooms into a flower of golden stars."></a><br>
+      <a href="assets/readme/starlight-post/ginger-cat.png"><img src="assets/readme/starlight-post/thumbs/ginger-cat.webp" width="100%" alt="Vega’s Ginger Cat postcard. Lanterns float up past a cat with a gold star on one ear."></a>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="assets/readme/starlight-post/mailbird.png">Rin’s&nbsp;Mailbird</a> ·
+  <a href="assets/readme/starlight-post/daisy.png">Nari’s&nbsp;Daisy</a> ·
+  <a href="assets/readme/starlight-post/ginger-cat.png">Vega’s&nbsp;Ginger&nbsp;Cat</a><br>
+  <sub>Tap a postcard to open the original PNG.</sub>
+</p>
+
+<details>
+  <summary>From departure to Lantern Night</summary>
+  <p>In the sample town, choose <strong>Town · visits → Starlight Post</strong> or tap the red mailbox at the Petite Venise dock.</p>
+  <a href="assets/readme/starlight-post/departure.jpg"><img src="assets/readme/starlight-post/thumbs/departure.webp" width="100%" alt="The mailboat at dusk, ready to send the first letter to Rin, Nari or Vega."></a><br>
+  <a href="assets/readme/starlight-post/voyage.png"><img src="assets/readme/starlight-post/thumbs/voyage.webp" width="100%" alt="Six scenes from the voyage, from tracing stars on the water to reading a reply on a snowy doorstep and returning for Lantern Night."></a>
+</details>
 
 ## How the town works
 

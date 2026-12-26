@@ -644,6 +644,32 @@ which project ranks seventh.
    The chosen bookmark, flower or constellation appears in the room and changes the next greeting.
    Each heart represents one distinct shared activity with that friend (walk, light, room).
 
+After you solve the address, a Foundry consultation reveals three final votes. The game
+uses each friend's action to select a clue. Two matching votes win and Vega settles a
+three-way tie. The [lantern](../assets/seventh-lights.js) carries the winning supporters'
+seals, a quill for Rin, a leaf for Nari and a star for Vega. A local choice or an old
+save shows only the guide. The optional ballot stores three clue types in speaking order.
+
+### The next walk
+
+Choose a keepsake indoors, return to town and tap the invitation or open the post office.
+The friends walk to a [meeting place](../assets/seventh-walks.js) and talk there. Follow
+the compass to join them. Completing a walk with the group marks that keepsake for the day.
+
+| Host | Keepsake | Meeting place |
+|---|---|---|
+| Rin | Train ticket / pressed petal | Station / library |
+| Nari | Daisy / poppy | Rain Garden / Acorn Park |
+| Vega | Cat / bluebird constellation | Observatory / Starlight Row |
+
+On the next local calendar day, a companion from the previous day can approach the
+traveller in the square. An unfinished delivery takes priority. A first star, new
+contributors or a release at yesterday's lit gate can take the friends back there.
+The invitation checks the catalog's dated garden signals and ignores older news.
+The [paper ornaments](../assets/trio-celebration.js) appear during the gathering and
+are released when it ends. Missing a celebration leaves it available through the post
+office. These walks, greetings and gestures run locally without additional model calls.
+
 The `repolis.seventh.v1` record holds up to three local lamps, three completed reunions, 24 activity
 stamps, 12 read markers and one route. The game ignores records older than 14 local calendar days,
 unrecognized choices, and addresses outside the current catalog. Storage failures fall back to this
@@ -655,3 +681,47 @@ while the exterior simulation and rendering pause. Closing the room releases the
 and preserves the town camera and residents. Use `window.__seventh()` under `?dbg` to inspect the
 route, remembered items, active gates and return visit. The local Chrome runner supports
 `FIRST_VISIT_GROUP=seventh` with [the usual setup](first-visit-evidence/README.md).
+
+### Starlight Post
+
+Board at **Town · visits → Starlight Post** or at the Petite Venise landing in the
+original town. The regular ferry stays available as a separate ride. Pick a friend
+and tap or swipe over the three river stars in order. The keyboard shortcuts are
+1–3 for a friend and Enter or Space for the next star. The first letter chooses
+the constellation and the stamp on the PNG postcard. Rin brings a mailbird,
+Nari a daisy and Vega a ginger cat. Tap a star in the finished constellation to
+turn it gold, or focus the constellation and press Enter to cycle through its
+stars. The selected star appears on the postcard for this viewing.
+
+The [address picker](../assets/mail-route.js) uses three distinct public houses
+already built in town. It checks each friend's lit gate from The Seventh House
+first, then favours zero-star projects. A tracked clone count, tracked view count,
+release tag or creation date supplies each clue. Traffic requires a known positive
+count. The numbers describe recorded events and do not identify visitors.
+The dialogue is authored in Korean and English. The trip makes no model calls,
+sends no mail and never changes GitHub.
+
+After three deliveries open **Letters** on the boat or **Three replies** in town.
+Choose an address for walking directions or its cab for a ride. At each gate, open
+the reply and stamp it. Three postmarks unlock the floating lanterns. A replay
+keeps stamps for unchanged friend and address pairs. One completed route lives in
+page memory until reload or notebook reset. Only an explicit save exports a picture.
+
+The [night scene](../assets/mail-scene.js) loads on demand, uses the existing renderer
+and releases its own resources on exit. Reduced motion uses still frames between actions.
+In `?dbg`, inspect `window.__mailBoat()` and `window.__mailReplies()`. Run
+`node scripts/test-mail-route.mjs` for state transitions and `FIRST_VISIT_GROUP=mail`
+with the [local browser runner](first-visit-evidence/README.md) for the playable route.
+
+### Anonymous filming
+
+In the original town select **Town · visits → Film anonymously · restart** or load
+the exact query `?film=1`. This starts a fresh local take. Houses have aliases,
+other visitors are absent and only the three friends' local dialogue is captioned.
+The opening shot follows the group until manual input. With reduced motion, frame it
+manually from the start. Drag to turn, move with WASD and leave with the close button
+or Escape. The take uses separate in-memory notes and does not record video.
+
+Use fullscreen or crop to the game viewport before recording. The page cannot hide
+the browser address bar, tabs, notifications or recording overlays. Check the final
+frames, audio, metadata and file name separately before sharing a recording.

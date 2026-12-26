@@ -1,0 +1,138 @@
+/* Starlight Post — use a transparent native modal above the game's one canvas. */
+#townTools #mailStart:not([hidden]),#mailDock:not([hidden]){
+  display:flex;align-items:center;gap:10px;min-height:46px;padding:10px 14px;
+  color:#fff9df;background:linear-gradient(115deg,#192844,#533765);
+  border:1px solid #f8cf8863;border-radius:14px;cursor:pointer;
+}
+#mailStart,#mailJournal,#mailDock{-webkit-tap-highlight-color:transparent}
+#townTools #mailStart{margin-top:5px;width:100%}
+#mailStart .townIcon,#mailDock:first-letter{color:#ffdb8b}
+#mailStart::after{content:'›';margin-left:auto;font:24px/1 Georgia,serif;color:#ffdb8b}
+#mailStart:disabled{opacity:.6;cursor:default}
+#mailDock{position:fixed;left:50%;transform:translateX(-50%);top:calc(80px + env(safe-area-inset-top));z-index:9;font-family:inherit;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 3px 14px #16243645}
+body.mailAboard > :not(#app):not(#mailView){visibility:hidden!important;pointer-events:none!important}
+#mailView,#mailView *{box-sizing:border-box}
+#mailView{
+  color:#fff8df;font:inherit;font-size:16px;inset:0;border:0;padding:0;margin:0;
+  width:100%;height:100%;max-width:none;max-height:none;outline:0;
+  background:linear-gradient(#0b102b4a,transparent 14%,transparent 77%,#0b18334d);
+  overflow:hidden;overscroll-behavior:contain;touch-action:none;user-select:none;
+  --paper:#fff5d8;--brass:#ffd88b;--ink:#15273c;--space:clamp(12px,2.3vw,28px);
+}
+#mailView::backdrop{background:transparent}
+#mailView svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px;flex:none}
+#mailView button{
+  font:inherit;font-weight:750;cursor:pointer;border:0;background:none;color:inherit;
+  min-width:44px;min-height:44px;padding:0;display:inline-flex;gap:7px;align-items:center;justify-content:center;
+  border-radius:26px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+#mailView button:focus-visible,#mailDock:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#mailView button:disabled{cursor:default;opacity:.68}
+#mailView header{
+  margin:0;position:absolute;z-index:5;top:calc(env(safe-area-inset-top) + var(--space));
+  left:calc(env(safe-area-inset-left) + var(--space));right:calc(env(safe-area-inset-right) + var(--space));
+  display:flex;align-items:center;gap:0;pointer-events:none
+}
+#mailView header strong,#mailCount,#mailView #mailExit,#mailView .mailSmall,#mailView .mailSeal{
+  background:#121e39e8;color:#fff7db;border:1px solid #ffdb918a;box-shadow:0 4px 16px #10112850;
+}
+#mailView header strong,#mailCount{display:flex;align-items:center;height:40px;font-size:14px}
+#mailView header strong{border-radius:40px 0 0 40px;border-right:0;padding:0 12px 0 16px;box-shadow:none;letter-spacing:.018em}
+#mailView header strong::before{content:'✦';color:var(--brass);font-size:20px;margin-right:8px}
+#mailCount{color:var(--brass);font-weight:800;border-radius:0 40px 40px 0;border-left:0;box-shadow:none;padding-right:15px;font-variant-numeric:tabular-nums}
+#mailView #mailExit{margin-left:auto;pointer-events:auto}
+#mailContent{position:absolute;inset:0;text-align:center;display:grid;place-items:center;font-weight:700;line-height:1.6;text-wrap:balance;word-break:keep-all}
+#mailView:not([data-phase]) #mailContent{background:radial-gradient(ellipse at bottom,#2c4761,#10142c);padding:24px}
+#mailView .mailDeck{position:absolute;bottom:calc(env(safe-area-inset-bottom) + clamp(12px,3.4vh,35px));left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),580px);max-height:calc(100% - 90px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:4px}
+#mailView .mailRow,.mailFoot,.mailAddress,.mailFinal{display:flex;align-items:center;justify-content:center;gap:9px}
+#mailView .mailHint,#mailView .mailGuide,#mailView .mailFinal{font-size:clamp(14px,1.85vh,18px);font-weight:800;text-shadow:0 1px 4px #100d20,0 0 15px #100d20;margin:0 auto 10px;line-height:1.5}
+#mailView .mailHint span{word-break:break-all}
+#mailView .mailFinal{color:#fff3c4;font-size:clamp(17px,2.2vh,22px)}
+#mailView .mailSeal{padding:4px 19px 4px 6px;min-height:54px;background:linear-gradient(#26304af7,#111c33fa)}
+#mailView .mailSeal svg{width:39px;height:39px;border:1px solid #ffeead;color:#261b36;background:var(--wax);border-radius:50%;padding:7px}
+#mailView .mailSeal:disabled svg{background:#f8e1a1}
+#mailView .mailGold,#mailView .mailSmall{padding:9px 17px;font-size:15px}
+#mailView .mailGold{border:1px solid #ffecbc;background:linear-gradient(#ffe8a2,#ffc565);color:#32203a;box-shadow:0 2px 0 #b56a39,0 6px 16px #0d102f3d}
+#mailView .mailGold:focus-visible{outline-color:#a95335}
+#mailView .mailNote{
+  background:linear-gradient(109deg,#fffaf0,#fff2d8);color:#382333;
+  padding:18px 20px;border-radius:16px;border:1px solid #fff1be;outline:1px solid #b570444c;outline-offset:-6px;
+  box-shadow:0 7px 28px #0b122a66;max-height:calc(100dvh - 108px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;text-align:left;
+}
+#mailView .mailAddress{font-size:14px;justify-content:flex-start;line-height:1.25;font-weight:800;color:#1b5d68}
+#mailView .mailAddress b{flex:none;padding-right:10px;border-right:1px solid #b5856c8a;color:#913d36}
+#mailView .mailAddress span,.mailFoot small{overflow-wrap:anywhere}
+#mailView .mailAddress svg{color:#aa503e}
+#mailView .mailNote p{margin:9px 0 12px;font-size:clamp(14px,1.87vh,18px)}
+#mailView .mailFoot{justify-content:space-between;gap:8px;border-top:1px dashed #c18b664f;padding-top:10px}
+#mailView .mailFoot button{flex:none;flex-direction:row-reverse}
+#mailView .mailFoot small{color:#75503e;font-weight:650;letter-spacing:.01em}
+#mailView button.mailAddress{width:100%;text-align:left;border-radius:4px;white-space:normal;padding:8px 0;touch-action:pan-y}
+#mailView button.mailAddress svg:last-child{margin-left:auto}
+#mailView .mailStream{position:absolute;inset:0;touch-action:none;opacity:0;pointer-events:none}
+#mailView .mailStream.ready{opacity:1;pointer-events:auto}
+#mailView .mailThread{position:absolute;height:2px;background:repeating-linear-gradient(to right,#fff5cba8 0 4px,transparent 4px 10px);transform-origin:left center;box-shadow:0 0 7px #fffadd8a}
+#mailView .mailSpark{position:absolute;transform:translate(-50%,-50%);height:56px;width:56px;border-radius:50%;color:#fff4b7;touch-action:none}
+#mailView .mailSpark svg{width:36px;height:36px;stroke:#fff2bc;filter:drop-shadow(0 1px 2px #17092c);fill:#0a334fbc}
+#mailView .mailSpark[data-state=next]{background:#ffce603d;box-shadow:0 0 0 1px #fff4c7,0 0 30px 10px #fff7a56b}
+#mailView .mailSpark[data-state=next] svg{fill:#ffe27b;stroke:#fffad7;filter:drop-shadow(0 0 10px #ffb858)}
+#mailView .mailSpark[data-state=lit] svg{width:19px;height:19px;fill:#f6c03a;stroke:#fff5bf}
+#mailView .mailSpark[data-state=later]{cursor:default;opacity:.77}
+#mailView[data-phase=sail] .mailDeck{pointer-events:none;color:#fff8cf}
+#mailView[data-phase=sail] .mailGuide{margin:0;}
+#mailView.mailQuiet{background:transparent}
+#mailView.mailQuiet header,#mailView.mailQuiet .mailDeck,#mailView.mailQuiet .mailWish{display:none}
+#mailView button.mailWish{position:absolute;cursor:crosshair}
+#mailView .mailWishHint{color:#fff4d6;font-size:14px;margin:-5px 0 10px;text-shadow:0 1px 4px #120c29,0 0 8px #15132d,1px 1px 2px #161c34}
+@media(max-height:530px) and (min-aspect-ratio:6/5){
+ #mailView .mailWishHint{font-size:12px;margin:0 0 4px}
+}
+@media (hover:hover){
+ #mailView button:hover:enabled,#mailDock:hover{filter:brightness(1.19)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #mailView .mailSpark[data-state=next]::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #fff3b7;animation:mailRipple 1.9s ease-out infinite;pointer-events:none}
+ @keyframes mailRipple{0%{transform:scale(.82);opacity:1}90%,100%{transform:scale(1.6);opacity:0}}
+}
+@media (max-width:500px){
+ #mailView .mailSeal{font-size:14px;min-height:48px;padding:3px 12px 3px 4px;gap:5px}
+ #mailView .mailSeal svg{width:34px;height:34px}
+ #mailView .mailRow{gap:6px;flex-wrap:wrap}
+ #mailView .mailSmall,#mailView .mailGold{padding:7px 11px;font-size:14px;gap:4px}
+ #mailView .mailNote{padding:15px}
+ #mailView .mailFoot small{font-size:12px}
+ #mailView .mailHint{margin-bottom:7px}
+}
+@media(max-height:530px) and (min-aspect-ratio:6/5){
+ #mailView .mailDeck{bottom:calc(5px + env(safe-area-inset-bottom))}
+ #mailView .mailHint,#mailView .mailFinal{margin-bottom:4px;font-size:13px}
+ #mailView .mailSeal{min-height:44px;padding:2px 13px 2px 4px}
+ #mailView .mailNote{padding:12px 15px}
+ #mailView .mailNote p{margin:4px 0 6px;font-size:14px}
+ #mailView .mailFoot{padding-top:6px}
+}
+#townTools #mailJournal:not([hidden]){
+  display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 14px;
+  margin-top:4px;cursor:pointer;border:1px solid #b97d42aa;border-radius:14px;
+  color:#38405c;background:#fff3d5;
+}
+#mailJournal b{margin-left:auto}
+#mailView .mailDestination{display:flex;align-items:center;gap:6px;border-top:1px dashed #a8663542}
+#mailView .mailDestination .mailCab{border-radius:13px;background:#ffdfa0;color:#62401c;min-width:44px;margin:3px 0;touch-action:pan-y}
+#mailView .mailDestination .mailAddress{flex:1;min-width:0}
+#mailView .mailDestination .mailAddress span{flex:1}
+#mailView .mailAddress.mailVisited{color:#817365}
+#mailView .mailFine{display:block;font-weight:600;font-size:12px;color:#72543e;line-height:1.45;padding:9px 0}
+#mailView .mailImprint{font-weight:800;color:#b9362d;display:flex;align-items:center;gap:6px;transform:rotate(-3deg);border:3px double;border-radius:8px;padding:4px 8px;font-size:13px}
+#mailView .mailFestival{width:100%;margin-top:8px}
+#mailView[data-phase=replies] .mailDeck{bottom:calc(env(safe-area-inset-bottom) + 22px)}
+#mailView .mailHand{font-family:Georgia,'Nanum Myeongjo',serif;line-height:1.85}
+@media(prefers-reduced-motion:no-preference){
+ #mailView .mailImprint{animation:mailInk .32s ease-out}
+ @keyframes mailInk{0%{opacity:0;transform:scale(1.56) rotate(-8deg)}72%{opacity:1;transform:scale(.95) rotate(-3deg)}}
+}
+@media(max-width:360px){
+ #mailView .mailRow .mailSmall,#mailView .mailRow .mailGold{padding:6px 9px;font-size:13px}
+ #mailView .mailSmall svg,#mailView .mailGold svg{width:17px;height:17px}
+}

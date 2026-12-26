@@ -1,6 +1,6 @@
 // Small, local decisions for the three neighbours. The plaza can supply a
 // Foundry intent. Neither the diary nor a repository slug enters that request.
-import {gifts,newsKinds} from './trio-memory.js?v=2';
+import {gifts,newsKinds} from './trio-memory.js?v=3';
 export const friends=Object.freeze(['rin','nari','vega']);
 const titles={
   lamp:['일곱 번째 집의 등불','A lantern at the seventh house'],return:['등불 아래 다시 모인 날','Back by the lantern'],
@@ -108,29 +108,29 @@ const exchanges={
     ['벌써 발자국이 셋이나 있네!','I count three sets of footprints already!'],
     ['저기 여행자님도 오시면 네 번째야.','And when our traveler arrives, that makes four.']],
   first:[
-    ['여기 별 하나도 없던 집 맞지? 지붕 좀 봐!','Is this the house with no stars? Look up!'],
-    ['첫 별이야! 아래에도 별꽃이 하나 폈어.','Its first star! And a starflower down here.'],
-    ['둘 다 기록하자. 하늘에 하나, 화단에 하나.','Let’s count both. One above us, one below.']],
+    ['여기 별 하나도 없던 집 맞지?','Wasn’t this the house without a single star?'],
+    ['첫 별이야! 화단에도 별꽃이 한 송이 폈어.','Its first star! And a starflower in the garden.'],
+    ['위를 봐! 우리 종이별도 저렇게 빛이 나네.','Look up! Even our paper star is shining.']],
   star:[
     ['어젯밤 하늘에서 내려온 건가?','Did that come down from the night sky?'],
     ['이 집에 별이 늘었대. 꽃 모양도 그려 줄게.','This house gained stars. I’ll draw the bloom.'],
     ['그럼 내가 꽃잎에 묻은 흙을 털어 줄게!','Then I’ll brush the soil off its petals!']],
   release:[
-    ['저 리본 봤어? 이 집에서 새 버전이 나왔대.','See the ribbon? This house has a new release.'],
-    ['이럴 줄 알고 꽃바구니에 한 자리 남겨 뒀지!','Good thing I left room in the flower basket!'],
-    ['나리야, 마지막 한 송이는 우리 같이 고르자.','Nari, let’s pick the last flower together.']],
+    ['이 집에서 새 버전이 나왔대. 선물 가져왔어?','This house has a new release! Did we bring the present?'],
+    ['응, 리본만 살짝 풀어 봐. 하나, 둘…','Here it is! Give the ribbon a little tug. One, two…'],
+    ['셋! 새 버전도 멀리멀리 날아가라!','Three! Off you go, little release!']],
   releaseAgain:[
     ['아까 그 집처럼 여기도 리본이 달렸어!','Another ribbon, just like the one we saw earlier!'],
-    ['여기도 새 버전을 냈구나. 린아, 수첩에 자리가 있어?','Another release! Rin, any room left in your notebook?'],
-    ['응. 두 집 사이에 우리가 걸어온 길도 그릴 거야.','Yes. I’ll draw the path we took between the houses, too.']],
+    ['새 버전이 또 나왔구나. 선물 하나 더 있지?','Another release! Do we have one more present?'],
+    ['짜잔! 이번엔 내가 리본을 풀었어.','Ta-da! My turn to pull the ribbon!']],
   leaves:[
     ['린아, 우편함에 연둣빛 잎이 올라왔어!','Rin, a little leaf by the letterbox!'],
     ['새 커밋이야. 뭐가 달라졌을까?','A new commit. What do you think changed?'],
     ['내가 그려 둘게. 다음 잎이랑 비교해 보자.','I’ll sketch it. Let’s compare the next leaf.']],
   thanks:[
-    ['이 집을 함께 만드는 사람이 더 많아졌어.','More people are working on this house now.'],
-    ['감사패 옆에 꽃 한 송이 놓아 드릴까?','A flower by the thank-you plaque, perhaps?'],
-    ['좋아. 같이 인사하자. 고맙습니다!','Yes. Let’s take a bow together. Thank you!']],
+    ['이 집을 함께 만든 사람이 더 늘었대.','More people have helped build this house.'],
+    ['다 같이 접은 하트에 우리 마음이 다 담길까?','Will all our thanks fit in the little heart we folded?'],
+    ['모자라면 인사도 하자. 고맙습니다!','Let’s add a bow, just in case. Thank you!']],
   build:[
     ['내 지도에 없던 집이야. 여기도 그려야지.','A new house for my map. Where shall it go?'],
     ['내가 앞마당 맡을게! 해는 어느 쪽에서 떠?','I’ll take the garden! Where does the sun rise?'],

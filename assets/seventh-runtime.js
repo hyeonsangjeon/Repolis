@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import {createLetters,clueValue,reunion} from './seventh-house.js?v=1';
-import {createSeventhLights} from './seventh-lights.js?v=1';
-import {mountPost,souvenirLine} from './seventh-post.js?v=1';
+import {createLetters,clueValue,reunion,gardenChoices} from './seventh-house.js?v=2';
+import {keepsakeTrails,nextMorning,trailTitle,invitationName,inviteLine} from './seventh-walks.js?v=1';
+import {createSeventhLights} from './seventh-lights.js?v=2';
+import {mountPost,souvenirLine} from './seventh-post.js?v=2';
 import {forgetSeventhConsultations} from './seventh-agents.js?v=1';
 
 // The town continues to own the actor rigs, collisions, model calls, input and
@@ -26,6 +27,13 @@ export function seventhTown(api){
   const spot=repo=>places.find(p=>p.key===repo);
   function near(p,r){return (player.position.x-p.x)**2+(player.position.z-p.z)**2<r*r;}
   function at(repo){const p=spot(repo);return !!p&&near(p,6.25);}
+  let invitation=null,mailGuide=null,chosenItem=null;
+  function morningPlan(b,d){
+    return api.film?null:nextMorning(b,d,gardenChoices(api.houses,d,b.lights));
+  }
+  function sameInvitation(a,b){
+    return !!a&&!!b&&a.kind===b.kind&&a.leader===b.leader&&a.repo===b.repo&&a.sourceDay===b.sourceDay;
+  }
   function changed(){
     book=letters.read();
     const d=diary.snapshot();
@@ -36,6 +44,7 @@ export function seventhTown(api){
         book.route=null;letters.cancel();api.cancel();
       }
     }
+    invitation=morningPlan(book,d);
     returnTrip=reunion(book,d);
     // They may have visited on their own. Leave the letter open, but don't
     // keep sending the group back until the traveller accepts the invitation.
@@ -52,7 +61,7 @@ export function seventhTown(api){
         api.resolve(p);
         if(Math.hypot(p.x-slot.x,p.z-slot.z)<.08){place=slot;break;}
       }
-      places.push({...place||gate(r,2,1.5),key:l.repo,friend:l.id,
+      places.push({...place||gate(r,2,1.5),key:l.repo,friend:l.id,kind:l.kind,votes:l.votes,
         lit:book.lights.some(g=>g.repo===l.repo),active:l===book.route});
     }
     lights.setPlaces(places);
@@ -86,6 +95,7 @@ export function seventhTown(api){
   }
   function openRoom(id,factory){
     if(room)return;
+    chosenItem=null;
     room=factory({id,compact,reduced,host:actor(id),night:api.night()});
     const saved=book.stamps.find(s=>s.id===id&&s.kind==='room');
     if(saved)room.keep(saved.item);
@@ -95,6 +105,11 @@ export function seventhTown(api){
     if(!room)return;
     room.dispose();room=null;
     changed();api.restore();
+    if(!book.route&&chosenItem){
+      mailGuide=keepsakeTrails(book,lastDay).find(p=>p.kind===chosenItem)?.leader;
+      if(mailGuide)mailTime=14;
+    }
+    chosenItem=null;
   }
   function render(dt){
     if(!room)return false;
@@ -123,6 +138,9 @@ export function seventhTown(api){
     if(book.route&&at(book.route.repo)){
       post.nearby({type:'delivery',repo:book.route.repo,near:true});return;
     }
+    if(!book.route&&mailTime>0&&mailGuide){
+      post.nearby({type:'stroll',label:invitationName(mailGuide,api.lang())});return;
+    }
     for(const [id,d] of desks)if(near(d,id==='vega'?6:4.25)){
       post.nearby({type:'home',id});return;
     }
@@ -138,9 +156,35 @@ export function seventhTown(api){
     awaiting=plan;
     api.dispatch(plan);
   }
-  post=mountPost({...api,letters,house:repo=>lots.get(repo),at,guide,dispatch,
-    open(){mailTime=0;api.open();},
-    canVisit:id=>desks.has(id),openRoom,exitRoom,focus:i=>room?.focus(i),keep:item=>room?.keep(item),changed,
+  function extraMail(stack,card,close){
+    if(api.film)return;
+    const b=letters.read(),d=diary.snapshot();
+    if(b.route)return;
+    const lang=api.lang(),trails=keepsakeTrails(b,d.today);
+    const morning=morningPlan(b,d);
+    function add(plan,key){
+      const label=invitationName(plan.leader,lang);
+      const title=trailTitle(plan.kind,lang);
+      const detail=title||inviteLine(plan,lang);
+      const btn=card(stack,key,plan.morning?'☀':'✦',label,detail,()=>{
+        const pending=letters.read(),now=diary.snapshot();
+        if(pending.route||d.today!==now.today||
+          plan.morning&&!sameInvitation(plan,morningPlan(pending,now))||
+          title&&!keepsakeTrails(pending,d.today).some(p=>p.kind===plan.kind)){
+          post.showInbox();return;
+        }
+        close();dispatch(plan);
+      },!!plan.morning);
+      btn.dataset.id=plan.leader;
+      if(plan.morning)stack.prepend(btn);
+    }
+    if(morning)add(morning,'morning');
+    for(const plan of trails)if(plan.kind!==morning?.kind)add(plan,'stroll-'+plan.kind);
+  }
+  post=mountPost({...api,letters,house:repo=>lots.get(repo),at,guide,dispatch,extraMail,
+    open(){mailTime=0;mailGuide=null;api.open();},
+    canVisit:id=>desks.has(id),openRoom,exitRoom,focus:i=>room?.focus(i),
+    keep(item){chosenItem=item;room?.keep(item);},changed,
     lit(plan){changed();api.cancel();api.celebrate(spot(plan.repo));dispatch(plan);}
   });
   function refresh(){changed();}
@@ -152,8 +196,12 @@ export function seventhTown(api){
     api.cancel();changed();return ok;
   }
   function complete(plan,joined){
-    if(plan.seventh||joined&&plan.repo){
-      if(joined)letters.walk(plan);
+    if(plan.seventh||joined){
+      if(joined){
+        letters.walk(plan);
+        if(plan.morning)letters.mark('out');
+        if(plan.stop&&trailTitle(plan.kind,api.lang()))letters.mark(plan.kind);
+      }
       if(plan===awaiting)awaiting=null;
       changed();
     }
@@ -169,6 +217,7 @@ export function seventhTown(api){
     return souvenirLine(id,book,api.lang());
   }
   window.addEventListener('storage',e=>{
+    if(api.film)return;
     const reset=e.key===null||e.newValue===null&&['repolis.trio.v1','repolis.seventh.v1'].includes(e.key);
     if(!reset&&e.key!=='repolis.seventh.v1')return;
     const rerouted=book.route?.repo!==letters.read().route?.repo;
@@ -188,15 +237,28 @@ export function seventhTown(api){
   window.addEventListener('pagehide',close);
   renderer.domElement.addEventListener('webglcontextlost',close);
   return {post,refresh,repel,tick,render,complete,greet,next,clear,
+    morning(){
+      if(api.film)return null;
+      changed();
+      return book.read.some(e=>e.day===lastDay&&e.code==='hello')?null:invitation;
+    },
+    offer(plan){
+      const b=letters.read(),d=diary.snapshot();
+      if(b.read.some(e=>e.code==='hello'&&e.day===d.today)||!sameInvitation(plan,morningPlan(b,d)))return false;
+      letters.mark('hello');mailGuide=plan.leader;mailTime=18;check=0;
+      return true;
+    },
     deliver(){
       const recent=letters.read();
       if(!recent.lights.length&&!recent.route&&!recent.read.some(e=>e.code==='start'))mailTime=14;
     },
+    litGates:()=>letters.read().lights.map(({id,repo})=>({id,repo})),
     get delivering(){return !!book.route;},
     get queued(){return awaiting;},
+    defer(plan){awaiting=plan;},
     started(plan){
       if(plan!==awaiting)return false;
       awaiting=null;return true;
     },
-    debug:()=>({book,places,inside:!!room,returnTrip,awaiting,desks:[...desks]})};
+    debug:()=>({book,places,inside:!!room,returnTrip,invitation,awaiting,desks:[...desks]})};
 }

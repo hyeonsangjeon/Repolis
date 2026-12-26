@@ -2,6 +2,7 @@
 // Models are shared between slots. Only the sleeve, note and glow move.
 import * as T from 'three';
 import { assembly } from './plaza.js?v=4';
+import {friends} from './seventh-house.js?v=2';
 
 const ink=0x173745,pine=0x09635e,green=0x27967d,gold=0xffbd49,cream=0xffefc2,
   ruby=0xcb2b39,berry=0x8c293a,snow=0xe4f6ff,tau=Math.PI*2;
@@ -139,6 +140,57 @@ function envelope(){
   return enamel(finish());
 }
 
+// A brass finial with enamel medallions. Each of the seven possible sets
+// of supporters needs at most one shared, vertex-painted mesh. The quill,
+// leaf and star are cut on both faces, visible from the street and porch.
+function finial(ids){
+  const {add,block,bud,finish}=kit();
+  const colours={rin:0x10616b,nari:0x9c3724,vega:0x523889};
+  block(gold,0,.09,0,.063,.33,.063);
+  if(ids.length>1)block(gold,0,.20,0,(ids.length-1)*.49,.051,.051);
+  ids.forEach((id,i)=>{
+    const x=(i-(ids.length-1)/2)*.49,y=.30-Math.abs(x)*.18,c=colours[id];
+    add(new T.CylinderGeometry(.237,.237,.064,16).rotateX(Math.PI/2),gold,x,y,0);
+    add(new T.CylinderGeometry(.202,.202,.083,16).rotateX(Math.PI/2),c,x,y,0);
+    bud(cream,x,y+.23,0,.042,.052,.042);
+    const shape=new T.Shape();
+    if(id==='rin'){
+      shape.moveTo(-.11,-.144);
+      shape.lineTo(-.06,-.052);
+      shape.quadraticCurveTo(-.112,.092,.094,.157);
+      shape.lineTo(.092,.078);shape.lineTo(.029,.035);shape.lineTo(.086,.048);
+      shape.lineTo(.055,-.002);shape.lineTo(.001,-.025);shape.lineTo(.043,-.018);
+      shape.quadraticCurveTo(.024,-.059,-.039,-.066);
+      shape.lineTo(-.088,-.156);
+    }else if(id==='nari'){
+      shape.moveTo(-.148,-.109);
+      shape.lineTo(-.106,-.077);
+      shape.bezierCurveTo(-.161,.083,.03,.051,.117,.134);
+      shape.bezierCurveTo(.154,.011,.084,-.137,-.08,-.098);
+      shape.lineTo(-.125,-.131);
+    }else{
+      shape.moveTo(0,.174);
+      for(let i=1;i<10;i++){
+        const a=tau*i/10,r=i%2?.084:.174;
+        shape.lineTo(-sin(a)*r,cos(a)*r);
+      }
+    }
+    shape.closePath();
+    for(const sign of [-1,1]){
+      const face=new T.ShapeGeometry(shape,5);
+      if(sign<0)face.rotateY(Math.PI);
+      add(face,0xfff1a7,x,y,.045*sign);
+      if(id==='rin')block(c,x-sign*.004,y+.006,.048*sign,.013,.191,.003,-.56*sign);
+      if(id==='nari'){
+        block(c,x-sign*.019,y-.018,.048*sign,.017,.211,.003,-.79*sign);
+        block(c,x+sign*.004,y-.041,.048*sign,.094,.015,.003,-.07*sign);
+        block(c,x-sign*.027,y+.005,.048*sign,.014,.055,.003,.06*sign);
+      }
+    }
+  });
+  return finish();
+}
+
 function flue(winter){
   // Copper stove pipe on the back slope of Rin's and Nari's roofs.
   const {rim,finish}=kit();
@@ -183,6 +235,7 @@ function atHome(home,x,y,z){
 
 export function createSeventhLights({scene,compact=false,reduced=false,glow,winter=false}){
   const root=new T.Group(),resources=new Set(),slots=[],hearths=[];
+  const crests=new Map();
   root.name='SeventhHouseLights';
   scene.add(root);
   const own=obj=>{resources.add(obj);return obj;};
@@ -237,6 +290,19 @@ export function createSeventhLights({scene,compact=false,reduced=false,glow,wint
       s.g.position.set(p.x,0,p.z);s.g.rotation.y=Number.isFinite(p.yaw)?p.yaw:0;
       s.active=!!p.active;
       s.lit=!!p.lit;
+      if(s.lit&&friends.includes(p.friend)){
+        const ids=p.votes?friends.filter((_,i)=>p.votes[i]===p.kind):[p.friend];
+        const key=ids.join();
+        if(!crests.has(key))crests.set(key,own(finial(ids)));
+        if(!s.crest){
+          s.crest=new T.Mesh(crests.get(key),paper);
+          s.crest.name='SeventhSeals';
+          s.crest.position.y=1.93;
+          s.g.add(s.crest);
+        }
+        s.crest.geometry=crests.get(key);
+        s.crest.userData.supporters=ids;
+      }
       s.shade.material.color.setHex(p.friend==='rin'?0xa8ffe4:p.friend==='nari'?0xffc991:p.friend==='vega'?0xc2b0ff:0xffffff);
       lantern(s,0,0,false);
     }
@@ -249,6 +315,10 @@ export function createSeventhLights({scene,compact=false,reduced=false,glow,wint
     s.shade.visible=k<1;
     s.pane.visible=k>0;
     s.pane.material.color.copy(dark).lerp(lit,k).lerp(ivory,k*(.63+.21*sin(t*4.8)));
+    if(s.crest){
+      s.crest.visible=s.lit&&k>0&&!s.active;
+      s.crest.scale.setScalar(k);
+    }
     s.note.visible=s.active;
     if(s.active){
       s.note.position.y=2.425+sin(t*2.35)*.081;
@@ -348,7 +418,7 @@ export function createSeventhLights({scene,compact=false,reduced=false,glow,wint
     if(closed)return;
     closed=true;
     root.removeFromParent();root.clear();
-    slots.length=hearths.length=0;
+    slots.length=hearths.length=0;crests.clear();
     for(const resource of resources)resource.dispose();
     resources.clear();
   }
