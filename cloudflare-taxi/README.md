@@ -393,6 +393,27 @@ exchange. Cache hits still check origin, feature switches and configuration.
 They incur no new model calls. A cold isolate may generate its own exchange.
 Failed or interrupted exchanges never populate the cache.
 
+### The Seventh House
+
+In the original town, a visitor can explicitly ask the friends to choose a clue or a garden visit.
+The optional POST has a [closed vocabulary](../assets/seventh-ballot.js). For example,
+`{"action":"seventh","lang":"en","setting":"snow","options":["clones","visits","release"],"recent":"none"}`.
+It carries the language, one street setting, two or three types of public evidence and one recent event
+kind or `none`. No repository identifiers, counts, dates, chat, visitor keys or notebook contents are needed.
+
+The three pinned agents speak in sequence. Nari and Vega receive preceding lines and mapped
+clue types. Each allowed gesture votes for a destination. Two matching votes win and Vega breaks
+a three-way tie. The first voter for that destination leads the walk. The client checks the votes
+again. The town resolves the address locally, moves the actors and runs their arrival scene.
+This route uses no search or document tools.
+
+The client allows two consultation starts per page, counts cancellations and failures, and can
+reuse a validated decision in memory. At 25 seconds, on failure, or when the visitor skips the
+wait, local rules take over. A cancelled result cannot change a later scene. A Worker isolate shares
+pending exchanges and caches validated results for 12 minutes in at most 12 slots. The usual origin,
+ambient AI switches, project checks and shared budget still apply. A fresh decision uses up to three
+model calls. Automatic return visits and room actions start none.
+
 ### Foundry setup
 
 1. Use a separate operator identity to provision the `gpt-5.4-mini` prompt agents.
@@ -411,16 +432,16 @@ Failed or interrupted exchanges never populate the cache.
    Each request targets `/agents/{agent}/endpoint/protocols/openai/responses?api-version=v1`
    under the project endpoint.
 3. Check the deployment and pricing gates in [wrangler.toml](wrangler.toml).
-   Both scenes expect `AOAI_DEPLOYMENT="gpt-5.4-mini"`,
+   All three scenes expect `AOAI_DEPLOYMENT="gpt-5.4-mini"`,
    `MODEL_PRICE_IN_PER_1M_USD="0.75"` and `MODEL_PRICE_OUT_PER_1M_USD="4.5"`.
    Set `TRIO_ENABLED`, `NPC_AI_ENABLED` and `NPC_AMBIENT_ENABLED` to `"true"`.
    The [live switches](#live-kill-switches) also apply. Set `TRIO_ENABLED="false"`
-   to disable both trio scenes' live turns.
+   to disable the trio's live turns.
 
 ### Weekly budget
 
 The [SQLite governor](src/trio-budget.js) bound as `TRIO_BUDGET` shares one
-`TRIO_WEEK_CAP_USD` limit across both Starless scenes and the optional live Kronos Council. The maximum is **$200 per week**
+`TRIO_WEEK_CAP_USD` limit across Starless, Starlight Row, The Seventh House and the optional live Kronos Council. The maximum is **$200 per week**
 starting Monday at 00:00 UTC. The daily NPC and visitor dialogue ledgers stay separate.
 The governor allows 30 reservations per UTC minute and 35,000 per week. Optional
 `TRIO_PILOT_MONDAY` and `TRIO_PILOT_MICRO_USD` debit pre-deployment use once at

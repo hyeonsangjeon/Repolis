@@ -8,6 +8,42 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
+## [1.111.0] — 2026-12-26
+
+### Added
+
+- **The Seventh House** begins with a letter from Rin in the original
+  town. Match a clue from the public catalog to a house with no stars,
+  walk there or ride with Gitber, then hang a lantern at the gate.
+  The lantern stays in your browser and leaves GitHub stars untouched.
+- Rin, Nari and Vega can return to the gate on a later day. Open their
+  reply to meet them there. Garden dispatches give the friends a reason
+  to celebrate a new release, a first star or other recorded changes.
+- Visit Rin's study, Nari's greenhouse and Vega's star room. Pick a
+  bookmark, plant a flower or trace a constellation. Your choice changes
+  the room and the next greeting. Look for little silhouettes in lit
+  windows and wisps of smoke above occupied cottages.
+- In the post office you can ask the three Microsoft Foundry agents to
+  choose a clue or garden visit. Each friend votes through an action.
+  You can also choose locally, including when the service is unavailable.
+
+### Changed
+
+- The walk notebook now clears mail, lanterns, activity stamps and room
+  choices too. These records last up to 14 local calendar days. The
+  keepsake from **The House Without Stars** remains separate.
+- Each page allows at most two consultation starts, including cancellations.
+  The Worker uses the existing shared weekly budget. Walking, returning
+  to a gate and visiting a room trigger no extra model calls.
+
+### Fixed
+
+- Narrow screens keep speech bubbles within 224 pixels. Gitber frames
+  the gate so the traveler can see the lantern and the three friends.
+- Canceling a delivery removes its marker, directions and collision area.
+  A festival can delay an invitation without losing the route. Clearing
+  the notebook in another tab stops a walk from restoring erased notes.
+
 ## [1.110.0] — 2026-12-25
 
 ### Added

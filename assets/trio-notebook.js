@@ -89,7 +89,7 @@ export function mountTrioNotebook({after,diary,language,location,guide,label,onC
     cancel.textContent=ko?'취소':'Cancel';
     confirm.textContent=ko?'지우기':'Clear';
     status.hidden=!asking&&result===null;
-    status.textContent=asking?(ko?'방문과 산책 기록을 모두 지울까요?':'Erase all visits and walks in this notebook?'):
+    status.textContent=asking?(ko?'방문과 산책, 일곱 번째 집의 등불과 우편 기록을 지울까요?':'Erase visits, walks, Seventh House lanterns and mail?'):
       result===false?(ko?'이 탭에서만 지웠어요. 기기에는 기록이 남아 있을 수 있어요.':'Cleared in this tab only. Saved notes may remain on this device.'):
       result===true?(ko?'수첩을 비웠어요.':'Notebook cleared.'):'';
   }
@@ -104,8 +104,8 @@ export function mountTrioNotebook({after,diary,language,location,guide,label,onC
   cancel.onclick=()=>ask(false);
   confirm.onclick=()=>{
     if(!asking||!book.open)return;
-    const success=diary.clear();
-    onClear();
+    const cleared=diary.clear();
+    const success=onClear()!==false&&cleared;
     ask(false,success);
   };
   book.ontoggle=()=>{ asking=false;result=null;refresh(); };

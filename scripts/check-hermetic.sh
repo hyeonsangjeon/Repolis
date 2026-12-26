@@ -39,6 +39,13 @@ node scripts/test-trio-memory.mjs
 node scripts/test-trio-life.mjs
 node scripts/test-trio-poses.mjs
 node --check assets/trio-notebook.js
+node scripts/test-seventh-house.mjs
+node cloudflare-taxi/test/seventh.test.mjs
+node --check assets/seventh-post.js
+node --check assets/seventh-runtime.js
+node --check assets/seventh-lights.js
+node --check assets/seventh-rooms.js
+node --check scripts/seventh-browser-cases.mjs
 node cloudflare-taxi/test/trio-budget.test.mjs
 node cloudflare-taxi/test/starless.test.mjs
 node --check assets/street-life.js

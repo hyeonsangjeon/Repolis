@@ -10,6 +10,7 @@ export async function runFirstVisitTests(check){
   const context={};
   runInNewContext(block('TOWN_SPEECH_CORE')+'\nglobalThis.api={wrapTownSpeech,layoutTownSpeech,TOWN_SPEECH_LIMITS};',context);
   const {wrapTownSpeech:wrap,layoutTownSpeech:layout,TOWN_SPEECH_LIMITS:L}=context.api;
+  check(L.mobileWidth===224&&L.width===272,'match the measured mobile and desktop speech limits');
   const measure=text=>Array.from(text).length*10;
   for(const text of ['LongRepositoryNameWithoutAnySpaces','공백없는아주긴공개저장소이름입니다','word '.repeat(70),'😀'.repeat(40)]){
     const lines=wrap(text,measure,100,3);

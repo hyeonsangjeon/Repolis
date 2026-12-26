@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
+<link rel="stylesheet" href="./assets/seventh.css?v=1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <script>
 /*GALLERY_DIRECT_LINK:START*/
@@ -3137,9 +3138,10 @@ import { JOURNEY_LIMITS, createJourney, recordJourneyHouse, recordJourneyPath, r
 import { DIRECT_ENTRY_LIMITS, PUBLIC_TOWN_CACHE_INDEX_KEY, PUBLIC_TOWN_CACHE_LIMITS, REPO_PORTAL_LIMITS, GITHUB_LOGIN_RE, arrivalRef, compactPublicTown, createPlazaDirectLink, createRepoOwnerTownUrl, createRepoPortalUrl, createRepositoryBlueprintDeepLink, parsePublicTownCacheKey, parseRepoPortalInput, planPublicTownCache, projectPublicRepo, projectPublicRepos, publicTownCacheKey, readPublicTownCache, repoPortalLatencyBucket, resolvePlazaDirectLink, resolveRepoPortalRequest, resolveRepositoryAtelierDirectLink, resolveRepositoryBlueprintDeepLink } from './assets/repo-portal.js?v=repo-portal-v6';
 import { REPO_ROUTE_LIMITS, createRepoRouteUrl, resolveRepoRouteRequest } from './assets/repo-route.js?v=repo-route-v1';
 import { CONTRIBUTION_QUEST_LIMITS, createContributionQuestSearchUrl, selectContributionQuests } from './assets/contribution-quests.js?v=open-source-quests-v1';
-import { createTrioMemory } from './assets/trio-memory.js?v=1';
-import { mountTrioNotebook } from './assets/trio-notebook.js?v=1';
-import { friends as trioIds, welcomeBack, planOuting, outingTitle, outingLines, makeRoom } from './assets/trio-life.js?v=1';
+import { seventhTown } from './assets/seventh-runtime.js?v=1';
+import { createTrioMemory } from './assets/trio-memory.js?v=2';
+import { mountTrioNotebook } from './assets/trio-notebook.js?v=2';
+import { friends as trioIds, welcomeBack, planOuting, outingTitle, outingLines, makeRoom } from './assets/trio-life.js?v=2';
 import { poseTrio, resetTrioPose } from './assets/trio-poses.js?v=1';
 import { streetSetting, localConversation, readConversation, invitation, introduction, ownThought } from './assets/neighbor-talk.js?v=starlight-1';
 import { bindResidentSlots, createResidentProfileStore, loadResidentManifest, residentLocalResponse, residentNewcomerLine } from './assets/resident-profiles.js?v=world-tree-phase4-v1';
@@ -4482,9 +4484,9 @@ const I18N = {
 };
 const t = k => (I18N[LANG] && I18N[LANG][k]!=null) ? I18N[LANG][k] : (I18N.en[k]!=null ? I18N.en[k] : k);
 const tf = (k,vars) => { let s=String(t(k)); if(vars) for(const kk in vars) s=s.split('{'+kk+'}').join(vars[kk]); return s; };
-let refreshTrioBook;
+let refreshTrioBook,seventh=null;
 function applyLang(){
-  refreshTrioBook?.();
+  refreshTrioBook?.();seventh?.refresh();
   document.documentElement.lang = LANG;
   document.querySelectorAll('[data-i18n]').forEach(el=>{ const v=t(el.dataset.i18n); if(v!=null) el.textContent=v; });
   document.querySelectorAll('[data-i18n-html]').forEach(el=>{ const v=t(el.dataset.i18nHtml); if(v!=null) el.innerHTML=v; });
@@ -8181,6 +8183,7 @@ function resolveColliders(p,footprints=null){
     // Keep commuters on their existing routes and front steps.
     if(footprints){
       if(walkProps.clear(p,scenerySeason==='winter')) hit=true;
+      if(seventh?.repel(p)) hit=true;
       if(parkedBikeFootprint&&clearHouseCorner(p,parkedBikeFootprint)) hit=true;
       for(let i=0;i<footprints.length;i++){
         if(clearHouseCorner(p,footprints[i])) hit=true;
@@ -9483,7 +9486,7 @@ function buildRoamingScholar(kind){ const sc=window.scholarByKind&&window.schola
 const MIRA_NPC=buildRoamingScholar('context7'), LYRA_NPC=buildRoamingScholar('huggingface');
 
 /*TOWN_SPEECH_CORE:START*/
-const TOWN_SPEECH_LIMITS=Object.freeze({count:2,width:272,mobileWidth:254,margin:12,top:84,bottom:120,exitGraceMs:350});
+const TOWN_SPEECH_LIMITS=Object.freeze({count:2,width:272,mobileWidth:224,margin:12,top:84,bottom:120,exitGraceMs:350});
 function wrapTownSpeech(text,measure,maxWidth,maxLines){
   const lines=[]; let line='';
   for(const word of String(text||'').trim().split(/\s+/)){
@@ -11390,6 +11393,7 @@ const MOVE=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft
 const clearKeys=()=>{ for(const k in keys) keys[k]=false; };   /* drop every held key — stops walking instantly when focus/keyup is lost */
 const TOWN_UI={active:null,previousFocus:null,mousePointer:null};
 function townInputBlocked(){
+  if(document.body.classList.contains('seventhReading'))return true;
   if(document.body.classList.contains('councilViewing'))return true;
   if(document.body.classList.contains('starlessPlaying')||document.body.classList.contains('scenicWalking')) return true;
   return !!TOWN_UI.active||modalOpen||repositoryExhibitOpen()||repositoryBlueprintOpen()||document.getElementById('townTools').open
@@ -11449,6 +11453,7 @@ for(const npc of NPCS) if(npc.kind==='deepwiki') CAMERA_ARRIVAL_OCCLUDERS.push({
   cameraOwner:'scholar',cameraType:'npc',cameraId:'rigel'
 });
 function _cameraOwnerAtFrameStart(){
+  if(document.body.classList.contains('seventhInside'))return 'friend-room';
   if(undercroftActive()) return 'undercroft';
   if(repositoryAtelierActive()) return 'repository-atelier';
   if(GROWTH_REPLAY.active) return 'town-growth-replay';
@@ -15000,6 +15005,7 @@ function taxiTo(repo){ if(repositoryAtelierActive()) return false; standUp(); dr
   driveNameEl.textContent=repo.label; driveBar.style.display='flex'; }
 function endDrive(){ if(ride){ taxi.position.copy(TAXI_POS); taxi.rotation.y=TAXI_PARK_YAW; } ride=null; ridePostActionUntil=0; driveBar.style.display='none'; model.visible=true; }
 function arriveTaxi(repo){ ride=null; ridePostActionUntil=0; driveBar.style.display='none'; model.visible=true; _settleClearSightArrival(repo);
+  if(repo._seventh)return;
   const exploreStop=!!(tour&&tour.active&&tour.mode==='explore');
   if(repo._landmark==='fair'){
     const {market,concert}=fair.program;
@@ -15634,6 +15640,7 @@ function homecomingTimelapseClosed(){
   if(HOMECOMING.cardAfterTimelapse){ HOMECOMING.cardAfterTimelapse=false; setTimeout(()=>_offerIntentCard({focus:true,entry:'timelapse'}),60); }
 }
 function _homecomingBusy(){
+  if(document.body.classList.contains('seventhReading')||navTarget?._seventh||seventh?.delivering)return true;
   return modalOpen||!!TOWN_UI.active||document.getElementById('townTools').open||document.body.classList.contains('town-panel-open')
     ||repositoryAtelierActive()||undercroftActive()||(tour&&tour.active)||GROWTH_REPLAY.active||!!ride||REPO_ROUTE.active
     ||!chatEl.classList.contains('hidden')||window.REPOLIS_ARRIVAL.blocked;
@@ -17516,9 +17523,10 @@ function trioHello(id){
   trioDiary.meet(id);
   if(trioGreeted[id]===snapshot.today)return '';
   trioGreeted[id]=snapshot.today;
-  return welcomeBack(id,snapshot,LANG);
+  return seventh?.greet(id)||welcomeBack(id,snapshot,LANG);
 }
 function trioLabel(row){
+  if(row.seventh&&row.kind==='walk')return outingTitle(row.theme,LANG)+' · '+repoByKey(row.repo).label;
   if(row.kind==='walk'&&row.repo&&row.repo===starlessHouse?.repo)
     return LANG==='ko'?'별 없는 집 다시 찾기':'Back to the starless house';
   const name=row.repo&&repoByKey(row.repo)?.label;
@@ -17536,7 +17544,7 @@ function clearTrioNav(){
 if(trioDiary)refreshTrioBook=mountTrioNotebook({
   after:starlessButton,diary:trioDiary,language:()=>LANG,location:trioLocation,label:trioLabel,
   guide(){ const target=trioLocation(); if(target&&!ride){closeTownPanels();setNav(target);} },
-  onClear(){trioGreeted={};trioLast=null;if(trioTrip)endTrioWalk(false);}
+  onClear(){trioGreeted={};trioLast=null;if(trioTrip)endTrioWalk(false);return seventh?.clear();}
 });
 
 // Resolve three distinct standing places before taking control of any actor.
@@ -17563,21 +17571,21 @@ function trioStops(center,yaw,porch=false){
   }
   return spots;
 }
-function beginTrioWalk(opening=null,onward=false){
+function beginTrioWalk(opening=null,onward=false,invited=null){
   if(!trioDiary||trioTrip||vegaReturn||!NPC_CFG.motionEnabled||!NPC_CFG.modeEnabled||_festival||_ambConv||_sharedJoy)return false;
   const cast=trioIds.map(id=>{
     const live=id==='vega'?null:_residentLive(id),group=live?.group||engineer;
     return {id,live,group,bub:live?.bub||engineer._bub};
   });
   const now=clock.elapsedTime;
-  if(!opening&&!onward&&cast.some(({live:l})=>l&&(l._rest||l._meeting||l._joy||l._joinWalk||l._stroll||l._commute||
+  if(!invited&&!opening&&!onward&&cast.some(({live:l})=>l&&(l._rest||l._meeting||l._joy||l._joinWalk||l._stroll||l._commute||
       l._rt?.day||l._dayStop&&now<l._rp||l._settleUntil>now||_residentSpeechLocked(l,now))))return false;
   const distance=r=>r.house._pos.distanceToSquared(player.position);
   const news=trioHouses.slice().sort((a,b)=>distance(a)-distance(b));
   const intents={};
   if(opening)for(const line of opening.lines)intents[line.speaker]=line.action;
   const keepsake=STARLESS.controller?.memory;
-  const plan=planOuting({diary:trioDiary.snapshot(),news,opening:!!opening,intents,last:trioLast,night:isNight,
+  const plan=invited||(!opening&&!onward&&seventh?.next())||planOuting({diary:trioDiary.snapshot(),news,opening:!!opening,intents,last:trioLast,night:isNight,
     keepsake:keepsake&&{...keepsake,repo:starlessHouse.repo},
     round:trioRound,setting:streetSetting(rainGardenActive?'rain':activeWeather,isNight)});
   if(onward&&!(plan.kind==='walk'&&plan.repo))return false;
@@ -17604,6 +17612,11 @@ function beginTrioWalk(opening=null,onward=false){
     const {live,group:g,bub}=actor;
     resetTrioPose(g);bub.clear();
     if(live){
+      if(invited){
+        if(live._rest){_resStand(live);_seatRelease(live);}
+        if(live._stroll)_endStroll(live,now);
+        live._joinWalk=null;live._commute=null;
+      }
       live._bike?.dismount();clearPastime(live);
       live._meeting=true;live._rt=null;live._toBond=live._toFav=false;
       live._gt=0;live._dayStop=null;live._porchReturn=false;
@@ -17624,13 +17637,15 @@ function beginTrioWalk(opening=null,onward=false){
   engineer._bt=9;
   const lead=cast.find(a=>a.id===plan.leader);
   const ko=LANG==='ko';
-  const invite=house&&plan.kind==='walk'?(ko?'우리 그 집에 다시 가 봐요!':'Come back to the house with us!'):house?(ko?`${house.label} 쪽으로 같이 가요!`:`Let's walk to ${house.label}!`):
+  const invite=house&&plan.kind==='walk'&&!plan.seventh?(ko?'우리 그 집에 다시 가 봐요!':'Come back to the house with us!'):house?(ko?`${house.label} 쪽으로 같이 가요!`:`Let's walk to ${house.label}!`):
     plan.kind==='library'?(ko?'도서관 앞에서 만나요!':'Meet us by the library!'):
     ko?'별무늬 길을 따라와요!':'Follow the starry path!';
   lead.bub.say(invite,lead.live?_hex(lead.live.res.color):'#878ecb');
   trioTrip={plan,lang:LANG,center,opening:!!opening||onward,cast,stage:'walking',elapsed:0,index:-1,
     deadline:18+longest/(RES_MOVE.commuteSpd*.72),speaker:lead,lines:outingLines(plan,LANG)};
-  if(navTarget?._trio)setNav(trioLocation());
+  const requested=plan.seventh&&seventh?.started(plan);
+  if(opening)seventh?.deliver();
+  if(requested&&plan.theme!=='lamp'||navTarget?._trio)setNav(trioLocation());
   refreshTrioBook();
   return true;
 }
@@ -17640,11 +17655,14 @@ function endTrioWalk(done){
   trioTrip=null;
   const now=clock.elapsedTime;
   if(done){
-    trioDiary.remember(trip.plan.kind,trip.plan.repo,trioIds,trip.plan.sourceDay);
+    const event=trip.plan.seventh&&trip.plan.kind==='walk'?trip.plan.theme:trip.plan.kind;
+    trioDiary.remember(event,trip.plan.repo,trioIds,trip.plan.sourceDay);
+    seventh?.complete(trip.plan,trip.joined);
     trioLast=trip.plan.kind;
     trioRound++;
     // Yesterday's choice leads to the actual prop at its own house.
     if(trip.plan.revisit&&beginTrioWalk(null,true))return;
+    if(trip.opening&&seventh?.next()&&beginTrioWalk(null,false,seventh.next()))return;
   }
   clearTrioNav();
   for(const {live,group,bub} of trip.cast){
@@ -17677,7 +17695,10 @@ function updateTrioWalk(dt){
         if(hello){engineer._bub.say(hello,'#878ecb');engineer._bt=11;}
       }
       vegaNear=close;
-      if(clock.elapsedTime>=trioNext){
+      if(seventh?.queued&&!_festival&&clock.elapsedTime>=trioNext){
+        trioNext=clock.elapsedTime+3;
+        dispatchFriends(seventh.queued);
+      }else if(clock.elapsedTime>=trioNext){
         trioNext=clock.elapsedTime+2;
         beginTrioWalk();
       }
@@ -17709,6 +17730,7 @@ function updateTrioWalk(dt){
   }
   if(trip.wait>0&&player.position.distanceToSquared(trip.center)>26**2){trip.wait-=dt;return;}
   trip.wait=0;
+  if(player.position.distanceToSquared(trip.center)<26**2)trip.joined=true;
   if(elapsed>=trip.next){
     const turn=trip.lines[++trip.index];
     if(!turn)return endTrioWalk(true);
@@ -17956,6 +17978,7 @@ async function prepareStarless(play){
           if(trioDiary){
             for(const id of trioIds)trioDiary.meet(id);
             trioDiary.remember(detail.choice,starlessHouse.repo,trioIds);
+            seventh?.deliver();
             refreshTrioBook();
           }
         }
@@ -17993,6 +18016,53 @@ async function prepareStarless(play){
   }
 }
 starlessButton.onclick=()=>prepareStarless(true);
+
+/* SEVENTH_HOUSE:START */
+function cancelDeliveryGuide(){
+  if(!navTarget?._seventh)return;
+  navTarget=null;navHolder.visible=false;document.getElementById('navBadge').style.display='none';
+}
+function dispatchFriends(plan){
+  // An invitation is a deliberate player action. An existing festival retains
+  // its actors; the notebook will pick up that invitation on the next walk.
+  if(plazaTalk)leavePlaza();
+  if(trioTrip)endTrioWalk(false);
+  if(_festival){
+    trioNext=clock.elapsedTime;
+    showWave(LANG==='ko'?'축제가 끝나면 셋이 함께 출발할게요!':'We’ll set off after the festival!',3200);
+    return;
+  }
+  if(NPC_CFG.motionEnabled&&NPC_CFG.modeEnabled){
+    if(_ambConv)_endAmb('invitation');
+    if(_sharedJoy)_endSharedJoy('invitation');
+    const returning=vegaReturn;vegaReturn=null;
+    if(!beginTrioWalk(null,false,plan))vegaReturn=returning;
+  }
+}
+if(trioDiary)seventh=_surfacePrivateUuid('seventh-lane',()=>seventhTown({
+  scene,renderer,player,compact:SURFACE_COMPACT,reduced:REDUCED,glow:GLOW_TEX,winter:scenerySeason==='winter',
+  after:starlessButton,diary:trioDiary,catalog:REPOS.filter(r=>r._group&&!r._ruin&&!r.archived),houses:trioHouses,
+  origin:starlessHouse?.repo,homes:RESIDENT_HOMES,actor:id=>id==='vega'?engineer:_residentLive(id)?.group,
+  observatory:OBS&&{x:OBS._pos.x,z:OBS._pos.z,yaw:OBS._group.rotation.y},
+  storage:(()=>{try{return localStorage;}catch{return null;}})(),
+  lang:()=>LANG,night:()=>isNight,setting:()=>streetSetting(rainGardenActive?'rain':activeWeather,isNight),
+  endpoint:()=>llmMode==='grounded'&&NPC_CFG.ambientAiEnabled&&NPC_CFG.worker===GROUNDED_DEFAULT&&GROUNDED_DEFAULT,
+  ready:()=>!starlessBusy()&&!scenic&&!_hudShown(),
+  open(){closeTownPanels();closeIntentCard('ignored');_hideGuideToast();clearTownInput();},
+  focusMenu(){menuBtn.focus({preventScroll:true});},
+  clearInput:clearTownInput,
+  resolve:p=>resolveColliders(p,WALKING_FOOTPRINTS),
+  navigate:(target,taxi)=>taxi?taxiTo(target):setNav(target),
+  cancel:cancelDeliveryGuide,dispatch:dispatchFriends,
+  resetTrip(){trioGreeted={};trioLast=null;if(trioTrip)endTrioWalk(false);refreshTrioBook();},
+  celebrate(p){
+    if(!REDUCED)popSparkle(p.x,1.85,p.z,0xffd470);
+    showWave(LANG==='ko'?'등불을 켰어요. 세 친구가 찾아올 거예요.':'Lantern lit. Watch for the three friends.',3200);
+    refreshTrioBook?.();
+  },
+  restore(){clearTownInput();invalidateTownShadows('friend-room');}
+}));
+/* SEVENTH_HOUSE:END */
 renderer.domElement.addEventListener('webglcontextlost',()=>STARLESS.session?.controller.close());
 if(starlessHouse) {
   try { if(localStorage.getItem('repolis.starless.v1')) prepareStarless(false); } catch {}
@@ -18117,6 +18187,7 @@ function animate(){
   if(_undercroftFrame(dt)) return;
   if(_repositoryAtelierFrame(dt)) return;   // one explicit gate: room or frozen transition, never the exterior simulation too
   if(STARLESS.session && starlessFrame(dt)) return;
+  if(seventh?.render(dt))return;
   starlessProp();
   updateFerris(dt);
   updateCarousel(dt);
@@ -18152,7 +18223,15 @@ function animate(){
         const r=ride.repo;
         // Leave the cab behind the visitor while it waits to return to the plaza.
         model.visible=true;
-        if(r._outing){
+        if(r._seventh){
+          player.position.copy(r._pos);
+          resolveColliders(player.position,WALKING_FOOTPRINTS);
+          camYaw=r.yaw;camPitch=r.gate ? .42 : .35;
+          camDist=r.gate?(innerWidth<innerHeight?17.5:11.5):10;
+          model.rotation.y=camYaw+Math.PI;
+          taxi.position.copy(TAXI_POS);taxi.rotation.y=TAXI_PARK_YAW;
+        }
+        else if(r._outing){
           player.position.copy(r._pos);
           camYaw=r._landmark==='fair'?BANDSTAND.yaw:r._landmark==='park'?PARK.yaw:Math.PI/2;
           camPitch=r._landmark==='park'?.37:r._landmark==='fair'?.38:.31;camDist=r._landmark==='fair'?9.55:10;model.rotation.y=camYaw+Math.PI;
@@ -18301,12 +18380,13 @@ function animate(){
   if(OUTDOOR_HUD_METRICS) OUTDOOR_HUD_METRICS.writes=0;
   const hudStarted=OUTDOOR_HUD_METRICS?performance.now():0;
   _updateOutdoorActionHud();
+  seventh?.tick(dt,inputBlocked||scenic||starlessBusy()||sitting||_hudShown()||homecomingCardOpen()||!chatEl.classList.contains('hidden'));
   const hudMs=OUTDOOR_HUD_METRICS?performance.now()-hudStarted:null;
 
   if(navTarget&&!scenic){ const dir=Math.atan2(navTarget._pos.x-player.position.x,navTarget._pos.z-player.position.z);
     navHolder.rotation.y=dir; navHolder.position.y=3.5+Math.sin(clock.elapsedTime*3)*0.15;
     const dist=player.position.distanceTo(navTarget._pos); document.getElementById('navDist').textContent=Math.round(dist);
-    if(dist<(navTarget._landmark==='rack'?2:6)){ navHolder.visible=false; navTarget=null; document.getElementById('navBadge').style.display='none'; } }
+    if(navTarget._seventh?navTarget.arrived():dist<(navTarget._landmark==='rack'?2:6)){ navHolder.visible=false; navTarget=null; document.getElementById('navBadge').style.display='none'; } }
 
   if(!scenic?.sky)stepSky(dt);
   if(shower){
@@ -19490,6 +19570,7 @@ if(_DIAGNOSTICS){ const _debugVec=v=>[+v.x.toFixed(5),+v.y.toFixed(5),+v.z.toFix
     const before=activeGroupMembers?activeGroupMembers.map(m=>m.res.id):null; const ok=_residentLeave(L);
     return { ok, left:ok?L.res.id:null, before, after:activeGroupMembers?activeGroupMembers.map(m=>m.res.id):null, title:chatHeadTtl?chatHeadTtl.textContent:null }; };
   window.__npcBudget=()=>({ ...JSON.parse(JSON.stringify(_npcBudget)), low:_budgetLow(), exhausted:_budgetExhausted() });
+  window.__seventh=()=>seventh?.debug()||null;
   window.__trioWalk=()=>!trioDiary?null:{
     diary:trioDiary.snapshot(),next:trioNext,stage:plazaTalk?'plaza':trioTrip?.stage||'free',
     plan:trioTrip?.plan,spot:trioLocation()?.label,elapsed:trioTrip?.elapsed,

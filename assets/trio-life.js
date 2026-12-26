@@ -1,8 +1,9 @@
 // Small, local decisions for the three neighbours. The plaza can supply a
 // Foundry intent. Neither the diary nor a repository slug enters that request.
-import {gifts,newsKinds} from './trio-memory.js?v=1';
+import {gifts,newsKinds} from './trio-memory.js?v=2';
 export const friends=Object.freeze(['rin','nari','vega']);
 const titles={
+  lamp:['일곱 번째 집의 등불','A lantern at the seventh house'],return:['등불 아래 다시 모인 날','Back by the lantern'],
   walk:['별빛 길 산책','Starlight walk'],rain:['비를 담은 화분','Rain in a flowerpot'],
   snow:['눈 위의 발자국','Tracks in the snow'],night:['창가의 별자리','Window lights'],
   day:['꽃잎 한 장의 초상','Petal portrait'],sky:['별을 세는 저녁','Counting stars'],
@@ -98,6 +99,14 @@ export function planOuting({diary,news,setting,opening=false,intents={},round=0,
 // Every exchange has a proposal, a response, and a tiny piece of business
 // for the third friend. Special discoveries take precedence over chit-chat.
 const exchanges={
+  lamp:[
+    ['저 불빛이 골목 끝에서도 보일까?','Can you see that light from the end of the lane?'],
+    ['응, 불빛을 따라오면 이 집을 찾을 수 있겠어.','Yes. You could follow it all the way to this gate.'],
+    ['그럼 다음 산책도 여기서 만나자!','Let’s meet here for our next walk!']],
+  return:[
+    ['우리 여기서 만나기로 했잖아. 기억나?','Remember when we picked this spot to meet?'],
+    ['벌써 발자국이 셋이나 있네!','I count three sets of footprints already!'],
+    ['저기 여행자님도 오시면 네 번째야.','And when our traveler arrives, that makes four.']],
   first:[
     ['여기 별 하나도 없던 집 맞지? 지붕 좀 봐!','Is this the house with no stars? Look up!'],
     ['첫 별이야! 아래에도 별꽃이 하나 폈어.','Its first star! And a starflower down here.'],

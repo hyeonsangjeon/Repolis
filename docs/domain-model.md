@@ -602,8 +602,9 @@ map, and awards the local-only `homes` Explorer Passport stamp.
 In the original owner town, Rin, Nari and Vega can continue their opening conversation on foot.
 The existing `starlight` request carries only the language and street setting. When enabled, Foundry
 provides three turns and action hints. Offline play uses a local exchange. The hints help choose who
-leads the first walk. All later outings use local decisions and authored Korean or English dialogue.
-There is no background model loop. The notebook stays out of the Worker requests.
+leads the first walk. Automatic follow-up outings use local decisions and authored Korean or English
+dialogue. An explicit consultation in the post office can choose a destination as described below.
+There is no background model loop.
 
 The friends meet at distinct stops, wait briefly for a trailing visitor and turn to face each speaker.
 They yield to a personal chat, an episode or a ride. Once free, they can visit a house with verified
@@ -622,3 +623,35 @@ events. It stores day labels, actor IDs, event types and optional public house s
 No chat text or player identifiers are stored. Denied storage falls back to page memory. Clearing
 the notebook leaves the separate Starless keepsake intact. The menu shows the latest three events.
 In debug mode, `window.__trioWalk()` exposes the current stage, plan, participants and notebook snapshot.
+
+### The Seventh House
+
+Open **Menu → The Seventh House → A letter from Rin** in the original town. The title refers to
+stories beyond the six slots on a GitHub profile. The game does not read anyone's pins or infer
+which project ranks seventh.
+
+1. Read the clue locally or ask the three friends to choose one. The ledger offers up to three
+   different clues from rendered public houses with zero stars. A clone or view count must be known,
+   tracked and positive. A release tag or a valid creation date can also identify a house. Clones
+   can include automation. Opening mail fetches no extra GitHub data.
+2. Match the clue, walk or take Gitber to the gate, then tap the envelope to hang a lantern.
+   This changes the local scene only. It never writes a GitHub star. The friends come to visit.
+   On a later local day their reply invites you back. If they went alone, the reply is still usable.
+3. **Garden dispatch** uses the existing house news feed, including the public source day.
+   It prefers a familiar lit house among events of the same kind. A first star requires a recorded
+   transition. The news changes on catalog refresh, without a polling timer.
+4. Open a friend's invitation or visit Rin and Nari on Starlight Row and Vega at the observatory.
+   The chosen bookmark, flower or constellation appears in the room and changes the next greeting.
+   Each heart represents one distinct shared activity with that friend (walk, light, room).
+
+The `repolis.seventh.v1` record holds up to three local lamps, three completed reunions, 24 activity
+stamps, 12 read markers and one route. The game ignores records older than 14 local calendar days,
+unrecognized choices, and addresses outside the current catalog. Storage failures fall back to this
+page. **Clear notebook** also erases this record. The original episode keeps its separate keepsake.
+No generated dialogue, user text or visitor identifiers are recorded here.
+
+The [room module](../assets/seventh-rooms.js) loads on first entry. One room uses the town renderer
+while the exterior simulation and rendering pause. Closing the room releases the room's resources
+and preserves the town camera and residents. Use `window.__seventh()` under `?dbg` to inspect the
+route, remembered items, active gates and return visit. The local Chrome runner supports
+`FIRST_VISIT_GROUP=seventh` with [the usual setup](first-visit-evidence/README.md).

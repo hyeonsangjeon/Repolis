@@ -59,9 +59,9 @@ TRIO_WEEK_CAP_USD = "200"
 # First week's opening debit for the separately metered, pre-deploy Azure pilot.
 TRIO_PILOT_MONDAY = "2026-12-21"
 TRIO_PILOT_MICRO_USD = "1563443"
-# Two operator-only Council checks, outside the visitor endpoint.
+# Direct checks outside the visitor endpoint: Council (14045) + two Seventh House walks (13778).
 TRIO_VERIFICATION_MONDAY = "2026-12-21"
-TRIO_VERIFICATION_MICRO_USD = "14045"
+TRIO_VERIFICATION_MICRO_USD = "27823"
 TRIO_PROJECT = "repolis-starless"
 SEARCH_KB_NAME = "repolis-github-kb"
 SEARCH_KS_NAME = "github-repos-mcp-ks"

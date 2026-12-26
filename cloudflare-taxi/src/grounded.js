@@ -61,7 +61,7 @@ import {
 } from "./repository-atelier.js";
 import { retrieveRepositoryAtelier } from "./repository-atelier-grounding.js";
 
-import { playTrio, TRIO_TIMEOUT_MS } from "./starless.js";
+import { playTrio, playSeventh, TRIO_TIMEOUT_MS } from "./starless.js";
 export { TrioBudgetGovernor } from "./trio-budget.js";
 export { NpcBudgetGovernor };
 
@@ -1834,7 +1834,7 @@ export default {
       return json({ error: "bad body" }, 400, env);
     }
 
-    if (body?.action === "starless" || body?.action === "starlight") {
+    if (body?.action === "starless" || body?.action === "starlight" || body?.action === "seventh") {
       const fallback=()=>json({live:false,turns:[]},200,env);
       if (request.headers.get("Origin") !== "https://hyeonsangjeon.github.io" ||
           !/^application\/json(?:\s*;|$)/i.test(request.headers.get("Content-Type") || "")) return fallback();
@@ -1845,7 +1845,8 @@ export default {
       try {
         const flags=await npcResolveFlags(env);
         if (!flags.ambientEnabled || request.signal.aborted) return fallback();
-        return json(await playTrio(body,env,ctrl.signal),200,env);
+        const play=body.action==="seventh"?playSeventh:playTrio;
+        return json(await play(body,env,ctrl.signal),200,env);
       } catch (err) {
         console.warn(body.action, /^(starless_|trio_budget_)[a-z0-9_]+$/.test(err?.message) ? err.message : "unavailable");
         return fallback();

@@ -2129,7 +2129,7 @@ ok(clear.valid && !clear.blocked && clear.distance === 13 && clear.fraction === 
 
 {
   const props=createWalkingProps();
-  const ctx={walkProps:props,scenerySeason:'winter',COLLIDERS:[{x:-5,z:0,r:.22}],parkedBikeFootprint:null,clearHouseCorner};
+  const ctx={seventh:null,walkProps:props,scenerySeason:'winter',COLLIDERS:[{x:-5,z:0,r:.22}],parkedBikeFootprint:null,clearHouseCorner};
   const resolve=runInNewContext(HTML.match(/function resolveColliders\(p,footprints=null\)\{[\s\S]*?\n\}/)[0]+'; resolveColliders',ctx);
   const data=new Float32Array(16);
   data[0]=data[5]=data[10]=1.38;data[12]=14;data[14]=5.1;

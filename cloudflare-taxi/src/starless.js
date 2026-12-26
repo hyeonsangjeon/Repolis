@@ -1,6 +1,8 @@
 // Server-defined scenes. No client-supplied prompts, history, endpoints or tool parameters.
 import { repositoryAtelierGitHubRequest } from './repository-atelier-grounding.js';
 import { withTrioBudget } from './trio-budget.js';
+import {seventhInput,seventhDecision,validSeventhLine} from '../../assets/seventh-ballot.js';
+import {seventhPrompt} from './seventh.js';
 
 const REPO = 'hyeonsangjeon/foundry-cost-aware-model-routing';
 const LEARN = 'https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-router';
@@ -159,8 +161,10 @@ function spoken(speaker, r, lang, street) {
   return {speaker,action:match[1],line,source:role.source,citations};
 }
 
-// At most eight slots per Worker isolate. Only public, fully settled street dialogue is reusable.
+// Eight language/weather slots for the square and a separate, bounded set
+// for anonymous choices. Never replay a workshop scene or a partial choice.
 const streetScenes=new Map();
+const seventhScenes=new Map();
 const STREET_TTL=12*60*1000;
 export async function playTrio(body,env,signal,deps) {
   const {action,lang,memory,setting}=body;
@@ -172,16 +176,41 @@ export async function playTrio(body,env,signal,deps) {
   const project=trioProject(env);
   requireValue(!signal.aborted,'aborted');
   if(!street) return dispatch(body,env,signal,project,deps);
-  const key=lang+'/'+setting, cap=env.TRIO_WEEK_CAP_USD;
-  const prior=streetScenes.get(key);
+  return cachedWalk(streetScenes,lang+'/'+setting,env,project,signal,
+    ()=>dispatch(body,env,signal,project,deps));
+}
+
+export async function playSeventh(body,env,signal,deps){
+  const choice=seventhInput(body);
+  requireValue(choice,'input');
+  const project=trioProject(env);
+  requireValue(!signal.aborted,'aborted');
+  const {lang,setting}=choice;
+  return cachedWalk(seventhScenes,JSON.stringify(choice),env,project,signal,async()=>{
+    const walk=await dispatch({action:'starlight',lang,setting},env,signal,project,deps,choice);
+    const decision=seventhDecision(walk.turns,choice);
+    requireValue(decision,'intent');
+    return decision;
+  });
+}
+
+async function cachedWalk(cache,key,env,project,signal,start){
+  const cap=env.TRIO_WEEK_CAP_USD;
+  const prior=cache.get(key);
   if(prior?.project===project && prior.cap===cap && prior.until>Date.now()){
     const scene=prior.scene ?? await prior.pending;
     requireValue(!signal.aborted,'aborted');
     return structuredClone(scene);
   }
   // Collapse simultaneous arrivals. Never retain an HTTP response, token or failed promise.
-  const slot={project,cap,until:Date.now()+TRIO_TIMEOUT_MS,pending:dispatch(body,env,signal,project,deps)};
-  streetScenes.set(key,slot);
+  if(!prior&&cache.size>=12){
+    // Never displace an in-flight request. Reuse the local story on overload.
+    const oldest=Array.from(cache).find(([,v])=>v.scene||v.until<=Date.now());
+    requireValue(oldest,'busy');
+    cache.delete(oldest[0]);
+  }
+  const slot={project,cap,until:Date.now()+TRIO_TIMEOUT_MS,pending:start()};
+  cache.set(key,slot);
   try {
     const scene=await slot.pending;
     requireValue(!signal.aborted,'aborted');
@@ -190,12 +219,12 @@ export async function playTrio(body,env,signal,deps) {
     return scene;
   } finally {
     delete slot.pending;
-    if(!slot.scene && streetScenes.get(key)===slot) streetScenes.delete(key);
+    if(!slot.scene && cache.get(key)===slot) cache.delete(key);
   }
 }
 
 // Exactly three bounded dispatches per fresh exchange, each taking the preceding public dialogue.
-async function dispatch({action,lang,memory,setting},env,signal,project,{getToken=tokenForProject,readRecords=records}={}) {
+async function dispatch({action,lang,memory,setting},env,signal,project,{getToken=tokenForProject,readRecords=records}={},choice=null) {
   const street=action==='starlight';
   const stageError=step=>error=>{
     if(/^(starless_|trio_budget_)[a-z0-9_]+$/.test(error?.message)) throw error;
@@ -218,10 +247,12 @@ async function dispatch({action,lang,memory,setting},env,signal,project,{getToke
         earlier:turns.map(({speaker,line})=>({speaker,line})),
         address:lang==='ko' ? (speaker==='nari'?'반드시 “린아,”로 대사를 시작해.':'반드시 “나리야,”로 대사를 시작해.') :
           (speaker==='nari'?'Start the spoken line with “Rin,”':'Start the spoken line with “Nari,”'),
-        ...(street?streetPrompt(speaker,lang,setting):episodePrompt(speaker,lang,memory)),
+        ...(choice?seventhPrompt(choice,speaker,turns,STREET[setting][lang]):
+          street?streetPrompt(speaker,lang,setting):episodePrompt(speaker,lang,memory)),
       })};
     requireValue(!signal.aborted,'aborted');
     const turn=await withTrioBudget(env,maximum(web),async()=>{
+      requireValue(!signal.aborted,'aborted');
       const response=await fetch(endpoint,{method:'POST',redirect:'manual',signal,headers:{
         Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(payload)});
       if(!response.ok){
@@ -235,6 +266,7 @@ async function dispatch({action,lang,memory,setting},env,signal,project,{getToke
       const data=JSON.parse(await boundedText(response,256*1024));
       return {value:spoken(speaker,data,lang,street),usedMicroUsd:usage(data,web)};
     }).catch(stageError(speaker));
+    if(choice)requireValue(validSeventhLine(turn.line,speaker,lang),'speech');
     turns.push(turn);
   }
   requireValue(!signal.aborted,'aborted');
