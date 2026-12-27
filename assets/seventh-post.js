@@ -1,7 +1,7 @@
 import {friends,affinity,availableSouvenirs,candidates,clueValue,clueVotes,gardenChoices,localDecision,reunion,visitPlan} from './seventh-house.js?v=2';
 import {askSeventh} from './seventh-agents.js?v=1';
 import {voteIndex} from './seventh-ballot.js?v=1';
-import {outingTitle} from './trio-life.js?v=3';
+import {outingTitle} from './trio-life.js?v=4';
 
 // Only the fixed paper illustrations use markup. Every catalog string,
 // garden fact and line from a speaker goes into its own text node.

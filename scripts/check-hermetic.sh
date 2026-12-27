@@ -50,7 +50,15 @@ node scripts/test-lagoon-fish.mjs
 node scripts/test-lagoon-row.mjs
 node scripts/test-lagoon-sky.mjs
 node scripts/test-lagoon-bird.mjs
-for source in assets/lagoon*.js scripts/lagoon-*.mjs; do
+node scripts/test-lagoon-ranking.mjs
+node scripts/test-lagoon-room.mjs
+node scripts/test-lagoon-streak.mjs
+node scripts/test-lantern-season.mjs
+node scripts/test-lantern-album.mjs
+node scripts/test-lantern-room.mjs
+node --check scripts/dev-lantern-room.mjs
+node --check scripts/test-lantern-browser.mjs
+for source in assets/lagoon*.js assets/lantern*.js scripts/lagoon-*.mjs scripts/lantern-browser-cases.mjs; do
   node --check "$source"
 done
 for source in assets/mail-*.js scripts/mail-browser-cases.mjs; do

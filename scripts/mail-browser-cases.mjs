@@ -241,7 +241,7 @@ export async function runMailBrowserCases({run,ready,activate,screenshot,ownerCa
   await run({name:'mail-film',group:'mail',query:'?film=1',lang:'en'},async({page,requestInfo})=>{
     await ready(page);
     await page.until("document.documentElement.classList.contains('townFilm')&&document.querySelector('#filmCaption:not([hidden]) span')?.textContent");
-    assert(await page.evaluate("['mailStart','mailDock','mailJournal','lagoonStart','lagoonDock'].every(id=>document.getElementById(id).hidden)&&!document.querySelector('#mailView[open],#lagoonDialog[open]')"));
+    assert(await page.evaluate("['mailStart','mailDock','mailJournal','lagoonStart','lagoonDock','relayStart','relayDock','relayDoor'].every(id=>document.getElementById(id).hidden)&&!document.querySelector('#mailView[open],#lagoonDialog[open]')"));
     assert(!requestInfo.some(({url})=>new URL(url).pathname.includes('/assets/lagoon-')),'anonymous film omits the lagoon games');
     assert(!requestInfo.some(isBoatModule),'anonymous film keeps the mail route out of memory');
     return {anonymous:true};

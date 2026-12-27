@@ -17,10 +17,11 @@ export function rowCourse(seed){
 // time = simulation seconds. Each duet also checks both real event stamps.
 // Two presses separated by a stall cannot combine into a single stroke, even
 // on a device running the simulation at less than real time.
-export function rowRace(seed,reduced=false){
+export function rowRace(seed,reduced=false,challenge=false){
   const route=rowCourse(seed);
-  const period=reduced?2.4:1.7,window=reduced?.74:.46,sync=reduced?.5:.3;
-  const limit=reduced?28:20,first=limit-period*(ROW_BEATS-1)-window;
+  const period=challenge?(reduced?2:1.25):(reduced?2.4:1.7);
+  const window=challenge?(reduced?.6:.34):(reduced?.74:.46),sync=reduced?.5:.3;
+  const limit=challenge?(reduced?24:15):(reduced?28:20),first=limit-period*(ROW_BEATS-1)-window;
   const race={
     route,period,window,sync,limit,
     phase:'choose',players:0,beat:0,time:0,progress:0,streak:0,best:0,perfect:0,

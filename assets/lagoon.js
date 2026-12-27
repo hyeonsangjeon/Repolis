@@ -1,23 +1,28 @@
 import * as T from 'three';
 import {souvenir} from './lagoon-flight.js?v=1';
 import {enamelPin} from './lagoon-pins.js?v=1';
-import {pier} from './lagoon-pier.js?v=1';
+import {pier} from './lagoon-pier.js?v=2';
 import {lagoonWorld} from './lagoon-world.js?v=1';
-import {games,lagoonBook,shelfKey} from './lagoon-book.js?v=1';
-import {fishBook,fishingSpots} from './lagoon-fish-rules.js?v=1';
+import {games,lagoonBook,shelfKey} from './lagoon-book.js?v=2';
+import {fishBook,fishingSpots} from './lagoon-fish-rules.js?v=2';
+import {lagoonStreak,streakKey} from './lagoon-streak.js?v=1';
+import {weeklyJournal} from './lantern-journal.js?v=2';
 import {drawFish} from './lagoon-fish-art.js?v=1';
+import {placedResult} from './lagoon-ranking.js?v=1';
+import {dailyRecords} from './lagoon-records.js?v=1';
+import {mountLeaders} from './lagoon-leaders.js?v=1';
 
 const entry={
-  row:()=>import('./lagoon-row.js?v=1'),fish:()=>import('./lagoon-fish.js?v=1'),
-  stars:()=>import('./lagoon-sky.js?v=1'),moon:()=>import('./lagoon-sky.js?v=1'),
-  bird:()=>import('./lagoon-bird.js?v=1')
+  row:()=>import('./lagoon-row.js?v=3'),fish:()=>import('./lagoon-fish.js?v=3'),
+  stars:()=>import('./lagoon-sky.js?v=3'),moon:()=>import('./lagoon-sky.js?v=3'),
+  bird:()=>import('./lagoon-bird.js?v=3')
 };
 const styles=new Map();
 function stylesheet(id){
   const key=id==='moon'||id==='stars'?'sky':id;
   if(!styles.has(key))styles.set(key,new Promise((resolve,reject)=>{
     const link=document.createElement('link');
-    link.rel='stylesheet';link.href=new URL('./lagoon-'+key+'.css?v=1',import.meta.url).href;
+    link.rel='stylesheet';link.href=new URL('./'+(id.startsWith('lantern-')?'':'lagoon-')+key+'.css?v='+(id==='bird'||id==='lantern-album'||id==='lantern-relay'?2:1),import.meta.url).href;
     link.onload=resolve;
     link.onerror=()=>{styles.delete(key);link.remove();reject(new Error('Missing lagoon sheet'));};
     document.head.append(link);
@@ -25,9 +30,12 @@ function stylesheet(id){
   return styles.get(key);
 }
 
-const effects={tap:'fold',splash:'spark',good:'spark',miss:'fold',tick:'stamp',catch:'harbor',
+const effects={tap:'fold',splash:'spark',good:'spark',miss:'fold',tick:'stamp',stamp:'stamp',catch:'harbor',
   win:'harbor',beat:'stamp',row:'spark',shine:'spark',cast:'fold',reel:'stamp'};
 const symbols={
+  relay:'M9 4a3 3 0 1 1 6 0M3 8l5-3h8l5 3H3ZM5 9l2 10h10l2-10M5 20h14M12 10v6m-3-3h6m-3 7v3',
+  pace:'M2 17a10 10 0 1 1 20 0M4 17h16M12 5v3M5 8l2 2M19 8l-7 7M4 13h2M18 13h2',
+  trophy:'M6 3h12v4c0 6-3 8-6 8S6 13 6 7V3ZM6 5H2q0 6 6 7m10-7h4q0 6-6 7M12 15v5m-5 1h10M10 8h4m-2-2v4',
   exit:'M18 5H7v14h11M13 9l-4 3 4 3m-4-3h12',
   back:'M10 5l-7 7 7 7M3 12h11q7 0 7 7',
   pause:'M8 5v14m8-14v14',
@@ -72,7 +80,7 @@ export function disposeGroup(root){
   for(const part of live)part.dispose();
 }
 
-let session;
+let session,daily,pace;
 function readBook(){
   let raw;
   try{raw=sessionStorage.getItem(shelfKey);}catch{}
@@ -80,6 +88,9 @@ function readBook(){
 }
 function persist(book){
   try{sessionStorage.setItem(shelfKey,book.export());}catch{}
+}
+function savePace(){
+  try{sessionStorage.setItem(streakKey,pace.export());}catch{}
 }
 
 export function mountLagoon(api){
@@ -89,21 +100,31 @@ export function mountLagoon(api){
   const names=ko?['낚시','노 젓기','별자리','달 모양','새 찾기']:['Fishing','Rowing','Stars','Moon','Birds'];
   const label=id=>names[games.indexOf(id)];
   const book=session??=readBook();
+  if(!pace){
+    try{pace=lagoonStreak(sessionStorage.getItem(streakKey));}catch{pace=lagoonStreak();}
+  }
+  const level=()=>pace.challenge?local('도전','Challenge'):local('보통','Standard');
+  const hatName=()=>pace.challenge?local('산호빛 선장 모자','Coral captain’s hat'):local('황금 선장 모자','Golden captain’s hat');
+  const chain=()=>pace.wins+local('연승',' in a row');
+  if(!daily){
+    try{daily=dailyRecords(localStorage);}catch{daily=dailyRecords(null);}
+  }
   const world=lagoonWorld(api),controller=new AbortController();
   const {scene,camera}=world,signal=controller.signal;
   const name=node('span','lagoonReader',title);name.id='lagoonTitle';
   const bar=node('div','lagoonBar'),play=node('div','lagoonPlay'),sheet=node('div','lagoonSheet');
   view.replaceChildren(name,play,bar,sheet);
   const home=local('놀이터로','Games'),town=local('마을로 돌아가기','Return to town');
-  let active,phase;
+  let active,phase,closeLeaders;
   const refresh=()=>{if(active)active.dirty=true;};
   const set=p=>{phase=p;view.dataset.phase=p;};
   const focus=e=>e?.focus({preventScroll:true});
   const sfx=kind=>{if(Object.hasOwn(effects,kind))api.effect(effects[kind]);};
   function drop(){
+    closeLeaders?.();
     if(active){
       const previous=active;active=null;previous.controller.abort();
-      try{previous.game?.dispose();}finally{disposeGroup(previous.group);}
+      try{previous.game?.dispose();previous.display?.dispose?.();}finally{disposeGroup(previous.group);}
     }
     play.inert=false;play.replaceChildren();bar.hidden=false;bar.replaceChildren();sheet.replaceChildren();sheet.hidden=true;
   }
@@ -119,9 +140,33 @@ export function mountLagoon(api){
     bar.replaceChildren(button('back',back===leave?town:home,()=>back(),'lagoonRound',back===leave?'exit':'back'));
     if(pause)bar.append(button('pause',local('잠시 멈추기','Pause'),pause,'lagoonRound','pause'));
   }
+  function ranksButton(game){
+    const trigger=button('ranks',local('오늘의 랭킹','Daily rankings'),()=>{
+      const previous=phase,panel=sheet.firstElementChild,box=node('section');
+      if(panel)panel.hidden=true;
+      play.inert=true;bar.hidden=true;sheet.hidden=false;sheet.append(box);set('ranks');
+      const dispose=mountLeaders({box,records:daily,initial:game,socket:api.rankSocket,ko,button,close:()=>closeLeaders()});
+      closeLeaders=()=>{
+        closeLeaders=null;dispose();box.remove();
+        if(panel)panel.hidden=false;else dismiss();
+        set(previous);focus(trigger);
+      };
+    },'lagoonBtn lagoonRankOpen','trophy');
+    trigger.setAttribute('aria-label',trigger.textContent);
+    return trigger;
+  }
   function hub(last){
     const turn=take('hub');set('hub');controls(leave);
-    turn.display=pier({...api,camera,group:turn.group,stamps:book.stamps.length,caught:book.caught});
+    const paceButton=button('pace',level(),selectPace,
+      'lagoonBtn lagoonPace'+(pace.challenge?' gold':''),'pace');
+    if(pace.wins)paceButton.append(node('span','lagoonWinCount',pace.wins+'✦'));
+    paceButton.setAttribute('aria-label',local('난이도','Difficulty')+' · '+level()+' · '+chain());
+    bar.append(paceButton,ranksButton(games.includes(last)?last:'fish'));
+    if(api.season){
+      const invite=button('relay',local('별빛 이어달리기','Lantern Relay'),()=>openRelay(),'lagoonBtn lagoonRelayOpen','relay');
+      invite.setAttribute('aria-label',invite.textContent);bar.append(invite);
+    }
+    turn.display=pier({...api,camera,group:turn.group,stamps:book.stamps.length,caught:book.caught,hat:pace.hat});
     const entry=node('div','lagoonHome'),heading=node('div','lagoonHeading');
     heading.append(node('small','','PETITE VENISE'),node('h1','',title));
     const nav=node('nav','lagoonGames');
@@ -140,13 +185,54 @@ export function mountLagoon(api){
     footer.append(shelf);
     if(book.festival)footer.append(festivalTicket());
     entry.append(heading,pet,nav,footer);play.append(entry);
-    focus(last?entry.querySelector('[data-lagoon="'+last+'"]'):view);
+    focus(last?view.querySelector('[data-lagoon="'+last+'"]'):view);
+  }
+  function selectPace(){
+    const box=panel('pace',local('어떤 물살을 탈까요?','Choose your current'),
+      local('놀이를 바꿔도 연승은 이어져요. 세 번 연속 성공하면 별고래가 이 탭에서 새 모자를 써요.',
+        'Switch games and keep your streak. Three wins in a row dress the starwhale in a new hat for this tab.'));
+    let selected;
+    for(const challenge of [false,true]){
+      const mode=challenge?'challenge':'standard';
+      const pick=button(mode,'',()=>{pace.choose(mode);savePace();hub('pace');},'lagoonPaceChoice');
+      pick.setAttribute('aria-pressed',String(mode===pace.mode));
+      pick.append(node('strong','',challenge?local('도전 · 산호빛 모자','Challenge · Coral hat'):local('보통 · 황금 모자','Standard · Gold hat')),
+        node('span','',challenge?local('빠른 물살과 새, 한 번에 푸는 퀴즈. 랭킹은 쉬어 가요.',
+          'Faster currents and birds. One guess per question. Unranked.'):
+          local('평소 속도로 즐기고 오늘의 랭킹에 도전해요.','Play at the usual pace for the daily rankings.')));
+      if(mode===pace.mode)selected=pick;
+      box.append(pick);
+    }
+    box.append(node('p','',level()+' · '+chain()+(pace.hat?' · '+hatName():'')),
+      button('close',home,()=>{dismiss();set('hub');focus(bar.querySelector('[data-lagoon=pace]'));}));
+    focus(selected);
+  }
+  async function openRelay(stamp=''){
+    const turn=take('market');set('loading');controls(()=>hub('relay'));
+    name.textContent=local('별빛 이어달리기','Lantern Relay');
+    play.append(node('div','lagoonLoading',local('야시장을 여는 중…','Lighting the market…')));
+    try{
+      const [{mountRelay},{lanternMarket}]=await Promise.all([
+        import('./lantern-relay.js?v=2'),import('./lantern-market.js?v=1'),
+        ...['relay','locks','album'].map(k=>stylesheet('lantern-'+k))
+      ]);
+      if(active!==turn)return;
+      play.replaceChildren();bar.hidden=true;set('relay');
+      turn.display=api.buildMarket(()=>lanternMarket({...api,scene,camera,group:turn.group,hat:pace.hat,lit:api.season.read().lit.length}));
+      turn.game=mountRelay({...api,root:play,market:turn.display,signal:turn.controller.signal,
+        refresh,effect:sfx,exit:()=>hub('relay'),watchParade:()=>api.watchParade(pace.hat),stamp});
+    }catch(error){
+      if(active!==turn)return;
+      console.warn('Lantern Relay unavailable',error);
+      drop();const box=panel('error',local('야시장을 열지 못했어요','Market unavailable'));
+      const back=button('home',home,()=>hub('relay'));box.append(back);focus(back);
+    }
   }
   function festivalTicket(){
     return button('festival',local('별고래의 밤','Starwhale Night'),()=>{
       if(!book.festival)return;
       const turn=take('festival');set('festival');controls(()=>hub('festival'));sfx('win');
-      turn.display=pier({...api,camera,group:turn.group,stamps:5,festival:true,caught:book.caught});
+      turn.display=pier({...api,camera,group:turn.group,stamps:5,festival:true,caught:book.caught,hat:pace.hat});
       turn.card=souvenir({...api,root:play,signal:turn.controller.signal,button,effect:sfx});
       focus(view);
     },'lagoonBtn gold','stars');
@@ -214,10 +300,18 @@ export function mountLagoon(api){
     if(active!==take||phase!=='playing')return;
     const {id}=take;
     const stamp=book.record(id,result);persist(book);sfx(result.won?'win':'tap');
+    const run=pace.finish(result.won);savePace();
+    const placed=pace.challenge?null:placedResult(id,result);
+    if(placed)daily.add(placed,Date.now());
+    if(result.won&&api.season)weeklyJournal(api.storage).record({kind:'play',game:id});
+    api.onGameResult?.({id,won:result.won,score:result.score,...run});
     const box=panel('results',result.won?local('해냈어요!','You did it!'):local('한 번 더 해 볼까요?','Try again?'),result.summary);
     box.prepend(enamelPin(id));
     const stars=node('div','lagoonStars','★'.repeat(result.score)+'☆'.repeat(3-result.score));
     box.querySelector('h2').after(stars);
+    if(result.won)box.append(node('p','lagoonStreak',run.reward?
+      local('3연승! 별고래의 '+hatName()+'를 받았어요.','Three wins! '+hatName()+' unlocked.'):
+      level()+' · '+chain()+(pace.hat?' · '+hatName():local(' · 모자까지 '+(3-pace.wins)+'승',' · '+(3-pace.wins)+' more for a hat'))));
     if(stamp)box.append(node('strong','lagoonStamp',label(id)+local(' 도장 · ',' stamp · ')+book.stamps.length+'/5'));
     const spot=id==='fish'?take.game.status().spot:undefined;
     const retry=button('retry',local('한 번 더','Play again'),()=>start(id,spot),'lagoonBtn gold');
@@ -228,6 +322,9 @@ export function mountLagoon(api){
       box.append(node('p','',local('별고래가 하늘로 날아올라요!','The starwhale is taking flight!')),primary,node('br',''));
     }
     box.append(retry,next);
+    if(placed)box.append(ranksButton(placed.game));
+    if(result.won&&api.season)box.append(button('light',local('도장으로 등불 띄우기','Send a stamp lantern'),
+      ()=>openRelay(id),'lagoonBtn','relay'));
     focus(primary);
     primary.scrollIntoView({block:'nearest'});
   }
@@ -242,7 +339,7 @@ export function mountLagoon(api){
       const blocked=()=>active!==round||phase!=='playing'||document.hidden;
       round.game=source.createGame({
         id,lang,spot,scene,camera,refresh,group:round.group,root:play,signal:round.controller.signal,
-        compact:api.compact,reduced:api.reduced,traveler:api.traveler,
+        compact:api.compact,reduced:api.reduced,traveler:api.traveler,challenge:pace.challenge,
         seed:crypto.getRandomValues(new Uint32Array(1))[0],effect:sfx,blocked,
         finish:result=>finish(round,result),collected:book.caught,collect:fish=>{
           if(blocked()||id!=='fish'||!book.collect(fish))return false;
@@ -261,17 +358,20 @@ export function mountLagoon(api){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else refresh();},{signal});
   function cancel(){
     if(phase==='hub')return false;
-    if(phase==='playing')pause();
+    if(phase==='relay')active.game.cancel();
+    else if(phase==='ranks')closeLeaders();
+    else if(phase==='playing')pause();
     else if(phase==='paused')sheet.querySelector('[data-lagoon="resume"]').click();
-    else if(phase==='album')sheet.querySelector('[data-lagoon="close"]').click();
+    else if(phase==='album'||phase==='pace')sheet.querySelector('[data-lagoon="close"]').click();
     else hub(active?.id);
     return true;
   }
   function frame(dt,redraw){
-    if(!active||phase==='loading'||(!redraw&&(phase==='paused'||phase==='album'||phase==='results')))return;
+    if(!active||phase==='loading'||(!redraw&&(phase==='paused'||phase==='album'||phase==='results'||phase==='ranks'||phase==='pace')))return;
     // A still quiz or a paused book has no GPU work. Timed inputs still
     // run every tick. Only the background uses a lower cadence on phones.
     const turn=active;
+    if(phase==='relay')turn.game.clock();
     if(phase==='playing'&&(!api.reduced||turn.game?.ticking||turn.dirty||redraw)){
       world.resize();
       turn.game?.frame(dt);
@@ -279,20 +379,22 @@ export function mountLagoon(api){
     if(turn.display?.tick(dt))turn.dirty=true;
     turn.elapsed+=dt;
     if(!redraw&&!turn.dirty&&!turn.card?.pending&&!turn.game?.ticking){
-      if(api.reduced||api.compact&&turn.elapsed<.032)return;
+      if(api.reduced||(api.compact||phase==='relay')&&turn.elapsed<.032)return;
     }
     turn.dirty=false;
     world.resize();turn.display?.draw();
     world.draw(turn.elapsed,turn.group);turn.elapsed=0;
     turn.card?.afterDraw(turn.display.ready);
+    if(phase==='relay')turn.game.afterDraw();
   }
   function status(){
     const {calls,triangles}=api.renderer.info.render;
-    return {phase,id:active?.id,ready:active?.card?.ready,quiet:active?.card?.quiet,render:{calls,triangles},game:active?.game?.status(),stamps:book.stamps,best:book.best,caught:book.caught};
+    return {phase,id:active?.id,ready:active?.card?.ready,quiet:active?.card?.quiet,render:{calls,triangles},game:active?.game?.status(),stamps:book.stamps,best:book.best,caught:book.caught,
+      difficulty:pace.mode,streak:pace.wins,hat:pace.hat};
   }
   function dispose(){
     controller.abort();drop();world.dispose();view.replaceChildren();delete view.dataset.game;
   }
-  try{hub();}catch(error){dispose();throw error;}
+  try{if(api.directRelay)openRelay();else hub();}catch(error){dispose();throw error;}
   return {frame,status,cancel,dispose};
 }

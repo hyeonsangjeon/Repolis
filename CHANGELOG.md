@@ -8,6 +8,41 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
+## [1.113.0] — 2026-12-27
+
+### Added
+
+- **Lantern Relay** brings a night market to Petite Venise. Make a
+  three-part signal, deliver it yourself or leave a boat for someone else.
+  Open five locks with Nari or pair two devices as navigator and pilot.
+  Seven lit houses bring the starwhale parade to the canal and plaza.
+  *Seven Little Lights* joins the town soundtrack.
+- **Starwhale walk** connects those lights to public repository houses.
+  Follow the map or take a taxi. Collect a letter at each garden gate,
+  starting with a little companion you can switch off. The walk and lights
+  start fresh each Monday at midnight in Korea.
+- **Lagoon Games** adds fishing, rhythm rowing with solo and same-screen
+  duet controls, constellation and Moon quizzes, and a three-bird chase.
+  Collect all five stamps to unlock Starwhale Night. Standard and Challenge
+  have separate streaks and captain’s hats.
+- **Daily rankings** keep a local record and offer six opt-in boards for
+  Standard wins in the original town. They reset at midnight in Korea.
+  The room checks score ranges and displays numbered aliases. Scores are
+  self-reported.
+- **Album** keeps one optional photo per day for this week and last on
+  the device. Choose a cover and which photos to print. Customize the
+  caption on a downloaded postcard without saving or sending the text.
+
+### Changed
+
+- Gitber, the town menu, the map and the little whale boat at the landing
+  all lead to the festival. The boat reflects the seven lamps in town.
+- Each round of Birds features Blue, Tangerine and Mint in shuffled order.
+  Faster crossings have a replay option and a manual reduced-motion path.
+- The realtime room expires abandoned pairs and rejects stale turns.
+  Watching someone else’s parade leaves personal deliveries untouched.
+  Solo play remains available without the realtime service.
+
 ## [1.112.0] — 2026-12-26
 
 ### Added

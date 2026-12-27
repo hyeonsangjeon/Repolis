@@ -1,8 +1,9 @@
 // Small, local decisions for the three neighbours. The plaza can supply a
 // Foundry intent. Neither the diary nor a repository slug enters that request.
-import {gifts,newsKinds} from './trio-memory.js?v=3';
+import {gifts,newsKinds} from './trio-memory.js?v=4';
 export const friends=Object.freeze(['rin','nari','vega']);
 const titles={
+  relay:['별빛 이어달리기','Lantern Relay'],
   lamp:['일곱 번째 집의 등불','A lantern at the seventh house'],return:['등불 아래 다시 모인 날','Back by the lantern'],
   walk:['별빛 길 산책','Starlight walk'],rain:['비를 담은 화분','Rain in a flowerpot'],
   snow:['눈 위의 발자국','Tracks in the snow'],night:['창가의 별자리','Window lights'],
@@ -179,6 +180,10 @@ const exchanges={
     ['현관 불빛이 보이니까 배가 고파지네.','Those porch lights are making me hungry.'],
     ['집에 가는 길에 빵집 들렀다 갈까?','Stop at the bakery on the way home?'],
     ['좋아. 오늘은 내가 한 조각 더 살게.','Yes! I’ll get an extra slice today.']],
+  relay:[
+    ['우리 배에 달았던 문양이 보여!','There’s the sign from our little boat!'],
+    ['여기서 보니까 물에 비친 불빛이 꼭 꽃 같아.','From here the reflection looks like a flower.'],
+    ['다음 집까지 이으면 긴 별자리가 될 거야.','One more house and we’ll have a constellation.']],
   walk:[
     ['잠깐, 저 돌에 작은 별이 박혀 있어.','Wait, there’s a tiny star in that stone.'],
     ['하나 찾았다! 다음 별은 어디 있어?','Found one! Where’s the next?'],

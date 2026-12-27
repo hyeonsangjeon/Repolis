@@ -1,4 +1,4 @@
-import {fishBook,fishingSpots,moonFishing} from './lagoon-fish-rules.js?v=1';
+import {fishBook,fishingSpots,moonFishing} from './lagoon-fish-rules.js?v=2';
 import {fishingPier} from './lagoon-fish-view.js?v=1';
 
 function add(parent,tag,name,text){
@@ -12,7 +12,7 @@ function add(parent,tag,name,text){
 export function createGame(api){
   const {signal,lang,seed,collected=[],reduced,camera}=api;
   const L=(ko,en)=>lang==='en'?en:ko;
-  const game=moonFishing(seed,collected,reduced);
+  const game=moonFishing(seed,collected,reduced,api.challenge);
   if(api.spot!==undefined)game.select(api.spot);
   const pier=fishingPier(api,game);
   const hud=add(api.root,'section','lagoonFish');
@@ -124,7 +124,7 @@ export function createGame(api){
         const summary=game.won?fish[lang]+' · '+game.cm+' cm':
           game.lost==='line'?L('빨간 칸에 닿을 때 잠깐 쉬어 봐요.','Let go at red and give the line a rest.'):
             L('찌가 잠기면 바로 낚아채요.','Hook as soon as the float dips.');
-        api.finish({won:game.won,score:game.score,summary,collect:game.won?[fish.id]:[]});
+        api.finish({won:game.won,score:game.score,cm:game.cm,summary,collect:game.won?[fish.id]:[]});
         return;
       }
     }

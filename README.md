@@ -32,6 +32,21 @@
 
 </div>
 
+## Seven nights of lanterns
+
+<a href="assets/readme/lantern-relay/parade.jpg"><img src="assets/readme/lantern-relay/parade.jpg" width="100%" alt="A starwhale sails over the ginger cat’s flower boat between the moonroll bakery and the carousel."></a>
+
+At the Petite Venise landing, tap the whale boat or choose **Town · visits → Lantern Relay** in the sample town. Send three little signs to a house. Repeat the signs yourself, leave a boat for another visitor, or cross five locks with a friend on a second device.
+
+<p align="center">
+  <a href="assets/readme/lantern-relay/landing.jpg"><img src="assets/readme/lantern-relay/landing.jpg" width="49%" alt="The traveler studies a map beside the whale at the canal bridge."></a>
+  <a href="assets/readme/lantern-relay/walk.jpg"><img src="assets/readme/lantern-relay/walk.jpg" width="49%" alt="A small crowned whale floats beside the traveler outside a lit repository house."></a>
+</p>
+
+**Follow a light home.** Tap the seven-light counter and choose **Starwhale walk**. Walk or take a taxi to a glowing house, then read the letter at its gate. A little whale joins you after the first letter. Light all seven houses to see the parade before the lights reset on Monday at midnight in Korea.
+
+**Stay for a game.** Try fishing, rhythm rowing, constellations, Moon phases and a faster bird chase in **Lagoon Games**. Standard wins can join [daily rankings](docs/domain-model.md#lagoon-games) when you post your best. Save a night-market postcard on your device or print last week’s album through Sunday.
+
 ## Starlight Post
 
 <a href="assets/readme/starlight-post/lantern-night.jpg"><img src="assets/readme/starlight-post/thumbs/lantern-night.webp" width="100%" alt="Lantern Night in Petite Venise. A traveler and a ginger cat share a mailboat beneath a constellation shaped like the cat."></a>

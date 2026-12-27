@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <link rel="stylesheet" href="./assets/seventh.css?v=2">
 <link rel="stylesheet" href="./assets/mail.css?v=3">
-<link rel="stylesheet" href="./assets/lagoon.css?v=1">
+<link rel="stylesheet" href="./assets/lagoon.css?v=4">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <script>
 /*GALLERY_DIRECT_LINK:START*/
@@ -2218,8 +2218,13 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
 </button>
 <div id="loading"><span id="loadingPortal" aria-hidden="true"></span><span id="loadingText" data-i18n="loading"><span data-boot-lang="ko">레포 도시를 짓는 중…</span><span data-boot-lang="en">Building Repolis…</span></span></div>
 
+<div id="landingActions">
 <button type="button" id="mailDock" hidden><span aria-hidden="true">✦</span> <span data-i18n="mailStart">별빛 우편선</span></button>
 <button type="button" id="lagoonDock" hidden><span aria-hidden="true">☼</span> <span data-i18n="lagoonStart">물빛 놀이터</span></button>
+<button type="button" id="relayDock" hidden><span aria-hidden="true">✧</span> <span data-i18n="relayStop">등불 축제</span></button>
+<button type="button" id="relayDoor" hidden><span aria-hidden="true">✉</span><span data-i18n="relayDoor">답장 읽기</span></button>
+</div>
+<dialog id="relayNote" aria-labelledby="relayNoteName"></dialog>
 <dialog id="lagoonDialog" aria-labelledby="lagoonTitle"></dialog>
 <dialog id="mailView" aria-labelledby="mailTitle">
   <header><strong id="mailTitle" data-i18n="mailStart">별빛 우편선</strong><span id="mailCount"></span>
@@ -2258,6 +2263,10 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   <button id="lagoonStart" hidden type="button" class="badge">
     <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15q7-10 16 0-9 10-16 0m16 0 3-3v6zm-10-4v8M5 15h.8M7 7h.1"/><circle cx="12" cy="4" r="2"/></svg>
     <span data-i18n="lagoonStart">물빛 놀이터</span>
+  </button>
+  <button id="relayStart" hidden type="button" class="badge">
+    <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 1 1 6 0M3 8l5-3h8l5 3H3ZM5 9l2 10h10l2-10M5 20h14M12 10v6m-3-3h6m-3 7v3"/></svg>
+    <span data-i18n="relayStart">별빛 이어달리기</span><b>0 / 7</b>
   </button>
   <button id="mailJournal" hidden type="button" class="badge">
     <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2zM2 5l10 8L22 5"/></svg>
@@ -3146,7 +3155,7 @@ import { createStreetLife } from './assets/street-life.js?v=6';
 import { studyCircle, seatLabel } from './council/study.js?v=2';
 import { BANDSTAND, fairPoint, createChestnutFair } from './assets/chestnut-fair.js?v=1';
 import { scenicViews, frameScenicView, scenicSeconds, eveningReel, reelTime } from './assets/scenic-walk.js?v=4';
-import { createTownSound, townThemes } from './assets/town-sound.js?v=5';
+import { createTownSound, townThemes } from './assets/town-sound.js?v=6';
 import { createTownWeather } from './assets/town-weather.js?v=3';
 import { createTravelUmbrella } from './assets/travel-umbrella.js?v=1';
 import { createAtelierWeather } from './assets/atelier-weather.js?v=1';
@@ -3202,12 +3211,15 @@ import { JOURNEY_LIMITS, createJourney, recordJourneyHouse, recordJourneyPath, r
 import { DIRECT_ENTRY_LIMITS, PUBLIC_TOWN_CACHE_INDEX_KEY, PUBLIC_TOWN_CACHE_LIMITS, REPO_PORTAL_LIMITS, GITHUB_LOGIN_RE, arrivalRef, compactPublicTown, createPlazaDirectLink, createRepoOwnerTownUrl, createRepoPortalUrl, createRepositoryBlueprintDeepLink, parsePublicTownCacheKey, parseRepoPortalInput, planPublicTownCache, projectPublicRepo, projectPublicRepos, publicTownCacheKey, readPublicTownCache, repoPortalLatencyBucket, resolvePlazaDirectLink, resolveRepoPortalRequest, resolveRepositoryAtelierDirectLink, resolveRepositoryBlueprintDeepLink } from './assets/repo-portal.js?v=repo-portal-v6';
 import { REPO_ROUTE_LIMITS, createRepoRouteUrl, resolveRepoRouteRequest } from './assets/repo-route.js?v=repo-route-v1';
 import { CONTRIBUTION_QUEST_LIMITS, createContributionQuestSearchUrl, selectContributionQuests } from './assets/contribution-quests.js?v=open-source-quests-v1';
-import { seventhTown } from './assets/seventh-runtime.js?v=3';
+import { seventhTown } from './assets/seventh-runtime.js?v=4';
 import { trailTitle, trailLines, inviteLine } from './assets/seventh-walks.js?v=1';
 import { createTrioCelebration } from './assets/trio-celebration.js?v=1';
-import { createTrioMemory } from './assets/trio-memory.js?v=3';
-import { mountTrioNotebook } from './assets/trio-notebook.js?v=2';
-import { friends as trioIds, welcomeBack, planOuting, outingTitle, outingLines, makeRoom } from './assets/trio-life.js?v=3';
+import { createTrioMemory } from './assets/trio-memory.js?v=4';
+import { lanternSeason, lanternKey, addresses, replyFor as relayGreeting } from './assets/lantern-season.js?v=2';
+import { mountTrioNotebook } from './assets/trio-notebook.js?v=4';
+import { clearLanternAlbum } from './assets/lantern-journal.js?v=2';
+import { lanternLanding } from './assets/lantern-landing.js?v=1';
+import { friends as trioIds, welcomeBack, planOuting, outingTitle, outingLines, makeRoom } from './assets/trio-life.js?v=4';
 import { poseTrio, resetTrioPose } from './assets/trio-poses.js?v=1';
 import { streetSetting, localConversation, readConversation, invitation, introduction, ownThought } from './assets/neighbor-talk.js?v=starlight-1';
 import { bindResidentSlots, createResidentProfileStore, loadResidentManifest, residentLocalResponse, residentNewcomerLine } from './assets/resident-profiles.js?v=world-tree-phase4-v1';
@@ -3614,7 +3626,7 @@ const I18N = {
     loading:'레포 도시를 짓는 중…',
     visited:'탐험', wayfinding:'길찾기', searchPh:'레포·언어·주제 검색…', todayWord:'오늘', totalWord:'누적',
     weatherTitle:'마을 날씨', weatherClear:'맑음', weatherRain:'보슬비', weatherSnow:'눈',
-    lagoonStart:'물빛 놀이터',lagoonLoading:'선착장에 불을 켜는 중…',lagoonError:'놀이터를 열 수 없어요. 마을로 돌아가 다시 시도해 주세요.',
+    relayStart:'별빛 이어달리기',relayStop:'등불 축제',relayDoor:'답장 읽기',lagoonStart:'물빛 놀이터',lagoonLoading:'선착장에 불을 켜는 중…',lagoonError:'놀이터를 열 수 없어요. 마을로 돌아가 다시 시도해 주세요.',
     mailStart:'별빛 우편선',mailJournal:'세 집의 답장',mailExit:'마을로 돌아가기',mailLoading:'우편선에 등불을 켜는 중…',mailFailed:'우편선을 준비하지 못했어요. 마을에서 다시 시도해 주세요.',
     eveningStart:'노을 산책 · 2분',scenicStart:'풍경 감상', filmStart:'익명 촬영 · 새로 입장', scenicEnd:'풍경 감상 끝내기', scenicHint:'탭 또는 Esc로 돌아가기 · 쓸기 또는 ← →로 넘기기',
     decorTitle:'계절 장식', ambientSound:'환경음과 음악', musicPick:'곡 선택', musicRepeat:'한 곡 반복', musicSoft:'잔잔하게', musicNext:'다음 곡', musicLevel:'음악 볼륨', musicOff:'환경음만 재생 중', soundUnavailable:'이 브라우저에서 소리를 재생할 수 없어요.',
@@ -4086,7 +4098,7 @@ const I18N = {
     loading:'Building Repolis…',
     visited:'Explored', wayfinding:'Wayfinding', searchPh:'Search repo · language · topic…', todayWord:'today', totalWord:'total',
     weatherTitle:'Town weather', weatherClear:'Clear', weatherRain:'Drizzle', weatherSnow:'Snow',
-    lagoonStart:'Lagoon Games',lagoonLoading:'Lighting the pier…',lagoonError:'The lagoon could not load. Return to town and try again.',
+    relayStart:'Lantern Relay',relayStop:'Lanterns',relayDoor:'Read letter',lagoonStart:'Lagoon Games',lagoonLoading:'Lighting the pier…',lagoonError:'The lagoon could not load. Return to town and try again.',
     mailStart:'Starlight Post',mailJournal:'Three replies',mailExit:'Return to town',mailLoading:'Lighting the lanterns…',mailFailed:'The boat could not launch. Return to town and try again.',
     eveningStart:'Sunset stroll · 2 min',scenicStart:'Scenic walk', filmStart:'Film anonymously · restart', scenicEnd:'End scenic walk', scenicHint:'Tap or Esc to exit · Swipe or use ← →',
     decorTitle:'Seasonal decorations', ambientSound:'Ambience & music', musicPick:'Choose music', musicRepeat:'Repeat one', musicSoft:'Gentle', musicNext:'Next track', musicLevel:'Music volume', musicOff:'Ambience only', soundUnavailable:'This browser could not play audio.',
@@ -11467,8 +11479,9 @@ const keys={};
 const MOVE=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space']);
 const clearKeys=()=>{ for(const k in keys) keys[k]=false; };   /* drop every held key — stops walking instantly when focus/keyup is lost */
 const TOWN_UI={active:null,previousFocus:null,mousePointer:null};
+const relayNote=document.getElementById('relayNote');
 function townInputBlocked(){
-  if(document.body.classList.contains('mailAboard'))return true;
+  if(document.body.classList.contains('mailAboard')||relayNote.open)return true;
   if(document.body.classList.contains('seventhReading'))return true;
   if(document.body.classList.contains('councilViewing'))return true;
   if(document.body.classList.contains('starlessPlaying')||document.body.classList.contains('scenicWalking')) return true;
@@ -11645,7 +11658,7 @@ function _updateClearSightCamera(dt,owner){
   }
 }
 function _settleClearSightArrival(destination){
-  const state=CLEAR_SIGHT_CAMERA,pos=destination?._mail?destination.door:destination&&destination._pos;
+  const state=CLEAR_SIGHT_CAMERA,pos=(destination?._mail||destination?._relayGate)?destination.door:destination?._pos;
   if(!pos) return false;
   if((tour&&tour.active)||repositoryAtelierActive()||ferris||carousel||canalFerryRide||sitting){
     state.arrivalSkipped=(tour&&tour.active)?'guided-tour':repositoryAtelierActive()?'repository-atelier':ferris?'ferris':carousel?'carousel':canalFerryRide?'canal-ferry':'seated';
@@ -11663,7 +11676,7 @@ function _settleClearSightArrival(destination){
   CAMERA_ARRIVAL_QUERY.surfaceEpsilon=CAMERA_OBSTRUCTION_DEFAULTS.surfaceEpsilon;
   CAMERA_ARRIVAL_QUERY.minDistance=CAMERA_OBSTRUCTION_DEFAULTS.minDistance; CAMERA_ARRIVAL_QUERY.softPadding=.12;
   chooseCameraArrivalYaw(CAMERA_ARRIVAL_QUERY,CAMERA_BLOCKERS,CAMERA_ARRIVAL_OCCLUDERS,
-    destination._mail?[0,-.08,.08,-.16,.16]:CAMERA_ARRIVAL_OFFSETS,CAMERA_ARRIVAL_RESULT,CAMERA_ARRIVAL_SCRATCH);
+    destination._mail?[0,-.08,.08,-.16,.16]:destination._relayGate?[0,-.16,.16,-.32,.32,-.48,.48,-.64,.64]:CAMERA_ARRIVAL_OFFSETS,CAMERA_ARRIVAL_RESULT,CAMERA_ARRIVAL_SCRATCH);
   camYaw=CAMERA_ARRIVAL_RESULT.yaw;
   _setRequestedCameraPose();
   _setCameraQuery(CAMERA_QUERY,CAMERA_FOLLOW_TARGET,camDist);
@@ -14732,6 +14745,11 @@ function landmarkNav(q){
     return OBS ? mk('lmDriveObs', t('obsName'), OBS._pos, 'obs') : null;
   if(/비 ?정원|날씨 ?종|rain ?garden|weather ?bell|sunshower/i.test(q))
     return RAIN_GARDEN ? mk('lmDriveRain',t('lmRain'),RAIN_GARDEN._pos,'rain') : null;
+  const relayTerms=/별빛 ?이어달리기|등불 ?축제|물빛 ?놀이터|야시장|별고래|lantern relay|night market|lagoon games|starwhale/i;
+  const match=q.match(relayTerms);
+  if(match&&(go.test(q)||match[0]===q.trim())&&relaySeason&&CANAL_FERRY){
+    return {repo:{...lmCourseDest('canal'),_outing:true},message:t('lmDriveCanal'),alts:[]};
+  }
   // generic landmarks need a "go" verb so plain chatter about a canal/plaza doesn't hail a taxi
   if(go.test(q)){
     if(/쁘띠 ?베니스|petite[- ]?venise|운하|canal/i.test(q) && (RIVER_LANDMARK||CANAL_PTS.length)){ const c=RIVER_LANDMARK||CANAL_PTS[0]; return mk('lmDriveCanal', t('lmCanal'), new THREE.Vector3(c.x,0,c.z), 'canal'); }
@@ -15084,7 +15102,7 @@ function taxiTo(repo){ if(repositoryAtelierActive()) return false; standUp(); dr
   driveNameEl.textContent=repo.label; driveBar.style.display='flex'; }
 function endDrive(){ if(ride){ taxi.position.copy(TAXI_POS); taxi.rotation.y=TAXI_PARK_YAW; } ride=null; ridePostActionUntil=0; driveBar.style.display='none'; model.visible=true; }
 function arriveTaxi(repo){ ride=null; ridePostActionUntil=0; driveBar.style.display='none'; model.visible=true; _settleClearSightArrival(repo);
-  if(repo._mail){
+  if(repo._mail||repo._relayGate){
     if(_lastTaxiObservation?.text&&greetToast.textContent==='🚕 '+_lastTaxiObservation.text){
       clearTimeout(greetTid);greetToast.style.opacity='0';waveUntil=0;
     }
@@ -15150,6 +15168,7 @@ function drawMinimap(){
   for(const b of buildings){ if(b._isLibrary) continue; const p=_mapP(b._x,b._z);                // building dots (zone-toned; downtown brighter)
     const z=ZONES.find(x=>x.id===b._zone); ctx.beginPath(); ctx.arc(p[0],p[1],b._downtown?2.6:1.8,0,TWO);
     ctx.fillStyle=z?_mhex(z.tone):'#b09a72'; ctx.globalAlpha=b._downtown?1:0.8; ctx.fill(); ctx.globalAlpha=1; }
+  markRelayGates(ctx);
   // Trace the actual river, including its two basins.
   if(CANAL_FERRY){
     ctx.beginPath();
@@ -15207,7 +15226,7 @@ function buildMapStops(){
     const b=document.createElement('button'),caption=document.createElement('small');
     b.type='button';b.dataset.stop=id;b.textContent=icon+' '+t(key);
     const transit=t(cycling.state.riding||id==='rack'?'mapGuide':'mapCab');
-    caption.textContent=id==='fair'?t(fair.program.market?'fairMarket':fair.program.concert?'fairEvening':'fairDay')+' · '+transit:transit;
+    caption.textContent=id==='canal'&&relaySeason?t('relayStop')+' · '+transit:id==='fair'?t(fair.program.market?'fairMarket':fair.program.concert?'fairEvening':'fairDay')+' · '+transit:transit;
     b.append(caption);b.onclick=()=>mapDestination(id);el.append(b);
   }
 }
@@ -15512,12 +15531,12 @@ if(cityMode!=='owner'||OWNER!=='hyeonsangjeon')filmStart.remove();
 else filmStart.onclick=()=>location.assign(location.pathname+'?film=1');
 const filmTake=capture?.mountFilm(LANG==='ko',REDUCED);
 eveningStart.addEventListener('click',()=>startScenery(true));
-function startScenery(film){
+function startScenery(film,relay=false){
   if(!mayWatchTown()) return;
   townTools.open=false; clearTownInput(); syncTownPanels();
   const views=scenicViews(RES_QUARTER?.pos,_residentHomeById('rin')||RESIDENT_HOMES[0],streetLife.ginger.position,FERRIS_POS,_RES_QUARTER_SIGN?.parent.position);
   const sky=film?{skyT,skyTarget,skyAuto,skyPhaseIdx,isNight}:null;
-  scenic={views:film?eveningReel(views):views,sky,index:0,time:0,last:-1,focus:new THREE.Vector3(),eye:camera.position.clone(),rotation:camera.quaternion.clone(),
+  scenic={views:relay?[{id:'relay'}]:film?eveningReel(views):views,sky,relay,index:0,time:0,last:-1,focus:new THREE.Vector3(),eye:camera.position.clone(),rotation:camera.quaternion.clone(),
     player:player.visible,nav:navHolder.visible};
   document.body.classList.add('scenicWalking');
   player.visible=navHolder.visible=false;
@@ -15527,6 +15546,19 @@ function startScenery(film){
 function frameScenery(dt){
   const s=scenic;
   if(!document.hidden) s.time+=dt;
+  if(s.relay){
+    if(!relayStreet?.frameParade(camera,s.focus)){stopScenery();return;}
+    if(s.last<0){
+      s.last=0;scenicCut=true;
+      skyT=skyTarget=.884;skyAuto=false;syncSkyPhase(skyT);applySky(skyT);setNightState(true);
+      scenicTip.hidden=false;
+      scenicCaption.textContent=LANG==='ko'?'별고래의 귀향':'The starwhale comes home';
+    }
+    camera.lookAt(s.focus);
+    scenicCurtain.style.opacity='0';
+    scenicText.style.opacity=String(Math.min(1,Math.max(0,5-s.time)));
+    return;
+  }
   if(s.time>=scenicSeconds){s.time-=scenicSeconds; s.index=(s.index+1)%s.views.length;}
   const view=s.views[s.index];
   if(s.sky){
@@ -15554,6 +15586,7 @@ function frameScenery(dt){
 }
 function stopScenery(){
   if(!scenic)return;
+  if(scenic.relay)relayStreet?.stopParade();
   camera.position.copy(scenic.eye); camera.quaternion.copy(scenic.rotation); camera.updateMatrixWorld();
   player.visible=scenic.player; navHolder.visible=scenic.nav;
   if(scenic.sky){
@@ -15566,6 +15599,7 @@ function stopScenery(){
   clearTownInput(); scenicScreen.blur(); lastAct=performance.now();
 }
 function stepScenery(direction){
+  if(scenic.relay){stopScenery();return;}
   const n=scenic.views.length;
   scenic.index=(scenic.index+n+direction)%n;
   scenic.time=.08; frameScenery(0);
@@ -17615,7 +17649,7 @@ function trioHello(id){
   trioDiary.meet(id);
   if(trioGreeted[id]===snapshot.today)return '';
   trioGreeted[id]=snapshot.today;
-  return seventh?.greet(id)||welcomeBack(id,snapshot,LANG);
+  return relayGreeting(id,snapshot,LANG==='ko')||seventh?.greet(id)||welcomeBack(id,snapshot,LANG);
 }
 function trioLabel(row){
   if(trailTitle(row.kind,LANG))return trailTitle(row.kind,LANG);
@@ -17692,7 +17726,7 @@ function beginTrioWalk(opening=null,onward=false,invited=null){
   const intents={};
   if(opening)for(const line of opening.lines)intents[line.speaker]=line.action;
   const keepsake=STARLESS.controller?.memory;
-  const plan=invited||(!opening&&!onward&&seventh?.next())||planOuting({diary:trioDiary.snapshot(),news,opening:!!opening,intents,last:trioLast,night:isNight,
+  const plan=invited||(!opening&&!onward&&(relayWalk||seventh?.next()))||planOuting({diary:trioDiary.snapshot(),news,opening:!!opening,intents,last:trioLast,night:isNight,
     keepsake:keepsake&&{...keepsake,repo:starlessHouse.repo},
     round:trioRound,setting:streetSetting(rainGardenActive?'rain':activeWeather,isNight)});
   if(onward&&!(plan.kind==='walk'&&plan.repo))return false;
@@ -17757,6 +17791,7 @@ function beginTrioWalk(opening=null,onward=false,invited=null){
   trioTrip={plan,lang:LANG,center,opening:!!opening||onward,cast,stage:'walking',elapsed:0,index:-1,
     deadline:18+longest/(RES_MOVE.commuteSpd*.72),speaker:lead,
     lines:trailTitle(plan.kind,LANG)?trailLines(plan.kind,LANG):outingLines(plan,LANG)};
+  if(plan===relayWalk){relayWalk=null;setNav(trioLocation());}
   const requested=plan.seventh&&seventh?.started(plan);
   if(opening)seventh?.deliver();
   if(requested&&plan.theme!=='lamp'||navTarget?._trio)setNav(trioLocation());
@@ -18275,6 +18310,127 @@ const mailJournal=document.getElementById('mailJournal');
 const lagoonView=document.getElementById('lagoonDialog'),lagoonStart=document.getElementById('lagoonStart'),
   lagoonDock=document.getElementById('lagoonDock');
 let mailTrip=null,mailTrail=null;
+// The season is confined to the original town, like the three friends' book.
+// A shared mark can light a window but never invents a personal memory.
+const relayStorage=trioDiary&&!FILM?(()=>{try{return localStorage;}catch{return null;}})():null;
+const relaySeason=trioDiary&&!FILM?lanternSeason(relayStorage):null;
+const relayCatalog=relaySeason?REPOS.filter(r=>r._group&&!r._ruin&&!r.archived):[];
+const relayStart=document.getElementById('relayStart'),relayDock=document.getElementById('relayDock'),
+  relayDoor=document.getElementById('relayDoor'),landingActions=document.getElementById('landingActions');
+const relayLanding=relaySeason&&CANAL_FERRY?_surfacePrivateUuid('lantern-landing',()=>lanternLanding({
+  scene,curve:CANAL_FERRY.curve,compact:SURFACE_COMPACT,reduced:REDUCED,colliders:COLLIDERS,blockers:CAMERA_BLOCKERS
+})):null;
+function showRelayProgress(book){
+  relayLanding?.setBook(book);
+  relayStart.querySelector('b').textContent=(book?.lit.length||0)+' / 7';
+}
+let relayClearClaim=null,relayStreet=null,relayEpoch=0,relayDeadline=0,relayFlight=false,relayWalk=null;
+function relayRemove(){
+  relayEpoch++;relayStreet?.dispose();relayStreet=null;relayDeadline=0;relayDoor.hidden=true;
+  if(relayNote.open)relayNote.close();
+  if(navTarget?._relayGate){
+    navTarget=null;navHolder.visible=false;document.getElementById('navBadge').style.display='none';
+  }
+}
+function relayRestore(fly=false){
+  if(!relaySeason||!CANAL_FERRY)return;
+  const book=relaySeason.read();
+  showRelayProgress(book);
+  if(!book.lit.length){relayRemove();return;}
+  relayDeadline=Date.parse(book.week)+7*86400000-9*3600000;
+  const epoch=++relayEpoch;
+  import('./assets/lantern-street.js?v=2').then(({lanternStreet})=>{
+    if(epoch!==relayEpoch)return;
+    if(!relayStreet)relayStreet=_surfacePrivateUuid('lantern-street',()=>lanternStreet({
+      scene,curve:CANAL_FERRY.curve,compact:SURFACE_COMPACT,reduced:REDUCED,catalog:relayCatalog,
+      houses:addresses(relayCatalog,LANG==='ko'),lit:book.lit.length
+    }));
+    _surfacePrivateUuid('lantern-lots',()=>relayStreet.setBook(book));
+    if(fly&&book.parade&&!mailTrip&&!scenic&&!document.hidden&&mayWatchTown()){
+      _surfacePrivateUuid('lantern-flight',()=>relayStreet.parade(fly.hat));
+      startScenery(true,true);
+    }
+  }).catch(error=>console.warn('Lantern street unavailable',error));
+}
+function relayRemember(house){
+  if(!house.repo||!relaySeason)return;
+  for(const id of trioIds)trioDiary.meet(id);
+  trioDiary.remember('relay',house.repo,trioIds);
+  refreshTrioBook();
+}
+function relayVisit(house,guide,byCab=false){
+  const lot=relayCatalog.find(r=>r.repo===house.repo);
+  if(!lot||!mailTrip?.lagoon)return;
+  leaveMailBoat();
+  if(guide&&NPC_CFG.motionEnabled&&NPC_CFG.modeEnabled){
+    const plan={kind:'walk',theme:'relay',repo:lot.repo,leader:house.lead};
+    if(_festival)relayWalk=plan;
+    else dispatchFriends(plan);
+  }
+  if(guide&&trioTrip?.plan?.theme==='relay'&&trioTrip.plan.repo===lot.repo)setNav(trioLocation());
+  else relayGuide(house,byCab);
+}
+function relayGuide(house,byCab=false){
+  const lot=relayCatalog.find(r=>house.repo&&r.repo===house.repo);
+  if(!lot||!relaySeason.read().lit.includes(house.index))return;
+  const cab=byCab&&!ride&&!ferris&&!carousel&&!canalFerryRide&&!GROWTH_REPLAY.active&&!seventh?.delivering;
+  // On the narrow canal lots, stop inside the gate. A camera arm on the
+  // far side of the gate would hit the bakery opposite and point straight down.
+  const spec=lot._lodSpec,d=cab?Math.max(spec.d*.5+1.25,spec.yardRadius-2.3):spec.yardRadius+.45;
+  const point=new THREE.Vector3(0,0,d).applyQuaternion(lot._group.quaternion).add(lot._pos);
+  const target={_relayGate:true,label:house.name,_pos:point,door:lot._pos,yaw:lot._group.rotation.y};
+  if(cab)taxiTo(target);
+  else setNav(target);
+}
+function relayFollow(on){
+  const book=relaySeason.follow(on);
+  relayStreet?.companion(book);return book;
+}
+relayDoor.onclick=()=>{
+  if(relayDoor.hidden||townInputBlocked()||!mailAvailable())return;
+  const stop=relayStreet?.near(player.position);
+  if(!stop)return;
+  const i=stop.h.index,book=relaySeason.visit(i);
+  if(!book){relayRestore();return;}
+  clearTownInput();
+  _surfacePrivateUuid('lantern-walk',()=>relayStreet.companion(book));
+  const houses=addresses(relayCatalog,LANG==='ko');
+  const next=houses.filter(h=>h.repo&&book.lit.includes(h.index)&&!book.visits.includes(h.index))
+    .sort((a,b)=>relayStreet.stop(a.index).gate.distanceToSquared(player.position)-relayStreet.stop(b.index).gate.distanceToSquared(player.position))[0];
+  relayStreet.readGardenNote({dialog:relayNote,h:houses[i],book,ko:LANG==='ko',next,guide:relayGuide,toggle:relayFollow});
+  townSound.postEffect('stamp');
+};
+relayNote.addEventListener('close',()=>{
+  if(relayNote.open)return;
+  relayNote.replaceChildren();clearTownInput();
+  if(document.activeElement===relayDoor)relayDoor.blur();
+});
+function markRelayGates(ctx){
+  if(!relayStreet)return;
+  for(let i=0;i<7;i++){
+    const stop=relayStreet.stop(i);
+    if(!stop)continue;
+    const [x,y]=_mapP(stop.gate.x,stop.gate.z);
+    ctx.beginPath();ctx.ellipse(x,y,3.3,4.5,0,0,Math.PI*2);
+    ctx.fillStyle='#ffcf54';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#8e3e27';ctx.stroke();
+  }
+}
+if(relaySeason){
+  relayRestore();
+  window.addEventListener('storage',e=>{
+    if(e.key===null||e.key===lanternKey)relayRestore();
+  });
+  // The English top bar can wrap to three rows on a narrow phone.
+  // Measure on reflow only. No DOM reads in the walking loop.
+  const layout=typeof ResizeObserver==='function'?new ResizeObserver(([bar])=>{
+    landingActions.style.setProperty('--bar-height',Math.ceil(bar.contentRect.height)+'px');
+  }):null;
+  layout?.observe(document.getElementById('topbar'));
+  window.addEventListener('pagehide',e=>{
+    if(!e.persisted){layout?.disconnect();relayRemove();relayLanding?.dispose();}
+  });
+}
+
 function refreshMailJournal(){
   mailJournal.hidden=!mailTrail?.book.letters.length;
   mailJournal.querySelector('b').textContent=mailTrail?mailTrail.book.collected+' / 3':'';
@@ -18282,13 +18438,20 @@ function refreshMailJournal(){
 function resetMail(){
   if(mailTrip)leaveMailBoat();
   mailTrail?.dispose();mailTrail=null;
+  relayWalk=null;relayFlight=false;relayRemove();relaySeason?.clear();
+  if(relaySeason){
+    showRelayProgress(null);
+    clearLanternAlbum(relayStorage);
+    if(relayClearClaim)relayClearClaim();
+    else try{relayStorage?.removeItem('repolis:lantern:claim:v1');}catch{}
+  }
   mailMask=0;mailOrnament?.update(0,isNight);
   if(navTarget?._mail){
     navTarget=null;navHolder.visible=false;document.getElementById('navBadge').style.display='none';
   }
   refreshMailJournal();
 }
-lagoonStart.hidden=mailStart.hidden=!trioDiary||FILM;
+relayStart.hidden=lagoonStart.hidden=mailStart.hidden=!trioDiary||FILM;
 if(!mailStart.hidden&&mailSign){
   mailOrnament=_surfacePrivateUuid('mail-mooring',()=>decorateMooring(THREE,mailSign,{compact:SURFACE_COMPACT,winter:scenerySeason==='winter'}));
   mailOrnament.update(mailMask,isNight);
@@ -18307,6 +18470,7 @@ function leaveMailBoat(target,byTaxi=false){
       mailOrnament?.update(mailMask,isNight);
     }
     previous.trip.dispose();
+    if(previous.lagoon){relayRestore(relayFlight);relayFlight=false;}
   }
   if(lagoonView.open)lagoonView.close();
   lagoonView.replaceChildren();
@@ -18340,21 +18504,33 @@ function lagoonNotice(key){
 // Both canal destinations borrow the same renderer and exterior simulation gate.
 async function boardMailBoat(mode='start',near=-1){
   if(!mailAvailable())return;
-  const lagoon=mode==='lagoon';
+  const lagoon=mode==='lagoon'||mode==='relay';
   if(!lagoon&&mode!=='start'&&(!mailTrail||!mailTrail.book.letters.length))return;
   if(mode==='festival'&&mailTrail.book.mask!==7)return;
   const take=mailTrip={trip:null,lagoon,journal:mode==='journal',redraw:false};
   closeTownPanels();closeIntentCard('ignored');_hideGuideToast();clearTownInput();
-  lagoonDock.hidden=mailDock.hidden=true;
+  relayDoor.hidden=relayDock.hidden=lagoonDock.hidden=mailDock.hidden=true;
   document.body.classList.add('mailAboard');
   try{
     if(lagoon){
       lagoonNotice('lagoonLoading');lagoonView.showModal();
-      const {mountLagoon}=await import('./assets/lagoon.js?v=1');
+      const {mountLagoon}=await import('./assets/lagoon.js?v=4');
       if(take!==mailTrip)return;
       take.trip=_surfacePrivateUuid('lagoon',()=>mountLagoon({
         renderer,traveler,compact:SURFACE_COMPACT,reduced:REDUCED,winter:scenerySeason==='winter',
-        effect:kind=>townSound.postEffect(kind),lang:LANG,day:trioDiary.snapshot().today,view:lagoonView,leave:leaveMailBoat
+        effect:kind=>townSound.postEffect(kind),lang:LANG,day:trioDiary.snapshot().today,view:lagoonView,leave:leaveMailBoat,
+        directRelay:mode==='relay',rankSocket:lagoonRankSocket,season:relaySeason,storage:relayStorage,
+        buildMarket:make=>_surfacePrivateUuid('lantern-market',make),
+        homes:addresses(relayCatalog,LANG==='ko'),memory:()=>trioDiary.snapshot(),
+        relayRemember,relayVisit,bindClaimReset:clear=>{relayClearClaim=clear;},
+        watchParade:hat=>{relayFlight={hat};leaveMailBoat();},
+        relayParade:()=>{
+          if(townSound.enabled&&!townSound.snapshot().music.single)
+            townSound.selectTrack(townThemes.findIndex(t=>t.title==='Seven Little Lights'));
+        },
+        relayEndpoint:()=>!FILM&&llmMode==='grounded'&&NPC_CFG.ambientAiEnabled&&NPC_CFG.worker===GROUNDED_DEFAULT&&GROUNDED_DEFAULT,
+        relaySetting:()=>streetSetting(rainGardenActive?'rain':activeWeather,isNight),
+        onGameResult:result=>{if(result.won)relaySeason?.play(result.id);}
       }));
       return;
     }
@@ -18398,6 +18574,7 @@ function renderMailBoat(dt){
   }
   catch(error){console.warn('Starlight Post interrupted',error);mailUnavailable(mailTrip);}
 }
+relayDock.onclick=relayStart.onclick=()=>boardMailBoat('relay');
 lagoonStart.onclick=lagoonDock.onclick=()=>boardMailBoat('lagoon');
 // Handle repeated keyboard pauses before the native dialog close request.
 // Keep cancel for a system back gesture without a corresponding keydown.
@@ -18422,7 +18599,7 @@ mailDock.onclick=()=>{
   else if(nearCanalFerry)boardMailBoat();
 };
 townTools.addEventListener('toggle',()=>{
-  if(townTools.open)lagoonStart.disabled=mailJournal.disabled=mailStart.disabled=!mailAvailable();
+  if(townTools.open)relayStart.disabled=lagoonStart.disabled=mailJournal.disabled=mailStart.disabled=!mailAvailable();
 });
 document.getElementById('mailExit').onclick=()=>leaveMailBoat();
 mailView.addEventListener('cancel',e=>{e.preventDefault();leaveMailBoat();});
@@ -18430,6 +18607,9 @@ mailView.addEventListener('close',()=>{if(!mailView.open&&!mailTrip?.lagoon)leav
 renderer.domElement.addEventListener('webglcontextlost',()=>leaveMailBoat());
 window.addEventListener('pagehide',()=>leaveMailBoat());
 if(_DBG){
+  window.__lanternWalk=()=>relaySeason&&({...relayStreet?.stamps(),visits:relaySeason.read().visits});
+  window.__lanternLanding=()=>relayLanding?.status()||null;
+  window.__lanternStreet=()=>relayStreet?.status()||null;
   window.__lagoon=()=>mailTrip?.lagoon?mailTrip.trip?.status()||null:null;
   window.__mailBoat=()=>mailTrip?.lagoon?null:mailTrip?.trip?.status()||null;
   window.__mailReplies=()=>mailTrail?.debug()||null;
@@ -18600,12 +18780,13 @@ function animate(){
         const r=ride.repo;
         // Leave the cab behind the visitor while it waits to return to the plaza.
         model.visible=true;
-        if(r._seventh||r._mail){
+        if(r._seventh||r._mail||r._relayGate){
           player.position.copy(r._pos);
           resolveColliders(player.position,WALKING_FOOTPRINTS);
           camYaw=r.yaw;camPitch=r.gate ? .42 : .35;
           camDist=r.gate?(innerWidth<innerHeight?17.5:11.5):10;
-          if(r._mail){camPitch=.4;camDist=innerWidth<innerHeight?15:11;}
+          if(r._mail||r._relayGate){camPitch=.4;camDist=innerWidth<innerHeight?15:11;}
+          if(r._relayGate)camPitch=.29;
           model.rotation.y=camYaw+Math.PI;
           taxi.position.copy(TAXI_POS);taxi.rotation.y=TAXI_PARK_YAW;
         }
@@ -18706,6 +18887,11 @@ function animate(){
   acornPark.update(clock.elapsedTime,player.position,camera.position,dt);
   petiteVenise?.update(camera,canalFerryRide&&CANAL_FERRY.group.position,WATER_TIME.value,GROWTH_REPLAY.active);
   canalGarden?.update(camera,canalFerryRide&&CANAL_FERRY.group.position);
+  if(relayDeadline&&Date.now()>=relayDeadline)relayRestore();
+  relayLanding?.update(camera,clock.elapsedTime,GROWTH_REPLAY.active);
+  relayStreet?.update(camera,dt,GROWTH_REPLAY.active);
+  relayStreet?.follow(player.position,camera,clock.elapsedTime,dt,
+    !!(footprintTransit||scenic||cycling.state.riding||sitting||starlessBusy()||!model.visible));
   const sightMode=scenic?-1:walkingCamera||cameraOwner==='seated'?1:0;
   GARDEN.focus.set(viewFocus.x,viewFocus.y,viewFocus.z,sightMode);
   _updateTownGrowthReplay(dt);
@@ -18768,10 +18954,16 @@ function animate(){
     if(mailOrnament)mailOrnament.root.visible=!GROWTH_REPLAY.active&&camera.position.distanceToSquared(mailSign.position)<65*65;
     const near=mailTrail?.nearby()??-1;
     if(mailTrail)mailTrail.tick(clock.elapsedTime,isNight,GROWTH_REPLAY.active||!!scenic);
-    const hide=(!nearCanalFerry&&near<0)||inputBlocked||scenic||starlessBusy()||sitting||_hudShown()||homecomingCardOpen()||cycling.state.riding;
+    const busy=inputBlocked||footprintTransit||scenic||sitting||cycling.state.riding||mapOpen||
+      starlessBusy()||_hudShown()||homecomingCardOpen()||!chatEl.classList.contains('hidden');
+    const hide=(!nearCanalFerry&&near<0)||busy;
     if(mailDock.hidden!==!!hide)mailDock.hidden=!!hide;
     const hideGames=!!hide||!nearCanalFerry;
     if(lagoonDock.hidden!==hideGames)lagoonDock.hidden=hideGames;
+    if(relayDock.hidden!==hideGames)relayDock.hidden=hideGames;
+    const canRead=!!relayStreet&&!busy&&!!relayStreet.near(player.position);
+    if((canRead||!hide)&&!guideToast.hidden)_hideGuideToast();
+    if(relayDoor.hidden===canRead)relayDoor.hidden=!canRead;
     if(!hide){
       const label=mailDock.lastElementChild,key=near<0?'mailStart':'mailJournal';
       if(label.dataset.i18n!==key){label.dataset.i18n=key;label.textContent=t(key);}
@@ -18783,7 +18975,7 @@ function animate(){
   if(navTarget&&!scenic){ const dir=Math.atan2(navTarget._pos.x-player.position.x,navTarget._pos.z-player.position.z);
     navHolder.rotation.y=dir; navHolder.position.y=3.5+Math.sin(clock.elapsedTime*3)*0.15;
     const dist=player.position.distanceTo(navTarget._pos); document.getElementById('navDist').textContent=Math.round(dist);
-    if((navTarget._seventh||navTarget._mail)?navTarget.arrived():dist<(navTarget._landmark==='rack'?2:6)){ navHolder.visible=false; navTarget=null; document.getElementById('navBadge').style.display='none'; } }
+    if((navTarget._seventh||navTarget._mail)?navTarget.arrived():dist<(navTarget._landmark==='rack'?2:navTarget._relayGate?4.5:6)){ navHolder.visible=false; navTarget=null; document.getElementById('navBadge').style.display='none'; } }
 
   if(!scenic?.sky)stepSky(dt);
   if(shower){
@@ -19121,6 +19313,11 @@ function tapAt(cx,cy,pointerId){
   if(repositoryAtelierActive()){ if(repositoryBlueprintOpen()) return; repositoryAtelierAct(); return; }
   const ray=townPointerRay(cx,cy),g=peerAtScreen(ray);
   if(g){ greetPeer(g.id,g.p); return; }
+  if(relayLanding?.root.visible&&!ride&&!canalFerryRide&&!ferris&&!carousel&&!sitting&&!townInputBlocked()&&
+      player.position.distanceToSquared(relayLanding.root.position)<14*14&&mailAvailable()&&
+      ray.intersectObject(relayLanding.root,true).length){
+    boardMailBoat('relay');return;
+  }
   if(!mailDock.hidden&&mailAvailable()){
     const near=mailTrail?.nearby()??-1;
     if(near>=0&&((press&&press.pointer===pointerId&&press.gate===near)||mailTrail.hit(ray))){
@@ -19154,6 +19351,14 @@ function showWave(msg,dur){
   clearTimeout(greetTid); greetTid=setTimeout(()=>{ greetToast.style.opacity='0'; },dur||1900);
 }
 function rtSend(o){ if(rtSock&&rtSock.readyState===1) rtSock.send(JSON.stringify(o)); }
+// A presence override must never receive the daily player token. Loopback
+// testing requires both the page and its explicit socket to be local.
+function lagoonRankSocket(){
+  if(!rtSock?.lagoonReady||rtSock.readyState!==1)return null;
+  const local=['127.0.0.1','localhost','[::1]'].includes(location.hostname)&&
+    /^wss?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?\/?$/.test(RT_URL);
+  return local||RT_URL===RT_DEFAULT?rtSock:null;
+}
 function rtHandle(m){
   if(m.t==='welcome'){ (m.peers||[]).forEach(addPeer); applyStats(m); }
   else if(m.t==='join'){ addPeer(m.peer); applyStats(m); }
@@ -19176,7 +19381,12 @@ function rtConnect(){
     rtSock=new WebSocket(RT_URL);
     rtSock.onopen=()=>{ const pose=_realtimeExteriorPose(); _lastRealtimeJoinPose={x:+pose.x.toFixed(2),z:+pose.z.toFixed(2),yaw:+pose.yaw.toFixed(2),atelier:repositoryAtelierActive()};
       rtSend({t:'join',id:guestId(),name:guestName(),x:_lastRealtimeJoinPose.x,z:_lastRealtimeJoinPose.z,yaw:_lastRealtimeJoinPose.yaw,color:SHIRT}); };
-    rtSock.onmessage=ev=>{ let m; try{ m=JSON.parse(ev.data); }catch(e){ return; } rtHandle(m); };
+    rtSock.onmessage=ev=>{ let m; try{ m=JSON.parse(ev.data); }catch(e){ return; }
+      if(m?.t==='welcome'){
+        ev.currentTarget.lagoonReady=m.lagoon===1;
+        ev.currentTarget.lanternReady=m.lantern===1;
+      }
+      if(m?.t&&m.t!=='lagoon'&&m.t!=='lantern')rtHandle(m); };
     rtSock.onclose=()=>{ rtSock=null; clearPeers(); setLive(1); setTimeout(rtConnect,5000); };
     rtSock.onerror=()=>{ try{ rtSock.close(); }catch(e){} };
   }catch(e){ setLive(1); }

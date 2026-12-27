@@ -48,7 +48,7 @@ function eye(){
   b.add(oval(.021,.024,.019,8),0x93efff,.05,-.05,.079);
   return b.finish();
 }
-function head(compact){
+function head(compact,award){
   const b=assembly(),width=1.385,height=1.092,depth=1.333;
   const z=(x,y)=>depth*sqrt(Math.max(0,1-(x/width)**2-(y/height)**2));
   const face=oval(width,height,depth,compact?36:56);
@@ -84,9 +84,21 @@ function head(compact){
   place(new T.CylinderGeometry(.459,.459,.019,24),gold,-.023,.044);
   place(new T.CylinderGeometry(.302,.367,.192,24),navy,.113);
   place(new T.CylinderGeometry(.358,.366,.04,24),gold,.081);
-  place(oval(.456,.175,.434,20),cream,.263,-.034);
+  const silk=award==='challenge'?0xff555a:gold;
+  place(oval(.456,.175,.434,20),award?silk:cream,.263,-.034);
   place(oval(.128,.128,.044),navy,.19,.363);
   place(jewel(.095),gold,.194,.399);
+  if(award){
+    // Sew the three-win crown into the whale's skin batch.
+    place(new T.CylinderGeometry(.35,.388,.118,24),silk,.37);
+    place(new T.CylinderGeometry(.394,.396,.034,24),cream,.322);
+    for(let i=-1;i<=1;i++){
+      const cap=new T.ConeGeometry(.152,i?.38:.52,8).rotateZ(-i*.31);
+      place(cap.translate(.256*i,0,0),silk,i?.543:.622,.156);
+      place(oval(.05,.05,.05,8).translate(.315*i,0,0),cream,i?.727:.88,.156);
+    }
+    place(jewel(.079),award==='challenge'?gold:0xee3052,.49,.289);
+  }
   const geometry=b.finish();
   // Paint the underside, foam line and blue back on the same skin. No image
   // textures, extra transparent shells or per-frame vertex updates.
@@ -120,12 +132,12 @@ function flipper(){
   return b.finish();
 }
 
-export function makeWhale(parent,compact,reduced){
+export function makeWhale(parent,compact,reduced,award=''){
   const root=new T.Group();
   root.name='Starwhale';
   const skin=new T.MeshLambertMaterial({vertexColors:true,emissive:0x111e2f,fog:false});
   const enamel=new T.MeshBasicMaterial({vertexColors:true,fog:false});
-  const body=new T.Mesh(head(compact),skin),tail=new T.Mesh(flukes(),skin);
+  const body=new T.Mesh(head(compact,award),skin),tail=new T.Mesh(flukes(),skin);
   tail.position.set(2.362,.819,-1.132);tail.rotation.z=-.374;
   root.add(body,tail);parent.add(root);
   const eyes=eye(),wings=flipper();

@@ -240,7 +240,7 @@ const opening = town.setEnabled(true);
 const [stream] = streams, [audio] = jukebox.contexts;
 assert.ok(!stream.loop && !stream.paused && stream.preload === 'none');
 assert.ok(stream.src.endsWith('/assets/music/sparrow-post.mp3'));
-assert.equal(new Set(townThemes.map(t=>t.url)).size,6);
+assert.equal(new Set(townThemes.map(t=>t.url)).size,7);
 for(const item of townThemes){
   const size=statSync(new URL(item.url)).size;
   assert.ok(size>0 && size<900*1024);
@@ -248,11 +248,11 @@ for(const item of townThemes){
 assert.equal(await opening, true);
 const gain = audio.gains[1];
 assert.equal(gain.value, .32);
-for(let i=1;i<=6;i++){
+for(let i=1;i<=townThemes.length;i++){
   stream.dispatchEvent(new Event('ended'));
-  assert.equal(stream.src,townThemes[i%6].url);
+  assert.equal(stream.src,townThemes[i%townThemes.length].url);
 }
-assert.deepEqual(changes,['The Flower Cart','Apricot Sky','Lanterns','Windowful of Stars','Moonlit Pages','Sparrow Post']);
+assert.deepEqual(changes,['The Flower Cart','Apricot Sky','Lanterns','Windowful of Stars','Moonlit Pages','Seven Little Lights','Sparrow Post']);
 town.update({phase:'dusk'});
 assert.equal(town.snapshot().music.track,0); // let the morning piece finish
 stream.dispatchEvent(new Event('ended'));

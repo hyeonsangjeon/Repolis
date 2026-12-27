@@ -32,6 +32,21 @@
 
 </div>
 
+## 일곱 밤의 등불 축제
+
+<a href="assets/readme/lantern-relay/parade.jpg"><img src="assets/readme/lantern-relay/parade.jpg" width="100%" alt="달빵 가게와 회전목마 사이로 치즈 고양이의 꽃배가 지나가고 그 위에 별고래가 떠 있어요."></a>
+
+샘플 마을에서 쁘띠 베니스 선착장의 별고래 배를 누르거나 **마을 · 방문 → 별빛 이어달리기**를 열어 보세요. 집 한 채를 고르고 세 칸짜리 신호를 만들어요. 직접 순서를 기억해 맞혀도 되고, 다른 손님에게 배를 띄워도 돼요. 친구와 두 기기로 수문 다섯 개를 함께 건널 수도 있어요.
+
+<p align="center">
+  <a href="assets/readme/lantern-relay/landing.jpg"><img src="assets/readme/lantern-relay/landing.jpg" width="49%" alt="운하 다리 앞에서 아기 별고래와 함께 지도를 읽는 여행자"></a>
+  <a href="assets/readme/lantern-relay/walk.jpg"><img src="assets/readme/lantern-relay/walk.jpg" width="49%" alt="저장소로 지은 집 앞에서 여행자 곁을 맴도는 왕관 쓴 아기 별고래"></a>
+</p>
+
+**불빛을 따라 집으로.** 야시장 위쪽의 등불 개수를 누르고 **별고래 산책길**을 고르세요. 불이 켜진 집까지 걷거나 택시를 타고 가서 대문 앞 답장을 열면 아기 별고래가 따라와요. 한국 시간 월요일 0시에 등불이 꺼지기 전까지 일곱 집을 모두 밝히면 퍼레이드가 열려요.
+
+**물빛 놀이터에서 한 판 더.** 낚시와 리듬 노 젓기, 별자리와 달 모양 퀴즈, 더 빨라진 새 찾기를 즐겨 보세요. 보통 모드에서 이긴 뒤 최고 기록을 직접 올리면 [오늘의 랭킹](docs/domain-model.md#lagoon-games)에 참가해요. 야시장 사진은 내 기기에 남고, 지난주 사진첩은 이번 주 일요일까지 엽서로 인화할 수 있어요.
+
 ## 별빛 우편선
 
 <a href="assets/readme/starlight-post/lantern-night.jpg"><img src="assets/readme/starlight-post/thumbs/lantern-night.webp" width="100%" alt="쁘띠 베니스의 등불 축제. 여행자와 치즈 고양이가 탄 우편선 위로 고양이를 꼭 닮은 별자리가 떠 있습니다."></a>

@@ -11,10 +11,11 @@ export const fishBook=[
 ];
 const lengths=[16,27,25,32,13,21],seconds=[2.6,2.8,2.95,3.05,2.6,2.85];
 
-export function moonFishing(seed,collected=[],reduced=false){
+export function moonFishing(seed,collected=[],reduced=false,challenge=false){
   let phase='aim',age=0,spot=1,choice=-1,cm=0,approach=0;
   let effort=0,pressure=0,holding=false,pulse=0,peak=0,quick=false,lost='';
-  const window=reduced?3.6:2.55,flight=reduced?.15:.70,returnTime=reduced?.4:1.38;
+  const window=challenge?(reduced?2.7:1.6):(reduced?3.6:2.55);
+  const flight=reduced?.15:.70,returnTime=reduced?.4:1.38;
   const seen=new Set(collected);
   const progress=()=>choice<0?0:effort/seconds[choice];
   const enter=next=>{ phase=next; age=0; };
@@ -65,11 +66,11 @@ export function moonFishing(seed,collected=[],reduced=false){
       // of a second of tension to a fish that was already safely landed.
       const wind=Math.min(holding?step:Math.min(pulse,step),seconds[choice]-effort);
       pulse=Math.max(0,pulse-step);
-      // Winding continuously for two seconds will snap the line. A brief
-      // rest cools it down. The fish keeps its distance while we rest.
+      // In the faster current it takes more rests to land the same fish.
+      // The fish keeps its distance while we rest.
       effort+=wind;
       if(seconds[choice]-effort<1e-8)effort=seconds[choice];
-      pressure+=wind*(spot===1?.47:.45);
+      pressure+=wind*(spot===1?.47:.45)*(challenge?1.38:1);
       peak=Math.max(peak,pressure);
       if(pressure>=1)miss('line');
       else if(progress()===1){stop();enter('caught');}

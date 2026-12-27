@@ -57,6 +57,7 @@
 - Gitber/POLARIS taxi: keyless Local search, Shared-only household boundary, and one local observation per ride; optional WebLLM and grounded AI.
 - VEGA via Microsoft Learn, RIGEL via DeepWiki, roaming MIRA via Context7, and roaming LYRA via Hugging Face, all with answer traces.
 - Contribution Library, Chronopolis Council, Observatory, World Tree, canals, parks, and fairground.
+- [Lagoon Games](docs/domain-model.md#lagoon-games) and [Lantern Relay](docs/domain-model.md#lantern-relay) in the original town. Daily rankings are opt-in, weekly lights lead to seven walks, and the two-week photo album stays on the device.
 - Optional realtime visitors and counters; absent backend means solo play.
 - Launch Kit: username-first public preview plus metadata-only template refresh with no PAT; cumulative traffic is an optional upgrade.
 

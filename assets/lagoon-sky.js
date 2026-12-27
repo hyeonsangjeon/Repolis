@@ -1,5 +1,5 @@
-import {skyQuiz} from './lagoon-sky-quiz.js?v=1';
-import {skyPlate,phaseAt} from './lagoon-sky-atlas.js?v=1';
+import {skyQuiz} from './lagoon-sky-quiz.js?v=3';
+import {skyPlate,phaseAt} from './lagoon-sky-atlas.js?v=2';
 
 function add(parent,tag,cls,text){
   const el=document.createElement(tag);
@@ -12,7 +12,7 @@ function add(parent,tag,cls,text){
 export function createGame(api){
   const {root,signal,id,lang,seed,camera}=api;
   const L=(ko,en)=>lang==='en'?en:ko,moon=id==='moon';
-  const quiz=skyQuiz(id,lang,seed);
+  const quiz=skyQuiz(id,lang,seed,api.challenge);
   camera.position.set(0,2.8,12);camera.rotation.set(.244,0,0);
   const game=add(root,'section','lagoonSky');
   game.dataset.sky=id;

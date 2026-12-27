@@ -7,9 +7,57 @@
 #townTools #lagoonStart{margin-top:5px;width:100%}
 #lagoonStart .townIcon,#lagoonDock>span:first-child{color:#ffdb8b}
 #lagoonStart::after{content:'›';margin-left:auto;color:#ffe0a0;font:24px/1 Georgia,serif}
-#lagoonStart:disabled{opacity:.55;cursor:default}
-#lagoonDock{position:fixed;z-index:9;left:calc(50% + 4px);top:calc(80px + env(safe-area-inset-top));font:inherit;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 3px 14px #16243645}
-body:has(>#lagoonDock:not([hidden])) #mailDock{left:calc(50% - 4px);transform:translateX(-100%)}
+#townTools #relayStart:not([hidden]){border-radius:14px;
+  display:flex;align-items:center;gap:10px;margin-top:5px;width:100%;min-height:46px;padding:10px 14px;
+  background:linear-gradient(110deg,#162c49,#334269);color:#fff3cf;border:1px solid #efc683a8;cursor:pointer;
+}
+#relayStart .townIcon{color:#ffcc78}
+#relayStart b{margin-left:auto;color:#ffdb98;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#relayStart:disabled,#lagoonStart:disabled{opacity:.55;cursor:default}
+#landingActions{
+  position:fixed;z-index:9;left:50%;transform:translateX(-50%);
+  top:calc(max(80px,24px + var(--bar-height,56px)) + env(safe-area-inset-top));
+}
+#landingActions{display:flex;justify-content:center;flex-wrap:wrap;width:max-content;max-width:calc(100vw - 16px);gap:7px;white-space:nowrap;pointer-events:none}
+#landingActions #mailDock,#landingActions #lagoonDock,#relayDock,#relayDoor{
+  font:inherit;font-size:14px;font-weight:700;box-shadow:0 3px 14px #16243645;pointer-events:auto;
+}
+#landingActions #mailDock{position:static;transform:none}
+#relayDock:not([hidden]),#relayDoor:not([hidden]){
+  display:flex;gap:8px;align-items:center;min-height:46px;border:1px solid #e8bf80;border-radius:14px;
+  color:#ffe2a0;background:linear-gradient(110deg,#162c49,#334269);padding:10px 14px;cursor:pointer;
+}
+#relayDoor:not([hidden]){border-radius:25px;padding-inline:19px}
+#relayDoor span:first-child{font:22px/1 Georgia,serif}
+@media(max-width:460px){
+  #landingActions{gap:5px}
+  #landingActions button:not([hidden]){padding-inline:9px!important;gap:5px!important;font-size:13px!important}
+}
+@media(max-width:370px){
+  #landingActions{--bar-height:135px}
+  #landingActions button span[aria-hidden]{display:none}
+  #landingActions button:not([hidden]){font-size:12px!important}
+}
+#relayNote{
+  background:#fff6df;color:#163940;width:min(368px,92vw);max-height:88dvh;box-sizing:border-box;
+  inset:0;margin:auto;padding:0 0 16px;text-align:center;border:2px solid #f8cf8d;border-radius:24px;
+  box-shadow:0 14px 44px #120d3280;overflow:auto;overscroll-behavior:contain;word-break:keep-all;
+}
+#relayNote::backdrop{background:#08152c6e}
+#relayNote svg{display:block;width:100%}
+#relayNote small{display:block;margin:18px auto 7px;font:bold 12px/1.25 Georgia,serif;letter-spacing:.12em;color:#975123}
+#relayNote h2{font:bold 23px/1.25 Georgia,'AppleMyungjo',serif;margin:0}
+#relayNote p{font:16px/1.65 Georgia,'AppleMyungjo',serif;margin:12px 24px 6px;text-wrap:balance}
+#relayNote em{font:bold 14px/1.5 Georgia,serif;color:#a15520}
+#relayNote div{display:flex;justify-content:center;gap:11px;margin:19px 0}
+#relayNote i{height:15px;width:12px;border-radius:48%;background:#e1d9c1;box-shadow:0 -3px #ac7237,0 3px #ac7237}
+#relayNote strong{display:block;font-size:14px;margin:8px}
+#relayNote button{display:block;margin:6px auto;width:88%;border:0;border-radius:14px;background:#eadebc;color:#15394c;cursor:pointer;font:inherit;font-size:14px;font-weight:bold;min-height:44px;padding:7px}
+#relayNote button[aria-pressed=true]{background:#1b6060;color:#fff8df}
+#relayNote button[data-walk=next]{background:#172e50;color:#fff2cd}
+#relayNote button[data-walk=taxi]{background:transparent;color:#845021;margin-bottom:0}
+#relayNote button[data-walk=close]{background:transparent;margin:2px auto 0}
+#relayNote button:focus-visible,#relayDoor:focus-visible,#relayDock:focus-visible{outline:3px solid #cf8039;outline-offset:2px}
 #lagoonDialog{
   --lagoon-paper:#fff6da;--lagoon-ink:#112b43;--lagoon-gold:#ffcf71;
   border:0;padding:0;margin:0;inset:0;width:100%;height:100%;max-width:none;max-height:none;
@@ -150,7 +198,142 @@ html[data-compact-files] .lagoonPrize>span{display:none}
 }
 /* Ferry arrival toasts share the depth of the dock. Keep their text clear
    of both departures even when the phone is in landscape orientation. */
-body:has(>#mailDock:not([hidden])) #greetToast{top:max(13%,calc(134px + env(safe-area-inset-top)))!important}
+body:has(#landingActions button:not([hidden])) #greetToast{top:max(13%,calc(134px + env(safe-area-inset-top)))!important}
 @media(max-width:350px){
   #lagoonDock:not([hidden]),#mailDock:not([hidden]){font-size:13px;gap:6px;padding-inline:9px}
+}
+
+/* The trophy sits outside the row of playable stamps. */
+.lagoonBar:has(.lagoonPace){gap:7px;justify-content:flex-start}
+.lagoonBar .lagoonPace,.lagoonBar .lagoonRelayOpen{font-size:14px;padding:6px 13px;min-height:44px;white-space:nowrap}
+.lagoonBar .lagoonPace{margin-right:auto;min-width:44px}
+.lagoonBar .lagoonRound,.lagoonBar .lagoonRankOpen,.lagoonBar .lagoonRelayOpen{flex-shrink:0}
+.lagoonWinCount{padding-left:6px;border-left:1px solid #d7a14f;font-size:12px}
+.lagoonBar .lagoonRelayOpen{background:linear-gradient(105deg,#7b352e,#a14d29);color:#fff8d7}
+.lagoonBar .lagoonRelayOpen .lagoonGlyph{color:#ffe28b}
+.lagoonPaceChoice{display:block;margin:14px auto;padding:14px 16px;text-align:left;width:95%;font:inherit;color:inherit;
+  border:1px solid #d1b083;border-radius:16px;background:#fff9e9}
+.lagoonPaceChoice[aria-pressed=true]{background:#125760;color:#fff8df;box-shadow:inset 0 0 0 2px #125760,inset 0 0 0 3px #97cbb8}
+.lagoonPaceChoice[aria-pressed=true] strong{color:#ffde95}
+.lagoonPaceChoice[aria-pressed=true] strong::after{content:'✦';float:right}
+.lagoonPaceChoice span{display:block;font-size:14px;margin-top:3px;line-height:1.4}
+.lagoonPanel .lagoonStreak{background:#e1f0dd;border:1px solid #c3dbc1;border-radius:17px;color:#155b59;padding:5px 8px;font-size:14px;font-weight:700}
+.lagoonRankOpen .lagoonGlyph{color:#ffd780}
+.lagoonBar .lagoonRankOpen{font-size:14px;min-height:44px;padding:8px 14px}
+.lagoonPanel .lagoonRankOpen{
+  display:flex;margin:12px auto 0;background:none;border:0;box-shadow:none;
+  color:#09595e;min-height:42px;font-size:15px
+}
+.lagoonPanel .lagoonRankOpen .lagoonGlyph{color:#a76017}
+#lagoonDialog[data-phase=ranks] .lagoonSheet{background:#07183685;grid-template-rows:minmax(0,1fr)}
+#lagoonDialog[data-phase=ranks] .lagoonPlay{visibility:hidden}
+.lagoonLeaders{
+  width:min(486px,100%);max-height:100%;min-width:0;position:relative;
+  overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scroll-padding-top:86px;
+  border:2px solid #ffe2a2;border-radius:26px;color:#18364b;
+  background:linear-gradient(140deg,#fff9e8,#fff4d7);box-shadow:0 15px 55px #0a1c4277;
+  font-size:15px;line-height:1.4;word-break:keep-all;
+}
+.lagoonLeaders header{
+  position:sticky;top:0;z-index:1;padding:16px 43px 13px;text-align:center;color:#fff6df;
+  background:radial-gradient(ellipse at 50% 130%,#16716c,transparent 75%),linear-gradient(120deg,#123849,#143058);
+  border-bottom:3px double #fbc46e;
+}
+.lagoonLeaders h2{margin:0;font:900 24px/1.32 Georgia,'Nanum Myeongjo',serif;color:#fff6de}
+.lagoonLeaders h2::before,.lagoonLeaders h2::after{content:'✦';display:inline-block;vertical-align:middle;color:#ffd27d;margin:0 10px;font-size:15px}
+.lagoonLeaders header span{display:block;margin-top:3px;font-size:12px;letter-spacing:.04em;color:#ffde9f}
+.lagoonLeaders button{font:inherit;font-weight:750;background:none;color:inherit;border:none;min-height:44px;border-radius:13px}
+.lagoonLeaders .rankExit{position:absolute;right:6px;top:7px;width:44px;font:26px/1 system-ui;color:#ffebc6}
+.rankTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:14px 15px 3px}
+.rankTabs .rankTab{display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px;padding:3px;background:#f4e4c0;white-space:nowrap}
+.rankTabs .lagoonPin{width:30px;border-radius:40%;background:#204361}
+.rankTabs [aria-pressed=true]{background:#136766;color:#fff9e8;box-shadow:inset 0 0 0 2px #136766,inset 0 0 0 3px #9bd7be}
+.rankTabs [aria-pressed=true] .lagoonPin{background:transparent}
+.lagoonLeaders .rankRule,.lagoonLeaders .rankNote{font-size:13px;text-align:center;margin:7px 0 11px;padding:0 10px;color:#645236}
+.rankBody{padding:0 15px 14px}
+.rankBest{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;
+  background:linear-gradient(125deg,#0f4352,#165861);border-radius:16px;color:#fff6df}
+.rankPersonal{display:grid;gap:2px}
+.rankPersonal span{font-size:12px;color:#ace5d7;font-weight:750}
+.rankPersonal strong{font-size:17px;color:#ffe2a0}
+.rankExtras{display:grid;gap:4px;text-align:right;justify-items:end;font-size:14px}
+.rankExtras:empty{display:none}
+.rankExtras .rankPost{color:#422e10;padding:7px 14px;background:linear-gradient(#ffe6a1,#ffbf5d);border-radius:22px}
+.rankLine{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #a06a2d38;padding-left:4px}
+.rankLine .rankRefresh{color:#096261;font-size:13px;padding:0 8px}
+.rankRefresh::before{content:'↻';font-size:18px;margin-right:4px;vertical-align:middle}
+.rankRows{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
+.rankRows li{display:grid;grid-template-columns:29px minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 9px;border-radius:11px;min-height:43px}
+.rankRows li:nth-child(odd){background:#e8cd8e42}
+.rankRows .rankMe:nth-child(n){background:#d3edda;color:#0a5450;box-shadow:inset 0 0 0 1px #83c5a7}
+.rankRows strong{font-size:14px}
+.rankRows span{overflow-wrap:anywhere}
+.rankRows .rankEmpty{display:block;text-align:center;padding:20px 5px;font-size:14px;color:#775d3c}
+.rankMedal{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#775738;font-weight:800}
+.rankMedal[data-place]{color:#683d11;background:#ffcf5e;box-shadow:inset 0 0 0 2px #b66b204d,inset 0 0 0 3px #ffffff85}
+.rankMedal[data-place="2"]{background:#d2e1e9;color:#3d5364}
+.rankMedal[data-place="3"]{background:#f4b382;color:#713f23}
+@media(hover:hover){
+  .lagoonLeaders button:enabled:hover{filter:brightness(1.08);text-decoration:underline}
+  .lagoonPanel .lagoonRankOpen:hover{text-decoration:underline}
+}
+@media(max-width:820px),(max-height:540px){
+  .lagoonBar .lagoonRankOpen{font-size:0;padding:0;gap:0;width:44px;height:44px}
+}
+@media(min-height:541px){
+  .lagoonHeading{top:max(62px + env(safe-area-inset-top),7%)}
+}
+@media(max-width:549px){
+  .lagoonBar .lagoonPace,.lagoonBar .lagoonRelayOpen{padding:5px 10px;gap:5px;font-size:13px}
+  .lagoonBar:has(.lagoonPace){gap:5px}
+  .lagoonBar .lagoonPace .lagoonGlyph{display:none}
+  .lagoonHeading{top:calc(62px + env(safe-area-inset-top))}
+}
+@media(max-width:385px){
+  .lagoonBar .lagoonRelayOpen{font-size:0;padding:0;gap:0;width:44px;height:44px}
+}
+@media(min-width:386px) and (max-width:415px){
+  .lagoonBar .lagoonPace,.lagoonBar .lagoonRelayOpen{font-size:12px;gap:4px;padding-inline:7px}
+}
+@media(min-width:550px) and (max-height:540px){
+  .lagoonBar .lagoonRankOpen{position:absolute;left:0;top:53px}
+  .lagoonBar .lagoonRelayOpen{position:absolute;left:51px;top:53px;font-size:13px;padding:6px 10px}
+  .lagoonBar .lagoonPace{font-size:13px;padding:5px 9px}
+  .lagoonBar .lagoonPace .lagoonGlyph{display:none}
+}
+@media(min-width:550px) and (max-width:700px) and (max-height:540px){
+  .lagoonHeading{left:42%}
+  .lagoonHeading h1{font-size:21px}
+  .lagoonBar .lagoonRelayOpen{font-size:0;padding:0;gap:0;width:44px;height:44px}
+}
+@media(min-width:550px) and (max-width:800px) and (max-height:540px){
+  .lagoonWinCount{display:none}
+}
+@media(min-width:701px) and (max-width:820px) and (max-height:540px){
+  .lagoonHeading{left:39%}
+}
+@media(max-width:460px){
+  .lagoonLeaders{font-size:13px}
+  .rankTabs{padding:10px 8px 2px;gap:4px}
+  .rankTabs .rankTab{font-size:12px;gap:3px}
+  .rankTabs .lagoonPin{width:21px}
+  .rankBody{padding:0 8px 10px}
+  .rankBest{padding:10px}
+  .rankPersonal strong{font-size:15px}
+  .rankRows strong,.rankExtras{font-size:12px}
+  .rankRows li{padding:6px;gap:5px}
+  .lagoonLeaders h2{font-size:21px}
+  .lagoonLeaders h2::before,.lagoonLeaders h2::after{margin:0 6px}
+}
+@media(max-width:359px){
+  .rankTabs .lagoonPin{display:none}
+  .lagoonLeaders h2::before,.lagoonLeaders h2::after{display:none}
+}
+@media(max-height:480px){
+  .lagoonLeaders{scroll-padding-top:60px}
+  .lagoonLeaders header{padding:6px 46px}
+  .lagoonLeaders h2{font-size:19px}
+  .rankTabs{padding-top:6px}
+  .lagoonLeaders .rankRule,.lagoonLeaders .rankNote{margin-block:4px}
+  .rankBest{padding:7px 12px}
 }

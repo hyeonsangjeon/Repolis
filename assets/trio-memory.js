@@ -6,7 +6,7 @@ const DAYS = 14, EVENTS = 12;
 const ACTORS = ['rin','nari','vega'];
 export const gifts=Object.freeze(['garden','record','sign']);
 export const newsKinds=Object.freeze(['first','thanks','release','leaves','star','build']);
-const KINDS = new Set(['walk','lamp','return','rain','snow','night','day','library','home','sky',...newsKinds,...gifts,...keepsakeKinds]);
+const KINDS = new Set(['relay','walk','lamp','return','rain','snow','night','day','library','home','sky',...newsKinds,...gifts,...keepsakeKinds]);
 
 function calendarDay(day){
   return typeof day==='string' && /^\d{4}-\d\d-\d\d$/.test(day) && Number.isFinite(Date.parse(day)) &&

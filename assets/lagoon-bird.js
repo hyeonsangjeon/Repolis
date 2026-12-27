@@ -1,11 +1,14 @@
-import {flockFlight} from './lagoon-bird-flight.js?v=1';
-import {floatingGardens} from './lagoon-garden.js?v=1';
+import {flockFlight} from './lagoon-bird-flight.js?v=3';
+import {floatingGardens} from './lagoon-garden.js?v=2';
 
 export function createGame(api){
   const {root,lang,signal,reduced}=api;
   const L=(ko,en)=>lang==='ko'?ko:en;
-  const flock=flockFlight(api.seed,reduced),gardens=floatingGardens(api,flock);
+  const flock=flockFlight(api.seed,reduced,api.challenge),gardens=floatingGardens(api,flock);
   const names=L(['하트','해님','별님'],['Heart','Sun','Star']);
+  const birds=L(['파랑새','주황새','민트새'],['Blue','Tangerine','Mint']);
+  const scarves=L(['빨간','초록','보라'],['red','green','purple']);
+  const sides=L(['왼쪽','가운데','오른쪽'],['left','middle','right']);
   function add(parent,tag,cls,text){
     const el=document.createElement(tag);el.className=cls;
     if(text)el.textContent=text;parent.append(el);return el;
@@ -17,7 +20,7 @@ export function createGame(api){
   }
   const hud=add(root,'section','lagoonBird');
   const meter=add(hud,'div','birdMeter');
-  const heading=add(meter,'strong','',L('파랑새 찾기','Find Blue'));
+  const heading=add(meter,'strong','');
   const marks=add(meter,'span','');
   const prompt=add(hud,'div','birdPrompt');
   prompt.setAttribute('role','status');prompt.setAttribute('aria-atomic','true');
@@ -43,28 +46,31 @@ export function createGame(api){
     });
   }
   function display(){
-    const {phase,round,marks:earned,step,stops,answer,choice}=flock.status();
+    const {phase,round,marks:earned,step,stops,answer,choice,target}=flock.status();
+    const bird=birds[target],scarf=scarves[target];
     const fly=phase==='fly',ask=phase==='choose',show=phase==='reveal',right=earned.at(-1);
     api.refresh();
     const changed=hud.dataset.flight!==phase;
     hud.dataset.flight=phase;
-    heading.textContent=L('파랑새 찾기','Find Blue')+'  '+round+' / 3';
+    hud.dataset.target=target;
+    heading.textContent=L('새 찾기','Birds')+'  '+round+' / 3';
     marks.textContent=Array.from({length:3},(_,i)=>i<earned.length?earned[i]?'✦':'×':'○').join(' ');
     if(phase==='meet'){
-      question.textContent=L('가운데 파랑새를 따라가요','Follow Blue in the middle');
-      hint.textContent=L('빨간 목도리를 눈여겨보세요.','Watch the little red scarf.');
+      const side=sides[flock.position(target).x+1];
+      question.textContent=L(side+' '+bird+'를 따라가요','Follow '+bird+' · '+side);
+      hint.textContent=L(scarf+' 목도리를 눈여겨보세요.','Watch the little '+scarf+' scarf.');
     }else if(fly){
-      question.textContent=L('어느 꽃섬으로 날아갈까요?','Where will Blue land?');
-      hint.textContent=reduced?L('한 장면씩 따라가 보세요.','Follow one step at a time.'):L('목도리를 놓치지 마세요!','Keep an eye on the scarf!');
+      question.textContent=L(bird+'는 어디로 갈까요?','Where will '+bird+' land?');
+      hint.textContent=reduced?L('한 장면씩 따라가 보세요.','Follow one step at a time.'):L(scarf+' 목도리를 놓치지 마세요!','Keep an eye on the '+scarf+' scarf!');
     }else if(ask){
-      question.textContent=L('파랑새는 어디에 숨었을까요?','Where is Blue hiding?');
+      question.textContent=L(bird+'는 어디에 숨었을까요?','Where is '+bird+' hiding?');
       hint.textContent=L('새집을 누르거나 1, 2, 3으로 골라요.','Tap a birdhouse or press 1, 2 or 3.');
     }else if(show){
       question.textContent=right?L('찾았다!','Found you!'):L('여기 있었네요!','There you are!');
-      hint.textContent=L(names[answer-1]+'섬에 사뿐히 내려앉았어요.','Blue landed on '+names[answer-1]+' Island.');
+      hint.textContent=L(bird+'가 '+names[answer-1]+'섬에 내려앉았어요.',bird+' landed on '+names[answer-1]+' Island.');
     }
     path.hidden=!fly||!reduced;
-    if(!path.hidden)path.textContent=L('파랑새가 있는 섬','Blue is above')+' · '+names[flock.position(0).x+1]+' · '+(step+1)+' / '+(stops+1);
+    if(!path.hidden)path.textContent=bird+' · '+names[flock.position(target).x+1]+' · '+(step+1)+' / '+(stops+1);
     main.hidden=ask||fly&&!reduced;
     main.textContent=phase==='meet'?L('날아올라요','Take flight'):fly?step<stops?L('다음 장면','Next step'):L('착륙하기','Land'):
       round===3?L('결과 보기','Results'):L('다음 비행','Next flight');
@@ -87,8 +93,8 @@ export function createGame(api){
     }else if(key==='again'&&before==='choose')flock.watch();
     else if(!flock.choose(Number(key)-2))return;
     if(flock.phase==='done'){
-      const {score}=flock.status();
-      api.finish({won:score>=2,score,summary:L('파랑새를 세 번 중 '+score+'번 찾았어요.','You found Blue '+score+' out of 3 times.')});
+      const {score,replays}=flock.status();
+      api.finish({won:score>=2,score,replays,summary:L('새를 세 번 중 '+score+'번 찾았어요.','You found '+score+' of the 3 birds.')});
       return;
     }
     api.effect(flock.phase==='reveal'?flock.status().marks.at(-1)?'good':'miss':'tap');

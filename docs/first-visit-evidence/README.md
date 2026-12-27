@@ -202,8 +202,34 @@ For Petite Venise, select `FIRST_VISIT_GROUP=lagoon,mail` to check Lagoon Games
 and Starlight Post together. The lagoon group covers all five games, two
 simultaneous touch points or paired keys, English and Korean, standard and
 reduced motion, the album, the prize and the return to the same town camera.
+It checks three different target birds and repeats a flight, opens the
+daily rankings from the pier and each win, and returns to the same results.
+The browser fixture uses device scores with the network disabled. Run
+`node scripts/test-lagoon-ranking.mjs` and `node scripts/test-lagoon-room.mjs`
+to exercise daily rollover and the shared room with local SQLite.
 It uses Chrome device emulation. A physical phone is still useful for checking
 the native keyboard and shared-screen rowing.
+
+The same group includes two Lantern Relay cases. Use
+`FIRST_VISIT_GROUP=lagoon FIRST_VISIT_CASE=relay-` to run just those.
+They repeat market entry and exit, compare WebGL resources, cross five
+gates with Nari, retry missed signals, light all seven houses and test
+photo replacement, the album and the return from the town parade. They
+also check the two outdoor entrances, a garden letter, the companion switch
+and its Monday reset.
+
+For the optional two-browser test, use a fresh loopback room each run.
+Serve the project on 127.0.0.1 port 8000. Use Node 24 with `ws` and
+Playwright 1.48 or later available to `require` through `NODE_PATH`.
+Set `REPOLIS_THREE_DIR` to the local Three.js 0.160.0 package. Start
+`node scripts/dev-lantern-room.mjs 8788` in one terminal, then run
+`node scripts/test-lantern-browser.mjs` in another. The test uses two
+isolated Chrome profiles, reopens a sender after delivery, plays both
+roles and saves screenshots and `proof.json` in a temporary directory.
+`REPOLIS_TEST_URL` and `REPOLIS_LANTERN_WS` accept alternate loopback
+addresses. A third profile checks that a visitor can see the parade without
+inheriting a delivery. All three use the local Worker implementation and SQLite.
+The static game requires none of these test dependencies.
 
 For Gallery Walk, select `FIRST_VISIT_GROUP=gallery`. It clicks the owner tile and submits an external
 repo URL in the maker at 390 × 844 and 1440 × 900, both KO and EN, with the opposite town language saved.

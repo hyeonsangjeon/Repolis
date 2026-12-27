@@ -5471,6 +5471,26 @@ ok(/\.passTab, button\.journeyRow \{ min-height: 44px; \}/.test(HTML)&&/\.passTa
   'journeyNewTag','journeyArchivedTag','journeyMemoryNote','journeyNav','freshGrew','freshGrewOne','freshBannerNew','freshBannerNewOne','freshBannerGrew','freshBannerGrewOne']
   .forEach(key=>ok((HTML.match(new RegExp('[\\s,{]'+key+":[\\\"'`]",'g'))||[]).length===2,`Journey/Gazette key ${key} is bilingual`));
 
+group('Petite Venise — festival entrances and local garden walk');
+{
+  const lagoon=readFileSync(join(ROOT,'assets/lagoon.js'),'utf8');
+  const relay=readFileSync(join(ROOT,'assets/lantern-relay.js'),'utf8');
+  const album=readFileSync(join(ROOT,'assets/lantern-album.js'),'utf8');
+  const journalRef=s=>s.match(/lantern-journal\.js\?v=\d+/)?.[0];
+  ok(!!journalRef(HTML)&&[lagoon,album].every(s=>journalRef(s)===journalRef(HTML)),
+    'the town reset, pier and album use the same module instance when device storage is unavailable');
+  ok(/const relaySeason=trioDiary&&!FILM\?lanternSeason/.test(HTML)&&/relayStart.hidden=lagoonStart.hidden=mailStart.hidden=!trioDiary\|\|FILM/.test(HTML),
+    'festival shortcuts and local progress stay out of anonymous filming and other towns');
+  ok(/relayDock.onclick=relayStart.onclick=.*boardMailBoat\('relay'\)/.test(HTML)&&/if\(api.directRelay\)openRelay\(\)/.test(lagoon),
+    'both shortcuts open the same renderer-backed market');
+  ok(/relayLanding\?\.dispose\(\)/.test(HTML)&&/relayStreet\?\.dispose\(\)/.test(HTML)&&/relayLanding\?\.setBook\(book\)/.test(HTML),
+    'the flower boat reflects the local lights and both exterior displays have teardown paths');
+  ok(/journal\('parade',book.last,book.local\[book.last\]\)/.test(relay),
+    'a shared parade only records an actual last delivery, if any');
+  for(const key of ['relayStart','relayStop','relayDoor']){
+    ok((HTML.match(new RegExp(key+":'","g"))||[]).length===2,key+' has Korean and English copy');
+  }
+}
 console.log('\n──────────────────────────────');
 console.log(fail === 0 ? '✅ ALL GREEN — ' + pass + ' checks passed' : '❌ ' + fail + ' FAILED / ' + pass + ' passed');
 if (fail) { console.log('\nFailures:'); fails.forEach(f => console.log('  - ' + f)); }

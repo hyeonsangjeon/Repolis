@@ -731,7 +731,7 @@ and the games share the landing and keep separate progress.
 | Rowing | Pick Nari for solo play or share one screen. Match the gold arrow on the beat. In a duet use A/D and ←/→, or touch both sets of paddles together. | Make seven good strokes in eleven beats. Both players must press the indicated direction within 300 ms of one another. |
 | Stars | Pick one of four names with a tap or 1–4. A first miss gives a clue. The reveal draws the figure through the stars. | Identify at least two of three constellations. |
 | Moon | Use the same four controls. Explore the phases after a reveal. The last question asks which phase comes next. | Answer at least two of three questions. |
-| Birds | Follow the blue bird in the red scarf, then pick a flower island with a tap or 1–3. Watch the same flight again if needed. | Find the bird in at least two of three flights. |
+| Birds | Check the portrait and scarf before each flight. Follow Blue, Tangerine and Mint once each in shuffled order. Tap an island or press 1–3. Watch again repeats the same flight. | Find the bird in at least two of three flights. |
 
 The sky games use six illustrated constellations and eight Moon phases with
 north up. They show recognizable patterns independently of the date and location.
@@ -746,8 +746,42 @@ starts a download.
 
 The [album](../assets/lagoon-book.js) keeps five stamps, five best scores and
 six species IDs in this tab's `sessionStorage` under `repolis:lagoon:v1`. If
-storage is unavailable, it uses page memory. The games have no online pairing,
-model calls or leaderboard. The anonymous filming mode omits both departures.
+storage is unavailable, it uses page memory. Rowing partners share one screen.
+The five minigames make no model calls. Anonymous filming omits both departures.
+
+Choose **Standard** or **Challenge** at the pier. Each pace has its own
+[win streak](../assets/lagoon-streak.js) in this tab. Three consecutive wins
+earn a golden or coral captain’s hat for the whale. A loss resets that streak
+and the hat stays unlocked. Only Standard wins enter daily rankings.
+Challenge tightens the fishing and rowing timing, changes the sky quiz and
+speeds up the birds. In Challenge each flight has four to six crossings and
+the interval falls from 460 to 290 ms. A win in either mode lets you send
+a lantern bearing that game’s stamp.
+
+Open the trophy at the pier or **Daily rankings** after a win. Each board
+starts fresh at midnight in Korea. Stamps and the album keep their own
+lifetimes. A win counts on the day it finishes.
+
+| Board | Higher place | Tie breaker |
+|---|---|---|
+| Fishing | Longest catch | More stars |
+| Rowing, separate 1P and 2P boards | More perfect strokes | Longer streak |
+| Stars and Moon, separate boards | More correct answers | More correct on the first try |
+| Birds | More birds found | Fewer replays, counted up to 99 |
+
+The [device log](../assets/lagoon-records.js) keeps up to ten wins per
+board for the current day in `localStorage` under `repolis:lagoon:daily:v1`,
+with a memory fallback. Open the board or tap Refresh to read the shared
+top ten and your own place. **Post best** sends your best for that board
+using a random daily browser token and a two-number score. Each browser
+has one public place per board, including the duet. Equal records share
+a place. The room assigns numbers for temporary nicknames. It never needs
+your avatar name, GitHub login or postcard text to rank scores.
+
+Only the [Cloudflare world room](../cloudflare/README.md#todays-lagoon-rankings)
+offers this optional extension. Without a compatible connection you see
+device scores. Reconnecting never publishes them automatically. Scores are
+self-reported and checked against [game limits](../assets/lagoon-ranking.js).
 
 Escape pauses or resumes play. The back arrow returns to the pier and the
 exit button returns to town. Switching tabs pauses the round. Reduced motion
@@ -757,6 +791,55 @@ gives the player manual control of the bird flight, a longer bite window and
 pauses the exterior and releases each game's scene and controls on exit. In
 `?dbg`, inspect `window.__lagoon()`. Run `FIRST_VISIT_GROUP=lagoon,mail` with
 the [local browser runner](first-visit-evidence/README.md) to check both routes.
+
+### Lantern Relay
+
+Choose **Town · visits → Lantern Relay** in the original town or tap the
+whale boat by the Petite Venise bridge. The pier and Lagoon Games both have
+a shortcut. Ask Gitber to take you to the night market to reach the dock.
+Light seven different houses during a week starting Monday at midnight in
+Korea. You can finish in one visit or spread the deliveries across seven nights.
+
+- **Send a light** lets you make a three-part signal. Repeat it from memory
+  on the same screen or put it on a boat for someone else. **Take a boat**
+  fetches the landing, the shared lights and a reply if your boat arrived.
+  A boat can wait through the day after launch. Daily rankings reset separately.
+- **Locks** pairs a navigator who reads the chart and a pilot who steers.
+  A mistake repeats that gate. Five gates light a house. Nari can guide one
+  player through the same signs. The [shared room](../cloudflare/README.md#lantern-relay)
+  handles postal deliveries and two-device wins. Solo lights stay on the device.
+- **Ask the trio** uses local notes, earlier deliveries, game stamps and
+  public activity. An explicit consultation on a configured town can use
+  the existing Seventh House Foundry ballot. It shares that feature’s
+  two starts per page and sends only language, weather or time, broad public
+  cues and a recent-event category. The trio records personal deliveries.
+  Another visitor’s delivery can light the street without adding a personal visit.
+- The [seven addresses](../assets/lantern-season.js) point to public houses.
+  Where traffic data is available, clone counts control up to three lit windows
+  and views help grow up to six flowers. Recent activity adds an accent.
+  A missing address keeps its place in the story without a route or invented
+  traffic. A lantern does not award a GitHub star or change a repository.
+- **Starwhale walk** is under the seven-light meter. Pick a lit house,
+  walk or ride to the garden gate and open its letter. The first letter
+  unlocks a little whale that can follow you on foot. Toggle it in the
+  letter or on the walk list. Opening a letter records a weekly mark on
+  this device, including at a house lit by others. It never creates a
+  personal delivery. The walk clears with Monday’s new lights.
+- **Stroll** visits the bakery, carousel, flower boat, lighthouse and stalls.
+  When all seven lights are on, the whale returns. **Watch in town** follows
+  it from the canal to the plaza. Reduced motion holds the view still.
+  Tap to return early. The parade selects *Seven Little Lights* when sound
+  is enabled and the player has not chosen to repeat a single track.
+- **Album** holds one optional local picture per day for this week and
+  the previous week. Each JPEG data URL is capped at 210,000 characters.
+  Retaking a picture needs confirmation. You can choose a cover and leave
+  pictures out of the print without deleting them. Last week’s album can
+  be printed through Sunday. Older records clear on the next album read.
+  The print selection and caption of up to 32 characters stay out of storage.
+  Local week, journal and receipt keys use the `repolis:lantern:` prefix.
+  With storage blocked, progress lasts for the page. Clearing the friends’
+  notebook also clears the device’s week, pictures and receipt. The shared
+  room retains its anonymous lights until the end of the week.
 
 ### Anonymous filming
 

@@ -1,0 +1,109 @@
+.relayView{
+  --ink:#163940;--teal:#115654;--dark:#0a293fef;--rice:#fff7e3;--rule:#ddc9a0;
+  position:absolute;inset:0;pointer-events:none;isolation:isolate;color:var(--rice);
+  letter-spacing:-.015em;word-break:keep-all;line-height:1.48
+}
+.relayView svg:not(.lanternLocks svg,.relayAlbum svg){height:23px;width:23px;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.relayView button[data-relay]{font:inherit;font-weight:750;line-height:1.25;min-height:46px;
+  padding:9px 17px;display:inline-flex;gap:8px;justify-content:center;align-items:center;touch-action:manipulation;
+  border:1px solid #f9d490bd;color:inherit;background:var(--dark);box-shadow:0 3px 0 #05173499,0 6px 16px #10133142;
+  border-radius:24px;text-shadow:none}
+.relayView button[data-relay]:disabled{opacity:.55;cursor:default!important;box-shadow:none}
+.relayView button.honey{color:#4d2710;background:linear-gradient(#ffecad,#ffb94b);box-shadow:0 3px 0 #934327,0 6px 18px #43220d70}
+.relayBar{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:6px;inset:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) auto calc(16px + env(safe-area-inset-left))}
+.relayBar svg,.relayNav button:not(.honey) svg,.relayTour svg{color:#ffcf80}
+.relayBar .relayMeter{gap:13px;font-size:14px;font-variant-numeric:tabular-nums}
+.relayMeter span{display:flex;gap:6px}
+.relayMeter i{width:11px;height:14px;border-radius:45%;background:#527089;box-shadow:0 -2px #ba9965,0 2px #ba9965}
+.relayMeter i.on{background:#ffdb73;box-shadow:0 0 10px #ffbc46,0 -2px #fff4b3,0 2px #ffad46}
+.relayNav,.relayTour{position:absolute;inset:auto 0 calc(22px + env(safe-area-inset-bottom));
+  margin:auto;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;
+  text-shadow:0 1px 4px #001636,0 1px 12px #001636,0 0 20px #001636}
+.relayNav:before,.relayTour:before{content:'';position:absolute;z-index:-1;inset:-80px 0 -60px;background:linear-gradient(transparent,#031931ba)}
+.relayBanner{text-align:center;position:absolute;top:calc(80px + env(safe-area-inset-top));left:0;right:0;
+  text-shadow:0 2px 4px #271236,0 0 17px #281631}
+.relayBanner small{font:700 11px Georgia,serif;letter-spacing:.22em;color:#ffdd97}
+.relayBanner h1{font:bold clamp(23px,3.7vw,38px)/1.3 Georgia,'AppleMyungjo',serif;margin:3px}
+.relayTour strong,.relayTour p{flex-basis:100%;text-align:center;margin:0}
+.relayTour p:empty{display:none}
+.relayPager{display:flex;gap:14px;align-items:center}
+.relayPager strong{flex:none;font-size:18px}
+.relayTour .relayPager button{font-size:27px;line-height:1;padding:5px;width:46px}
+.relayShade{position:absolute;inset:0;display:grid;place-items:center end;padding:16px clamp(16px,5vw,90px);
+  background:linear-gradient(90deg,transparent,#0a10353b 45%,#07172a97);pointer-events:auto}
+.relayPaper{position:relative;display:flex;flex-direction:column;gap:12px;color:var(--ink);padding:24px;
+  border-radius:25px;border:3px solid #fbefd2;box-shadow:inset 0 0 0 1px #d59952,0 14px 60px #0b102769;
+  background:radial-gradient(ellipse at top right,#fffdf4,transparent 70%),linear-gradient(145deg,#fff8e9,#fbeac9);
+  width:min(396px,100%);max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scroll-padding:16px;
+  text-align:left;outline:none}
+.relayPaper>*{margin:0;flex-shrink:0}
+.relayPaper h2{font:bold 28px/1.35 Georgia,'AppleMyungjo',serif;text-wrap:balance;letter-spacing:-.045em}
+.relayPaper p{font-size:15px;line-height:1.55;color:#445654}
+.relayLine{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.relayPaper small{font-size:13px;color:#82512a;line-height:1.5;overflow-wrap:anywhere}
+.relayPaper .relayLine:first-child{border-bottom:1px solid var(--rule);margin-top:-9px}
+.relayPaper .relayLine:first-child small{font:700 11px Georgia,serif;letter-spacing:.16em}
+.relayPaper button[data-relay]{border:1px solid var(--rule);border-radius:13px;color:var(--ink);
+  box-shadow:0 2px 0 #bb89484a;background:#fffaf0;padding:10px 13px}
+.relayPaper button.primary{background:var(--teal);color:#fff8dd;border-color:#13433c;box-shadow:0 3px 0 #103a3c}
+.relayPaper button.relayLink{background:transparent;border:0;box-shadow:none;color:var(--teal);font-size:14px;padding:4px;min-height:44px}
+.relayPaper .relayHouse{justify-content:flex-start;gap:14px;text-align:left;font-size:17px}
+.relayPaper .relayHouse svg{color:#965020}
+.relayPaper .relayHouse.lit{background:#e6f0de;border-color:#afcba2}
+.relayPaper .relayHouse.lit svg{color:#086957;fill:#ffd685}
+.relayPaper .relayHouse b{margin-left:auto;font-size:13px;color:#246854}
+.relayHouse small{display:block;font:normal 12px/1.6 ui-monospace,monospace}
+.relayPaper .relayFact{font-size:12px;color:#854922}
+.relaySlots,.relayPad,.relayTicket,.relayTicket>div{display:flex;justify-content:center;align-items:center;gap:9px}
+.relaySlots,.relayTicket{background:linear-gradient(#15334e,#123f52);color:#ffd778;border:1px solid #dfb173;padding:13px;border-radius:16px}
+.relaySlots>span,.relaySlots>svg:not(.lanternLocks svg,.relayAlbum svg){display:grid;place-items:center;box-sizing:border-box;width:46px;height:46px;padding:7px;border:1px dashed #ebd6a7ab;border-radius:50%}
+.relaySlots>svg:not(.lanternLocks svg,.relayAlbum svg){border:1px solid #f8b246;background:#863d26;color:#ffdf86}
+.relayPad button[data-relay]{flex:1;min-width:0;flex-direction:column;padding:10px 5px;font-size:15px}
+.relayPad button svg,.relayPaper .relayQuote b{color:#9f491f}
+.relayPaper .relayHint{text-align:center;color:#7b4929;font-size:14px}
+.relayTicket{flex-direction:column}
+.relayTicket>div{gap:20px;padding:5px 0}
+.relaySeal{--paper:#ffcb57;display:grid;place-items:center;position:relative;width:41px;height:43px;
+  border-radius:44%;border:1px solid #fff7c4;color:#613415;
+  background:repeating-linear-gradient(0deg,transparent 0 6px,#87391520 6px 7px),radial-gradient(ellipse,#fffae0,var(--paper) 77%);
+  box-shadow:inset 0 2px 6px #6a2a126e,0 0 14px #ffc07160}
+.relaySeal:before,.relaySeal:after{content:'';position:absolute;width:19px;height:4px;top:-4px;border-radius:2px;
+  border:1px solid #f7c475;background:#863d28}
+.relaySeal:after{top:auto;bottom:-4px}
+.relaySeal[data-color=blue]{--paper:#75d9f6;color:#184564}
+.relaySeal[data-color=orange]{--paper:#ff8439}
+.relaySeal[data-color=pink]{--paper:#fa7aa4;color:#7f2731}
+.relayPaper .relayQuote{padding:12px 14px;background:#f3e6ca;border-radius:3px 14px 14px 3px;box-shadow:inset 3px 0 #ca8341}
+.relayAlbum,.relayPair{position:absolute;inset:0;pointer-events:auto}
+@media(hover:hover){.relayView button[data-relay]:not(:disabled):hover{filter:brightness(1.09);border-color:#d69146}}
+@media(max-width:760px){
+ .relayBar{left:9px;right:9px}
+ .relayBar button[data-relay],.relayNav button[data-relay],.relayTour button[data-relay]{padding:8px 12px;gap:5px;font-size:14px}
+ .relayBar .relayMeter{gap:7px}
+ .relayMeter span{gap:4px}.relayMeter i{width:7px;height:10px}
+ .relayNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-inline:14px;max-width:470px;gap:10px}
+ .relayBanner{top:calc(12% + env(safe-area-inset-top))}
+ .relayTour{gap:10px;max-width:490px}
+ .relayShade{place-items:end center;background:#0a18323b;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+ .relayPaper{padding:17px;gap:10px}
+ .relayPaper h2{font-size:24px}
+ .relayPaper .relayHouse{padding:9px 13px;font-size:16px}
+}
+@media(min-aspect-ratio:6/5){
+ .relayBanner{right:auto;left:5%;top:calc(75px + env(safe-area-inset-top));text-align:left}
+ .relayBanner h1{font-size:clamp(24px,2.7vw,42px)}
+}
+@media(max-width:380px){.relayBar button[data-relay]{font-size:13px;padding:8px 9px}.relayMeter span{display:none}.relayNav,.relayTour{gap:7px}.relayNav button[data-relay]{padding:6px}}
+@media(max-height:550px){
+ .relayBar{top:6px}
+ .relayBanner{display:none}.relayBanner:has(button){display:block;top:54px;left:8px;right:auto}
+ .relayNav{display:flex;gap:5px;max-width:none;padding:0}
+ .relayNav button[data-relay]{padding:6px 10px;font-size:13px}
+ .relayNav,.relayTour{bottom:calc(9px + env(safe-area-inset-bottom));gap:6px}
+ .relayTour{max-width:none}
+ .relayPaper{padding:14px 18px;gap:10px}
+ .relayPaper h2{font-size:22px}
+ .relayShade{place-items:center}
+}

@@ -5,9 +5,9 @@
 // Cloudflare with the official `wrangler` CLI uses Cloudflare's own (reliable)
 // login and the free Workers plan — SQLite-backed Durable Objects, no card.
 //
-// The wire protocol is identical to party/repolis.js and
-// scripts/dev_realtime.mjs, so the Repolis client needs ZERO protocol changes:
-// point services.realtime (in repolis.config.js) at the deployed
+// Presence is compatible with party/repolis.js and scripts/dev_realtime.mjs.
+// The "world" welcome also advertises optional Lagoon and lantern games.
+// Point services.realtime (in repolis.config.js) at the deployed
 //   wss://repolis-rt.<your-subdomain>.workers.dev
 //
 // Protocol (JSON over WS):
@@ -27,6 +27,9 @@
 // number of currently-open sockets (in memory; naturally resets to 0 only when
 // the room is empty and the object evicts).
 
+import { LagoonBoard } from './lagoon-board.js';
+import { LanternRoom } from './lantern-room.js';
+
 const ENTRY_SEED_MULTIPLIER = 3.7;
 const COUNTER_BASIS = "UTC day / world unique guest / entry joins";
 // How often the room broadcasts its authoritative peer roster ({t:'sync'}). Clients
@@ -40,13 +43,15 @@ export class RepolisRoom {
     this.state = state;
     this.env = env;
     this.sql = state.storage.sql;
+    const world = env?.REPOLIS_ROOM?.idFromName("world");
+    this.lagoon = world && state.id?.toString() === world.toString() ? new LagoonBoard(this.sql) : null;
+    this.lantern = this.lagoon ? new LanternRoom(this.sql) : null;
     this.sessions = new Map(); // ws -> peer
     this.bans = new Map();     // peer id / "name:<name>" -> ban-expiry ms (in-memory; short admin kicks)
     this._alarmSet = false;    // is a roster-sync alarm currently scheduled?
     this.ready = false;        // schema + counters initialised?
-    // Kill switch: a monthly cap on NEW connections so a traffic spike or abuse
-    // can never push the bill past the included Workers Paid allowance. Tunable
-    // from wrangler.toml / the dashboard via REPOLIS_MONTHLY_CAP ("0" disables it).
+    // Best-effort new-connection counter per room, persisted in batches.
+    // Unset, invalid and zero values fall back to the default.
     this.cap = Math.max(0, parseInt((env && env.REPOLIS_MONTHLY_CAP) || "", 10) || 5000000);
     this.reqMonth = this.monthKey();
     this.reqCount = 0;
@@ -168,7 +173,10 @@ export class RepolisRoom {
     this.reqCount++;
     if (++this.reqDirty >= 500) {
       this.reqDirty = 0;
-      try { this.state.storage.put("reqCount:" + this.reqMonth, this.reqCount); } catch (e) { /* best-effort */ }
+      try {
+        // A rejected background flush must not abort the live room.
+        this.state.storage.put("reqCount:" + this.reqMonth, this.reqCount)?.catch(() => {});
+      } catch (e) { /* best-effort */ }
     }
     return true;
   }
@@ -259,6 +267,7 @@ export class RepolisRoom {
       for (const [ws, p] of [...this.sessions]) {
         if ((id && p.id === id) || (name && p.name === name)) {
           kicked.push({ id: p.id, name: p.name });
+          this.lantern?.depart(ws);
           this.sessions.delete(ws);
           if (banS) {
             const until = Date.now() + banS * 1000;
@@ -292,12 +301,19 @@ export class RepolisRoom {
   // reschedules itself until the room empties, then stops (no idle-room cost).
   scheduleSync() {
     if (this._alarmSet) return;
-    try { this.state.storage.setAlarm(Date.now() + SYNC_MS); this._alarmSet = true; }
+    try {
+      this._alarmSet = true;
+      this.state.storage.setAlarm(Date.now() + SYNC_MS)?.catch(() => { this._alarmSet = false; });
+    }
     catch (e) { this._alarmSet = false; /* storage/alarm unavailable — presence still works */ }
   }
 
   async alarm() {
     this._alarmSet = false;
+    this.lantern?.expire(Date.now());
+    // A missed disconnect must not retain a ghost, or keep scheduling the
+    // single roster alarm forever on its behalf. The next sync removes it.
+    for (const ws of this.sessions.keys()) if (ws.readyState > 1) this.sessions.delete(ws);
     if (this.sessions.size > 0) {
       const ids = [...this.sessions.values()].map((p) => p.id);
       this.broadcast({ t: "sync", ids, live: this.sessions.size });
@@ -306,9 +322,14 @@ export class RepolisRoom {
   }
 
   wire(ws) {
+    const rankSession = {};
+    const lanternSession = {};
+    let ended = false;
     ws.addEventListener("message", (ev) => {
+      if (ended || ws.readyState > 1 || typeof ev.data !== "string" || ev.data.length > 4096) return;
       let m;
       try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (!m || typeof m !== "object") return;
 
       if (m.t === "join") {
         const peer = {
@@ -330,8 +351,17 @@ export class RepolisRoom {
         if (entriesToday != null) stats.entriesToday = entriesToday;
         if (entriesTotal != null) stats.entriesTotal = entriesTotal;
         const others = [...this.sessions.values()].filter((p) => p !== peer);
-        ws.send(JSON.stringify({ t: "welcome", peers: others, ...stats }));
+        try {
+          ws.send(JSON.stringify({ t: "welcome", peers: others, ...stats, lagoon: this.lagoon ? 1 : undefined,
+            lantern: this.lantern ? 1 : undefined }));
+        } catch { gone(); return; }
         this.broadcast({ t: "join", peer, ...stats }, ws);
+      } else if (m.t === "lagoon") {
+        if (!this.lagoon || !this.sessions.has(ws)) return;
+        const result = this.lagoon.request(rankSession, m, Date.now());
+        try { ws.send(JSON.stringify(result)); } catch { /* socket already gone */ }
+      } else if (m.t === "lantern") {
+        if (this.lantern && this.sessions.has(ws)) this.lantern.receive(ws, lanternSession, m, Date.now());
       } else if (m.t === "pos") {
         const p = this.sessions.get(ws);
         if (!p) return;
@@ -349,12 +379,19 @@ export class RepolisRoom {
     });
 
     const gone = () => {
+      ended = true;
+      this.lantern?.depart(ws);
       const p = this.sessions.get(ws);
       if (!p) return;
       this.sessions.delete(ws);
       this.broadcast({ t: "leave", id: p.id, live: this.sessions.size });
     };
-    ws.addEventListener("close", gone);
+    ws.addEventListener("close", () => {
+      gone();
+      // A peer-initiated close can still be waiting for our half of the
+      // handshake after the visitor has already left the roster.
+      if (ws.readyState === 2) ws.close(1000);
+    });
     ws.addEventListener("error", gone);
   }
 

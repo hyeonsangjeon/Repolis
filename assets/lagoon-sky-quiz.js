@@ -64,7 +64,7 @@ const phases=[
     '해가 뜨기 전 동쪽 하늘에 가느다란 왼쪽만 빛나요.','Look east before sunrise for a last sliver of light on the left.']
 ];
 
-export function skyQuiz(id,lang,seed){
+export function skyQuiz(id,lang,seed,challenge=false){
   const moon=id==='moon',en=lang==='en',i=en?1:0;
   const entries=moon?phases.map(a=>({name:a[i],description:a[2+i],hint:a[4+i],note:a[6+i]})):
     constellations.map(([art,name,description,hint,note])=>({art,name:name[i],description:description[i],hint:hint[i],note:note[i]}));
@@ -91,7 +91,7 @@ export function skyQuiz(id,lang,seed){
   const prompt=moon?(en?'Which Moon phase?':'이 달의 이름은 뭘까요?'):
     (en?'Which constellation is this?':'어떤 별자리일까요?');
   const predict=en?'Which phase comes next?':'다음엔 어떤 달이 될까요?';
-  let index=0,phase='question',view=cards[0].subject,misses=[];
+  let index=0,phase='question',view=cards[0].subject,misses=[],firstTry=0;
   const marks=[];
   function status(){
     const {subject,answer,choices}=cards[index];
@@ -106,8 +106,9 @@ export function skyQuiz(id,lang,seed){
     const right=cards[index].answer===n;
     if(!right){
       misses.push(n);
-      if(misses.length===1)return 'hint';
+      if(!challenge&&misses.length===1)return 'hint';
     }
+    if(right&&!misses.length)firstTry++;
     marks.push(right);
     view=cards[index].subject;
     phase='reveal';
@@ -133,7 +134,7 @@ export function skyQuiz(id,lang,seed){
     const summary=en?(moon?'Moon phases':'Constellations')+' · '+score+' of '+cards.length+' correct':
       (moon?'달의 모양':'별자리')+' '+cards.length+'개 중 '+score+'개를 맞혔어요.';
     const tip=en?' Get two right for a stamp.':' 두 문제를 맞히면 도장을 받아요.';
-    return {score,won,summary:won?summary:summary+tip};
+    return {score,won,firstTry,summary:won?summary:summary+tip};
   }
   return {status,pick,browse,advance};
 }

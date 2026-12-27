@@ -1,0 +1,79 @@
+/* Signal desk at the bottom of the pier. Keep the center of the water free. */
+.lanternLocks {
+  --ivory:#fff6dc;--amber:#ffd57e;--ink:#152d47;--muted:#c4d8d6;
+  position:absolute;inset:0;display:grid;justify-items:center;align-items:end;
+  grid-template-rows:minmax(0,1fr);pointer-events:auto;
+  padding:calc(10px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  color:var(--ivory);background:linear-gradient(0deg,#0b1d3aca,transparent 80%);
+}
+.locksPanel {
+  position:relative;width:min(456px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;
+  touch-action:pan-y;background:radial-gradient(ellipse at 45% 0%,#195561,transparent 75%),#10283ff7;
+  border-radius:25px;border:1px solid #f8d788;box-shadow:inset 0 0 0 4px #102b42, inset 0 0 0 5px #ead4a334,0 12px 52px #0006;
+  font:inherit;font-size:16px;line-height:1.45;text-align:center;word-break:keep-all;
+}
+.locksHeader {display:flex;align-items:center;gap:8px;padding:9px 10px 7px 18px;border-bottom:1px solid #ffd88840}
+.locksHeader h2 {margin:0;outline:none;font:bold clamp(18px,5vw,23px)/1.25 Georgia,'Nanum Myeongjo',serif;letter-spacing:-.03em}
+.locksTimer {margin-left:auto;color:var(--amber);font-weight:650;font-size:14px;font-variant-numeric:tabular-nums}
+.locksPanel svg {width:26px;height:26px;vertical-align:middle;pointer-events:none}
+.locksBadge {color:var(--amber)}
+.locksBody {padding:17px 22px 23px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.locksPanel p {margin:0;font-size:15px;line-height:1.55}
+.locksPanel button,.locksPanel input {
+  display:flex;align-items:center;justify-content:center;gap:10px;margin:0;min-height:46px;
+  font:inherit;font-weight:750;color:var(--ink);background:#fff2cd;border:1px solid #fff6dc;
+  box-shadow:0 3px #b38544;border-radius:16px;touch-action:manipulation;
+}
+.locksPanel .locksHost,.locksJoin button {background:linear-gradient(#ffeaac,#ffc154);color:#582e14;border-color:#ffe6b2}
+.locksPanel .locksExit {font:26px/1 system-ui;background:none;color:var(--ivory);border:none;box-shadow:none;min-width:44px;min-height:44px}
+.locksPanel button:disabled {opacity:.61;box-shadow:none;cursor:default}
+.locksJoin {
+  display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:10px;
+  padding-top:11px;border-top:1px solid #ffda8b52;
+}
+.locksJoin label {grid-column:1/-1;text-align:center;font-size:14px;color:var(--muted)}
+.locksJoin input {
+  min-width:0;width:100%;text-align:center;user-select:text;-webkit-user-select:text;font-size:20px;
+  letter-spacing:.22em;padding:0 6px;background:#081b31;color:var(--ivory);border:1px solid #e1c99fb8;box-shadow:none;
+}
+.locksJoin input:focus {outline:2px solid var(--amber);outline-offset:2px}
+.locksJoin input::placeholder {color:#b5cdd0;font-size:16px;letter-spacing:0}
+.locksCode {font:bold clamp(34px,9vw,46px)/1.4 Georgia,serif;letter-spacing:.22em;padding-left:.22em;color:var(--amber)}
+.locksPanel .locksSmall {font-size:14px;color:var(--muted)}
+.locksRole {display:flex;gap:5px;align-items:center;justify-content:space-between;min-height:30px;color:var(--amber);font-size:15px}
+.locksSignal {display:flex;align-items:center;gap:7px;background:var(--amber);padding:3px 12px;border-radius:22px;color:#572414;font-size:17px}
+.locksSignal svg {width:23px;height:23px}
+.locksChart {position:relative;display:flex;align-items:center;list-style:none;justify-content:space-between;padding:8px;margin:0}
+.locksChart::before {content:'';position:absolute;left:12%;right:12%;border-top:2px dashed #e8cb7db0}
+.locksChart li {display:grid;place-items:center;position:relative;width:clamp(32px,10vw,44px);aspect-ratio:1;border-radius:50%;
+  background:#152a46;color:#ffe7a8;border:1px solid #ffdf9e85;font-size:14px;font-weight:bold}
+.locksChart .locksLit {background:#117369;color:#e2ffef;border-color:#96edce}
+.locksChart li[aria-current] {background:var(--amber);color:#7a360f;box-shadow:0 0 0 3px #0d2940,0 0 0 5px #fff2ca,0 0 24px 6px #ffbf456e}
+.locksChart svg {width:61%;height:61%}
+.locksChoices {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.locksChoices button {flex-direction:column;gap:3px;font-size:15px;padding:9px 2px;min-height:64px}
+.locksChoices button:enabled svg {color:#935528}
+.locksFault {color:#ffbf9d}
+.locksReader {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+@media(hover:hover){.locksPanel button:enabled:hover{filter:brightness(1.12);outline:2px solid var(--ivory);outline-offset:2px}}
+@media(prefers-reduced-motion:no-preference){
+  .locksSignal,.locksChart li[aria-current] {animation:locksSpark .28s ease-out both}
+  @keyframes locksSpark {from{transform:scale(.82)}to{transform:none}}
+}
+@media(max-width:375px){
+ .locksHeader {gap:6px;padding-left:13px}
+ .locksBody {padding:15px}
+ .locksHeader .locksBadge {display:none}
+ .locksChoices button {font-size:14px}
+}
+@media(max-height:475px) {
+ .lanternLocks {padding-block:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom))}
+ .locksHeader {padding-block:3px}
+ .locksBody {gap:8px;padding:9px 20px 14px}
+ .locksJoin {padding-top:7px;gap:7px}
+ .locksPanel p {font-size:14px}
+ .locksChart {padding-block:3px}
+ .locksChart li {width:34px}
+ .locksChoices button {min-height:46px;flex-direction:row;gap:7px;padding:7px 0}
+ .locksChoices button svg {width:21px;height:21px}
+}

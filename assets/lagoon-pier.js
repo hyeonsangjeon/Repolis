@@ -3,8 +3,8 @@ import {dockTraveler} from './lagoon-traveler.js?v=1';
 import {assembly} from './plaza.js?v=4';
 import {createScarfCat} from './scarf-cat.js?v=3';
 import {buildRegatta} from './mail-regatta.js?v=1';
-import {makeWhale,jewel} from './lagoon-whale.js?v=1';
-import {songbird} from './lagoon-garden.js?v=1';
+import {makeWhale,jewel} from './lagoon-whale.js?v=2';
+import {songbird} from './lagoon-garden.js?v=2';
 import {lilies,flowerbox,lamppost,lanterns,pierFish} from './lagoon-fish-models.js?v=1';
 
 const {sin,cos,PI}=Math,tau=2*PI;
@@ -144,7 +144,7 @@ function visitors(group,caught,lit){
   };
 }
 
-export function pier({camera,group,traveler,compact,reduced,festival=false,stamps=0,caught=[]}){
+export function pier({camera,group,traveler,compact,reduced,festival=false,stamps=0,caught=[],hat=''}){
   const lit=new T.MeshLambertMaterial({vertexColors:true,emissive:0x1c0e24,fog:false});
   const enamel=new T.MeshBasicMaterial({vertexColors:true,fog:false});
   function mesh(g,x,y,z,size=1,parent=group,m=lit){
@@ -163,7 +163,7 @@ export function pier({camera,group,traveler,compact,reduced,festival=false,stamp
   for(const [x,z,s] of garlands)mesh(pads,x,0,z,s);
   const votives=[[-1.85,-2.152,.69],[2.79,1.95,.694],[5.544,-.57,.773],[-6.131,1.99,.81],[4.47,-8.7,.66]];
   for(const [x,z,s] of votives)mesh(candles,x,.022,z,s,group,enamel);
-  const whale=makeWhale(group,compact,reduced),rings=foam(group);
+  const whale=makeWhale(group,compact,reduced,hat),rings=foam(group);
   const friend=songbird(0,compact,lit);
   whale.root.add(friend.root);friend.root.scale.setScalar(.514);
   const particles=fireflies(group,compact),school=visitors(group,caught,lit);

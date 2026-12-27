@@ -225,6 +225,7 @@ export const townThemes = Object.freeze([
   ['Sparrow Post','sparrow-post'], ['The Flower Cart','flower-cart'],
   ['Apricot Sky','apricot-sky'], ['Lanterns','lanterns'],
   ['Windowful of Stars','window-stars'], ['Moonlit Pages','moonlit-pages'],
+  ['Seven Little Lights','seven-little-lights'],
 ].map(([title,file])=>Object.freeze({title,url:new URL('./music/'+file+'.mp3',import.meta.url).href})));
 const opening = phase => phase==='dawn'?0:phase==='dusk'?2:phase==='lanterns'?3:phase==='night'?4:1;
 export function createTownSound(host = globalThis, onMusicChange = () => {}) {

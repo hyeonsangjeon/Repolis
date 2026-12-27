@@ -14,11 +14,15 @@ async function key(page,key){
     await page.send('Input.dispatchKeyEvent',{type,key,code:digit?'Digit'+key:key,windowsVirtualKeyCode:digit?key.charCodeAt(0):27});
   }
 }
-async function playBird({page,tap,mobile}){
+async function playBird({page,tap,mobile,lang}){
   const click=what=>tap('.lagoonBird [data-bird="'+what+'"]');
+  const names=lang==='ko'?['파랑새','주황새','민트새']:['Blue','Tangerine','Mint'];
+  const targets=new Set();
   for(let round=1;round<=3;round++){
     const state=await page.until("__lagoon().game.phase==='meet'&&__lagoon().game");
     assert.equal(state.round,round);
+    targets.add(state.target);
+    assert((await page.evaluate("document.querySelector('.birdPrompt strong').textContent")).includes(names[state.target]));
     await click('next');
     for(let i=0;i<(round===1?2:1);i++){
       if(i){
@@ -28,12 +32,15 @@ async function playBird({page,tap,mobile}){
       if(state.reduced)for(let step=0;step<=state.stops;step++)await click('next');
       const bird=await page.until("__lagoon().game.phase==='choose'&&__lagoon().game",20000);
       assert.equal(bird.answer,state.answer);
+      assert.equal(bird.target,state.target);
+      assert.equal(bird.replays,round===1?i:1);
     }
     if(mobile)await click(state.answer);
     else await key(page,String(state.answer));
     assert.deepEqual(await page.evaluate('[__lagoon().game.phase,__lagoon().game.score]'),['reveal',round]);
     await click('next');
   }
+  assert.equal(targets.size,3);
 }
 export async function runLagoonBrowserCases({run,ready,activate,screenshot}){
   for(const [lang,mobile,reduced] of [['ko',true,true],['en',false,false],['en',true,false],['ko',false,true]]){
@@ -60,7 +67,7 @@ export async function runLagoonBrowserCases({run,ready,activate,screenshot}){
         for(const method of ['getItem','setItem']){
           const original=Storage.prototype[method];
           Storage.prototype[method]=function(key,...rest){
-            if(key==='repolis:lagoon:v1')throw new DOMException('Storage disabled','SecurityError');
+            if(key.startsWith('repolis:lagoon:'))throw new DOMException('Storage disabled','SecurityError');
             return original.call(this,key,...rest);
           };
         }
@@ -68,8 +75,16 @@ export async function runLagoonBrowserCases({run,ready,activate,screenshot}){
       await tap(menu);await tap('#lagoonStart');await aboard();
       await screenshot(page,name+'-pier');
       assert.deepEqual(await page.evaluate('__lagoon().stamps'),[]);
+      assert.equal(await page.evaluate('__lagoon().difficulty'),'standard');
+      await act('pace');await page.until(phase('pace'));
+      await key(page,'Escape');await page.until(phase('hub'));
+      assert.equal(await page.evaluate('document.activeElement.dataset.lagoon'),'pace');
       assert.equal(await page.evaluate("document.querySelectorAll('[data-lagoon=festival]').length"),0);
       await act('pet');
+      await act('ranks');await page.until(phase('ranks'));
+      assert.equal(await page.evaluate("document.querySelectorAll('.rankTab').length"),6);
+      assert(await page.evaluate("!!document.querySelector('.rankRows .rankEmpty')"));
+      await key(page,'Escape');await page.until(phase('hub'));
       await act('book');await page.until(phase('album'));await act('close');
       await act('book');await act('spot-2');await page.until(phase('playing'));
       assert.deepEqual(await page.evaluate('[__lagoon().id,__lagoon().game.spot,__lagoon().game.phase]'),['fish',2,'aim']);
@@ -91,6 +106,14 @@ export async function runLagoonBrowserCases({run,ready,activate,screenshot}){
         await page.until(phase('results'));
         const result=await page.evaluate('__lagoon()');
         assert(result.stamps.includes(id));
+        await act('ranks');await page.until(phase('ranks'));
+        assert.equal(await page.evaluate("document.querySelector('.rankTab[aria-pressed=true]').dataset.lagoon"),
+          'rank-'+(id==='row'?'pair':id));
+        assert(await page.evaluate("!!document.querySelector('.rankRows .rankMedal')"));
+        assert(await page.evaluate("!document.querySelector('[data-lagoon=rank-post]')"),'solo play stays local');
+        if(id==='bird')await screenshot(page,name+'-daily');
+        await act('rank-close');await page.until(phase('results'));
+        assert.equal(await page.evaluate('document.activeElement.dataset.lagoon'),'ranks');
         await act('retry');await page.until(phase('playing'));
         assert.equal(await page.evaluate('__lagoon().id'),id);
         if(id==='fish')assert.equal(await page.evaluate('__lagoon().game.spot'),result.game.spot);
@@ -101,6 +124,29 @@ export async function runLagoonBrowserCases({run,ready,activate,screenshot}){
       }
       const ledger=await page.evaluate('__lagoon()');
       assert.equal(ledger.stamps.length,5);assert.equal(ledger.caught.length,1);
+      assert.equal(ledger.streak,5);assert.equal(ledger.hat,'standard');
+      await screenshot(page,name+'-crown');
+      await act('pace');await act('challenge');await page.until(phase('hub'));
+      assert.equal(await page.evaluate('__lagoon().streak'),0);
+      await act('stars');await page.until(phase('playing'));
+      for(let round=0;round<3;round++){
+        const answer=await page.evaluate('__lagoon().game.answer');
+        await tap('.skyOption[data-sky="'+(round?answer:answer%4+1)+'"]');
+        assert.equal(await page.evaluate('__lagoon().game.phase'),'reveal','one guess per question');
+        await tap('.skyContinue');
+      }
+      await page.until(phase('results'));
+      assert.equal(await page.evaluate('__lagoon().streak'),1);
+      assert.equal(await page.evaluate('document.querySelectorAll("[data-lagoon=ranks]").length'),0);
+      await act('light');await page.until("__lagoon()?.game?.step==='compose'");
+      assert.equal(await page.evaluate("document.querySelectorAll('.relaySlots svg').length"),3);
+      await tap('[data-relay=undo]');assert(await page.evaluate("document.querySelector('[data-relay=solo]').disabled"));
+      await tap('[data-relay=stamp]');assert(!await page.evaluate("document.querySelector('[data-relay=solo]').disabled"));
+      await screenshot(page,name+'-stamp');
+      for(let step=0;step<3;step++)await tap('[data-relay=back]');
+      await page.until(phase('hub'));await act('pace');await act('standard');await page.until(phase('hub'));
+      assert.equal(await page.evaluate('__lagoon().hat'),'standard');
+      assert.equal(await page.evaluate('__lagoon().streak'),5);
       await act('book');await page.until(phase('album'));
       assert.equal(await page.evaluate("document.querySelectorAll('.lagoonFishbook .unknown').length"),5);
       await screenshot(page,name+'-album');await act('close');
@@ -125,6 +171,7 @@ export async function runLagoonBrowserCases({run,ready,activate,screenshot}){
       await act('view');await page.until('__lagoon().quiet');
       await screenshot(page,name+'-flight');
       await act('back');await page.until(phase('hub'));
+      await act('ranks');await page.until(phase('ranks'));await act('rank-close');
       assert.deepEqual(await page.evaluate('__lagoon().best'),ledger.best);
       await act('back');await page.until(outside);
       assert.deepEqual(await page.evaluate(pose),start,'the traveller and town camera never move during games');

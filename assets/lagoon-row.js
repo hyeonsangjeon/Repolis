@@ -1,4 +1,4 @@
-import {ROW_GOAL,ROW_BEATS,rowRace} from './lagoon-row-race.js?v=1';
+import {ROW_GOAL,ROW_BEATS,rowRace} from './lagoon-row-race.js?v=2';
 import {rowStage} from './lagoon-row-stage.js?v=1';
 
 const controls={KeyA:[1,-1],KeyD:[1,1],ArrowLeft:[2,-1],ArrowRight:[2,1]};
@@ -25,7 +25,7 @@ function label(el,text){
 export function createGame(api){
   const {seed,reduced,lang,root,signal,blocked,effect}=api;
   const ko=lang==='ko',t=(kr,en)=>ko?kr:en;
-  const race=rowRace(seed,reduced),stage=rowStage(api,race);
+  const race=rowRace(seed,reduced,api.challenge),stage=rowStage(api,race);
   const direction=d=>d<0?t('왼쪽','Left'):t('오른쪽','Right');
   const messages={
     perfect:t('딱 맞았어요!','Perfect!'),good:t('좋아요!','Together!'),
@@ -195,7 +195,7 @@ export function createGame(api){
       const summary=race.won?t('완벽한 박자 '+race.perfect+'번 · 최고 '+race.best+'번 연속',
         race.perfect+' perfect · Best streak '+race.best):
         t(total+'번 성공 · 금빛 화살표를 함께 눌러요.',total+' strokes · Follow the gold arrow.');
-      api.finish({won:race.won,score:race.score,summary});
+      api.finish({won:race.won,score:race.score,players:race.players,perfect:race.perfect,best:race.best,summary});
     }
   }
   function status(){

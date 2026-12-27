@@ -1,0 +1,119 @@
+/* The night market stays visible behind the album. Only explicit photos are stored. */
+.relayAlbum{
+  position:absolute;inset:0;display:grid;place-items:center;
+  padding:max(12px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  background:#07163199;pointer-events:auto;overscroll-behavior:contain;grid-template-rows:minmax(0,1fr);
+}
+.lanternJournal{
+  --ink:#103854;--gilt:#bd7f37;--pine:#085a58;--warm:#fff4d6;
+  width:min(1060px,100%);max-height:100%;min-width:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+  border:2px solid #ffe5ad;border-radius:27px;color:var(--ink);text-align:center;
+  background:linear-gradient(128deg,#ffedd0,#fff9eb 52%,#f8e3bc);box-shadow:0 14px 50px #0d14295c;
+  font-size:16px;line-height:1.4;word-break:keep-all;scroll-padding-block:70px 12px;
+}
+.lanternJournal header{
+  position:sticky;top:0;z-index:1;display:grid;align-items:center;padding:12px 56px;
+  background:radial-gradient(ellipse at 50% 140%,#197674,transparent 75%),linear-gradient(120deg,#153044,#142b54);
+  border-bottom:3px double #e6b455;color:var(--warm);min-height:57px;
+}
+.lanternJournal h2{font:800 25px/1.3 Georgia,"Nanum Myeongjo",serif;margin:0;color:inherit}
+.lanternJournal h2::before,.lanternJournal h2::after{content:"✦";margin:0 12px;color:#f7c577;font-size:.64em;vertical-align:middle}
+.lanternJournal button{
+  border:none;min-height:44px;padding:6px;font:inherit;font-weight:750;color:var(--ink);
+  border-radius:14px;background:#f0dec0;cursor:pointer;touch-action:manipulation
+}
+.lanternJournal button:disabled{cursor:default;opacity:.46}
+.lanternJournal header button{
+  position:absolute;left:10px;top:50%;transform:translateY(-50%);padding:0 0 4px;
+  border:1px solid #ffdc98a8;border-radius:50%;font:36px/.88 Georgia,serif;background:#142d4d;color:var(--warm);width:44px
+}
+.journalBody{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(338px,1fr);gap:25px;align-items:center;padding:26px}
+.journalPreview{width:100%;height:auto;display:block;touch-action:pan-y;box-shadow:0 5px 14px #6a361729;outline:1px solid #b6773540}
+.lanternJournal .journalPreview[data-aspect=portrait]{width:min(100%,31dvh);max-width:320px;margin:auto}
+.journalTools{display:grid;gap:10px;min-width:0}
+.journalTools p{margin:0}
+.journalTools [hidden]{display:none!important}
+.journalWeeks{display:grid;grid-template-columns:1.26fr 1fr;gap:4px;background:#eed8b5;padding:3px;border-radius:17px}
+.journalWeeks button{background:transparent;font-size:14px;min-height:40px;color:#683d22}
+.journalWeeks button[aria-pressed=true]{background:#fffdf4;box-shadow:0 2px 4px #53290130;color:var(--pine)}
+.journalRange{font:700 15px Georgia,serif;color:#8d5326}
+.journalPicking,.journalChoice{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.journalPicking{font-size:14px;border-top:1px solid #d8a65780;padding-top:9px}
+.journalPicking span{font-size:13px;font-weight:700;color:#815224}
+.journalTabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.journalTabs button{padding:5px 0 3px;font-size:14px;position:relative}
+.journalTabs button::after{content:"";display:block;height:6px;width:6px;margin:3px auto 2px;border-radius:50%}
+.journalTabs button[data-mark=event]::after{background:#d58931}
+.journalTabs button[data-mark=photo]::after{background:#d04e40;border-radius:2px;width:12px}
+.journalTabs button[aria-pressed=true]{background:var(--pine);color:var(--warm);box-shadow:inset 0 0 0 2px var(--pine),inset 0 0 0 3px #82c7ae}
+.journalTabs button[aria-pressed=true]::after{background:#ffdb89}
+.journalFilm button::after{display:none}
+.journalFilm button::before,.journalFilm img{
+  display:block;width:calc(100% - 8px);height:31px;line-height:31px;object-fit:cover;
+  margin:0 4px 2px;border-radius:9px 9px 3px 3px;pointer-events:none
+}
+.journalFilm button:not([data-mark=photo])::before{content:'✧';color:#94632c;background:#fffcdf99}
+.journalFilm button[data-mark=event]::before{content:'✦';color:#9a511b}
+.journalFilm button.journalOmitted::after{
+  display:block;position:absolute;inset:5px 4px auto;content:'–';background:#122944b8;color:var(--warm);
+  width:auto;height:31px;margin:0;border-radius:9px 9px 3px 3px;line-height:31px;font-size:20px
+}
+.journalSummary{font-size:14px;font-weight:700}
+.journalChoice button{font-size:14px}
+.journalChoice [data-album=include]{
+  flex:1;background:#fffdf4;border:1px solid #cda65f;display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.journalChoice [data-album=include]::before{
+  content:'';width:16px;height:16px;border-radius:5px;line-height:16px;border:1px solid #bc9060;font-size:13px;flex-shrink:0
+}
+.journalChoice [data-album=include][aria-pressed=true]{border-color:#8dbda6;color:#07544b;background:#eef7e9}
+.journalChoice [data-album=include][aria-pressed=true]::before{content:'✓';background:var(--pine);color:white;border-color:transparent}
+.journalEdit{display:flex;align-items:center;gap:8px;padding:6px 12px;min-height:47px;border-radius:14px;
+  background:#fffef7;border:1px solid #cda65f;color:#775129;font-size:13px;font-weight:650}
+.journalEdit input{
+  flex:1;width:0;outline:none;border:0;background:none;padding:4px;line-height:1.5;
+  font-family:inherit;font-size:16px;color:var(--ink);user-select:text;-webkit-user-select:text
+}
+.journalEdit:focus-within{outline:3px solid #168981;outline-offset:1px}
+.journalEdit input[aria-invalid=true]+span{color:#9f281c}
+.journalActions{display:grid;grid-template-columns:1fr 1.18fr;gap:8px}
+.journalActions.journalPrintOnly{grid-template-columns:1fr}
+.journalActions button{background:var(--pine);color:var(--warm);font-size:15px;min-height:46px}
+.journalActions [data-album=save]{background:linear-gradient(#ffe69c,#f5af47);box-shadow:0 2px 0 #985d2b;color:#513018}
+.lanternJournal [data-album=forget]{background:transparent;color:#944228;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.journalPolicy,.journalStatus{font-size:13px;color:#755631}
+.journalStatus{font-weight:700;color:#8e341a}
+.journalStatus:empty{display:none}
+@media(hover:hover){
+  .lanternJournal button:enabled:hover{filter:brightness(1.06);text-decoration:underline}
+}
+@media(max-width:800px){
+  .lanternJournal{width:min(500px,100%)}
+  .journalBody{grid-template-columns:minmax(0,1fr);gap:14px;padding:16px}
+  .journalTools{gap:10px}
+  .journalPreview{max-width:400px;margin:auto}
+  .lanternJournal .journalPreview[data-aspect=portrait]{width:min(100%,21dvh)}
+}
+@media(max-width:420px){
+  .journalBody{padding:13px;gap:10px}
+  .journalTools{gap:7px}
+  .journalTabs button{font-size:13px;border-radius:11px}
+  .lanternJournal h2{font-size:21px}
+  .journalActions button{font-size:14px}
+}
+@media(max-width:355px){
+  .lanternJournal h2::before,.lanternJournal h2::after{display:none}
+  .lanternJournal h2{font-size:19px}
+  .journalRange,.journalActions button,.journalSummary,.journalPicking{font-size:13px}
+  .journalChoice button,.lanternJournal [data-album=forget],.journalWeeks button,.journalPicking span{font-size:12px}
+  .journalTabs button,.journalPolicy{font-size:12px}
+}
+@media(max-height:500px) and (min-width:540px){
+  .lanternJournal{width:min(940px,100%)}
+  .journalBody{grid-template-columns:minmax(0,1fr) minmax(294px,1fr);padding:12px;gap:14px;align-items:start}
+  .journalTools{gap:7px}
+  .lanternJournal header{padding:6px 52px;min-height:51px}
+  .lanternJournal h2{font-size:20px}
+  .journalPreview{max-width:min(360px,89dvh);position:sticky;top:64px;margin:0 auto}
+  .lanternJournal .journalPreview[data-aspect=portrait]{width:min(100%,41dvh);margin:0 auto}
+}

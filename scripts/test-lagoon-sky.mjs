@@ -98,6 +98,7 @@ for(const id of ['stars','moon']){
         if(round<3)assert.equal(result,'next');
         else{
           assert.equal(result.won,score>=2);assert.equal(result.score,score);
+          assert.equal(result.firstTry,seed%2?0:score);
           assert(result.summary.length<=60);assert.equal(g.status().phase,'done');
           assert.equal(g.advance(),undefined);assert.equal(g.pick(s.answer),undefined);
           assert.equal(g.browse(1),undefined);

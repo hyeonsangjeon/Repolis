@@ -7,6 +7,16 @@
 .lagoonBird .birdMeter span{color:var(--lagoon-gold);letter-spacing:1px}
 .lagoonBird .birdPrompt{top:calc(env(safe-area-inset-top) + max(66px,9%));font-size:clamp(13px,2vw,16px);text-shadow:0 2px 4px #432235,0 0 10px #1c1123,0 0 2px #4e251c;font-weight:750}
 .lagoonBird .birdPrompt strong{display:block;font-size:clamp(21px,3vw,30px);line-height:1.3;margin-bottom:4px}
+.lagoonBird[data-target="0"]{--plumage:#508eff;--scarf:#f53e33}
+.lagoonBird[data-target="1"]{--plumage:#ff9341;--scarf:#1f795b}
+.lagoonBird[data-target="2"]{--plumage:#4aceb0;--scarf:#6450a8}
+.lagoonBird .birdPrompt strong::before{
+  content:"";display:inline-block;width:1em;height:1em;vertical-align:-.11em;margin-right:.28em;
+  border-radius:50% 50% 40% 40%;box-shadow:0 0 0 1px #fff6da,0 2px 5px #23122d91;
+  background:radial-gradient(ellipse 13% 8% at 50% 63%,#f3a119 97%,transparent),
+    radial-gradient(circle at 31% 49%,#201931 7%,transparent 9%),radial-gradient(circle at 69% 49%,#201931 7%,transparent 9%),
+    linear-gradient(transparent 76%,var(--scarf) 78%),radial-gradient(ellipse 44% 35% at 50% 63%,#ffedc0 96%,var(--plumage));
+}
 .lagoonBird .birdDeck{bottom:calc(env(safe-area-inset-bottom) + 5.2%)}
 .lagoonBird .birdDeck button{padding:12px 28px;font-size:17px;min-height:50px}
 .lagoonBird .birdPath{bottom:calc(env(safe-area-inset-bottom) + 5.2% + 64px);padding:7px 14px;border-radius:15px;font-size:14px;font-weight:700;background:#112b43cc}

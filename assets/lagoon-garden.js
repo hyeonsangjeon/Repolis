@@ -178,10 +178,12 @@ export function floatingGardens(api,flock){
       base.rotation.y=(1-i)*.146+drift*.016;
       ring.position.x=base.position.x;ring.scale.setScalar((1+.044*drift)*scale);
       const {x,y,fall,turn}=flock.position(i);
-      const revealed=flock.phase==='reveal'&&i===0;
+      const target=i===flock.target;
+      const revealed=flock.phase==='reveal'&&target;
       const fly=flock.phase==='fly'&&!reduced;
       const waiting=flock.phase==='meet';
-      const size=Math.min(2.26,height*.108)*(waiting&&!i?1.33:1);
+      // The larger bird can now start at either edge of a portrait screen.
+      const size=Math.min(1.83,height*.108)*(waiting&&target?1.33:1);
       const level=height*(revealed?.321:.326+y*.128)+(reduced?0:.086*cos(t*2.488+i));
       bird.root.position.set(x*lane,level*(1-fall)+1.92*scale*fall,.385+.42*fall);
       bird.root.scale.setScalar(size*(1-.93*fall));

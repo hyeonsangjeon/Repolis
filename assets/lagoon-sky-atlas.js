@@ -1,4 +1,4 @@
-import {moonLight} from './lagoon-sky-quiz.js?v=1';
+import {moonLight} from './lagoon-sky-quiz.js?v=3';
 
 // Small engraved plates in an 800 × 520 sky. Positions are rounded, rotated
 // sketches of the main stars, not constellation borders or a live ephemeris.

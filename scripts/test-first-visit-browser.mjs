@@ -25,6 +25,7 @@ import { runGalleryBrowserCases } from './gallery-browser-cases.mjs';
 import { runOutdoorHudBrowserCases } from './outdoor-hud-browser-cases.mjs';
 import { runSeventhBrowserCases } from './seventh-browser-cases.mjs';
 import { runLagoonBrowserCases } from './lagoon-browser-cases.mjs';
+import { runLanternBrowserCases } from './lantern-browser-cases.mjs';
 import { runMailBrowserCases } from './mail-browser-cases.mjs';
 import { exhibitDocumentFixture } from './repository-exhibit-fixtures.mjs';
 
@@ -1091,7 +1092,11 @@ await runDiscoveryBrowserCases({run,ready,click,screenshot,delay,inside,outside,
 await runGalleryBrowserCases({run,ready,click,screenshot,delay,apiRequests});
 await runOutdoorHudBrowserCases({run,ready,click,screenshot,inside,outside});
 if(groups.includes('seventh')) await runSeventhBrowserCases({run,ready,click,screenshot});
-if(groups.includes('lagoon')) await runLagoonBrowserCases({run,ready,activate:activateExhibitControl,screenshot});
+if(groups.includes('lagoon')){
+  const tools={run,ready,activate:activateExhibitControl,screenshot};
+  await runLagoonBrowserCases(tools);
+  await runLanternBrowserCases(tools);
+}
 if(groups.includes('mail')) await runMailBrowserCases({run,ready,activate:activateExhibitControl,screenshot,ownerCatalog});
 assert(results.length>0,'No browser scenarios matched the requested selector');
 console.log(`First-visit browser gate: ${results.length} passed; evidence: ${output}`);
