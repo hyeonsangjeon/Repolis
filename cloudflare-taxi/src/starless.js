@@ -3,6 +3,7 @@ import { repositoryAtelierGitHubRequest } from './repository-atelier-grounding.j
 import { withTrioBudget } from './trio-budget.js';
 import {seventhInput,seventhDecision,validSeventhLine} from '../../assets/seventh-ballot.js';
 import {seventhPrompt} from './seventh.js';
+import {topics} from '../../assets/town-events.js';
 
 const REPO = 'hyeonsangjeon/foundry-cost-aware-model-routing';
 const LEARN = 'https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-router';
@@ -164,7 +165,32 @@ function spoken(speaker, r, lang, street) {
 // Eight language/weather slots for the square and a separate, bounded set
 // for anonymous choices. Never replay a workshop scene or a partial choice.
 const streetScenes=new Map();
-const seventhScenes=new Map();
+const seventhScenes=new Map(),planningScenes=new Map();
+// The mechanic's report is reduced to a single public category. No repo name,
+// untrusted PR title, private notebook or player-supplied prompt goes to the trio.
+export async function playPlanning(body,env,signal,deps){
+  const {lang,setting,topic}=body;
+  requireValue(body.action==='villageMeeting'&&Object.keys(body).length===4&&
+    ['ko','en'].includes(lang)&&Object.hasOwn(STREET,setting)&&typeof setting==='string'&&topics.includes(topic),'input');
+  const project=trioProject(env);
+  requireValue(!signal.aborted,'aborted');
+  return cachedWalk(planningScenes,[lang,setting,topic].join('/'),env,project,signal,()=>
+    dispatch({action:'starlight',lang,setting},env,signal,project,deps,null,topic));
+}
+function planningPrompt(speaker,lang,setting,topic,turns){
+  const places={repair:'the workshop clock',garden:'the canal flower bed',sky:'the unlit stars over the roof',
+    record:'an unfinished page in the village journal',ci:'a red check on the workshop board',
+    pr:'a proposed change awaiting a look',bot:'a parcel of replacement parts from the update bot',
+    merge:'a change just joined to the house',first:'the first star over a roof',
+    thanks:'a thank-you flower',release:'a new release ribbon',commit:'a new leaf by the door'};
+  const cue={
+    rin:'Propose a concrete plan for the hint. Ask Nari. Choose record for a drawing or inspect to visit the workshop.',
+    nari:'Reply directly to Rin. You may agree, or suggest a different plan. Choose garden to plant, visit to join, inspect to check the workshop.',
+    vega:'Resolve any disagreement. Invite the traveler to the agreed spot in a question. Choose record to chart the stars, visit to join or home to wait.'
+  }[speaker];
+  return {setting,scene:STREET[setting][lang],hint:places[topic],cue:cue+' Use the requested language. No tools. No claims of completed work.',
+    earlierChoices:turns.map(t=>t.action)};
+}
 const STREET_TTL=12*60*1000;
 export async function playTrio(body,env,signal,deps) {
   const {action,lang,memory,setting}=body;
@@ -224,7 +250,7 @@ async function cachedWalk(cache,key,env,project,signal,start){
 }
 
 // Exactly three bounded dispatches per fresh exchange, each taking the preceding public dialogue.
-async function dispatch({action,lang,memory,setting},env,signal,project,{getToken=tokenForProject,readRecords=records}={},choice=null) {
+async function dispatch({action,lang,memory,setting},env,signal,project,{getToken=tokenForProject,readRecords=records}={},choice=null,topic=null) {
   const street=action==='starlight';
   const stageError=step=>error=>{
     if(/^(starless_|trio_budget_)[a-z0-9_]+$/.test(error?.message)) throw error;
@@ -247,7 +273,7 @@ async function dispatch({action,lang,memory,setting},env,signal,project,{getToke
         earlier:turns.map(({speaker,line})=>({speaker,line})),
         address:lang==='ko' ? (speaker==='nari'?'반드시 “린아,”로 대사를 시작해.':'반드시 “나리야,”로 대사를 시작해.') :
           (speaker==='nari'?'Start the spoken line with “Rin,”':'Start the spoken line with “Nari,”'),
-        ...(choice?seventhPrompt(choice,speaker,turns,STREET[setting][lang]):
+        ...(topic?planningPrompt(speaker,lang,setting,topic,turns):choice?seventhPrompt(choice,speaker,turns,STREET[setting][lang]):
           street?streetPrompt(speaker,lang,setting):episodePrompt(speaker,lang,memory)),
       })};
     requireValue(!signal.aborted,'aborted');

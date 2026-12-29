@@ -20,6 +20,8 @@ public site (https://hyeonsangjeon.github.io/Repolis/) — the Vercel functions 
    It returns cited, time-stamped facts and has no order, account, transfer, or withdrawal tools.
 5. **[The House Without Stars](#the-house-without-stars)** — when a player starts the episode,
    three Microsoft Foundry agents take turns investigating a house and choosing their next action.
+6. **[Rémi and the town clock](#rémi-and-the-town-clock)** — the mechanic inspects public pull
+   requests. A scheduled patrol updates the residents' plans even when the town has no visitors.
 
 It serves **five specialist scholars**: POLARIS, VEGA · MS Learn, RIGEL · DeepWiki,
 MIRA · Context7, and LYRA · Hugging Face, plus one **easter-egg resident**, AURI · Market.
@@ -47,7 +49,7 @@ The Worker needs **two provider secrets** for the existing live KB/persona path:
   OpenAI **keyless** for in-persona general chat.
 
 The Knowledge Source manages GitHub access for KB retrieval. Direct public reads for the
-Atelier and the Starless episode can use the separate Worker secret `ATELIER_GITHUB_TOKEN`.
+Atelier, the Starless episode and Rémi can use the separate Worker secret `ATELIER_GITHUB_TOKEN`.
 The service principal uses `Cognitive Services OpenAI User` on the Azure OpenAI resource
 for general chat. The trio scenes require separate Foundry endpoint access. Keep all
 credentials server-side.
@@ -432,16 +434,84 @@ model calls. Automatic return visits and room actions start none.
    Each request targets `/agents/{agent}/endpoint/protocols/openai/responses?api-version=v1`
    under the project endpoint.
 3. Check the deployment and pricing gates in [wrangler.toml](wrangler.toml).
-   All three scenes expect `AOAI_DEPLOYMENT="gpt-5.4-mini"`,
+   The trio and Rémi expect `AOAI_DEPLOYMENT="gpt-5.4-mini"`,
    `MODEL_PRICE_IN_PER_1M_USD="0.75"` and `MODEL_PRICE_OUT_PER_1M_USD="4.5"`.
    Set `TRIO_ENABLED`, `NPC_AI_ENABLED` and `NPC_AMBIENT_ENABLED` to `"true"`.
    The [live switches](#live-kill-switches) also apply. Set `TRIO_ENABLED="false"`
-   to disable the trio's live turns.
+   to disable the trio's and Rémi's live turns.
+
+### Rémi and the town clock
+
+The original Pages origin can POST `{"action":"remi","lang":"ko","repo":"polaris-agent"}`
+as JSON. Use `ko` or `en` and the exact slug of an active house in the Worker's generated
+registry. [Rémi](src/remi.js) calls `inspect_public_pull_requests` with no arguments.
+The [read-only tool](src/remi-github.js) fixes the owner, verifies public GitHub metadata
+and returns up to five open PRs ordered by last update. `more` signals additional PRs.
+The tool checks Dependabot's bot type, login and numeric ID. For each head SHA it combines
+up to 50 latest check runs with the aggregate commit status. `none` means both sources
+reported zero checks. Missing or partial evidence cannot produce `pass`. A passing check
+provides no assurance that a change is safe to merge. GitHub reads work anonymously.
+If using a token, limit it to reading public metadata, pull requests, checks and commit statuses.
+
+Foundry receives the language, PR numbers, draft flags, Dependabot flags, CI states and
+the overflow flag. Titles and URLs stay on the visitor's report. The tool cannot write to
+GitHub, merge PRs or read private Dependabot alerts. A validated response has `live:true`,
+a short line and a focus from the returned PRs, or `null` for an empty list. With the
+ambient switch on, a model or budget outage can still yield verified GitHub data with
+`live:false` and empty speech. Failed reads return `{"live":false,"error":"unavailable"}`.
+The Worker allows 35 seconds and two separately metered model calls. Each isolate shares
+concurrent requests and caches up to 24 reports for 90 seconds live or 15 seconds for data alone.
+
+For a meeting, POST `{"action":"villageMeeting","lang":"en","setting":"day","topic":"bot"}`.
+Use the street settings and one [approved topic](../assets/town-events.js). Rin, Nari and
+Vega receive a server-written hint and earlier lines and choices. They use no search or
+document tools. A fresh meeting takes up to three calls in 50 seconds. The Worker returns
+all three validated turns or an empty fallback and caches successful meetings for 12 minutes
+in up to 12 slots per isolate. Visitor requests never advance the shared town clock.
+
+**Local verification.** Run these commands from the repository root with Node 24.
+The first two are offline. For the last two, sign in with Azure CLI and select the
+subscription containing the existing `repolis-starless` project and `repolis-rin`.
+
+```sh
+node scripts/remi-foundry.mjs
+node --test scripts/test-remi.mjs scripts/test-town-meeting.mjs scripts/test-town-clock.mjs scripts/test-resident-plans.mjs
+node scripts/remi-foundry.mjs --check
+node scripts/remi-foundry.mjs --inspect polaris-agent ko
+```
+
+The [operator CLI](../scripts/remi-foundry.mjs) prints the proposed definition by default.
+`--check` verifies the stored definition and 100% version pin without inference.
+For initial provisioning an operator can run `--create` for a missing `repolis-remi`,
+then `--pin` for a matching version. Keep agent editing with the operator.
+**`--inspect` is billable.** It checks the pin, accesses public GitHub and calls Foundry
+with the operator's credentials. Add its printed micro-USD estimate to the current
+[weekly verification total](#weekly-budget). This probe bypasses the deployed governor
+and leaves the Worker, runtime identity and schedule untested.
+
+**Worker rollout.** Use the [Foundry setup](#foundry-setup) above, including Agent Consumer
+for the Worker identity and the AI and ambient switches. Before deploying, run
+`bash scripts/check-hermetic.sh`. Keep the `TOWN_CLOCK` binding, `v4-town-clock` SQLite
+migration and `7 3,9,15,21 * * *` UTC trigger in [wrangler.toml](wrangler.toml).
+After rollout, verify a live inspection through the town, then check `GET /village/day`
+after a scheduled shift. This public read returns the latest state and inspection summary,
+can be cached for 60 seconds and incurs no model calls. State can be null before the first tick.
+
+[TownClock](src/town-clock.js) reserves each six-hour shift before starting work.
+At 00:07, 06:07, 12:07 and 18:07 KST it samples the public catalog and recent PR activity
+and selects one house. Only the 06:07 shift can start a live Rémi inspection and a trio
+meeting, up to five model calls together. Other shifts and the direct fallback inspect
+up to two PRs anonymously. Turning off live AI leaves these public reads and local planning
+available. The shared SQLite book records bounded plans, relationships, memories and news.
+It excludes visitor identity, PR titles and dialogue. Only the scheduled handler can
+advance it. The latest inspection summary records the sampled count and at most one PR number.
 
 ### Weekly budget
 
 The [SQLite governor](src/trio-budget.js) bound as `TRIO_BUDGET` shares one
-`TRIO_WEEK_CAP_USD` limit across Starless, Starlight Row, The Seventh House and the optional live Kronos Council. The maximum is **$200 per week**
+`TRIO_WEEK_CAP_USD` limit across Starless, Starlight Row, The Seventh House, Rémi,
+village meetings, scheduled model calls and the optional live Kronos Council.
+The maximum is **$200 per week**
 starting Monday at 00:00 UTC. The daily NPC and visitor dialogue ledgers stay separate.
 The governor allows 30 reservations per UTC minute and 35,000 per week. Optional
 `TRIO_PILOT_MONDAY` and `TRIO_PILOT_MICRO_USD` debit pre-deployment use once at

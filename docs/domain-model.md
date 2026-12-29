@@ -841,6 +841,46 @@ Korea. You can finish in one visit or spread the deliveries across seven nights.
   notebook also clears the device’s week, pictures and receipt. The shared
   room retains its anonymous lights until the end of the week.
 
+### Life by the canal
+
+In the original town, open **Town · visits → Journal & Workshop**. Expand a
+name for memories or listen to the friends, then follow their walk. Find
+**Rémi’s workshop** on the map, ask the taxi or tap the mechanic beside the
+mint bicycle on the west bank of Petite Venise. Direct repository, portable
+town, replay and anonymous filming entries skip this feature.
+
+The [day planner](../assets/resident-plans.js) has four shifts beginning at
+00, 06, 12 and 18 KST. Rin fills the journal, Nari tends the canal garden,
+Vega charts stars and Rémi looks after the lights. Their progress, a recent
+partner, time of day and fresh events affect who proposes an outing. Rain
+or snow in the device simulation can postpone an outdoor plan once. After
+that the friends can meet indoors. A kept promise raises a pair’s bond up to
+ten and advances planting or garlands up to three times each. Travelling,
+talking to a visitor and existing story invitations can delay the 3D walk.
+
+* The [town clock](../cloudflare-taxi/src/town-clock.js) saves a public
+  SQLite edition for the original town. It samples dated house activity and
+  recent public PRs, including merges. Only scheduled work can advance it.
+  Server time does not assume the weather on any visitor’s screen.
+* Each browser can read that edition. A manual conversation or inspection
+  affects that device for the current shift. The next shared edition takes
+  precedence when available. The [daybook](../assets/town-daybook.js) can
+  simulate up to 28 missed shifts offline without replaying model calls.
+  The local key `repolis:canal:daybook:v1` contains the bounded plans and
+  a device-only flag. Clearing the friends’ notebook clears that key. When
+  storage is blocked the current page retains the plans.
+* A save holds at most four memories per resident, eight newspaper entries
+  and eight public signals. Memories and articles age out after 30 days,
+  signals after seven. The board holds links, PR titles and live lines in
+  page memory. The saved record can include a public slug and PR number.
+* The workshop checks up to five recently updated open PRs for the chosen
+  public house. It distinguishes verified Dependabot PRs and reads check
+  runs and status contexts for each head. The button allows three manual
+  attempts per page. The server enforces the weekly model budget. GitHub
+  reads are read-only. A missing result never means all checks passed.
+  See the [Worker guide](../cloudflare-taxi/README.md#rémi-and-the-town-clock)
+  for agent verification, the scheduled patrol and fallback behavior.
+
 ### Anonymous filming
 
 In the original town select **Town · visits → Film anonymously · restart** or load

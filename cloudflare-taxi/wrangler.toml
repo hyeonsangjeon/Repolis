@@ -22,6 +22,11 @@ class_name = "TrioBudgetGovernor"
 name = "COUNCIL_GOVERNOR"
 class_name = "CouncilGovernor"
 
+# Public history of the original town only. The client can read, never tick.
+[[durable_objects.bindings]]
+name = "TOWN_CLOCK"
+class_name = "TownClock"
+
 [[migrations]]
 tag = "v1-npc-budget-governor"
 new_sqlite_classes = ["NpcBudgetGovernor"]
@@ -33,6 +38,14 @@ new_sqlite_classes = ["TrioBudgetGovernor"]
 [[migrations]]
 tag = "v3-council"
 new_sqlite_classes = ["CouncilGovernor"]
+
+[[migrations]]
+tag = "v4-town-clock"
+new_sqlite_classes = ["TownClock"]
+
+# Four shifts, 00:07 / 06:07 / 12:07 / 18:07 KST. One model meeting at dawn.
+[triggers]
+crons = ["7 3,9,15,21 * * *"]
 
 # ── Resident NPC live on/off (owner dashboard toggle) ─────────────────────────
 # Shared KV with the private repolis-metrics dashboard. The dashboard writes the
@@ -53,15 +66,15 @@ service = "repolis-metrics"
 # Non-secret config. The Search key is a SECRET — never put it here:
 #   wrangler secret put SEARCH_API_KEY
 [vars]
-# Shared ceiling for Starless and the Council, Monday 00:00 UTC.
+# Shared ceiling for the trio, Rémi and the Council, Monday 00:00 UTC.
 TRIO_ENABLED = "true"
 TRIO_WEEK_CAP_USD = "200"
 # First week's opening debit for the separately metered, pre-deploy Azure pilot.
 TRIO_PILOT_MONDAY = "2026-12-21"
 TRIO_PILOT_MICRO_USD = "1563443"
-# Direct checks outside the visitor endpoint: Council (14045) + two Seventh House walks (13778).
-TRIO_VERIFICATION_MONDAY = "2026-12-21"
-TRIO_VERIFICATION_MICRO_USD = "27823"
+# Direct checks outside the visitor endpoint: trio meeting (6774) + Rémi (1201 + 1186 + 1276).
+TRIO_VERIFICATION_MONDAY = "2026-12-28"
+TRIO_VERIFICATION_MICRO_USD = "10437"
 TRIO_PROJECT = "repolis-starless"
 SEARCH_KB_NAME = "repolis-github-kb"
 SEARCH_KS_NAME = "github-repos-mcp-ks"

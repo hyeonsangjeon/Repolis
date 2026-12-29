@@ -1,0 +1,97 @@
+#remiDoor:not([hidden]){
+  display:flex;align-items:center;gap:8px;min-height:46px;padding:10px 18px;pointer-events:auto;
+  border-radius:24px;border:1px solid #edc183;background:#193e45;color:#ffe9c1;font:700 14px system-ui;box-shadow:0 4px 12px #142b395c;cursor:pointer;
+}
+#livingBook{
+  --ink:#193747;--teal:#1a605e;--muted:#706457;--rule:#dac9af;
+  margin:auto;padding:0;border:1px solid #e4c088;border-radius:21px;color:var(--ink);background:#fff9ed;
+  width:min(552px,calc(100vw - 22px));max-height:min(810px,calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  box-shadow:0 18px 70px #0d1c3aa8;overflow:hidden;overscroll-behavior:contain;text-align:left;
+  font:500 14px/1.55 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;touch-action:pan-y;
+}
+#livingBook[open]{display:flex;flex-direction:column}
+#livingBook::backdrop{background:#13263687}
+#livingBook :is(header,nav,footer){flex:none}
+#livingBook :is(button,select){font:inherit;font-weight:730;min-height:44px;border:none;cursor:pointer;touch-action:manipulation}
+#livingBook :focus-visible{outline:3px solid #d98942;outline-offset:-3px}
+#livingBook header{
+  position:relative;color:#ffebbe;padding:20px 24px 17px;
+  background:radial-gradient(ellipse at 69% 150%,#3e827a 0,transparent 70%),linear-gradient(122deg,#183149,#1c4050);
+  border-bottom:2px solid #cb9452;
+}
+#livingBook header svg{position:absolute;right:56px;height:82%;top:12%;max-width:31%}
+#livingBook h2{font:700 27px/1.2 Georgia,"AppleMyungjo",serif;letter-spacing:-.03em;margin:5px 0 0}
+#livingBook small{font-size:12px;font-weight:720;letter-spacing:.035em}
+#livingBook header small{color:#bce7d8}
+#livingBook [data-dismiss]{position:absolute;top:11px;right:10px;width:44px;background:#ffffff16;color:#fff3d6;border-radius:50%;font-size:25px}
+#livingBook nav{display:flex;background:#f6ead4;border-bottom:1px solid var(--rule)}
+#livingBook nav button{flex:1;color:#6a5849;background:none;border-bottom:3px solid transparent;padding:11px 2px 8px}
+#livingBook nav [aria-pressed=true]{background:#fff9ed;border-color:var(--teal);color:var(--teal)}
+#livingBook section{
+  box-sizing:border-box;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:18px 22px;
+  scrollbar-color:#b9a787 transparent;scrollbar-width:thin;
+}
+#livingBook section>*{margin:0 0 12px}
+#livingBook section>:last-child{margin-bottom:0}
+#livingBook :is(article,details) p{margin:0}
+#livingBook h3{font:740 20px/1.42 Georgia,serif;margin:4px 0;letter-spacing:-.02em}
+#livingBook .promise{
+  position:relative;padding:14px 20px;color:#243f49;border:1px solid #dec395;outline:1px solid #dfc599;outline-offset:-6px;border-radius:13px;
+  background:radial-gradient(ellipse at 10% 10%,#fff5d8,#ffefd6);
+}
+#livingBook .promise small,#livingBook .byline{color:#885022;font-size:13px;font-weight:750}
+#livingBook .promise p{color:#745534;font-size:13px}
+#livingBook .people{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+#livingBook details{min-width:0;border:1px solid var(--rule);border-radius:13px;background:#fffdf6;--accent:#9b4d3b}
+#livingBook .nari{--accent:#527639}
+#livingBook .vega{--accent:#585587}
+#livingBook .remi{--accent:#19716f}
+#livingBook summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:10px;line-height:1.38}
+#livingBook summary::-webkit-details-marker{display:none}
+#livingBook summary i{flex:none;display:grid;place-items:center;font:22px Georgia;border-radius:50%;width:34px;height:34px;color:#fff0cf;background:var(--accent)}
+#livingBook summary span{display:block;color:var(--muted);font-size:12px}
+#livingBook summary b{font-size:16px;color:var(--accent)}
+#livingBook details p{padding:6px 10px;font-size:13px;border-top:1px dashed var(--rule)}
+#livingBook .line,#livingBook .story{display:flex;gap:8px}
+#livingBook .line b{min-width:42px;color:var(--teal)}
+#livingBook .story{margin:0;border-bottom:1px dashed var(--rule);padding:9px 0}
+#livingBook time{color:#95512b;font:600 14px/1.55 Georgia;min-width:44px}
+#livingBook .story+.muted{margin-top:14px}
+#livingBook .muted{font-size:13px;color:var(--muted)}
+#livingBook .notice,#livingBook .quote{padding:10px 13px;border-radius:8px;background:#f8e8cb;color:#774525}
+#livingBook .quote{background:#dcefe4;color:#1b554f}
+#livingBook .headline{font-size:16px;font-weight:700}
+#livingBook section select{width:100%;font-size:16px;border:1px solid var(--rule);border-radius:10px;padding:5px 10px;color:var(--ink);background:#fffef9}
+#livingBook .primary,#livingBook [data-travel]{width:100%;background:var(--teal);color:#fff8df;border-radius:11px;padding:10px 8px}
+#livingBook button:hover{filter:brightness(1.11)}
+#livingBook button:disabled{opacity:.65;cursor:default}
+#livingBook .pr{margin:0;padding:11px 0;border-top:1px dashed var(--rule)}
+#livingBook .pr>div{display:flex;justify-content:space-between;gap:6px;align-items:center;margin-bottom:3px}
+#livingBook .pr span{border-radius:6px;padding:2px 8px;color:#725331;background:#f2e3cb;font-size:12px;font-weight:800}
+#livingBook .pr .pass{background:#d0ead9;color:#26533d}
+#livingBook .pr .fail{background:#f8dad1;color:#8c3424}
+#livingBook .chosen b:before{content:"✦ ";color:#a36520}
+#livingBook a{color:var(--teal);text-decoration:underline;text-underline-offset:3px;display:block}
+#livingBook footer{padding:10px 20px 13px;border-top:1px solid var(--rule);background:#f7eddc}
+#livingBook [data-travel]{background:#263f52;color:#ffeac3}
+@media(max-width:480px){
+  #livingBook header{padding:16px}
+  #livingBook header svg{max-width:24%;right:50px}
+  #livingBook :is(section,footer){padding:12px}
+  #livingBook h2{font-size:22px}
+  #livingBook h3{font-size:18px}
+  #livingBook summary{gap:6px;padding:8px}
+  #livingBook summary i{width:26px;height:26px;font-size:18px}
+  #livingBook .people{gap:6px}
+}
+@media(max-height:540px){
+  #livingBook header{padding:8px 15px}
+  #livingBook header h2{font-size:18px}
+  #livingBook footer{padding:5px 14px}
+}
+#townTools #livingStart:not([hidden]){
+  display:flex;align-items:center;gap:10px;margin-top:5px;width:100%;min-height:46px;padding:10px 14px;
+  background:linear-gradient(110deg,#233c50,#20615e);color:#fff3cf;border:1px solid #efc68395;border-radius:14px;cursor:pointer;
+}
+#livingStart .townIcon{color:#ffcf84}
+#livingBook .track{width:100%;border-radius:10px;background:#f6e4bd;color:#6e4325}

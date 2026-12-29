@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="./assets/seventh.css?v=2">
 <link rel="stylesheet" href="./assets/mail.css?v=3">
 <link rel="stylesheet" href="./assets/lagoon.css?v=4">
+<link rel="stylesheet" href="./assets/living-town.css?v=1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <script>
 /*GALLERY_DIRECT_LINK:START*/
@@ -1896,6 +1897,8 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   #mapStops button:first-child { color:#fff6dc; background:#186465; border-color:#195955; }
   #mapStops button:last-child { background:#f7e1bb; border-color:#ebcc99; color:#724420; }
   #mapStops small { display:block; font-size:10.5px; opacity:.91; margin-top:5px; }
+  #mapStops button[data-stop=workshop] {grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#fff0c5;background:#274355;}
+  #mapStops button[data-stop=workshop] small {margin:0;}
   #mapStops button:hover { filter:brightness(1.05); }
   #mapLegend { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 0 2px; justify-content: center; }
   #mapLegend .mz { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700;
@@ -2222,8 +2225,28 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
 <button type="button" id="mailDock" hidden><span aria-hidden="true">✦</span> <span data-i18n="mailStart">별빛 우편선</span></button>
 <button type="button" id="lagoonDock" hidden><span aria-hidden="true">☼</span> <span data-i18n="lagoonStart">물빛 놀이터</span></button>
 <button type="button" id="relayDock" hidden><span aria-hidden="true">✧</span> <span data-i18n="relayStop">등불 축제</span></button>
+<button type="button" id="remiDoor" hidden><span aria-hidden="true">⚙</span><span data-i18n="remiShop">레미의 정비소</span></button>
 <button type="button" id="relayDoor" hidden><span aria-hidden="true">✉</span><span data-i18n="relayDoor">답장 읽기</span></button>
 </div>
+<dialog id="livingBook" aria-labelledby="bookTitle">
+  <header>
+    <small></small><h2 id="bookTitle"></h2>
+    <svg viewBox="0 0 160 78" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <path stroke="#74b4aa" d="M9 67h143m-130 5h18m60 0h32M12 62h136"/>
+      <g stroke="#ffdc89" stroke-width="2"><circle cx="49" cy="46" r="17"/><circle cx="114" cy="46" r="17"/>
+      <path stroke="#8ddcbd" stroke-width="3.5" d="M49 46 68 22l10 24H49m29 0 28-21-38 5m46 16-12-34h12"/>
+      <path d="M63 21h12m-1 31 7-12m-12 12h6m28-40h12l-1 4"/>
+      <circle cx="78" cy="46" r="4" fill="#264959"/>
+      <path stroke="#d38b5d" fill="#a76444" d="M108 21h18l-3 10h-12z"/>
+      <path d="M114 21l-6-6m9 6 4-9m-2 8 6-4" stroke="#8ddcbd"/></g>
+      <g fill="#ffe3a4"><path d="M24 12q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9M143 28q0 6 6 7-6 1-6 7-1-6-6-7 5-1 6-7M84 4l2 5 4 1-4 1-2 5-1-5-5-1 5-1z"/>
+      <circle cx="43" cy="10" r="2"/><circle cx="12" cy="42" r="1.5"/><circle cx="136" cy="11" r="2"/></g>
+    </svg>
+    <button type="button" data-dismiss>×</button>
+  </header>
+  <nav></nav><section aria-live="polite"></section>
+  <footer><button type="button" data-travel></button></footer>
+</dialog>
 <dialog id="relayNote" aria-labelledby="relayNoteName"></dialog>
 <dialog id="lagoonDialog" aria-labelledby="lagoonTitle"></dialog>
 <dialog id="mailView" aria-labelledby="mailTitle">
@@ -2263,6 +2286,10 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   <button id="lagoonStart" hidden type="button" class="badge">
     <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15q7-10 16 0-9 10-16 0m16 0 3-3v6zm-10-4v8M5 15h.8M7 7h.1"/><circle cx="12" cy="4" r="2"/></svg>
     <span data-i18n="lagoonStart">물빛 놀이터</span>
+  </button>
+  <button id="livingStart" hidden type="button" class="badge">
+    <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14M5 10h4m-4 4h3m7-2 1 1 3-4"/></svg>
+    <span data-i18n="livingStart">주민 수첩 · 정비소</span>
   </button>
   <button id="relayStart" hidden type="button" class="badge">
     <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 1 1 6 0M3 8l5-3h8l5 3H3ZM5 9l2 10h10l2-10M5 20h14M12 10v6m-3-3h6m-3 7v3"/></svg>
@@ -3191,6 +3218,8 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createRepolisHero, REPOLIS_FACTORY_REVISION } from './assets/world-tree/createRepolisHero.js?v=azimuth-energy-v6-dual-face-b-pendant-bloom-r1';
 import { CAMERA_OBSTRUCTION_DEFAULTS, CAMERA_ARRIVAL_OFFSETS, resolveCameraObstruction, houseFootprint, clearHouseCorner, liftCloseCamera, stepCameraResolvedDistance, chooseCameraArrivalYaw } from './assets/camera-obstruction.js?v=clearsight-v2';
+import {livingTown} from './assets/living-town.js?v=1';
+import {createRemiWorkshop} from './assets/remi-workshop.js?v=1';
 import { CANAL_FERRY_DEFAULTS, sampleCanalFerryRoute } from './assets/canal-ferry.js?v=petite-venise-ferry-v1';
 import { RAIN_GARDEN_DEFAULTS, sampleRainGarden, seedRainDrop, wrapRainDropY } from './assets/rain-garden.js?v=weather-bell-v1';
 import { surveyLanes, createCountryLanes, terraceHeight } from './assets/country-lanes.js?v=2';
@@ -3626,6 +3655,7 @@ const I18N = {
     loading:'레포 도시를 짓는 중…',
     visited:'탐험', wayfinding:'길찾기', searchPh:'레포·언어·주제 검색…', todayWord:'오늘', totalWord:'누적',
     weatherTitle:'마을 날씨', weatherClear:'맑음', weatherRain:'보슬비', weatherSnow:'눈',
+    livingStart:'주민 수첩 · 정비소',remiShop:'레미의 정비소',toRemi:'쁘띠 베니스의 정비소로 갈게요. 민트색 자전거를 찾아보세요!',
     relayStart:'별빛 이어달리기',relayStop:'등불 축제',relayDoor:'답장 읽기',lagoonStart:'물빛 놀이터',lagoonLoading:'선착장에 불을 켜는 중…',lagoonError:'놀이터를 열 수 없어요. 마을로 돌아가 다시 시도해 주세요.',
     mailStart:'별빛 우편선',mailJournal:'세 집의 답장',mailExit:'마을로 돌아가기',mailLoading:'우편선에 등불을 켜는 중…',mailFailed:'우편선을 준비하지 못했어요. 마을에서 다시 시도해 주세요.',
     eveningStart:'노을 산책 · 2분',scenicStart:'풍경 감상', filmStart:'익명 촬영 · 새로 입장', scenicEnd:'풍경 감상 끝내기', scenicHint:'탭 또는 Esc로 돌아가기 · 쓸기 또는 ← →로 넘기기',
@@ -4098,6 +4128,7 @@ const I18N = {
     loading:'Building Repolis…',
     visited:'Explored', wayfinding:'Wayfinding', searchPh:'Search repo · language · topic…', todayWord:'today', totalWord:'total',
     weatherTitle:'Town weather', weatherClear:'Clear', weatherRain:'Drizzle', weatherSnow:'Snow',
+    livingStart:'Journal & Workshop',remiShop:'Rémi’s workshop',toRemi:'Off to the workshop in Petite Venise. Look for the mint bike!',
     relayStart:'Lantern Relay',relayStop:'Lanterns',relayDoor:'Read letter',lagoonStart:'Lagoon Games',lagoonLoading:'Lighting the pier…',lagoonError:'The lagoon could not load. Return to town and try again.',
     mailStart:'Starlight Post',mailJournal:'Three replies',mailExit:'Return to town',mailLoading:'Lighting the lanterns…',mailFailed:'The boat could not launch. Return to town and try again.',
     eveningStart:'Sunset stroll · 2 min',scenicStart:'Scenic walk', filmStart:'Film anonymously · restart', scenicEnd:'End scenic walk', scenicHint:'Tap or Esc to exit · Swipe or use ← →',
@@ -10387,6 +10418,7 @@ function _residentCommuteTarget(L,tt){
   const wantHome=_residentRoutinePart==='night', p=wantHome?L.home:L.work, d=Math.hypot(L.group.position.x-p.x,L.group.position.z-p.z), near=wantHome?inHomeRange(d,L._atHome):d<=12;
   if(near){ if(wantHome!==!!L._atHome) _setResidentAtHome(L,wantHome); return null; }
   return {kind:wantHome?'home':'work',x:p.x,z:p.z}; }
+let canalShop=null;
 let starlightRoutes=null;
 function _dayRoutes(){
   return starlightRoutes??=createStarlightRoutes([...COLLIDERS,{x:RES_QUARTER_SITE.x,z:RES_QUARTER_SITE.z,r:5.7}],starlightWalk);
@@ -10394,7 +10426,7 @@ function _dayRoutes(){
 function _beginErrand(L,tt){
   if(!L.house||REDUCED||tt<L._routineLock||tt<L._settleUntil)return false;
   if(_residentRoutinePart==='day'&&tt<(L._mealAt??L.house.index*3.1))return false;
-  const plan=dayPlan(L,RESIDENTS_LIVE,_residentRoutinePart,LIB?._z,_resRoamTarget);
+  const plan=canalShop?.errand(L)||dayPlan(L,RESIDENTS_LIVE,_residentRoutinePart,LIB?._z,_resRoamTarget);
   if(!plan)return false;
   L._dayPart=_residentRoutinePart;L._porchReturn=false;
   L._toFav=L._toBond=false;
@@ -10402,14 +10434,14 @@ function _beginErrand(L,tt){
   const p=L.group.position,goal=new THREE.Vector3(plan.x,0,plan.z);
   resolveColliders(goal);
   const distance=Math.hypot(p.x-goal.x,p.z-goal.z);
-  L._rt={x:goal.x,z:goal.z,day:plan,via:_dayRoutes().direct(p,goal),next:0,until:tt+28+distance*1.6};
+  L._rt={x:goal.x,z:goal.z,day:plan,via:plan.agenda?canalShop.pathBetween(p,goal):_dayRoutes().direct(p,goal),next:0,until:tt+28+distance*1.6};
   return true;
 }
 function _walkErrand(L,dt,tt){
   const rt=L._rt,plan=rt.day;
   if(L._pNear)return false;
   if(tt>rt.until){L._rt=null;return false;}
-  const speed=plan.kind==='library'?RES_MOVE.commuteSpd:L._wspd;
+  const speed=plan.kind==='library'||plan.agenda?RES_MOVE.commuteSpd:L._wspd;
   if(!_resWalk(L,rt.x,rt.z,speed,dt,true))return true;
   finishErrand(L,plan,tt);
   return false;
@@ -10420,7 +10452,9 @@ function _startResidentCommute(L,target,tt,force=false){ if(!L||!target||!NPC_CF
   L._toFav=false; L._toBond=false; L._rt={x:target.x,z:target.z}; L._commute=target.kind; L._routineAt=tt+18;
   L._porchReturn=false;L._dayStop=null;
   if(L.house&&RES_QUARTER){
-    L._rt.via=_dayRoutes()(L.group.position,target,target.kind==='home',L.house.index);
+    if(canalShop&&L.group.position.distanceToSquared(canalShop.meeting)<5.8**2)
+      L._rt.via=canalShop.pathBetween(L.group.position,target);
+    else L._rt.via=_dayRoutes()(L.group.position,target,target.kind==='home',L.house.index);
     L._rt.next=0;
   }
   if(target.kind==='work'&&L._atHome) _setResidentAtHome(L,false);
@@ -10433,11 +10467,16 @@ const cycleSites=bicycleStations((x,z,r)=>!COLLIDERS.some(o=>Math.hypot(x-o.x,z-
   &&!buildings.some(b=>Math.hypot(x-b._x,z-b._z)<(b._cw||3)+r));
 // The quays follow the same curve and weather as the ferry. Skip any lot
 // occupied by a repository when the public catalog changes.
+// Replace two decorative canal fronts with a walkable courtyard only in
+// the original town. Keep both gables if a public lot has moved into it.
+const workshopQuay=!FILM&&cityMode==='owner'&&TOWN_PROJECTION.kind==='owner'&&OWNER==='hyeonsangjeon'&&
+  !_reqFocus&&!['route','growth','repo','user','twin','launch'].some(k=>_QUERY.has(k))&&
+  !buildings.some(b=>Math.hypot(b._x+145,b._z-19)<(b._yard||6)+7);
 const petiteVenise=CANAL_FERRY&&_surfacePrivateUuid('petite-venise',()=>createPetiteVenise(THREE,{
   scene,material:plazaStone,compact:SURFACE_COMPACT,curve:CANAL_FERRY.curve,
   water:canalGarden.water,reduced:REDUCED,colliders:COLLIDERS,
   night:WATER_NIGHT,snow:valley.material.uniforms.snow,dusk:skyMat.uniforms.afterglow,glow:GLOW_TEX,
-  free:(x,z,half)=>!buildings.some(b=>Math.hypot(x-b._x,z-b._z)<(b._yard||b._cw||3)+half),
+  free:(x,z,half)=>!(workshopQuay&&Math.abs(x+143.4)<.1&&Math.abs(z-19)<4)&&!buildings.some(b=>Math.hypot(x-b._x,z-b._z)<(b._yard||b._cw||3)+half),
   block:(x,z,yaw,half,index,cafe)=>{
     WALKING_FOOTPRINTS.push(houseFootprint(x,z,yaw,half+.55,2.48,2.96));
     _registerCameraBlocker({x,z},'canal','building','quay-'+index,Math.hypot(half,2.16),0,10.8);
@@ -10706,6 +10745,7 @@ function _resWalk(L,tx,tz,spd,dt,avoid=false){ const g=L.group;
   const dx=tx-g.position.x, dz=tz-g.position.z, d=Math.hypot(dx,dz);
   if(d<=arrive) return true;
   const step=Math.min(spd*dt,d), nx=dx/d, nz=dz/d; g.position.x+=nx*step; g.position.z+=nz*step; if(avoid) resolveColliders(g.position); else _resolveResidentQuarterColliders(g.position); L._dist=(L._dist||0)+step;
+  if(avoid&&g.position.x<-110&&canalGarden)g.position.y=canalGarden.deckHeight(g.position);
   g.rotation.y=lerpA(g.rotation.y, Math.atan2(nx,nz), 0.2);
   L._wk+=step*RES_MOVE.gait; const sw=Math.sin(L._wk)*0.5;
   if(g._legL){ g._legL.rotation.x=sw; g._legR.rotation.x=-sw; }
@@ -11479,8 +11519,10 @@ const keys={};
 const MOVE=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space']);
 const clearKeys=()=>{ for(const k in keys) keys[k]=false; };   /* drop every held key — stops walking instantly when focus/keyup is lost */
 const TOWN_UI={active:null,previousFocus:null,mousePointer:null};
+const livingBook=document.getElementById('livingBook'),remiDoor=document.getElementById('remiDoor');
 const relayNote=document.getElementById('relayNote');
 function townInputBlocked(){
+  if(livingBook.open)return true;
   if(document.body.classList.contains('mailAboard')||relayNote.open)return true;
   if(document.body.classList.contains('seventhReading'))return true;
   if(document.body.classList.contains('councilViewing'))return true;
@@ -14745,6 +14787,9 @@ function landmarkNav(q){
     return OBS ? mk('lmDriveObs', t('obsName'), OBS._pos, 'obs') : null;
   if(/비 ?정원|날씨 ?종|rain ?garden|weather ?bell|sunshower/i.test(q))
     return RAIN_GARDEN ? mk('lmDriveRain',t('lmRain'),RAIN_GARDEN._pos,'rain') : null;
+  const mechanic=q.match(/레미(?:의)?(?: ?정비소)?|정비소|r[eé]mi(?:’s|'s)?(?: workshop)?|canal workshop/i);
+  if(canalShop&&mechanic&&(go.test(q)||mechanic[0]===q.trim()))
+    return {repo:canalShop.destination(),message:t('toRemi'),alts:[]};
   const relayTerms=/별빛 ?이어달리기|등불 ?축제|물빛 ?놀이터|야시장|별고래|lantern relay|night market|lagoon games|starwhale/i;
   const match=q.match(relayTerms);
   if(match&&(go.test(q)||match[0]===q.trim())&&relaySeason&&CANAL_FERRY){
@@ -15202,6 +15247,11 @@ function drawMinimap(){
     ctx.beginPath();ctx.arc(x,y,11.2,0,TWO);ctx.fillStyle='#fff9e6';ctx.fill();ctx.strokeStyle='#986739';ctx.stroke();
     ctx.fillText(id==='fair'?'🎻':id==='park'?'🐿️':'🛶',x,y);
   }
+  if(canalShop){
+    const p=canalShop.meeting,[x,y]=_mapP(p.x,p.z);
+    ctx.beginPath();ctx.arc(x,y,11,0,TWO);ctx.fillStyle='#1b505b';ctx.fill();
+    ctx.strokeStyle='#ebc476';ctx.stroke();ctx.fillStyle='#fff4bc';ctx.fillText('⚙',x,y);
+  }
   const pp=_mapP(player.position.x,player.position.z), yaw=model.rotation.y;                      // player heading triangle
   const fx=Math.sin(yaw), fz=Math.cos(yaw), rx=Math.cos(yaw), rz=-Math.sin(yaw);
   ctx.beginPath(); ctx.moveTo(pp[0]+fx*8.5,pp[1]+fz*8.5); ctx.lineTo(pp[0]-fx*5+rx*5,pp[1]-fz*5+rz*5); ctx.lineTo(pp[0]-fx*5-rx*5,pp[1]-fz*5-rz*5); ctx.closePath();
@@ -15216,13 +15266,19 @@ function mapDestination(id,site){
   closeMap();
   if(ride||ferris||carousel||canalFerryRide||GROWTH_REPLAY.active)return;
   if(id==='rack'){guideCycleRack(site);return;}
+  if(id==='workshop'&&canalShop){
+    const target=canalShop.destination();
+    if(cycling.state.riding)setNav(target);else taxiTo(target);
+    return;
+  }
   const dest=lmCourseDest(id);if(!dest)return;
   if(cycling.state.riding)setNav(dest);
   else taxiTo({...dest,_outing:true});
 }
 function buildMapStops(){
   const el=document.getElementById('mapStops');el.replaceChildren();
-  for(const [id,icon,key] of [['canal','🛶','canalName'],['park','🐿️','parkName'],['fair','🎻','fairName'],['rack','🚲','rackShort']]){
+  for(const [id,icon,key] of [['canal','🛶','canalName'],['park','🐿️','parkName'],['fair','🎻','fairName'],['rack','🚲','rackShort'],['workshop','⚙','remiShop']]){
+    if(id==='workshop'&&!canalShop)continue;
     const b=document.createElement('button'),caption=document.createElement('small');
     b.type='button';b.dataset.stop=id;b.textContent=icon+' '+t(key);
     const transit=t(cycling.state.riding||id==='rack'?'mapGuide':'mapCab');
@@ -15254,6 +15310,7 @@ if(mapCanvas) mapCanvas.onclick=(e)=>{ const r=mapCanvas.getBoundingClientRect()
     const point=lmCourseDest(id)?._pos;
     if(point&&Math.hypot(point.x-mouse.x,point.z-mouse.z)*_mapS()<=12)return mapDestination(id);
   }
+  if(canalShop&&Math.hypot(canalShop.meeting.x-mouse.x,canalShop.meeting.z-mouse.z)*_mapS()<=12)return mapDestination('workshop');
   const rack=nearestRack(cycleSites,mouse,7/_mapS());
   if(rack)return mapDestination('rack',rack);
   if(Math.hypot(cx,cz)/_mapS()<16) return;                                                       // plaza hub → ignore
@@ -17649,9 +17706,10 @@ function trioHello(id){
   trioDiary.meet(id);
   if(trioGreeted[id]===snapshot.today)return '';
   trioGreeted[id]=snapshot.today;
-  return relayGreeting(id,snapshot,LANG==='ko')||seventh?.greet(id)||welcomeBack(id,snapshot,LANG);
+  return relayGreeting(id,snapshot,LANG==='ko')||seventh?.greet(id)||canalShop?.book.greeting(id)||welcomeBack(id,snapshot,LANG);
 }
 function trioLabel(row){
+  if(row.living)return row.label;
   if(trailTitle(row.kind,LANG))return trailTitle(row.kind,LANG);
   if(row.seventh&&row.kind==='walk')return outingTitle(row.theme,LANG)+' · '+repoByKey(row.repo).label;
   if(row.kind==='walk'&&row.repo&&row.repo===starlessHouse?.repo)
@@ -17726,13 +17784,16 @@ function beginTrioWalk(opening=null,onward=false,invited=null){
   const intents={};
   if(opening)for(const line of opening.lines)intents[line.speaker]=line.action;
   const keepsake=STARLESS.controller?.memory;
-  const plan=invited||(!opening&&!onward&&(relayWalk||seventh?.next()))||planOuting({diary:trioDiary.snapshot(),news,opening:!!opening,intents,last:trioLast,night:isNight,
+  const plan=invited||(!opening&&!onward&&(relayWalk||seventh?.next()||canalShop?.book.outing()))||planOuting({diary:trioDiary.snapshot(),news,opening:!!opening,intents,last:trioLast,night:isNight,
     keepsake:keepsake&&{...keepsake,repo:starlessHouse.repo},
     round:trioRound,setting:streetSetting(rainGardenActive?'rain':activeWeather,isNight)});
   if(onward&&!(plan.kind==='walk'&&plan.repo))return false;
   const house=plan.repo&&repoByKey(plan.repo);
   let center,yaw=0;
-  if(plan.stop){
+  if(plan.living&&!house){
+    if(plan.where==='workshop'){center=canalShop.meeting.clone();yaw=canalShop.yaw;}
+    else center=keepsakeStop(plan.where==='observatory'?'observatory':'library');
+  }else if(plan.stop){
     center=keepsakeStop(plan.stop);
     yaw=Math.atan2(center.x,center.z);
   }else if(house?._group){
@@ -17768,7 +17829,7 @@ function beginTrioWalk(opening=null,onward=false,invited=null){
       if(live.house)live.house.occupied=false;
     }
     actor.goal=goals[i];
-    const via=_dayRoutes().direct(g.position,actor.goal);
+    const via=plan.living?canalShop.pathBetween(g.position,actor.goal):_dayRoutes().direct(g.position,actor.goal);
     actor.route={group:g,_rt:{via,next:0},_wk:0};
     let length=0,from=g.position;
     for(const p of [...via,actor.goal]){length+=Math.hypot(p.x-from.x,p.z-from.z);from=p;}
@@ -17787,10 +17848,11 @@ function beginTrioWalk(opening=null,onward=false,invited=null){
   const invite=house&&plan.kind==='walk'&&!plan.seventh?(ko?'우리 그 집에 다시 가 봐요!':'Come back to the house with us!'):house?(ko?`${house.label} 쪽으로 같이 가요!`:`Let's walk to ${house.label}!`):
     plan.kind==='library'?(ko?'도서관 앞에서 만나요!':'Meet us by the library!'):
     ko?'별무늬 길을 따라와요!':'Follow the starry path!';
-  lead.bub.say(plan.stop?inviteLine(plan,LANG):invite,lead.live?_hex(lead.live.res.color):'#878ecb');
+  lead.bub.say(plan.living?plan.label:plan.stop?inviteLine(plan,LANG):invite,lead.live?_hex(lead.live.res.color):'#878ecb');
   trioTrip={plan,lang:LANG,center,opening:!!opening||onward,cast,stage:'walking',elapsed:0,index:-1,
     deadline:18+longest/(RES_MOVE.commuteSpd*.72),speaker:lead,
-    lines:trailTitle(plan.kind,LANG)?trailLines(plan.kind,LANG):outingLines(plan,LANG)};
+    lines:plan.living?plan.lines:trailTitle(plan.kind,LANG)?trailLines(plan.kind,LANG):outingLines(plan,LANG)};
+  if(plan.living)canalShop.book.started(plan);
   if(plan===relayWalk){relayWalk=null;setNav(trioLocation());}
   const requested=plan.seventh&&seventh?.started(plan);
   if(opening)seventh?.deliver();
@@ -17811,9 +17873,9 @@ function endTrioWalk(done){
     if(!trip.joined&&trip.plan.sourceDay){
       const {repo,kind}=trip.plan;
       unattendedNews.set(repo,{...unattendedNews.get(repo),[kind]:false,...(kind==='first'?{star:false}:{})});
-    }else if(trip.joined||!trip.plan.stop)
+    }else if(trip.joined||(!trip.plan.stop&&!trip.plan.living))
       trioDiary.remember(event,trip.plan.repo,trioIds,trip.plan.sourceDay);
-    seventh?.complete(trip.plan,trip.plan.seventh||trip.plan.repo?trip.joined:trip.shared);
+    if(!trip.plan.living)seventh?.complete(trip.plan,trip.plan.seventh||trip.plan.repo?trip.joined:trip.shared);
     trioLast=trip.plan.kind;
     trioRound++;
     // Yesterday's choice leads to the actual prop at its own house.
@@ -17828,13 +17890,17 @@ function endTrioWalk(done){
     live._noticeCd=now+8;live._routineAt=live._rp=now+2;
     live._routineLock=0;live._greetCd=now+3;
     _resCd.set(live.res.id,now+12);
-    if(done&&trip.opening&&live.house&&_startResidentCommute(live,{kind:'home',...live.home},now)){
+    if(trip.plan.living&&live.house&&live.work&&live.home){
+      const rest=_residentRoutinePart==='night';
+      const home=rest?live.home:live.work;
+      _startResidentCommute(live,{kind:rest?'home':'work',x:home.x,z:home.z},now,true);
+    }else if(done&&trip.opening&&live.house&&_startResidentCommute(live,{kind:'home',...live.home},now)){
       live._routineLock=now+85;
       bub.clear();
     }
   }
   engineer._bt=10;
-  vegaReturn=[..._dayRoutes().direct(engineer.position,vegaDesk),vegaDesk];
+  vegaReturn=[...(trip.plan.living?canalShop.pathBetween(engineer.position,vegaDesk):_dayRoutes().direct(engineer.position,vegaDesk)),vegaDesk];
   _ambNextAt=now+4;
   trioNext=now+(done?(LOW_END?72:55):26);
   refreshTrioBook();
@@ -17921,7 +17987,7 @@ function updateTrioWalk(dt){
     speaker.bub.say(turn.line,speaker.live?_hex(speaker.live.res.color):'#878ecb');
     trip.next=elapsed+4.4+turn.line.length*.035;
     if(nearby)trioDiary.meet(turn.speaker);
-    _pushTranscript({t:Math.round(clock.elapsedTime),a:'rin',b:'nari',who:turn.speaker,text:turn.line,ai:false,fb:false});
+    _pushTranscript({t:Math.round(clock.elapsedTime),a:'rin',b:'nari',who:turn.speaker,text:turn.line,ai:!!trip.plan.ai,fb:false});
   }
   if(trip.joined&&!trip.celebration)trip.celebration=createTrioCelebration({
     THREE,scene,plan:trip.plan,house:trip.plan.repo&&repoByKey(trip.plan.repo),
@@ -18001,6 +18067,7 @@ function walkVega(dt){
   const distance=Math.hypot(dx,dz),step=Math.min(distance,dt*2.35);
   if(distance>.01){
     p.x+=dx*step/distance; p.z+=dz*step/distance;
+    if(p.x<-110&&canalGarden)p.y=canalGarden.deckHeight(p);
     engineer.rotation.y=lerpA(engineer.rotation.y,Math.atan2(dx,dz),.27);
   }
   if(distance-step<.01){ vegaReturn.shift(); if(!vegaReturn.length)vegaReturn=null; }
@@ -18436,6 +18503,7 @@ function refreshMailJournal(){
   mailJournal.querySelector('b').textContent=mailTrail?mailTrail.book.collected+' / 3':'';
 }
 function resetMail(){
+  canalShop?.forget();
   if(mailTrip)leaveMailBoat();
   mailTrail?.dispose();mailTrail=null;
   relayWalk=null;relayFlight=false;relayRemove();relaySeason?.clear();
@@ -18452,6 +18520,216 @@ function resetMail(){
   refreshMailJournal();
 }
 relayStart.hidden=lagoonStart.hidden=mailStart.hidden=!trioDiary||FILM;
+/* CANAL_WORKSHOP:START */
+// West bank, facing the water. Recheck the public lots after each daily
+// rebuild. Keep the porch, conversation circle and taxi stop walkable.
+function placeCanalShop(){
+  const yaw=Math.PI/2;
+  const probe=new THREE.Vector3();
+  let best=-Infinity,site=workshopQuay?new THREE.Vector3(-146.95,0,19):null;
+  if(!site)for(const z of [18,14,22,10,26,30,-33,-39,-48,-54,-60,39,6,-1,45,-7,69,-70]){
+
+    const river=canalGarden.points.reduce((a,b)=>Math.abs(b.z-z)<Math.abs(a.z-z)?b:a);
+    for(const d of [14,15.5,17,18.5,20,22]){
+      const x=river.x-d;
+      if(buildings.some(b=>Math.hypot(b._x-x-2,b._z-z)<(b._yard||6)+7))continue;
+      if(COLLIDERS.some(c=>Math.hypot(c.x-x-2.4,c.z-z)<c.r+6))continue;
+      if(WALKING_FOOTPRINTS.some(b=>Math.hypot(b.x-x-6,b.z-z)<b.reach+6))continue;
+      let score=25-Math.abs(d-14)-Math.abs(z-18)*.08;
+      for(let a=-4;a<=8;a+=2)for(let b=-4;b<=4;b+=2){
+        probe.set(x+a,0,z+b);
+        if(walkProps.clear(probe,scenerySeason==='winter'))score-=a>=4?9:4;
+      }
+      if(score>best){site=new THREE.Vector3(x,0,z);best=score;}
+    }
+  }
+  if(!site)return null;
+  const art=createRemiWorkshop({compact:SURFACE_COMPACT,reduced:REDUCED,winter:scenerySeason==='winter',night:isNight,lang:LANG});
+  const {root,remi}=art;
+  root.position.copy(site);root.rotation.y=yaw;
+  scene.add(root);root.updateMatrixWorld(true);scene.attach(remi);
+  const local=(x,z)=>root.localToWorld(new THREE.Vector3(x,0,z));
+  const caster={x:site.x,z:site.z,r:3.48};
+  _registerCameraBlocker(caster,'repo','building','canal-workshop',4.38,0,7.8);
+  COLLIDERS.push(caster);
+  WALKING_FOOTPRINTS.push(houseFootprint(site.x,site.z,yaw,3.86,3.15,3.46));
+  for(const [u,v,r] of [[2.35,3.75,1.34],[-2.45,3.65,1.16]]){
+    const p=local(u,v);COLLIDERS.push({x:p.x,z:p.z,r});
+  }
+  starlightRoutes=null;
+  const porch=local(0,4.18),meeting=local(0,5.95),drop=local(-2.27,6.72);
+  resolveColliders(drop,WALKING_FOOTPRINTS);
+  const destination=()=>({_workshop:true,_relayGate:true,label:t('remiShop'),_pos:drop.clone(),door:site,yaw});
+  // From this narrow courtyard the coarse grid may have no first
+  // cell. Guide the first bends by hand, use the centre of the flower
+  // bridge, then route on dry land with the water and gables blocked.
+  const quay=[[-140.68,17.75],[-140.12,14.03],[-138.96,10.08],[-137.21,5.07],
+    [-135.5,0],[-124.15,0]].map(([x,z])=>({x,z}));
+  let shoreGrid=null;
+  function pathBetween(from,to){
+    const near=q=>Math.hypot(q.x-meeting.x,q.z-meeting.z)<5.8;
+    const leave=near(from),arrive=near(to);
+    if(!workshopQuay||leave===arrive)return _dayRoutes().direct(from,to);
+    const other=leave?to:from;
+    const water=canalGarden.points.reduce((a,b)=>Math.abs(b.z-other.z)<Math.abs(a.z-other.z)?b:a);
+    if(!shoreGrid){
+      const banks=canalGarden.points.filter((_,i)=>i%2===0).map(q=>({x:q.x,z:q.z,r:3.15}));
+      const walls=CAMERA_BLOCKERS.filter(c=>c.cameraOwner==='canal').map(c=>({x:c.x,z:c.z,r:c.cameraR}));
+      shoreGrid=createStarlightRoutes([...COLLIDERS,...banks,...walls],[]);
+    }
+    const lane=other.x<water.x?quay.slice(0,-1):quay.slice();
+    const way=lane.at(-1);
+    return leave?[...lane,...shoreGrid.direct(way,to)]:[...shoreGrid.direct(from,way),...lane.reverse()];
+  }
+  const worker={group:remi,_wk:0},bubble=makeResBubble(),p=remi.position;
+  const screen=new THREE.Vector3();
+  remi.add(bubble.sprite);
+  const rounds=[{point:local(1.18,5.07),pose:'repair',face:2.29},{point:porch,pose:'idle',face:0},
+    {point:local(-1.46,4.96),pose:'inspect',face:-2.49},{point:porch,pose:'idle',face:0}];
+  const checked=p.clone();
+  let goal=null,pause=5,pose='idle',face=0,index=0,hello=0,trip='',nextCheck=0,stalls=0;
+  let nextTime=0,near=false,enterAt=0,sent='',dispatch=null,answerAt=0;
+  const start=document.getElementById('livingStart');
+  const free=()=>mailAvailable()&&!ride&&!sitting&&!ferris&&!carousel&&!canalFerryRide&&!GROWTH_REPLAY.active&&!tour?.active;
+  function clean(){document.getElementById('townTools').open=false;closeTownPanels();clearTownInput();}
+  const book=livingTown({dialog:livingBook,catalog:REPOS,language:()=>LANG,
+    weather:()=>rainGardenActive||activeWeather==='rain'?'rain':activeWeather==='snow'?'snow':'clear',night:()=>isNight,
+    endpoint:()=>taxiOnline()&&llmMode==='grounded'&&NPC_CFG.ambientAiEnabled&&NPC_CFG.worker===GROUNDED_DEFAULT?GROUNDED_DEFAULT:'',
+    clear:clean,changed:s=>{art.setStage(s.garden);art.setOrnament(s.ornament);},
+    travel:()=>{if(free())taxiTo(destination());else setNav(destination());},
+    patrol:event=>{dispatch=event;pause=4;},
+    follow:()=>{
+      if(!free())return;
+      setNav({_remi:true,_pos:p,label:LANG==='ko'?'레미의 순찰길':'Rémi’s rounds'});
+    },
+    join:plan=>{
+      if(!free()||seventh?.queued||trioTrip?.plan.seventh)return false;
+      if(trioTrip?.plan!==plan)dispatchFriends(plan);
+      if(trioTrip?.plan===plan){setNav(trioLocation());return true;}
+      return false;
+    }});
+  function open(page){
+    if(!free())return;
+    book.open(page);
+  }
+  start.hidden=false;start.onclick=()=>open('book');remiDoor.onclick=()=>open('shop');
+  function path(point){
+    goal=point;worker._rt={via:pathBetween(p,goal),next:0};stalls=0;checked.copy(p);nextCheck=0;
+  }
+  function patrol(){
+    if(trip){trip='';path(porch);index=0;face=0;return;}
+    const s=book.state,who=s.people.remi,key=s.day+'/'+s.slot;
+    const repo=dispatch?.repo||(sent!==key&&who.repo);
+    const home=repo&&repoByKey(repo);
+    dispatch=null;
+    if(home?._group){
+      const target=new THREE.Vector3(0,0,home._yard+.8).applyQuaternion(home._group.quaternion).add(home._pos);
+      resolveColliders(target,WALKING_FOOTPRINTS);
+      sent=key;trip=repo;face=home._group.rotation.y+Math.PI-yaw;path(target);return;
+    }
+    if(who.activity==='home'){pose='idle';face=0;pause=8;if(p.distanceToSquared(porch)>1)path(porch);return;}
+    const visit=rounds[index];index=(index+1)%rounds.length;
+    face=visit.face;path(visit.point);
+  }
+  function frame(now,dt,busy){
+    const hidden=GROWTH_REPLAY.active||document.hidden;
+    root.visible=!hidden&&camera.position.distanceToSquared(site)<(scene.fog.far+12)**2;
+    remi.visible=!hidden&&camera.position.distanceToSquared(p)<(scene.fog.far+6)**2;
+    if(hidden){remiDoor.hidden=true;return;}
+    if(now>=nextTime){nextTime=now+4;book.tick();art.setNight(isNight);}
+    const close=player.position.distanceToSquared(p)<5.8**2;
+    const show=!busy&&(close||player.position.distanceToSquared(porch)<6.2**2);
+    if(remiDoor.hidden===show)remiDoor.hidden=!show;
+    if(show&&!guideToast.hidden)_hideGuideToast();
+    if(livingBook.open)return;
+    const mood=book.state.people.remi.mood;
+    if(close&&!near&&!busy)enterAt=now+1.8;
+    if(close&&near&&enterAt&&now>=enterAt&&now>=hello&&!busy){
+      enterAt=0;
+      hello=now+32;
+      const ko=LANG==='ko';
+      bubble.say(trip?(ko?'이 집의 점검표를 보러 왔어요.':'Here to check this house’s log.'):
+        book.state.garden?(ko?'화단이 또 자랐어요! 보셨나요?':'Look how the garden has grown!'):
+        (ko?'레미예요! 어디를 살펴볼까요?':'I’m Rémi! Which house shall we check?'),'#36796d');
+    }
+    near=close&&!busy;
+    if(trioTrip?.plan.living&&trioTrip.stage==='talk'&&trioTrip.index===1&&p.distanceToSquared(trioTrip.center)<7**2&&answerAt<now){
+      bubble.say(LANG==='ko'?'그럼 제가 등불을 들게요!':'I’ll carry the lantern!','#36796d');answerAt=now+31;
+    }
+    bubble.update(dt);
+    // Keep a greeting legible above the cap, even on a narrow portrait screen.
+    if(bubble.speaking||bubble.sprite.material.opacity>.015){
+      screen.copy(p);screen.y+=4.4;screen.applyMatrix4(camera.matrixWorldInverse);
+      const span=Math.max(.1,-2*screen.z*Math.tan(camera.fov*Math.PI/360)*camera.aspect);
+      // When Rémi stands at one side of a phone, shift the balloon inward
+      // instead of shrinking the text to the space between him and the edge.
+      const k=Math.min(.79,span*.73/7.47),width=7.47*k/span;
+      screen.applyMatrix4(camera.projectionMatrix);
+      const x=screen.x*.5+.5,center=THREE.MathUtils.clamp(x,width/2+.04,.96-width/2);
+      bubble.sprite.center.x=.5+(x-center)/width;
+      bubble.sprite.scale.set(7.47*k,4.2*k,1);
+      bubble.sprite.position.y=3.66+1.74*k;
+      bubble.sprite.visible=screen.z<1&&Math.abs(screen.x)<.85;
+    }
+    const greet=bubble.speaking&&close;
+    if(greet){
+      remi.rotation.y=lerpA(remi.rotation.y,Math.atan2(player.position.x-p.x,player.position.z-p.z),.13);
+    }else if(NPC_CFG.motionEnabled){
+      if(!goal){
+        remi.rotation.y=lerpA(remi.rotation.y,yaw+face,.12);
+        if((pause-=dt)<=0)patrol();
+      }
+      if(goal){
+        pose='walk';
+        if(_resWalk(worker,goal.x,goal.z,trip||p.distanceToSquared(site)>11**2?RES_MOVE.commuteSpd:1.35,dt,true)){
+          pose=trip?'inspect':goal===porch?'idle':rounds[(index+3)%4].pose;
+          goal=null;pause=trip?11:5.5;
+        }else if(now>=nextCheck){
+          if(nextCheck&&p.distanceToSquared(checked)<.18){
+            if(++stalls>2){goal=null;pose='inspect';pause=3;}
+            else worker._rt={via:_dayRoutes().direct(p,goal),next:0};
+          }
+          checked.copy(p);nextCheck=now+1.6;
+        }
+      }
+    }
+    p.y=walkingSurface(p);
+    if(remi.visible)art.tick(now,dt,greet?'wave':pose,greet?'glad':mood);
+  }
+  // Slot errands borrow the existing walkers only between commitments.
+  // A guest interaction, commute or gathering keeps ownership of the rig.
+  function errand(L){
+    const id=L.res.id;
+    if((id!=='rin'&&id!=='nari')||L._atHome||L._commute||L._rt||L._meeting||L._pNear||L._rest||
+      L._joy||L._stroll||L._joinWalk||trioTrip||seventh?.queued||relayWalk)return null;
+    const s=book.state,actor=s.people[id],slot=s.day+'/'+s.slot;
+    if(!s.slot||L._agendaSlot===slot||actor.place==='home'||actor.place==='plaza')return null;
+    const house=actor.repo&&repoByKey(actor.repo);
+    const target=house?._group?new THREE.Vector3(id==='rin'?-1:1,0,house._yard+1.5).applyQuaternion(house._group.quaternion).add(house._pos):
+      actor.place==='library'||actor.place==='observatory'?keepsakeStop(actor.place):
+      local(id==='rin'?1.85:-1.75,6.16);
+    resolveColliders(target,WALKING_FOOTPRINTS);L._agendaSlot=slot;
+    return {kind:id==='rin'?'library':'flowers',x:target.x,z:target.z,stay:15,agenda:true};
+  }
+  return {book,frame,yaw,meeting,destination,errand,pathBetween,
+    forget(){
+      book.forget();dispatch=null;sent='';bubble.clear();
+      if(trip){trip='';path(porch);}
+      if(navTarget?._remi){navTarget=null;navHolder.visible=false;document.getElementById('navBadge').style.display='none';}
+    },
+    hit(ray){
+      if((p.distanceToSquared(player.position)<14**2&&ray.intersectObject(remi,true).some(h=>h.object.isMesh))||
+        (site.distanceToSquared(player.position)<19**2&&ray.intersectObject(root,true).length)){
+        open('shop');return true;
+      }
+      return false;
+    },
+    debug:()=>({site,drop,meeting,player:player.position,pose,remi:p,goal,trip,stalls,night:isNight,
+      state:book.state,online:!!NPC_CFG.ambientAiEnabled,mode:llmMode,ride:ride?.phase,group:trioTrip?.plan.living&&trioTrip.stage})
+  };
+}
+if(!mailStart.hidden&&CANAL_FERRY)canalShop=_surfacePrivateUuid('canal-workshop',placeCanalShop);
+/* CANAL_WORKSHOP:END */
 if(!mailStart.hidden&&mailSign){
   mailOrnament=_surfacePrivateUuid('mail-mooring',()=>decorateMooring(THREE,mailSign,{compact:SURFACE_COMPACT,winter:scenerySeason==='winter'}));
   mailOrnament.update(mailMask,isNight);
@@ -18607,6 +18885,7 @@ mailView.addEventListener('close',()=>{if(!mailView.open&&!mailTrip?.lagoon)leav
 renderer.domElement.addEventListener('webglcontextlost',()=>leaveMailBoat());
 window.addEventListener('pagehide',()=>leaveMailBoat());
 if(_DBG){
+  window.__livingTown=()=>canalShop?.debug()||null;
   window.__lanternWalk=()=>relaySeason&&({...relayStreet?.stamps(),visits:relaySeason.read().visits});
   window.__lanternLanding=()=>relayLanding?.status()||null;
   window.__lanternStreet=()=>relayStreet?.status()||null;
@@ -18787,6 +19066,7 @@ function animate(){
           camDist=r.gate?(innerWidth<innerHeight?17.5:11.5):10;
           if(r._mail||r._relayGate){camPitch=.4;camDist=innerWidth<innerHeight?15:11;}
           if(r._relayGate)camPitch=.29;
+          if(r._workshop){camPitch=.30;camDist=innerWidth<innerHeight?14.3:9.9;}
           model.rotation.y=camYaw+Math.PI;
           taxi.position.copy(TAXI_POS);taxi.rotation.y=TAXI_PARK_YAW;
         }
@@ -18956,6 +19236,7 @@ function animate(){
     if(mailTrail)mailTrail.tick(clock.elapsedTime,isNight,GROWTH_REPLAY.active||!!scenic);
     const busy=inputBlocked||footprintTransit||scenic||sitting||cycling.state.riding||mapOpen||
       starlessBusy()||_hudShown()||homecomingCardOpen()||!chatEl.classList.contains('hidden');
+    if(canalShop)canalShop.frame(clock.elapsedTime,dt,busy);
     const hide=(!nearCanalFerry&&near<0)||busy;
     if(mailDock.hidden!==!!hide)mailDock.hidden=!!hide;
     const hideGames=!!hide||!nearCanalFerry;
@@ -18975,7 +19256,7 @@ function animate(){
   if(navTarget&&!scenic){ const dir=Math.atan2(navTarget._pos.x-player.position.x,navTarget._pos.z-player.position.z);
     navHolder.rotation.y=dir; navHolder.position.y=3.5+Math.sin(clock.elapsedTime*3)*0.15;
     const dist=player.position.distanceTo(navTarget._pos); document.getElementById('navDist').textContent=Math.round(dist);
-    if((navTarget._seventh||navTarget._mail)?navTarget.arrived():dist<(navTarget._landmark==='rack'?2:navTarget._relayGate?4.5:6)){ navHolder.visible=false; navTarget=null; document.getElementById('navBadge').style.display='none'; } }
+    if((navTarget._seventh||navTarget._mail)?navTarget.arrived():dist<(navTarget._landmark==='rack'?2:navTarget._remi?2.8:navTarget._relayGate?4.5:6)){ navHolder.visible=false; navTarget=null; document.getElementById('navBadge').style.display='none'; } }
 
   if(!scenic?.sky)stepSky(dt);
   if(shower){
@@ -19313,6 +19594,7 @@ function tapAt(cx,cy,pointerId){
   if(repositoryAtelierActive()){ if(repositoryBlueprintOpen()) return; repositoryAtelierAct(); return; }
   const ray=townPointerRay(cx,cy),g=peerAtScreen(ray);
   if(g){ greetPeer(g.id,g.p); return; }
+  if(canalShop&&!townInputBlocked()&&mailAvailable()&&!ride&&!canalFerryRide&&!ferris&&!carousel&&canalShop.hit(ray))return;
   if(relayLanding?.root.visible&&!ride&&!canalFerryRide&&!ferris&&!carousel&&!sitting&&!townInputBlocked()&&
       player.position.distanceToSquared(relayLanding.root.position)<14*14&&mailAvailable()&&
       ray.intersectObject(relayLanding.root,true).length){

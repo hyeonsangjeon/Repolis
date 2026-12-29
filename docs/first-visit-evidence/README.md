@@ -218,6 +218,13 @@ photo replacement, the album and the return from the town parade. They
 also check the two outdoor entrances, a garden letter, the companion switch
 and its Monday reset.
 
+Select `FIRST_VISIT_GROUP=workshop` to check the original town’s daybook,
+four memory panels, local discussion, gazette, public house selection and
+the taxi ride to Rémi on desktop and emulated mobile. The run reopens the
+workshop three times with remote services blocked. Use `REPOLIS_THREE_DIR`
+for a fully local run. This checks the offline path. The [Worker guide](../../cloudflare-taxi/README.md#rémi-and-the-town-clock)
+covers the separate operator check against Foundry.
+
 For the optional two-browser test, use a fresh loopback room each run.
 Serve the project on 127.0.0.1 port 8000. Use Node 24 with `ws` and
 Playwright 1.48 or later available to `require` through `NODE_PATH`.

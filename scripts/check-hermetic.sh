@@ -35,6 +35,12 @@ node --check scripts/starless-foundry.mjs
 node --check assets/starless-scene.js
 node scripts/test-starless-episode.mjs
 node scripts/test-neighbor-talk.mjs
+node scripts/test-resident-plans.mjs
+node scripts/test-town-daybook.mjs
+node scripts/test-town-clock.mjs
+node scripts/test-town-meeting.mjs
+node scripts/test-remi.mjs
+node --check scripts/remi-foundry.mjs
 node scripts/test-trio-memory.mjs
 node scripts/test-trio-life.mjs
 node scripts/test-trio-poses.mjs
@@ -109,3 +115,4 @@ node --check scripts/repository-exhibit-fixtures.mjs
 node --check scripts/discovery-browser-cases.mjs
 node --check scripts/gallery-browser-cases.mjs
 node --check scripts/outdoor-hud-browser-cases.mjs
+node --check scripts/workshop-browser-cases.mjs

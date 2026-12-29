@@ -61,7 +61,10 @@ import {
 } from "./repository-atelier.js";
 import { retrieveRepositoryAtelier } from "./repository-atelier-grounding.js";
 
-import { playTrio, playSeventh, TRIO_TIMEOUT_MS } from "./starless.js";
+import {villageSnapshot,villageTick} from './town-clock.js';
+export {TownClock} from './town-clock.js';
+import { playTrio, playSeventh, playPlanning, TRIO_TIMEOUT_MS } from "./starless.js";
+import { playRemi, REMI_MS } from "./remi.js";
 export { TrioBudgetGovernor } from "./trio-budget.js";
 export { NpcBudgetGovernor };
 
@@ -1817,7 +1820,15 @@ async function repositoryAtelierHandler(body, request, env, ctx) {
 }
 
 export default {
+  async scheduled(_event, env) {
+    await villageTick(env,npcResolveFlags);
+  },
   async fetch(request, env, ctx) {
+    if(request.method==='GET'&&new URL(request.url).pathname==='/village/day'){
+      const response=json(await villageSnapshot(env).catch(()=>({state:null})),200,env);
+      response.headers.set('Cache-Control','public, max-age=60');
+      return response;
+    }
     const headers = corsHeaders(env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (new URL(request.url).pathname === CRYPTO_MCP_PATH) return cryptoMcpHandler(request, env);
@@ -1834,7 +1845,25 @@ export default {
       return json({ error: "bad body" }, 400, env);
     }
 
-    if (body?.action === "starless" || body?.action === "starlight" || body?.action === "seventh") {
+    if (body?.action === "remi") {
+      const fallback = () => json({live:false,error:"unavailable"},200,env);
+      if (request.headers.get("Origin") !== "https://hyeonsangjeon.github.io" ||
+          !/^application\/json(?:\s*;|$)/i.test(request.headers.get("Content-Type") || "")) return fallback();
+      const ctrl = new AbortController();
+      const cancel = () => ctrl.abort();
+      const timeout = setTimeout(cancel, REMI_MS);
+      request.signal.addEventListener("abort",cancel,{once:true});
+      try {
+        const flags = await npcResolveFlags(env);
+        if (!flags.ambientEnabled || request.signal.aborted) return fallback();
+        return json(await playRemi(body,env,ctrl.signal),200,env);
+      } catch { return fallback(); }
+      finally {
+        clearTimeout(timeout);
+        request.signal.removeEventListener("abort",cancel);
+      }
+    }
+    if (body?.action === "starless" || body?.action === "starlight" || body?.action === "seventh" || body?.action === "villageMeeting") {
       const fallback=()=>json({live:false,turns:[]},200,env);
       if (request.headers.get("Origin") !== "https://hyeonsangjeon.github.io" ||
           !/^application\/json(?:\s*;|$)/i.test(request.headers.get("Content-Type") || "")) return fallback();
@@ -1845,7 +1874,7 @@ export default {
       try {
         const flags=await npcResolveFlags(env);
         if (!flags.ambientEnabled || request.signal.aborted) return fallback();
-        const play=body.action==="seventh"?playSeventh:playTrio;
+        const play=body.action==="villageMeeting"?playPlanning:body.action==="seventh"?playSeventh:playTrio;
         return json(await play(body,env,ctrl.signal),200,env);
       } catch (err) {
         console.warn(body.action, /^(starless_|trio_budget_)[a-z0-9_]+$/.test(err?.message) ? err.message : "unavailable");

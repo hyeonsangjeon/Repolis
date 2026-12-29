@@ -8,6 +8,35 @@ This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier 
 
 ## [Unreleased]
 
+## [1.114.0] — 2026-12-29
+
+### Added
+
+- **Journal & Workshop** opens from **Town · visits** in the original town.
+  Read Rin, Nari, Vega and Rémi’s memories, hear the three friends decide
+  where to meet, then follow their walk. Kept promises build friendships,
+  fill the riverside garden and hang garlands at the workshop.
+- **Rémi’s workshop** sits beside the mint bicycle in Petite Venise. Pick
+  a public house and ask Rémi to inspect up to five recently updated open
+  pull requests. The Foundry agent can highlight one, identify Dependabot
+  and check CI for each head commit. Open the matching PR on GitHub to
+  review it. The tool has no write actions.
+- **The town gazette** carries a public patrol report. The town clock
+  schedules a house visit at 00:07, 06:07, 12:07 and 18:07 KST, even when
+  nobody is visiting. Only the morning patrol can call Foundry for a
+  review and a meeting. The other shifts read public GitHub data directly.
+
+### Persistence and limits
+
+- A shared SQLite journal keeps up to four memories per resident, eight
+  news items and eight public signals. Only scheduled shifts write to it.
+  PR titles, dialogue and visitor identities stay out of the journal.
+  Manual visits affect the current device. Offline play can catch up on
+  28 shifts without replaying model calls.
+- Visitors can request three inspections per page. Rémi shares the town’s
+  weekly model budget. If Foundry is unavailable, the workshop can still
+  show verified GitHub results. Incomplete CI data cannot earn a pass.
+
 ## [1.113.0] — 2026-12-27
 
 ### Added
