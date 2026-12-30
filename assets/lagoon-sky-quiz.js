@@ -1,3 +1,4 @@
+import {emblems,extraStars} from './lagoon-sky-charts.js?v=1';
 // One short observing session, independent of the sky's rendering and clock.
 // Each entry has a name, an audio-reader description, a second-try clue and
 // a stargazing tip. The illustrations show the brightest *parts* of the figures.
@@ -64,11 +65,19 @@ const phases=[
     '해가 뜨기 전 동쪽 하늘에 가느다란 왼쪽만 빛나요.','Look east before sunrise for a last sliver of light on the left.']
 ];
 
-export function skyQuiz(id,lang,seed,challenge=false){
-  const moon=id==='moon',en=lang==='en',i=en?1:0;
+// 20 figures × 6 distinct tasks. The moon dial has eight starting points,
+// each with 8 destination tasks, plus the two eclipse alignments.
+export const starCatalog=constellations.concat(extraStars.map(([art,name,description,note])=>[art,name,description,note,note]));
+export const skyBankSize={stars:starCatalog.length*6,moon:phases.length*8+2};
+export function skyQuiz(id,lang,seed,challenge=false,level=1){
+  const moon=id==='moon',en=lang==='en',i=en?1:0,n=level+2;
+  const L=(kr,us)=>en?us:kr;
   const entries=moon?phases.map(a=>({name:a[i],description:a[2+i],hint:a[4+i],note:a[6+i]})):
-    constellations.map(([art,name,description,hint,note])=>({art,name:name[i],description:description[i],hint:hint[i],note:note[i]}));
-  let rng=seed>>>0;
+    starCatalog.map(([art,name,description,hint,note],k)=>({
+      art,name:name[i],description:description[i],hint:hint[i],note:note[i],
+      abbr:emblems[k][0],star:emblems[k][1+i],figure:emblems[k][3+i]
+    }));
+  let rng=(seed^Math.imul(seed,0x9e3779b1))>>>0;
   function shuffle(values){
     const result=values.slice();
     for(let k=result.length-1;k>0;k--){
@@ -78,40 +87,74 @@ export function skyQuiz(id,lang,seed,challenge=false){
     }
     return result;
   }
-  // Always practise both halves. Put them among the options together so
-  // the distinction has to come from the lit side, not from elimination.
-  const subjects=moon?shuffle([2,6,shuffle([0,1,3,4,5,7])[0]]):
-    [[0,1],[2,3],[4,5]].map(pair=>shuffle(pair)[0]);
-  const cards=subjects.map(subject=>{
-    const twin=moon?[4,7,6,5,0,3,2,1][subject]:subject^1;
-    const others=shuffle(entries.map((_,j)=>j).filter(j=>j!==subject&&j!==twin));
+  const all=entries.map((_,index)=>index);
+  // Do not repeat a correct subject during a round. The first observation
+  // pairs the two quarters, later sessions sample across the entire dial.
+  const subjects=moon&&level===1?shuffle([2,6,shuffle([0,1,3,4,5,7])[0]]):shuffle(all).slice(0,n);
+  const steps=[0,1,-1,2,-2,4,3,-3],kinds=['shape','figure','byStar','missing','star','abbr'];
+  const tasks=shuffle((moon?steps:kinds).slice(0,Math.min(moon?8:6,level+3)));
+  const cards=subjects.map((subject,round)=>{
+    const e=entries[subject],twin=moon?[4,7,6,5,0,3,2,1][subject]:subject^1;
+    const others=shuffle(all.filter(j=>j!==subject&&j!==twin));
     const options=shuffle([subject,twin,others[0],others[1]]);
-    return {subject,answer:options.indexOf(subject)+1,choices:options.map(j=>entries[j].name)};
+    let prompt,clue='',key='name',hint=e.hint,step=0;
+    let task=level===1?(moon?(round===2?1:0):'shape'):tasks[round%tasks.length];
+    if(moon){
+      // https://science.nasa.gov/eclipses/types/
+      if(level>1&&(subject===4||subject===0)&&shuffle([0,1])[0]){
+        task='eclipse';
+        prompt=subject===4?L('월식이 일어날 수 있는 달은?','When can a lunar eclipse occur?'):
+          L('일식이 일어날 수 있는 달은?','When can a solar eclipse occur?');
+        clue=subject===4?L('태양 · 지구 · 달 순서예요.','Sun · Earth · Moon, in order.'):
+          L('태양 · 달 · 지구 순서예요.','Sun · Moon · Earth, in order.');
+        hint=clue;
+      }else{
+        step=task;
+        prompt=step===0?L('이 달의 이름은 뭘까요?','Which Moon phase?'):step===1?L('다음엔 어떤 달이 될까요?','Which phase comes next?'):
+          step===-1?L('바로 앞 단계의 달은?','Which phase came just before?'):step===4?L('반 주기 뒤의 달은?','Half a cycle later?'):
+          step>0?L(step+'단계 뒤의 달은?',step+' phases later?'):L((-step)+'단계 전의 달은?',(-step)+' phases earlier?');
+        if(step)clue=L('8단계 중 지금은 ','Eight-phase dial · ')+entries[(subject-step+8)%8].name;
+      }
+    }else if(task==='shape')prompt=L('어떤 별자리일까요?','Which constellation is this?');
+    else if(task==='byStar')prompt=L(e.star+' 별이 속한 별자리는?','Which constellation contains '+e.star+'?');
+    else if(task==='star'){
+      key='star';prompt=L(e.name+'의 별은?','Which star belongs to '+e.name+'?');
+      hint=L('이름 첫 글자 · ','First letter · ')+e.star[0];
+    }else if(task==='figure'){
+      key='figure';prompt=L('어떤 모습을 그린 별자리일까요?','What does this figure represent?');
+      hint=e.name;
+    }else if(task==='abbr'){
+      key='abbr';prompt=L('별지도에서 '+e.name+'의 약자는?','Sky chart abbreviation for '+e.name+'?');
+      clue=L('국제천문연맹의 세 글자 약자예요.','Look for the three-letter IAU code.');
+      hint=L('첫 두 글자 · ','First letters · ')+e.abbr.slice(0,2);
+    }else{
+      prompt=L('별 하나가 사라졌어요. 무슨 별자리일까요?','One star is missing. Which constellation?');
+      clue=L('빈 고리에 별을 하나 더 그려 보세요.','Picture another star inside the ring.');
+    }
+    return {subject,task,step,prompt,hint,clue,answer:options.indexOf(subject)+1,choices:options.map(j=>entries[j][key])};
   });
-  const prompt=moon?(en?'Which Moon phase?':'이 달의 이름은 뭘까요?'):
-    (en?'Which constellation is this?':'어떤 별자리일까요?');
-  const predict=en?'Which phase comes next?':'다음엔 어떤 달이 될까요?';
-  let index=0,phase='question',view=cards[0].subject,misses=[],firstTry=0;
+  const startView=card=>moon?(card.subject-card.step+8)%8:card.subject;
+  let index=0,phase='question',view=startView(cards[0]),misses=[],firstTry=0;
   const marks=[];
   function status(){
-    const {subject,answer,choices}=cards[index];
-    const prediction=moon&&index===cards.length-1;
-    return {id,phase,round:index+1,total:cards.length,prediction,prompt:prediction?predict:prompt,choices:choices.slice(),answer,
-      description:entries[view].description,hint:entries[subject].hint,name:entries[view].name,
-      note:entries[view].note,art:entries[view].art,view,subject,
-      misses:misses.slice(),marks:marks.slice(),score:marks.filter(Boolean).length};
+    const {subject,answer,choices,prompt,hint,clue,task,step}=cards[index];
+    const item=entries[view],solved=phase!=='question',fact=!moon&&['star','figure','abbr'].includes(task);
+    const eclipse=task==='eclipse'&&view===subject;
+    return {id,phase,round:index+1,total:n,level,task,step,prediction:!!step,prompt,clue,choices:choices.slice(),answer,
+      description:eclipse&&!solved?clue:item.description,hint,name:solved&&fact?choices[answer-1]:item.name,
+      note:eclipse?clue+' '+L('궤도가 기울어 매달 일어나진 않아요.','A tilted orbit keeps this from happening every month.'):
+        moon?item.note:item.name+' · '+item.star+' · '+item.abbr+' · '+item.note,
+      art:item.art,view,subject,misses:misses.slice(),marks:marks.slice(),score:marks.filter(Boolean).length};
   }
-  function pick(n){
-    if(phase!=='question'||!Number.isInteger(n)||n<1||n>4||misses.includes(n))return;
-    const right=cards[index].answer===n;
+  function pick(num){
+    if(phase!=='question'||!Number.isInteger(num)||num<1||num>4||misses.includes(num))return;
+    const right=cards[index].answer===num;
     if(!right){
-      misses.push(n);
+      misses.push(num);
       if(!challenge&&misses.length===1)return 'hint';
     }
     if(right&&!misses.length)firstTry++;
-    marks.push(right);
-    view=cards[index].subject;
-    phase='reveal';
+    marks.push(right);view=cards[index].subject;phase='reveal';
     return right?'good':'answer';
   }
   function browse(direction){
@@ -121,19 +164,15 @@ export function skyQuiz(id,lang,seed,challenge=false){
   }
   function advance(){
     if(phase!=='reveal')return;
-    if(index+1<cards.length){
-      phase='question';view=cards[++index].subject;misses=[];
-      // After two observations and a chance to turn the lunar dial, show
-      // the preceding phase and ask the player to predict the next one.
-      if(moon&&index===cards.length-1)view=(view+7)%8;
-      return 'next';
+    if(index+1<n){
+      phase='question';view=startView(cards[++index]);misses=[];return 'next';
     }
     phase='done';
-    const score=marks.filter(Boolean).length;
-    const won=score>=2;
-    const summary=en?(moon?'Moon phases':'Constellations')+' · '+score+' of '+cards.length+' correct':
-      (moon?'달의 모양':'별자리')+' '+cards.length+'개 중 '+score+'개를 맞혔어요.';
-    const tip=en?' Get two right for a stamp.':' 두 문제를 맞히면 도장을 받아요.';
+    const correct=marks.filter(Boolean).length,needed=Math.ceil(n*2/3);
+    const won=correct>=needed,score=Math.floor(3*correct/n);
+    const summary=en?(moon?'Moon phases':'Constellations')+' · '+correct+' of '+n+' correct':
+      (moon?'달의 모양':'별자리')+' '+n+'개 중 '+correct+'개를 맞혔어요.';
+    const tip=L(' '+needed+'문제를 맞히면 도장을 받아요.',' Get '+needed+' for a stamp.');
     return {score,won,firstTry,summary:won?summary:summary+tip};
   }
   return {status,pick,browse,advance};

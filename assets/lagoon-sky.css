@@ -102,3 +102,10 @@
   #lagoonDialog .lagoonSky button.lagoonBtn{padding:5px 7px;gap:6px;font-size:14px}
   #lagoonDialog .lagoonSky .skyContinue{min-width:110px}
 }
+@media(max-width:520px){
+  .lagoonSky .skyMeter{gap:7px}
+  .lagoonSky .skyMarks{gap:3px}
+  .lagoonSky .skyMarks span{width:9px;height:9px}
+  .lagoonSky .skyPrompt{font-size:clamp(18px,5.1vw,22px)}
+}
+@media(max-width:369px){.lagoonSky .skyMarks{display:none}}

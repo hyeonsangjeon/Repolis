@@ -3603,7 +3603,7 @@ group('Street life — local scenery and traveler gestures');
 {
   const sources=['street-life','traveler-actions','traveler-gestures','scarf-cat','alley-props']
     .map(name=>readFileSync(join(ROOT,'assets',name+'.js'),'utf8')).join('\n');
-  ok(/streetLife\.update\(dt,clock\.elapsedTime,canRest,!!sitting,moving,ambientDue,sheltering\)/.test(HTML)
+  ok(/streetLife\.update\(dt,clock\.elapsedTime,canRest,!!sitting,moving,ambientDue,sheltering,yearHop\(clock\.elapsedTime,0\)\)/.test(HTML)
     && !/requestAnimationFrame|setInterval|setTimeout|addEventListener|fetch\(|new THREE\.TextureLoader/.test(sources),
     'the outdoor loop drives the new actors without background tasks, downloads or event handlers');
   ok(/breeze:!REDUCED/.test(HTML) && /compact:LOW_END,reduced:REDUCED/.test(HTML)

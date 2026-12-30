@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {playSky} from './lagoon-sky-browser-cases.mjs';
-import {playRow} from './lagoon-row-browser-cases.mjs';
-import {playFish} from './lagoon-fish-browser-cases.mjs';
+import {playRow,beatTarget,stroke} from './lagoon-row-browser-cases.mjs';
+import {playFish,wind} from './lagoon-fish-browser-cases.mjs';
 
 const menu='#townTools > summary',phase=p=>"__lagoon()?.phase==='"+p+"'";
 const resources='[__perf().textures,__perf().geometries,__perf().programs]';
@@ -9,14 +9,14 @@ const pose='(()=>{const {player,camera,camPitch,camDist,camYaw}=__cam();return {
 const isGame=({url})=>/\/assets\/lagoon[\w-]*\.js$/.test(new URL(url).pathname);
 const outside="!__lagoon()&&!document.querySelector('#lagoonDialog[open],body.mailAboard')&&__browserGate.scene.uuid===__browserGate.townId";
 async function key(page,key){
-  const digit=/^[1-3]$/.test(key);
+  const digit=/^[1-7]$/.test(key);
   for(const type of ['rawKeyDown','keyUp']){
     await page.send('Input.dispatchKeyEvent',{type,key,code:digit?'Digit'+key:key,windowsVirtualKeyCode:digit?key.charCodeAt(0):27});
   }
 }
 async function playBird({page,tap,mobile,lang}){
   const click=what=>tap('.lagoonBird [data-bird="'+what+'"]');
-  const names=lang==='ko'?['파랑새','주황새','민트새']:['Blue','Tangerine','Mint'];
+  const names=lang==='ko'?['파랑새','주황새','민트새','홍관조','카나리아','부엉이','참새']:['Blue','Tangerine','Mint','Cardinal','Canary','Owl','Sparrow'];
   const targets=new Set();
   for(let round=1;round<=3;round++){
     const state=await page.until("__lagoon().game.phase==='meet'&&__lagoon().game");
@@ -114,8 +114,8 @@ export async function runLagoonBrowserCases({run,ready,activate,screenshot}){
         if(id==='bird')await screenshot(page,name+'-daily');
         await act('rank-close');await page.until(phase('results'));
         assert.equal(await page.evaluate('document.activeElement.dataset.lagoon'),'ranks');
-        await act('retry');await page.until(phase('playing'));
-        assert.equal(await page.evaluate('__lagoon().id'),id);
+        await act('advance');await page.until(phase('playing'));
+        assert.deepEqual(await page.evaluate('[__lagoon().id,__lagoon().level]'),[id,2]);
         if(id==='fish')assert.equal(await page.evaluate('__lagoon().game.spot'),result.game.spot);
         await act('back');await page.until(phase('hub'));
         await page.evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
@@ -126,6 +126,21 @@ export async function runLagoonBrowserCases({run,ready,activate,screenshot}){
       assert.equal(ledger.stamps.length,5);assert.equal(ledger.caught.length,1);
       assert.equal(ledger.streak,5);assert.equal(ledger.hat,'standard');
       await screenshot(page,name+'-crown');
+      await act('pace');
+      assert.equal(await page.evaluate("document.querySelectorAll('.lagoonCourse button:enabled').length"),10);
+      await screenshot(page,name+'-courses');
+      await act('practice');await act('stars');await page.until(phase('playing'));
+      for(let i=0;i<3;i++){
+        const answer=await page.evaluate('__lagoon().game.answer');
+        await tap('.skyOption[data-sky="'+answer+'"]');
+        await tap('.skyContinue');
+      }
+      await page.until(phase('results'));
+      assert.equal(await page.evaluate('__lagoon().streak'),5);
+      assert.equal(await page.evaluate("document.querySelectorAll('[data-lagoon=ranks],[data-lagoon=light],[data-lagoon=advance]').length"),0);
+      await act('pace');await page.until(phase('pace'));
+      await key(page,'Escape');await page.until(phase('hub'));
+      assert.equal(await page.evaluate('__lagoon().id'),'hub');
       await act('pace');await act('challenge');await page.until(phase('hub'));
       assert.equal(await page.evaluate('__lagoon().streak'),0);
       await act('stars');await page.until(phase('playing'));
@@ -198,4 +213,77 @@ export async function runLagoonBrowserCases({run,ready,activate,screenshot}){
       return {sizes,best:ledger.best,collected:ledger.caught,stamps:ledger.stamps,ordinaryFerry:true};
     });
   }
+  // Restore a completed course locally and exercise the hardest stage with
+  // real controls. No game methods, scores or ranking requests are mocked.
+  await run({name:'lagoon-course-master',group:'lagoon',lang:'ko',mobile:true,lowEnd:true,reduced:true,query:'?dbg=1&citySeason=winter'},async({page})=>{
+    const tap=selector=>activate(page,selector,true);
+    const act=action=>tap('#lagoonDialog [data-lagoon="'+action+'"]');
+    await ready(page);
+    await page.evaluate(`localStorage.setItem('repolis:lagoon:courses:v1',JSON.stringify({
+      standard:Array.from({length:5},()=>[2,2,3,3,0]),catch:[21,0,0,0,0,0]
+    }))`);
+    await tap('#startBtn');
+    await page.until("__homecoming().cardOpen||document.getElementById('growthSkip').getClientRects().length");
+    if(await page.evaluate("document.getElementById('growthSkip').getClientRects().length"))await tap('#growthSkip');
+    await page.until('__homecoming().cardOpen');await tap('#intentCardSkip');
+    await tap(menu);await tap('#lagoonStart');
+    await page.until(phase('hub'));
+    assert.deepEqual(await page.evaluate('__lagoon().caught'),['petal']);
+    await act('pace');await screenshot(page,'lagoon-master-courses');await act('fish-5');
+    await page.until(phase('playing'));
+    assert.equal(await page.evaluate('__lagoon().level'),5);
+    await screenshot(page,'lagoon-master-fishing');
+    await tap('[data-fish=cast]');await page.until("__lagoon().game.phase==='bite'");
+    let warning=false;
+    for(let i=0;i<20;i++){
+      await wind(page,true,"(()=>{const g=__lagoon().game;return g.warning||g.surge||g.tension>.48||g.phase==='caught'})()");
+      const state=await page.evaluate('__lagoon().game');
+      if(state.phase==='caught')break;
+      if(!warning&&(state.warning||state.surge)){
+        warning=true;
+        await screenshot(page,'lagoon-master-pull');
+      }
+      await page.until("(()=>{const g=__lagoon().game;return !g.warning&&!g.surge&&g.tension<.1})()");
+    }
+    assert(warning);
+    await page.until("__lagoon().game.phase==='caught'");
+    await screenshot(page,'lagoon-master-catch');
+    await tap('[data-fish=release]');
+    for(const id of ['fish','row','stars','moon','bird']){
+      if(id!=='fish'){
+        await act(id);await page.until(phase('playing'));
+        assert.equal(await page.evaluate('__lagoon().level'),5);
+      }
+      if(id==='row'){
+        await tap('[data-row-mode="2"]');
+        for(let i=0;i<7;i++){
+          if(i===3)await screenshot(page,'lagoon-master-duet');
+          await stroke(page,true,Array(2).fill(await beatTarget(page,i)));
+        }
+      }else if(id==='bird'){
+        assert.equal(await page.evaluate('__lagoon().game.count'),7);
+        await screenshot(page,'lagoon-master-flock');
+        await playBird({page,tap,mobile:true,lang:'ko'});
+      }else if(id==='stars'||id==='moon'){
+        for(let i=0;i<7;i++){
+          const q=await page.evaluate('__lagoon().game');
+          assert.equal(q.total,7);
+          await tap('.skyOption[data-sky="'+q.answer+'"]');
+          assert.equal(await page.evaluate('__lagoon().game.phase'),'reveal');
+          if(!i)await screenshot(page,'lagoon-master-'+id);
+          await tap('.skyContinue');
+        }
+      }
+      await page.until(phase('results'));
+      assert.equal(await page.evaluate("document.querySelectorAll('[data-lagoon=ranks],[data-lagoon=advance]').length"),0);
+      assert(await page.evaluate("__lagoon().stamps.includes('"+id+"')"));
+      await act('home');await page.until(phase('hub'));
+    }
+    assert.equal(await page.evaluate("localStorage.getItem('repolis:lagoon:daily:v1')"),null);
+    const grades=await page.evaluate("JSON.parse(localStorage.getItem('repolis:lagoon:courses:v1')).standard.map(g=>g[4])");
+    assert(grades.every(n=>n>0&&n<=3));
+    await screenshot(page,'lagoon-master-harbor');
+    await act('back');await page.until('!__lagoon()');
+    return {grades,warning};
+  });
 }

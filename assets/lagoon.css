@@ -211,7 +211,7 @@ body:has(#landingActions button:not([hidden])) #greetToast{top:max(13%,calc(134p
 .lagoonWinCount{padding-left:6px;border-left:1px solid #d7a14f;font-size:12px}
 .lagoonBar .lagoonRelayOpen{background:linear-gradient(105deg,#7b352e,#a14d29);color:#fff8d7}
 .lagoonBar .lagoonRelayOpen .lagoonGlyph{color:#ffe28b}
-.lagoonPaceChoice{display:block;margin:14px auto;padding:14px 16px;text-align:left;width:95%;font:inherit;color:inherit;
+.lagoonPaceChoice{display:block;margin:10px auto;padding:10px 14px;word-break:keep-all;text-align:left;width:95%;font:inherit;color:inherit;
   border:1px solid #d1b083;border-radius:16px;background:#fff9e9}
 .lagoonPaceChoice[aria-pressed=true]{background:#125760;color:#fff8df;box-shadow:inset 0 0 0 2px #125760,inset 0 0 0 3px #97cbb8}
 .lagoonPaceChoice[aria-pressed=true] strong{color:#ffde95}
@@ -337,3 +337,14 @@ body:has(#landingActions button:not([hidden])) #greetToast{top:max(13%,calc(134p
   .lagoonLeaders .rankRule,.lagoonLeaders .rankNote{margin-block:4px}
   .rankBest{padding:7px 12px}
 }
+
+.lagoonGame .lagoonTier{position:absolute;left:-3px;top:-6px;border-radius:12px;font-size:11px;line-height:18px;
+  background:#075b5d;color:#fff3c1;border:1px solid #f2cf82;padding:0 5px}
+.lagoonCourse{display:grid;grid-template-columns:52px repeat(5,minmax(0,1fr));gap:3px;align-items:center;margin:5px auto;max-width:400px}
+.lagoonCourse strong{font-size:13px;white-space:nowrap;padding-right:4px}
+.lagoonCourse button{cursor:pointer;min-height:46px;border:1px solid #cc9b55;background:#ffedc5;color:#623b24;font:700 16px Georgia,serif;
+  border-radius:10px;padding:3px;touch-action:manipulation}
+.lagoonCourse button:disabled{opacity:.47;cursor:default}
+.lagoonCourse button[aria-pressed=true]{background:#126465;color:white}
+.lagoonCourse small{display:block;line-height:12px;font-size:10px;letter-spacing:-.6px;color:#b66416}
+.lagoonCourse button[aria-pressed=true] small{color:#ffe39a}

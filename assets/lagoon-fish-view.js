@@ -1,8 +1,9 @@
 import * as T from 'three';
+import {townGeometry} from './town-art.js?v=2';
 import {dockTraveler} from './lagoon-traveler.js?v=2';
 import {assembly} from './plaza.js?v=5';
 import {createScarfCat} from './scarf-cat.js?v=4';
-import {pontoon,lamppost,flowerbox,creel,bambooRod,cork,lilies,lanterns,prizeFish} from './lagoon-fish-models.js?v=2';
+import {pontoon,lamppost,flowerbox,creel,bambooRod,cork,lilies,lanterns,prizeFish} from './lagoon-fish-models.js?v=3';
 
 const {sin,cos,PI}=Math,blend=T.MathUtils.lerp,ease=T.MathUtils.smoothstep;
 const deck=.477;
@@ -45,6 +46,21 @@ export function fishingPier({camera,group,compact,reduced,traveler},game){
     const mesh=new T.Mesh(geometry,material);group.add(mesh);return mesh;
   };
   add(pontoon());
+  // A family from the canal crosses under the bridge. The two young share
+  // one clone and a single wake mesh. Never dispose the town's source mesh.
+  const parent=townGeometry('V_Mallard'),duckling=townGeometry('V_Duckling');
+  const ducks=[];
+  if(parent&&duckling){
+    const young=duckling.clone(),wake=assembly();
+    for(let i=0;i<3;i++){
+      const duck=add(i?young:parent.clone());
+      duck.scale.setScalar(i?.73:1.12);
+      ducks.push(duck);
+      const ring=new T.RingGeometry(.91,1,22).rotateX(-PI/2);
+      wake.add(ring.scale(i?.47:.69,1,i?.35:.53),i?0xfed697:0x9cfbff,-1.29*i,.028,i*.23);
+    }
+    ducks.push(add(wake.finish(),paint));
+  }
   const lamp=add(lamppost()),blooms=add(flowerbox()),basket=add(creel());
   const glow=halo();lamp.add(glow);glow.position.set(0,1.32,.322);glow.scale.setScalar(.945);
   const pads=add(lilies()),tea=add(lanterns(),paint),litTea=glow.clone();
@@ -56,6 +72,18 @@ export function fishingPier({camera,group,compact,reduced,traveler},game){
   const disc=new T.CircleGeometry(1,22).rotateX(-PI/2);
   const playerShade=add(disc,shade),catShade=add(disc,shade),creelShade=add(disc,shade);
   const rod=add(bambooRod()),bob=add(cork(),paint),sparkle=add(glints(),paint);
+  const shaft=rod.geometry.getAttribute('position'),arc=new Float32Array(shaft.count),flat=new Float32Array(shaft.count);
+  for(let i=0;i<shaft.count;i++){
+    const z=shaft.getZ(i);
+    arc[i]=Math.pow(Math.max(0,(z-.27)/2.05),2);
+    flat[i]=shaft.getY(i);
+  }
+  const rodTint=[0x11545c,0x316cb7,0x7c488c,0xc03a40,0xfb9b34][game.level-1];
+  const colors=rod.geometry.getAttribute('color'),ink=new T.Color(rodTint);
+  if(game.level>1&&colors)for(let i=0;i<colors.count;i++){
+    if(arc[i]>.001&&colors.getX(i)<colors.getY(i))colors.setXYZ(i,ink.r,ink.g,ink.b);
+  }
+  let bend=-1;
   const light=glow.clone();bob.add(light);light.scale.setScalar(.438);light.position.set(0,.56,.068);
   const points=new T.BufferAttribute(new Float32Array(25*3),3).setUsage(T.DynamicDrawUsage);
   const line=new T.Line(new T.BufferGeometry().setAttribute('position',points),
@@ -111,6 +139,16 @@ export function fishingPier({camera,group,compact,reduced,traveler},game){
   function update(dt){
     if(camera.aspect!==aspect)layout();
     if(!reduced)time+=dt;
+    if(ducks.length){
+      const clock=time*.165+.51,x=4.9*sin(clock),z=-24.2+1.7*cos(clock);
+      const dir=Math.atan2(4.9*cos(clock),-1.7*sin(clock));
+      for(let i=0;i<ducks.length;i++){
+        const mesh=ducks[i],wake=i===3;
+        const u=wake?0:-i*1.29,v=wake?0:i*.23;
+        mesh.position.set(x+u*sin(dir)-v*cos(dir),wake?0:.018*sin(time*2+i),z+u*cos(dir)+v*sin(dir));
+        mesh.rotation.y=dir+(wake?-PI/2:.19*sin(time+i));
+      }
+    }
     const {phase,age,spot,progress}=game;
     const aim=phase==='aim',casting=phase==='cast',bite=phase==='bite',reel=phase==='reel';
     const caught=phase==='caught',release=phase==='release',miss=phase==='lost';
@@ -129,19 +167,27 @@ export function fishingPier({camera,group,compact,reduced,traveler},game){
     const glance=Math.atan2(cat.group.position.x-target.x,cat.group.position.z-target.z);
     cat.group.rotation.y=blend(PI+.28+glance,-1.12+2*PI,lift);
     cat.pose(time,lift+.26*Number(bite),0,reduced);
+    cat.group.position.y=deck+(caught&&!reduced&&age<1?Math.abs(sin(age*PI*2))*.28:0);
     grip.set(0,-.683,.026);
     rod.position.copy(left.localToWorld(grip));
     // Cast across the body on the left, keeping the pole clear of the beret.
     rod.rotation.set(-.208-pull-.41*toss,Math.min(degree,PI-.335),0,'YXZ');
-    tip.set(0,-.039,2.32);rod.localToWorld(tip);
+    const curve=reel?.035+game.tension*.42+(game.surge?.16:0):0;
+    if(curve!==bend){
+      bend=curve;
+      for(let i=0;i<shaft.count;i++)shaft.setY(i,flat[i]-bend*arc[i]);
+      shaft.needsUpdate=true;
+    }
+    line.material.color.setHex(reel&&(game.tension>.64||game.surge)?0xff7961:0xffefd6);
+    tip.set(0,-.039-bend,2.32);rod.localToWorld(tip);
 
     water.copy(target);
     if(reel||caught){
-      water.x=blend(target.x,-.14,progress)+(1-progress)*sin(5*time)*.56;
+      water.x=blend(target.x,-.14,progress)+(1-progress)*sin(5*time)*(.56+game.surge*.83);
       water.z=blend(target.z,5.36,progress);
     }else if(release)water.set(-.14,.048,5.36).lerp(target,game.released);
     const nibble=phase==='wait'&&!reduced?Math.max(0,sin(game.approach*PI*4))*game.approach*.112:0;
-    const corkY=bite?-.361:reel?-.096:drift-nibble;
+    const corkY=bite?-.361:reel?-.096-game.surge*.22:drift-nibble-(game.feint&&!reduced?.16:0);
     bob.position.copy(water);
     bob.position.y+=corkY;
     if(casting){
@@ -185,7 +231,7 @@ export function fishingPier({camera,group,compact,reduced,traveler},game){
       ring.position.copy(water);ring.scale.setScalar(.216+f*(bite?1.36:1.04));
       ring.material.opacity=(1-f)*.96;
     }
-    const spray=phase==='wait'||bite||caught||miss?age:release?game.released*1.41-1.03:1;
+    const spray=reel&&game.surge?game.runAge:phase==='wait'||bite||caught||miss?age:release?game.released*1.41-1.03:1;
     splash.visible=!reduced&&spray>=0&&spray<.404;
     if(splash.visible){
       splash.position.copy(water);

@@ -1,6 +1,6 @@
 // The repair shop streams independently on approach. Its animation mixer
 // and meshes belong to the shop, never to the shared town library.
-import {packPaint} from './town-art.js?v=1';
+import {packPaint} from './town-art.js?v=2';
 import * as T from 'three';
 
 const faces=['Eyes','Blink','Curious','Focused','Glad'];

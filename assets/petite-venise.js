@@ -1,6 +1,6 @@
 import { vapour } from './porch-air.js?v=1';
 import { createQuayStudio } from './quay-studio.js?v=2';
-import { townGeometry } from './town-art.js?v=1';
+import { townGeometry } from './town-art.js?v=2';
 
 // Alsatian riverside. Lot centres and bearings leave the existing towpath,
 // three bridge approaches, ring roads and repository doors open. Each row

@@ -1,28 +1,29 @@
 import * as T from 'three';
 import {souvenir} from './lagoon-flight.js?v=1';
 import {enamelPin} from './lagoon-pins.js?v=1';
-import {pier} from './lagoon-pier.js?v=4';
+import {pier} from './lagoon-pier.js?v=5';
 import {lagoonWorld} from './lagoon-world.js?v=1';
-import {games,lagoonBook,shelfKey} from './lagoon-book.js?v=2';
-import {fishBook,fishingSpots} from './lagoon-fish-rules.js?v=2';
+import {games,lagoonBook,shelfKey} from './lagoon-book.js?v=3';
+import {fishBook,fishingSpots,fishWeight} from './lagoon-fish-rules.js?v=3';
+import {lagoonLevels,courseKey} from './lagoon-levels.js?v=1';
 import {lagoonStreak,streakKey} from './lagoon-streak.js?v=1';
 import {weeklyJournal} from './lantern-journal.js?v=2';
 import {drawFish} from './lagoon-fish-art.js?v=1';
-import {placedResult} from './lagoon-ranking.js?v=1';
-import {dailyRecords} from './lagoon-records.js?v=1';
-import {mountLeaders} from './lagoon-leaders.js?v=1';
+import {placedResult} from './lagoon-ranking.js?v=2';
+import {dailyRecords} from './lagoon-records.js?v=2';
+import {mountLeaders} from './lagoon-leaders.js?v=2';
 
 const entry={
-  row:()=>import('./lagoon-row.js?v=2'),fish:()=>import('./lagoon-fish.js?v=4'),
-  stars:()=>import('./lagoon-sky.js?v=3'),moon:()=>import('./lagoon-sky.js?v=3'),
-  bird:()=>import('./lagoon-bird.js?v=4')
+  row:()=>import('./lagoon-row.js?v=3'),fish:()=>import('./lagoon-fish.js?v=5'),
+  stars:()=>import('./lagoon-sky.js?v=4'),moon:()=>import('./lagoon-sky.js?v=4'),
+  bird:()=>import('./lagoon-bird.js?v=5')
 };
 const styles=new Map();
 function stylesheet(id){
   const key=id==='moon'||id==='stars'?'sky':id;
   if(!styles.has(key))styles.set(key,new Promise((resolve,reject)=>{
     const link=document.createElement('link');
-    link.rel='stylesheet';link.href=new URL('./'+(id.startsWith('lantern-')?'':'lagoon-')+key+'.css?v='+(id==='bird'||id==='lantern-album'||id==='lantern-relay'?2:1),import.meta.url).href;
+    link.rel='stylesheet';link.href=new URL('./'+(id.startsWith('lantern-')?'':'lagoon-')+key+'.css?v='+(id.startsWith('lantern-')?2:3),import.meta.url).href;
     link.onload=resolve;
     link.onerror=()=>{styles.delete(key);link.remove();reject(new Error('Missing lagoon sheet'));};
     document.head.append(link);
@@ -80,7 +81,7 @@ export function disposeGroup(root){
   for(const part of live)part.dispose();
 }
 
-let session,daily,pace;
+let session,daily,pace,courses,practice=false;
 function readBook(){
   let raw;
   try{raw=sessionStorage.getItem(shelfKey);}catch{}
@@ -103,7 +104,14 @@ export function mountLagoon(api){
   if(!pace){
     try{pace=lagoonStreak(sessionStorage.getItem(streakKey));}catch{pace=lagoonStreak();}
   }
-  const level=()=>pace.challenge?local('도전','Challenge'):local('보통','Standard');
+  if(!courses){
+    try{courses=lagoonLevels(localStorage.getItem(courseKey));}catch{courses=lagoonLevels();}
+    // A recorded length also identifies a previously released fish. Refill
+    // the species shelf without granting this tab any stamps or streaks.
+    fishBook.forEach((fish,i)=>{if(courses.catchAt(i))book.collect(fish.id);});
+  }
+  const course=id=>courses.course(pace.mode,id);
+  const level=()=>practice?local('연습','Practice'):pace.challenge?local('도전','Challenge'):local('보통','Standard');
   const hatName=()=>pace.challenge?local('산호빛 선장 모자','Coral captain’s hat'):local('황금 선장 모자','Golden captain’s hat');
   const chain=()=>pace.wins+local('연승',' in a row');
   if(!daily){
@@ -159,7 +167,7 @@ export function mountLagoon(api){
     const turn=take('hub');set('hub');controls(leave);
     const paceButton=button('pace',level(),selectPace,
       'lagoonBtn lagoonPace'+(pace.challenge?' gold':''),'pace');
-    if(pace.wins)paceButton.append(node('span','lagoonWinCount',pace.wins+'✦'));
+    if(!practice&&pace.wins)paceButton.append(node('span','lagoonWinCount',pace.wins+'✦'));
     paceButton.setAttribute('aria-label',local('난이도','Difficulty')+' · '+level()+' · '+chain());
     bar.append(paceButton,ranksButton(games.includes(last)?last:'fish'));
     if(api.season){
@@ -174,7 +182,9 @@ export function mountLagoon(api){
     for(const id of games){
       const b=button(id,label(id),()=>start(id),'lagoonGame');
       b.prepend(enamelPin(id));
-      if(book.stamps.includes(id))b.append(node('b','','✦'));
+      const {done,level}=course(id);
+      if(done||book.stamps.includes(id))b.append(node('b','',done===5?'♛':'✦'));
+      if(!practice&&level>1)b.append(node('small','lagoonTier','L'+level));
       nav.append(b);
     }
     const shelf=button('book',local('물빛 도감','Album')+' · '+book.stamps.length+'/5',album,'lagoonBtn','book');
@@ -194,14 +204,37 @@ export function mountLagoon(api){
     let selected;
     for(const challenge of [false,true]){
       const mode=challenge?'challenge':'standard';
-      const pick=button(mode,'',()=>{pace.choose(mode);savePace();hub('pace');},'lagoonPaceChoice');
-      pick.setAttribute('aria-pressed',String(mode===pace.mode));
+      const pick=button(mode,'',()=>{practice=false;pace.choose(mode);savePace();hub('pace');},'lagoonPaceChoice');
+      pick.setAttribute('aria-pressed',String(!practice&&mode===pace.mode));
       pick.append(node('strong','',challenge?local('도전 · 산호빛 모자','Challenge · Coral hat'):local('보통 · 황금 모자','Standard · Gold hat')),
         node('span','',challenge?local('빠른 물살과 새, 한 번에 푸는 퀴즈. 랭킹은 쉬어 가요.',
           'Faster currents and birds. One guess per question. Unranked.'):
-          local('평소 속도로 즐기고 오늘의 랭킹에 도전해요.','Play at the usual pace for the daily rankings.')));
+          local('1단계에서만 랭킹에 도전해요. 성공하면 다음 단계가 열려요.','Win to unlock the next stage. Only stage 1 counts for rankings.')));
       if(mode===pace.mode)selected=pick;
       box.append(pick);
+    }
+    const calm=button('practice','',()=>{practice=true;hub('pace');},'lagoonPaceChoice');
+    calm.setAttribute('aria-pressed',String(practice));
+    calm.append(node('strong','',local('연습 · 잔잔한 물살','Practice · Quiet waters')),
+      node('span','',local('1단계에서 연습해요. 기록과 연승은 그대로예요.','Try the first stage without changing scores or streaks.')));
+    if(practice)selected=calm;
+    box.append(calm);
+    if(!practice){
+      box.append(node('h3','',local('이 기기의 단계별 기록','Stages on this device')));
+      for(const id of games){
+        const row=node('div','lagoonCourse'),{grades,unlocked,level:current}=course(id);
+        row.append(node('strong','',label(id)));
+        grades.forEach((grade,i)=>{
+          const num=i+1;
+          const b=button(id+'-'+num,String(num),()=>{courses.select(pace.mode,id,num);start(id);},'');
+          b.append(node('small','','★'.repeat(grade)||'·'));
+          b.disabled=num>unlocked;
+          b.setAttribute('aria-label',label(id)+local(' '+num+'단계',' stage '+num)+' · '+grade+'/3');
+          b.setAttribute('aria-pressed',String(num===current));
+          row.append(b);
+        });
+        box.append(row);
+      }
     }
     box.append(node('p','',level()+' · '+chain()+(pace.hat?' · '+hatName():'')),
       button('close',home,()=>{dismiss();set('hub');focus(bar.querySelector('[data-lagoon=pace]'));}));
@@ -272,7 +305,9 @@ export function mountLagoon(api){
         const item=node('span',''),canvas=node('canvas',''),seen=book.caught.includes(f.id);
         canvas.width=160;canvas.height=110;drawFish(canvas.getContext('2d'),f.id);
         if(seen)names.push(f[lang]);else item.className='unknown';
-        item.append(canvas,seen?f[lang]:'?');column.append(item);
+        item.append(canvas,seen?f[lang]:'?');
+        const cm=courses.catchAt(fishBook.indexOf(f));
+        if(cm)item.append(node('small','',cm+' cm · '+fishWeight(cm)));column.append(item);
       }
       column.setAttribute('aria-label',[local('낚시하러 가기','Go fishing'),place,names.length+'/2',...names].join(' · '));
       shelf.append(column);
@@ -299,9 +334,23 @@ export function mountLagoon(api){
   function finish(take,result){
     if(active!==take||phase!=='playing')return;
     const {id}=take;
+    const roundLevel=take.level;
+    if(practice){
+      const box=panel('results',local('연습 · ','Practice · ')+label(id),result.summary);
+      const retry=button('retry',local('다시 연습','Practise again'),()=>start(id),'lagoonBtn gold');
+      box.append(retry,button('home',home,()=>hub(id)),button('pace',local('난이도','Difficulty'),()=>{hub('pace');selectPace();}));
+      focus(retry);return;
+    }
     const stamp=book.record(id,result);persist(book);sfx(result.won?'win':'tap');
+    if(result.won){
+      courses.finish(pace.mode,id,roundLevel,result);
+      try{
+        courses.merge(localStorage.getItem(courseKey));
+        localStorage.setItem(courseKey,courses.export());
+      }catch{}
+    }
     const run=pace.finish(result.won);savePace();
-    const placed=pace.challenge?null:placedResult(id,result);
+    const placed=placedResult(id,result,pace.mode,roundLevel);
     if(placed)daily.add(placed,Date.now());
     if(result.won&&api.season)weeklyJournal(api.storage).record({kind:'play',game:id});
     api.onGameResult?.({id,won:result.won,score:result.score,...run});
@@ -314,13 +363,19 @@ export function mountLagoon(api){
       level()+' · '+chain()+(pace.hat?' · '+hatName():local(' · 모자까지 '+(3-pace.wins)+'승',' · '+(3-pace.wins)+' more for a hat'))));
     if(stamp)box.append(node('strong','lagoonStamp',label(id)+local(' 도장 · ',' stamp · ')+book.stamps.length+'/5'));
     const spot=id==='fish'?take.game.status().spot:undefined;
-    const retry=button('retry',local('한 번 더','Play again'),()=>start(id,spot),'lagoonBtn gold');
+    const advance=result.won&&roundLevel<5;
+    if(result.won&&roundLevel===5)box.append(node('strong','lagoonStamp','♛ '+label(id)+local('의 달인',' master')));
+    const retry=button('retry',local('한 번 더','Play again'),()=>{
+      courses.select(pace.mode,id,roundLevel);start(id,spot);
+    },'lagoonBtn'+(advance?'':' gold'));
+    const harder=advance?button('advance',local((roundLevel+1)+'단계로','Stage '+(roundLevel+1)),()=>start(id,spot),'lagoonBtn gold'):null;
     const next=button('home',home,()=>hub(id));
-    let primary=result.won?next:retry;
+    let primary=harder||(result.won?next:retry);
     if(stamp&&book.festival){
       primary=festivalTicket();
       box.append(node('p','',local('별고래가 하늘로 날아올라요!','The starwhale is taking flight!')),primary,node('br',''));
     }
+    if(harder)box.append(harder);
     box.append(retry,next);
     if(placed)box.append(ranksButton(placed.game));
     if(result.won&&api.season)box.append(button('light',local('도장으로 등불 띄우기','Send a stamp lantern'),
@@ -337,12 +392,14 @@ export function mountLagoon(api){
       if(active!==round)return;
       wait.remove();set('playing');controls(()=>hub(id),pause);focus(view);
       const blocked=()=>active!==round||phase!=='playing'||document.hidden;
+      round.level=practice?1:course(id).level;
       round.game=source.createGame({
+        level:round.level,practice,
         id,lang,spot,scene,camera,refresh,group:round.group,root:play,signal:round.controller.signal,
-        compact:api.compact,reduced:api.reduced,traveler:api.traveler,challenge:pace.challenge,
+        compact:api.compact,reduced:api.reduced,traveler:api.traveler,challenge:!practice&&pace.challenge,
         seed:crypto.getRandomValues(new Uint32Array(1))[0],effect:sfx,blocked,
         finish:result=>finish(round,result),collected:book.caught,collect:fish=>{
-          if(blocked()||id!=='fish'||!book.collect(fish))return false;
+          if(practice||blocked()||id!=='fish'||!book.collect(fish))return false;
           persist(book);return true;
         }
       });
@@ -390,7 +447,7 @@ export function mountLagoon(api){
   function status(){
     const {calls,triangles}=api.renderer.info.render;
     return {phase,id:active?.id,ready:active?.card?.ready,quiet:active?.card?.quiet,render:{calls,triangles},game:active?.game?.status(),stamps:book.stamps,best:book.best,caught:book.caught,
-      difficulty:pace.mode,streak:pace.wins,hat:pace.hat};
+      difficulty:practice?'practice':pace.mode,level:active?.level,streak:pace.wins,hat:pace.hat};
   }
   function dispose(){
     controller.abort();drop();world.dispose();view.replaceChildren();delete view.dataset.game;

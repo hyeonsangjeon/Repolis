@@ -1,4 +1,4 @@
-import { townGeometry } from './town-art.js?v=1';
+import { townGeometry } from './town-art.js?v=2';
 import { plantNews } from './house-garden.js?v=1';
 
 // The cap has two continuous slopes. Its depth and rise stay inside the
@@ -181,6 +181,26 @@ export function alignRoofShingles(geometry,roof){
     }
   }
   return geometry;
+}
+
+// Lime washes over the language palette, in linear light. Keep the same
+// material and atlas keys for the existing shared cache and for the RNG.
+const washes=[
+  [1.13,.65,.61], [.77,.56,.46], [.87,.86,1.3],
+  [1.12,.9,.61], [.63,1.03,.93], [1.15,.72,.45]
+];
+export function houseWash(THREE,group,spec){
+  if(spec.ruin)return;
+  const [r,g,b]=washes[spec.yardSeed%washes.length];
+  for(const mesh of group.children){
+    if(mesh.userData.proceduralSurfaceKind!=='wall') continue;
+    const paint=mesh.geometry.attributes.color.array;
+    for(let i=0;i<paint.length;i+=3){
+      paint[i]*=r;paint[i+1]*=g;paint[i+2]*=b;
+    }
+  }
+  const base=new THREE.Color(spec.wall);
+  spec.wall=base.setRGB(base.r*r,base.g*g,base.b*b).getHex();
 }
 
 // One static, indexed batch per close-up house. All pieces are authored in
@@ -696,9 +716,38 @@ export function houseTrimGeometry(THREE,geometry,spec,compact,plinth){
   const packed=plinth&&townGeometry('H_Enamel');
   if(packed&&!ruin&&spec.board){
     const room=(compact?82:144)*1024;
-    const castStart=positions.length/3,finish=[];
     const cost=part=>part.attributes.position.count*13+part.index.count*2;
-    const fits=(part,count=1)=>positions.length/3*13+indices.length*2+cost(part)*count<=room;
+    const fits=(part,count=1,extra=0)=>positions.length/3*13+indices.length*2+cost(part)*count+extra<=room;
+    // Only use painted faces between the casements. Keep the walkable
+    // footprint, door and public repository label entirely unchanged.
+    const craft=seed%washes.length;
+    const upper=floors.at(-1),lower=floors[0],separation=xs[1]-xs[0];
+    // Two uprights and at most four quads per floor and bay. Reserve
+    // enough space for the nameplate before considering extra carpentry.
+    const braceBudget=(xs.length-1)*(2+4*floors.length)*(4*13+6*2);
+    if(separation>2.22&&fits(packed,1,braceBudget)){
+      const from=Math.max(spec.board.y+.68,lower-1.53),z=front+.059;
+      const carved=craft===2||craft===3;
+      for(let i=1;i<xs.length;i++){
+        const x=(xs[i]+xs[i-1])*.5;
+        trim(x,(h+from)*.5,z,carved?.247:.155,h-from,carved?stone:wood);
+        trim(x,(h+from)*.5,z+.01,.046,h-from,carved?cream:honey);
+        for(let j=0;j<floors.length;j++){
+          const y=j===floors.length-1?h-.28:(floors[j]+floors[j+1])*.5-.09;
+          if(y-from<1.2)continue;
+          const reach=Math.min(.97,separation*.5-.59);
+          if(carved){
+            for(const s of [-1,1])trim(x,y-.19+s*.075,z+.03,s>0?.579:.422,.132,s>0?cream:stone);
+            jewel(x,y-.68,z+.055,.207,.292,wood);
+            jewel(x,y-.68,z+.073,.133,.17,brass);
+          }else{
+            for(const s of [-1,1])beam(x,y-.98,x+s*reach,y,z+.022,.156,0,wood);
+            jewel(x,y-.77,z+.05,.095,.132,brass);
+          }
+        }
+      }
+    }
+    const castStart=positions.length/3,finish=[];
     function inlay(name,x,y,z,sx=1,sy=1){
       const part=townGeometry('H_'+name);
       if(!part) return;
@@ -737,8 +786,21 @@ export function houseTrimGeometry(THREE,geometry,spec,compact,plinth){
         if(n>1) inlay('Loggia',x,upper-.789,wd+.136);
       }
     }
-    if(a>.66&&h-floors.at(-1)>b*.812+1.04){
-      for(const x of xs) inlay('Fanlight',x,floors.at(-1)+.86*b,front+.268,a,1);
+    if(a>.66&&h-upper>b*.86+.75){
+      const hood=['Arc','Arc','Fanlight','Fanlight','Awning','Awning'][craft];
+      const cover=townGeometry('H_'+hood);
+      if(cover&&fits(cover,xs.length))for(const x of xs){
+        inlay(hood,x,upper+.86*b,front+.268,a,1);
+      }
+    }
+    if(floors.length>1){
+      const spacing=upper-floors.at(-2);
+      if(spacing>3.26&&(craft===0||craft===1)){
+        inlay('Lace',0,upper-spacing*.5+.42,front+.128,w*.482);
+      }else if(spacing>3.61&&a>.66&&craft===3){
+        const hood=townGeometry('H_Arc');
+        if(hood&&fits(hood,xs.length))for(const x of xs)inlay('Arc',x,upper-spacing+.87*b,front+.268,a,1);
+      }
     }
     if(finish.length){
       const glaze=new Int8Array(positions.length/3);

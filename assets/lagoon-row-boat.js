@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {townGeometry} from './town-art.js?v=2';
 import {assembly} from './plaza.js?v=5';
 import {createTraveler,TRAVELER_COAT} from './traveler.js?v=compass-v5';
 
@@ -92,9 +93,12 @@ function skiff(compact){
   // A painted rosette in the centre of the stern and a scallop of
   // alternating gold beads on the quarters. Keep the feet visible.
   oval(navy,0,.41,1.796,.34,.309,.05);
-  b.add(new T.TorusGeometry(.265,.039,6,compact?16:24),gold,0,.41,1.837);
-  b.add(new T.TorusGeometry(.226,.012,5,compact?16:24),light,0,.41,1.856);
-  flower(cream,0,.408,1.866,.181);
+  const rosette=townGeometry('V_Rosette');
+  if(!rosette){
+    b.add(new T.TorusGeometry(.265,.039,6,compact?16:24),gold,0,.41,1.837);
+    b.add(new T.TorusGeometry(.226,.012,5,compact?16:24),light,0,.41,1.856);
+    flower(cream,0,.408,1.866,.181);
+  }
   for(const s of [-1,1]){
     oval(0x763234,.65*s,.229,.472,.373,.009,.344);
     for(let j=0;j<3;j++)box(j===1?light:gold,s*(.59-j*.042),.451-j*.085,1.824,.553-.113*j,.05,.036,s*.081);
@@ -133,6 +137,14 @@ function skiff(compact){
 // Local +X is the outboard end, origin is the brass lock. The same
 // transform drives the oar blade, both palms and the water impact.
 function paddle(compact,accent){
+  const carved=townGeometry('V_Paddle');
+  if(carved){
+    const part=carved.clone(),colors=part.getAttribute('color'),ink=new T.Color(accent);
+    for(let i=0;i<colors.count;i++){
+      if(colors.getX(i)<.01&&colors.getY(i)>.22)colors.setXYZ(i,ink.r,ink.g,ink.b);
+    }
+    return part;
+  }
   const p=paint(compact);
   function spindle(c,x,r,length){
     p.add(new T.CylinderGeometry(r,r,length,compact?7:10).rotateZ(PI/2),c,x);
@@ -243,6 +255,11 @@ export function makeSkiff(parent,compact){
   const boat=new T.Group(),lit=new T.MeshLambertMaterial({vertexColors:true,emissive:0x22131a});
   const {hull,glass}=skiff(compact);
   boat.add(new T.Mesh(hull,lit),new T.Mesh(glass,new T.MeshBasicMaterial({vertexColors:true})));
+  const badge=townGeometry('V_Rosette');
+  if(badge){
+    const enamel=new T.Mesh(badge.clone(),lit);
+    enamel.position.set(0,.41,1.832);boat.add(enamel);
+  }
   const left=oarsman(boat,-1,compact,lit),right=oarsman(boat,1,compact,lit);
   parent.add(boat);
   return {boat,left,right};

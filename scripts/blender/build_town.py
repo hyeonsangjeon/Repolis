@@ -14,7 +14,7 @@ from atelier_mesh import Paint, shade
 
 # Each authoring module has a separate prefix and local coordinate system.
 GROUPS = ('people', 'scholars', 'animals', 'cottages', 'houses', 'landmarks', 'celestial',
-          'streets', 'market', 'taxi', 'venise', 'light')
+          'streets', 'market', 'taxi', 'venise', 'light', 'arbor', 'regatta')
 
 
 def export(out, groups, compact):

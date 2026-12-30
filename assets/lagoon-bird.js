@@ -1,13 +1,13 @@
-import {flockFlight} from './lagoon-bird-flight.js?v=3';
-import {floatingGardens} from './lagoon-garden.js?v=3';
+import {flockFlight} from './lagoon-bird-flight.js?v=4';
+import {floatingGardens} from './lagoon-garden.js?v=4';
 
 export function createGame(api){
   const {root,lang,signal,reduced}=api;
   const L=(ko,en)=>lang==='ko'?ko:en;
-  const flock=flockFlight(api.seed,reduced,api.challenge),gardens=floatingGardens(api,flock);
-  const names=L(['하트','해님','별님'],['Heart','Sun','Star']);
-  const birds=L(['파랑새','주황새','민트새'],['Blue','Tangerine','Mint']);
-  const scarves=L(['빨간','초록','보라'],['red','green','purple']);
+  const flock=flockFlight(api.seed,reduced,api.challenge,api.level),gardens=floatingGardens(api,flock);
+  const names=L(['하트','해님','별님','잎새','달빛','노을','바다'],['Heart','Sun','Star','Leaf','Moon','Dusk','Sea']);
+  const birds=L(['파랑새','주황새','민트새','홍관조','카나리아','부엉이','참새'],['Blue','Tangerine','Mint','Cardinal','Canary','Owl','Sparrow']);
+  const scarves=L(['빨간','초록','보라','노란','파란','청록','분홍'],['red','green','purple','yellow','blue','teal','pink']);
   const sides=L(['왼쪽','가운데','오른쪽'],['left','middle','right']);
   function add(parent,tag,cls,text){
     const el=document.createElement(tag);el.className=cls;
@@ -31,9 +31,10 @@ export function createGame(api){
   const main=button(deck,'next','lagoonBtn gold');
   const replay=button(deck,'again','lagoonBtn');
   replay.textContent=L('다시 보기','Watch again');
-  const answers=names.map((label,i)=>{
+  const answers=names.slice(0,flock.capacity).map((label,i)=>{
     const b=button(hud,String(i+1),'birdChoice');
     b.setAttribute('aria-keyshortcuts',String(i+1));
+    b.setAttribute('aria-label',(i+1)+' · '+label);
     const tab=add(b,'span','');
     add(tab,'b','',String(i+1));add(tab,'span','',label);
     return b;
@@ -53,10 +54,14 @@ export function createGame(api){
     const changed=hud.dataset.flight!==phase;
     hud.dataset.flight=phase;
     hud.dataset.target=target;
-    heading.textContent=L('새 찾기','Birds')+'  '+round+' / 3';
+    hud.dataset.count=flock.count;
+    hud.style.setProperty('--birds',flock.count);
+    if(changed)place();
+    heading.textContent='Lv.'+api.level+' '+L('새 찾기','Birds')+'  '+round+' / 3';
     marks.textContent=Array.from({length:3},(_,i)=>i<earned.length?earned[i]?'✦':'×':'○').join(' ');
     if(phase==='meet'){
-      const side=sides[flock.position(target).x+1];
+      const lane=flock.position(target).x+1;
+      const side=flock.count===3?sides[lane]:L((lane+1)+'번','#'+(lane+1));
       question.textContent=L(side+' '+bird+'를 따라가요','Follow '+bird+' · '+side);
       hint.textContent=L(scarf+' 목도리를 눈여겨보세요.','Watch the little '+scarf+' scarf.');
     }else if(fly){
@@ -64,7 +69,7 @@ export function createGame(api){
       hint.textContent=reduced?L('한 장면씩 따라가 보세요.','Follow one step at a time.'):L(scarf+' 목도리를 놓치지 마세요!','Keep an eye on the '+scarf+' scarf!');
     }else if(ask){
       question.textContent=L(bird+'는 어디에 숨었을까요?','Where is '+bird+' hiding?');
-      hint.textContent=L('새집을 누르거나 1, 2, 3으로 골라요.','Tap a birdhouse or press 1, 2 or 3.');
+      hint.textContent=L('새집을 누르거나 1~'+flock.count+'로 골라요.','Tap a birdhouse or press 1–'+flock.count+'.');
     }else if(show){
       question.textContent=right?L('찾았다!','Found you!'):L('여기 있었네요!','There you are!');
       hint.textContent=L(bird+'가 '+names[answer-1]+'섬에 내려앉았어요.',bird+' landed on '+names[answer-1]+' Island.');
@@ -76,7 +81,7 @@ export function createGame(api){
       round===3?L('결과 보기','Results'):L('다음 비행','Next flight');
     replay.hidden=!ask;
     answers.forEach((b,i)=>{
-      b.hidden=!ask&&!show;b.disabled=!ask;
+      b.hidden=i>=flock.count||!ask&&!show&&!(phase==='meet'&&flock.count>3);b.disabled=!ask||i>=flock.count;
       b.dataset.mark=!show?'':answer===i+1?'yes':choice===i+1?'no':'';
     });
     if(changed&&(ask||show||fly)){
@@ -102,7 +107,7 @@ export function createGame(api){
   }
   window.addEventListener('keydown',e=>{
     if(api.blocked()||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented||e.repeat)return;
-    if(['1','2','3'].includes(e.key)&&flock.phase==='choose'){
+    if(/^[1-7]$/.test(e.key)&&Number(e.key)<=flock.count&&flock.phase==='choose'){
       e.preventDefault();act(e.key);
     }else if((e.key==='Enter'||e.code==='Space')&&!main.hidden&&!e.target.closest?.('button')){
       e.preventDefault();act('next');

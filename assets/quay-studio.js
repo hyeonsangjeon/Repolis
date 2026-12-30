@@ -1,5 +1,5 @@
 import { workshop } from './fairground.js?v=2';
-import { townGeometry } from './town-art.js?v=1';
+import { townGeometry } from './town-art.js?v=2';
 
 const {sin,cos,PI}=Math;
 const vermilion=0xd93348,lemon=0xffcb4d,ivory=0xfff3d8,teal=0x156b71,blue=0x344874,

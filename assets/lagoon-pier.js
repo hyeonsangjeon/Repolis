@@ -4,8 +4,8 @@ import {assembly} from './plaza.js?v=5';
 import {createScarfCat} from './scarf-cat.js?v=4';
 import {buildRegatta} from './mail-regatta.js?v=1';
 import {makeWhale,jewel} from './lagoon-whale.js?v=3';
-import {songbird} from './lagoon-garden.js?v=3';
-import {lilies,flowerbox,lamppost,lanterns,pierFish} from './lagoon-fish-models.js?v=2';
+import {songbird} from './lagoon-garden.js?v=4';
+import {lilies,flowerbox,lamppost,lanterns,pierFish} from './lagoon-fish-models.js?v=3';
 
 const {sin,cos,PI}=Math,tau=2*PI;
 const smooth=(n,lo,hi)=>T.MathUtils.smoothstep(n,lo,hi);

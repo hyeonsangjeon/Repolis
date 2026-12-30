@@ -188,10 +188,24 @@ function dustTree(mat,amount){
   mat.onBeforeCompile=(shader,renderer)=>{
     compile.call(mat,shader,renderer);
     shader.uniforms.weather=amount;
-    shader.vertexShader='uniform vec2 weather;\n'+shader.vertexShader.replace('#include <color_vertex>',`
+    const paint='varying vec4 leafPaint;\n';
+    shader.vertexShader=paint+'uniform vec2 weather;\n'+shader.vertexShader.replace('#include <color_vertex>',`
       #include <color_vertex>
-      float settle=smoothstep(.21,.76,normal.y)*smoothstep(.78,1.7,position.y);
-      vColor.rgb=mix(vColor.rgb,vec3(.76,.885,1.),weather.y*settle*.92);
+      float crown=smoothstep(.91,1.64,position.y);
+      float foliate=1.-smoothstep(.36,.63,color.r-color.g);
+      leafPaint.xyz=(position+.27*position.yzx)*vec3(3.2,4.7,3.2)+.2*normal;
+      leafPaint.w=weather.y*crown*foliate*smoothstep(.04,.8,normal.y);
+    `);
+    shader.fragmentShader=paint+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      // Slanted brush marks follow the mesh in a breeze. A broken edge
+      // in the snow reveals little pockets of shade along each fold.
+      vec3 fleck=abs(fract(leafPaint.xyz)-.5);
+      float stroke=1.-smoothstep(.24,.44,fleck.x+fleck.y+fleck.z);
+      float frostCap=leafPaint.w*(.74+.62*fleck.x+.53*fleck.z);
+      vec3 cap=mix(vec3(.39,.62,.74),vec3(.94,.994,1.),smoothstep(.36,.89,frostCap));
+      diffuseColor.rgb=mix(diffuseColor.rgb,cap,smoothstep(.29,.39,frostCap));
+      diffuseColor.rgb+=stroke*vec3(.065,.067,.028)*(1.-.58*frostCap);
     `);
   };
   mat.needsUpdate=true;
@@ -232,7 +246,7 @@ export function createTownWeather(THREE,{compact,reduced,ground,plaza,paving,tre
   }
   function set(kind){
     amount.value.set(kind==='rain'?1:0,kind==='snow'?1:0);
-    for(const [mat,base] of roofs) mat.color.copy(base).lerp(frost,kind==='snow'?.81:0);
+    for(const [mat,base] of roofs) mat.color.copy(base).lerp(frost,kind==='snow'?.61:0);
     uniforms.snow.value=kind==='snow';
     group.visible=kind!=='clear'&&!reduced;
     if(fall) fall.visible=group.visible;

@@ -1,5 +1,5 @@
-import {skyQuiz} from './lagoon-sky-quiz.js?v=3';
-import {skyPlate,phaseAt} from './lagoon-sky-atlas.js?v=2';
+import {skyQuiz} from './lagoon-sky-quiz.js?v=4';
+import {skyPlate,phaseAt} from './lagoon-sky-atlas.js?v=3';
 
 function add(parent,tag,cls,text){
   const el=document.createElement(tag);
@@ -12,7 +12,7 @@ function add(parent,tag,cls,text){
 export function createGame(api){
   const {root,signal,id,lang,seed,camera}=api;
   const L=(ko,en)=>lang==='en'?en:ko,moon=id==='moon';
-  const quiz=skyQuiz(id,lang,seed,api.challenge);
+  const quiz=skyQuiz(id,lang,seed,api.challenge,api.level);
   camera.position.set(0,2.8,12);camera.rotation.set(.244,0,0);
   const game=add(root,'section','lagoonSky');
   game.dataset.sky=id;
@@ -60,7 +60,7 @@ export function createGame(api){
   function update(action,delta){
     const s=current=quiz.status(),solved=s.phase==='reveal';
     game.dataset.phase=s.phase;
-    count.textContent=s.round+' / '+s.total;
+    count.textContent='Lv.'+api.level+' · '+s.round+' / '+s.total;
     marks.replaceChildren();
     for(let i=0;i<s.total;i++){
       const tag=s.marks[i]===true?'earned':s.marks[i]===false?'missed':i===s.round-1?'here':'';
@@ -74,8 +74,8 @@ export function createGame(api){
     if(action!=='hint')plate.paint(s,motion,delta);
     choices.hidden=solved;reveal.hidden=!solved;
     if(!solved){
-      heading.textContent=s.misses.length&&!s.prediction?L('한 번 더 골라 볼까요?','One more try?'):s.prompt;
-      message.textContent=s.misses.length?s.hint:s.prediction?L('지금 모습 · ','Current phase · ')+s.name:
+      heading.textContent=s.prompt;
+      message.textContent=s.misses.length?s.hint:s.clue?s.clue:
         moon?L('북반구에서 북쪽을 위로 둔 모습이에요.','Northern Hemisphere · north up'):
         L('점선을 따라 별들이 그린 모양을 살펴봐요.','Follow the lines between the bright stars.');
       options.forEach((b,i)=>{

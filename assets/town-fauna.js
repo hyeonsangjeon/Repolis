@@ -1,6 +1,6 @@
 // Immutable Blender parts. Small moving features share the same pivot and
 // draw call as their parent. Keep the open eyes at the end for blinking.
-import {townGeometry} from './town-art.js?v=1';
+import {townGeometry} from './town-art.js?v=2';
 
 export function animalParts(prefix,names){
   const pieces=names.map(name=>townGeometry('A_'+prefix+name));

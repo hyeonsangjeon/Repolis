@@ -77,7 +77,7 @@ export async function runWorkshopBrowserCases({run,ready,activate,screenshot,own
       const library=await page.evaluate('__townArt()');
       assert.equal(library.state,'ready');
       assert.equal(library.source,kit);
-      assert.equal(library.parts.length,mobile?166:173);
+      assert.equal(library.parts.length,mobile?174:181);
       assert.ok(library.buffers>0&&library.buffers<(mobile?1700000:2800000));
       assert.equal(await page.evaluate(mobile?"__det('레미의 정비소로 데려다줘')?.repo":"__det('Take me to Rémi’s workshop')?.repo"),shop);
       assert.equal(await page.evaluate('!!'+door),false,'the workshop door stays hidden at the plaza');
@@ -175,6 +175,81 @@ export async function runWorkshopBrowserCases({run,ready,activate,screenshot,own
       }
       return {landing,repo,choices:choices.length,visits:3,resources};
     });
+    await run({name:name+'-midnight',group:'workshop',lang,mobile,lowEnd:mobile,reduced:mobile,
+      instant:'2026-12-30T11:00:00Z',query:'?dbg=1&citySeason=winter'},async({page,requestInfo})=>{
+      const tap=selector=>activate(page,selector,mobile);
+      const scene="document.body.classList.contains('scenicWalking')";
+      const position="JSON.stringify(__pos())";
+      await ready(page);await tap('#startBtn');
+      await page.until("__homecoming().cardOpen||document.getElementById('growthSkip').getClientRects().length");
+      if(await page.evaluate("document.getElementById('growthSkip').getClientRects().length"))await tap('#growthSkip');
+      await page.until('__homecoming().cardOpen');await tap('#intentCardSkip');
+      await page.until('!__homecoming().cardOpen&&!document.getElementById("yearStart").hidden');
+      const before=await page.evaluate(position);
+      await tap('#townTools > summary');await tap('#yearStart');
+      await page.until(scene+"&&__yearTurn().year===2026&&__yearTurn().used>36");
+      assert.equal(await page.evaluate("document.getElementById('scenicCaption').textContent.includes('Goodbye 2026')"),true);
+      await tap('#scenicScreen');await page.until('!'+scene);
+      assert.equal(await page.evaluate(position),before);
+      await page.evaluate("__yearTurn(Date.parse('2026-12-31T14:59:57Z'))");
+      await page.until('__yearTurn().calendar.remaining>0&&__yearTurn().calendar.remaining<=3');
+      await page.until("__yearTurn().calendar.finale&&JSON.parse(localStorage.repolisPassport).newYear===2027");
+      await tap('#townTools > summary');await tap('#yearStart');
+      await page.until(scene+"&&__yearTurn().year===2027&&__yearTurn().used>70");
+      assert.equal(await page.evaluate("document.getElementById('scenicCaption').textContent.includes('Happy New Year 2027')"),true);
+      await screenshot(page,name+'-year');await tap('#scenicScreen');await page.until('!'+scene);
+      await tap('#townTools > summary');await tap('#yearCard');
+      await page.until('__postcard().ready');
+      const postcard=await page.evaluate('__postcard()');
+      assert.equal(postcard.activeTargets,0);
+      assert.equal(postcard.last.nonblank,true);
+      assert(Object.values(postcard.stateRestored).every(Boolean));
+      await tap('#postcardClose');await page.until('!__postcard().open');
+      await page.evaluate("__yearTurn(Date.parse('2027-01-04T01:00:00Z'))");
+      await page.until("document.getElementById('yearStart').hidden&&document.getElementById('yearCard').hidden");
+      assert.equal(await page.evaluate(position),before);
+      const rooms=[];
+      for(const repo of ['Repolis',choices.find(x=>x!=='Repolis'),'Repolis']){
+        assert(await page.evaluate('__atelierEnter('+JSON.stringify(repo)+')?.ok'));
+        await page.until("__repositoryAtelier().state==='inside'&&__repositoryAtelier().parlor?.status==='ready'");
+        const {resources,parlor,render}=await page.evaluate('__repositoryAtelier()');
+        assert.equal(parlor.file,mobile?'parlor-small.glb':'parlor.glb');
+        assert.equal(resources.canvasTextures,3);
+        assert.equal(render.exteriorCalls,0);
+        if(!rooms.length)await screenshot(page,name+'-parlor');
+        rooms.push(resources);
+        assert(await page.evaluate('__atelierExit().ok'));
+        await page.until("__repositoryAtelier().state==='outside'");
+        assert.equal(await page.evaluate(position),before);
+      }
+      assert.deepEqual(rooms,[rooms[0],rooms[0],rooms[0]]);
+      assert.equal(requestInfo.filter(r=>/\/parlor(-small)?\.glb$/.test(new URL(r.url).pathname)).length,1);
+      assert.equal(requestInfo.filter(r=>r.method==='POST'||new URL(r.url).hostname==='api.github.com').length,0);
+      return {rooms,postcard:postcard.last};
+    });
+    await run({name:name+'-rounds',group:'workshop',lang,mobile,lowEnd:mobile,reduced:true,rounds:true,
+      instant:'2026-12-30T11:00:00Z',query:'?dbg=1&citySeason=winter'},async({page,requestInfo})=>{
+      const tap=selector=>activate(page,selector,mobile);
+      const calls=()=>requestInfo.filter(r=>new URL(r.url).hostname==='api.github.com');
+      await ready(page);await tap('#startBtn');await page.until('__homecoming().cardOpen');await tap('#intentCardSkip');
+      await tap('#townTools > summary');await tap('#livingStart');await page.until(active('book'));
+      await tap(tab('shop'));await page.until(active('shop'));
+      assert(await page.evaluate(bounds));
+      assert.equal(calls().length,0);
+      assert.match(await page.evaluate("document.querySelector('#livingBook .logboard h3').textContent"),/Repolis #42/);
+      assert.equal(await page.evaluate("document.querySelectorAll('#livingBook .logboard > .finding').length"),2);
+      await tap('#livingBook .finding button');
+      await page.until("document.querySelector('#livingBook .facts')?.dataset.ready==='yes'");
+      assert.equal(await page.evaluate("document.querySelector('#livingBook .facts b').textContent"),'Fixture <em>Winter wheels</em>');
+      assert.equal(await page.evaluate("document.querySelector('#livingBook .facts em')"),null);
+      await tap('#livingBook .finding button');await tap('#livingBook .finding button');
+      await tap('#livingBook .previous summary');
+      assert(await page.evaluate(bounds));
+      assert.equal(calls().length,1,'retoggling uses the current element without another request');
+      assert.equal(requestInfo.filter(r=>r.method==='POST').length,0);
+      await screenshot(page,name+'-rounds');await tap('#livingBook [data-dismiss]');
+      return {lookups:calls().length};
+    });
     await run({name:name+'-incomplete',group:'workshop',lang,mobile,lowEnd:mobile,reduced:true,
       query:'?dbg=1&citySeason=spring',incompleteTown:true},async({page,requestInfo})=>{
       await ready(page);await activate(page,'#startBtn',mobile);
@@ -192,7 +267,11 @@ export async function runWorkshopBrowserCases({run,ready,activate,screenshot,own
       await page.until("!__browserGate.scene.children.some(o=>o.name==='RepositoryAtelier_Room')");
       assert.deepEqual(await page.evaluate('__pos()'),start,'original actor returns to the street');
       assert.deepEqual(await page.evaluate('__townArt()'),library,'no late swap');
-      assert.equal(requestInfo.filter(r=>new URL(r.url).pathname.endsWith('.glb')).length,1,'no second quality download');
+      await page.until("__repositoryAtelier().parlor?.status==='ready'");
+      const size=mobile?'-small':'';
+      assert.deepEqual(requestInfo.map(r=>new URL(r.url).pathname).filter(f=>f.endsWith('.glb')),
+        ['village','parlor'].map(kit=>'/assets/town/'+kit+size+'.glb'),
+        'the optional room loads independently once, no second quality download');
       await screenshot(page,name+'-fallback');
       return {library};
     });

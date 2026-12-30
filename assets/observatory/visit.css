@@ -1,0 +1,62 @@
+#obsModal .libcard {width:min(698px,100%);max-height:min(924px,calc(100dvh - 36px));border:1px solid #f3cf8c;box-shadow:0 24px 80px #11132999}
+#obsModal .libhead {padding:18px 24px 16px;background:radial-gradient(30% 120% at 76% 92%,#32677899,transparent),linear-gradient(115deg,#132840,#18304e 60%,#293256)}
+#obsModal .libhead .ic,#obsModal .libhead .cnt {display:none}
+#obsModal .libhead h2 {margin:0 0 4px;font:800 21px Georgia,serif;color:#ffe9b5}
+#obsModal .libhead .sub {color:#d9f4f5;font-size:12px}
+#obsModal .libhead .x {width:42px;height:42px}
+#obsModal .libbody {padding:0 20px 14px;touch-action:pan-y;overscroll-behavior:contain}
+.osVisit {color:#30291f;font-size:14px;overflow-wrap:anywhere}
+.osVisit [hidden],#obsModal .osNotebook[hidden] {display:none!important}
+.osVisit p {line-height:1.55;margin:8px 0}
+.osVisit .osNote,.osVisit small {font-size:12px;color:#6e5b46}
+.osVisit nav {display:flex;gap:6px;padding:9px 0;margin-bottom:4px;border-bottom:1px solid #ddcfbd}
+.osVisit button,.osVisit input,.osVisit select {appearance:auto;font:inherit;font-weight:650;background:#fffaf1;color:#383732;min-width:0;max-width:100%;min-height:44px;padding:8px 10px;border:1px solid #d7c9b4;border-radius:11px;box-sizing:border-box}
+.osVisit button,.osVisit select,.osVisit summary {cursor:pointer}
+.osVisit button {background:#ede2cc;border:0;color:#5c4932}
+.osVisit button:disabled {opacity:.64;cursor:wait}
+.osVisit button:hover {filter:brightness(1.06)}
+.osVisit :focus-visible {outline:3px solid #de8b27;outline-offset:1px}
+.osVisit nav button {flex:1;background:none;font-size:13px;padding:6px 1px;color:#605139}
+.osVisit nav button[aria-pressed=true] {color:white;background:#205a60}
+.osVisit .osRow {display:flex;gap:6px;margin:9px 0}
+.osVisit .osRow input,.osVisit .osRow select,.osVisit form input {flex:1 1 0;width:0}
+.osVisit input[type=datetime-local] {font-variant-numeric:tabular-nums}
+.osVisit .osDeck {background:radial-gradient(75% 100% at 12% 90%,#423c5f,transparent),linear-gradient(115deg,#0a1932,#16465b);border-radius:18px;display:grid;align-items:center;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);padding:14px;gap:18px;color:#fffcf7;box-shadow:inset 0 0 0 3px #81674e}
+.osVisit canvas {display:block;max-width:100%;width:100%;height:auto;aspect-ratio:1}
+#osNetwork {cursor:pointer}
+#osBest {display:flex;align-items:center;justify-content:space-between;gap:8px;color:#205a60;font-size:13px}
+#osJump {flex-shrink:0}
+.osVisit .osFocus {display:grid;grid-template-columns:100%;gap:9px;padding:6px}
+.osVisit .osFocus label {font-weight:800;font-size:13px;letter-spacing:.09em;color:#ffda97}
+.osVisit .osFocus p {font-size:13px;margin:0;color:#c6e8ed}
+.osVisit .osFocus strong {font-size:14px}
+.osVisit .osFocus button {font-size:14px;color:white;background:#ffffff1a;border:1px solid #cef5f65c}
+.osVisit button.osGold {background:linear-gradient(115deg,#ffe5ab,#f2b95e);color:#4b2a10;font-weight:800}
+.osVisit details,#osAlmanac {border-bottom:1px solid #d8cdbb;padding:6px 0}
+#osAlmanac>div {display:grid;grid-template-columns:1fr 2fr;gap:6px;line-height:1.55;font-size:13px;padding:5px 0}
+#osAlmanac b {color:#285a5e}
+#osAlmanac span {white-space:pre-line}
+.osVisit summary {padding:12px 2px;font-weight:700;color:#205a60}
+.osVisit details a,#osPhoto a {display:block;color:#215055;margin:12px 0}
+.osVisit [role=status]:not(:empty) {margin:10px 0}
+#osPhoto img {display:block;max-width:100%;max-height:390px;border-radius:16px;margin:14px auto}
+#osAsk {display:flex;gap:8px}
+#osProjects {display:grid;gap:6px;margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#osProjects button {text-align:left;overflow-wrap:anywhere}
+.osNotebook {padding:12px 0}
+@media(max-width:600px){
+  div#obsModal {padding:10px;align-items:flex-end}
+  #obsModal .libcard {max-height:calc(100dvh - 20px)}
+  #obsModal .libhead {padding:13px 57px 13px 16px}
+  #obsModal .libhead .x {top:8px;right:9px}
+  #obsModal .libhead h2 {font-size:18px}
+  #obsModal .libhead .sub {font-size:11px}
+  #obsModal #obsBody {padding:0 12px max(18px,env(safe-area-inset-bottom))}
+  .osVisit .osDeck {padding:10px;grid-template-columns:minmax(0,1fr);gap:0}
+  .osVisit .osDeck canvas {width:min(216px,58vw);margin:auto}
+  .osVisit nav {gap:0}
+  .osVisit nav button {font-size:11px;line-height:1.4;word-break:keep-all}
+  .osVisit .osClock input {font-size:13px}
+  .osVisit .osRow button {padding:6px;font-size:12px}
+  #osAlmanac>div {font-size:12px}
+}

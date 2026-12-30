@@ -109,3 +109,31 @@ def build(p):
     lantern(p)
     casement(p)
     parapet(p)
+    joinery(p)
+
+
+def joinery(p):
+    # Small half-timbered gallery infill and hand-painted Cotswold medallion.
+    p.part('H_Lace')
+    for s in (-1,1):
+        for i in range(3):
+            x=s*(.176+.32*i)
+            tile(p, IVORY,x,0,.037,.268,.322)
+            cut(p, WOOD,x,0,.054,.143,.193)
+            cut(p, SUN if i==1 else MOSS,x,0,.073,.081,.126)
+        p.box(DARK,0,s*.233,.022,2,.083,.116)
+    p.part('H_Arc')
+    for s in (-1,1):
+        p.box(WOOD,s*.35,.114,.019,.76,.112,.13,roll=-s*.359)
+        tile(p,IVORY,s*.52,.021,.114,.15,.062)
+    p.box(PINE,0,.224,.117,.325,.325,.109,roll=pi/4)
+    cut(p,BRASS,0,.224,.183,.17,.17)
+    cut(p,IVORY,0,.224,.189,.079,.082)
+    p.part('H_Awning')
+    for i in range(7):
+        x=(i-3)*.272
+        cloth=(0xCA4635 if i%2==0 else 0xFFF3CA)
+        p.face(cloth,[(x-.136,-.138,.47),(x+.136,-.138,.47),(x+.136,.119,.017),(x-.136,.119,.017)])
+        p.face(cloth,[(x-.136,-.137,.47),(x-.127,-.237,.47),(x,-.298,.47),
+                      (x+.127,-.237,.47),(x+.136,-.137,.47)])
+    tile(p,BRASS,0,-.139,.482,1.91,.032)

@@ -1,4 +1,4 @@
-import {boards,rankDay,compareMarks,validMark} from './lagoon-ranking.js?v=1';
+import {boards,rankDay,compareMarks,validMark} from './lagoon-ranking.js?v=2';
 
 export const dailyKey='repolis:lagoon:daily:v1';
 function readDay(day,raw){

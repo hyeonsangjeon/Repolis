@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { townGeometry } from './town-art.js?v=1';
+import { townGeometry } from './town-art.js?v=2';
 
 export const TRAVELER_COAT = 0x107f81;
 

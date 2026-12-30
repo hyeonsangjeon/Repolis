@@ -11,6 +11,11 @@ node scripts/test-council-foundry.mjs
 node scripts/test-cycling.mjs
 node scripts/test-country-lanes.mjs
 node scripts/test-living-day.mjs
+node scripts/test-remi-briefing.mjs
+node scripts/test-plaza-lights.mjs
+node scripts/test-observatory.mjs
+node --check assets/atelier-parlor.js
+node --check scripts/observatory-mcp.mjs
 node scripts/test-town-evening.mjs
 python3 scripts/test_house_garden.py
 node scripts/test-house-garden.mjs

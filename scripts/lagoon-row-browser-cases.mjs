@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 // Key chords or simultaneous contacts on the real targets, never a call
 // to the scoring function. One key alone and a split vote must both fail.
-async function stroke(page,mobile,dirs){
+export async function stroke(page,mobile,dirs){
   if(mobile){
     const touchPoints=await page.evaluate(`${JSON.stringify(dirs)}.map((d,i)=>{
       const b=document.querySelector('[data-row-player="'+(i+1)+'"][data-row-dir="'+d+'"]');
@@ -22,7 +22,7 @@ async function stroke(page,mobile,dirs){
   }
 }
 
-async function beatTarget(page,beat){
+export async function beatTarget(page,beat){
   return page.until(`(()=>{const r=__lagoon().game;
     return r.beat===${beat}&&r.open&&r.offset>-.16&&r.target;})()`);
 }

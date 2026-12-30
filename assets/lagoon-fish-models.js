@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {assembly} from './plaza.js?v=5';
 import {scales} from './lagoon-fish-art.js?v=1';
-import {townGeometry} from './town-art.js?v=1';
+import {townGeometry} from './town-art.js?v=2';
 
 const honey=0xffbc48,wood=0x713633,teal=0x11545c,ink=0x29233b,cream=0xfff0c6,red=0xe33129;
 const tau=Math.PI*2;

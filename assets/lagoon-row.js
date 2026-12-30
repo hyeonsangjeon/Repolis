@@ -1,5 +1,5 @@
-import {ROW_GOAL,ROW_BEATS,rowRace} from './lagoon-row-race.js?v=2';
-import {rowStage} from './lagoon-row-stage.js?v=2';
+import {ROW_GOAL,ROW_BEATS,rowRace} from './lagoon-row-race.js?v=3';
+import {rowStage} from './lagoon-row-stage.js?v=3';
 
 const controls={KeyA:[1,-1],KeyD:[1,1],ArrowLeft:[2,-1],ArrowRight:[2,1]};
 function node(tag,cls,text){
@@ -25,7 +25,7 @@ function label(el,text){
 export function createGame(api){
   const {seed,reduced,lang,root,signal,blocked,effect}=api;
   const ko=lang==='ko',t=(kr,en)=>ko?kr:en;
-  const race=rowRace(seed,reduced,api.challenge),stage=rowStage(api,race);
+  const race=rowRace(seed,reduced,api.challenge,api.level),stage=rowStage(api,race);
   const direction=d=>d<0?t('왼쪽','Left'):t('오른쪽','Right');
   const messages={
     perfect:t('딱 맞았어요!','Perfect!'),good:t('좋아요!','Together!'),
@@ -36,6 +36,7 @@ export function createGame(api){
   const choose=node('div','rowChoose');
   const title=node('h2','',t('리듬 노 젓기','Row to the beat'));
   const tip=node('p','',t('금빛 화살표에 맞춰 7번 저어요.','Follow the gold arrow for seven strokes.'));
+  tip.prepend('Lv.'+race.level+' · ');
   tip.append(' ',node('br'),t('둘이 할 땐 같은 쪽을 동시에 눌러요.','Two players tap the same way together.'));
   const pick=node('div','rowPick');
   for(const players of [1,2]){
@@ -109,7 +110,7 @@ export function createGame(api){
     const {phase,time,limit,open,presses,last,at,progress}=race;
     const stamp=phase==='finish';
     const pending=open&&presses.some(Boolean);
-    const show=stamp||!!race.result||time-at<.44;
+    const show=stamp||!!race.result||!open&&time-at<.44;
     const dir=race.target;
     if(!reduced&&!show){
       // One pass across the dial per beat. The gold zone spans exactly
@@ -136,7 +137,9 @@ export function createGame(api){
     left.style.display=show||dir===1?'none':'';
     right.style.display=show||dir===-1?'none':'';
     const streak=race.streak;
-    const hint=show?(hit&&streak>1?t(streak+'번 연속',streak+' in a row'):''):prompt;
+    const stretch=race.obstacle?t('통나무 피하기','Dodge the log'):race.rapid?t('전력 질주','Sprint'):'';
+    const hint=show?(hit&&streak>1?t(streak+'번 연속',streak+' in a row'):''):!open&&stretch?stretch:prompt;
+    if(!reduced)track.style.setProperty('--zone',200*race.window/race.period+'%');
     label(call,hint);
     label(voice,word+' '+hint);
     label(score,progress+' / '+ROW_GOAL);
@@ -200,8 +203,8 @@ export function createGame(api){
   }
   function status(){
     const {phase,players,beat,offset,open,target,progress,perfect,streak,best,last,won,score,window,sync,time,limit}=race;
-    return {phase,players,beat,offset,open,target,progress,perfect,streak,best,last,won,score,window,sync,
-      waiting:race.presses.map(p=>p?.dir||0),remaining:limit-time,beats:ROW_BEATS,goal:ROW_GOAL};
+    return {level:race.level,period:race.period,obstacle:race.obstacle,phase,players,beat,offset,open,target,progress,perfect,streak,best,last,won,score,window,sync,
+      waiting:race.presses.map(p=>p?.dir||0),remaining:Math.max(0,limit-time),beats:ROW_BEATS,goal:ROW_GOAL};
   }
   if(reduced)ui.classList.add('still');
   else track.style.setProperty('--zone',200*race.window/race.period+'%');

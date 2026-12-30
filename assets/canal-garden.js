@@ -1,7 +1,7 @@
 // Petite Venise. One run of masonry follows both sides of the actual river.
 // All coordinates at a crossing are in the bridge frame (+Z is across).
 import { workshop } from './fairground.js?v=2';
-import { townGeometry } from './town-art.js?v=1';
+import { townGeometry } from './town-art.js?v=2';
 const {sin,cos,PI}=Math;
 const pine=0x145558,ink=0x17374b,brass=0xf6b548,oak=0x95502c,ivory=0xffedc6,hibiscus=0xd32946;
 const petals=[0xff5573,0xffad34,0xf34448,0xffecce,0x8d77dd];

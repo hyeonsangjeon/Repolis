@@ -9,14 +9,15 @@ const families={
   A: 'CatBody CatEars CatEyes CatFace CatPaws CatTail CatYawn Dog0Body Dog0Head Dog0PawL Dog0PawR Dog0Tail Dog1Body Dog1Head Dog1PawL Dog1PawR Dog1Tail Dog2Body Dog2Head Dog2PawL Dog2PawR Dog2Tail DogEyes DogFace GoldBody GoldEyes GoldWing MapleBody MapleEyes MapleFace MaplePaws MapleTail RedBody RedEyes RedFace RedPaws RedTail SkyBody SkyEyes SkyWing',
   C: 'Apron Bay Crown Door Easel Enamel Gable Hex Hip Lamp Library Oculus Pots Scope Wayfinder auri jun kai mira nari noa rin sol star tae',
   D: 'Festoon',
-  H: 'Enamel Fanlight Filigree Loggia Parapet Pendant',
+  H: 'Arc Awning Lace Enamel Fanlight Filigree Loggia Parapet Pendant',
   L: 'Arcade Dial DomeRib Folio Hearsay Kronos Lintel Livewire Olddoc Orrery Palette',
   M: 'Apples Cart Cask Crock Well',
   O: 'Alidade Dial Scope Seeds',
   P: 'BareHair Boot Coat Curious DriverCoat Eyes Face Gentle Hat Pack Plume Polaris Sleeve SmallEyes SmallFace StillCoat StillHat Tails TownBoot TownCoat TownSleeve auri jun kai mira nari noa rin sol tae',
   S: 'Chart Folio Hammer Lyra Mira Rigel Screen Tablet Vega',
   T: 'Autumn Bench Bike Blossom Citrus Column Crank Cypress Lamp Meadow Olive Postbox Wheel Winter',
-  V: 'Bakery Beret Bistro Blossoms Bread Canvas Coffee Cork Creel Duckling Florist Gunwale Lamp Mallard Newel Parquet Rod Sign',
+  V: 'Bakery Beret Bistro Blossoms Bread Canvas Coffee Cork Creel Duckling Florist Gunwale Lamp Mallard Newel Paddle Parquet Rod Rosette Sign',
+  W: 'Crown Drop Spring',
   X: 'Cab Glass Wheel',
 };
 const common=Object.entries(families).flatMap(([prefix,parts])=>
@@ -30,6 +31,12 @@ export function completeTownKit(parts,compact) {
 
 export function townGeometry(name) {
   return shapes.get(name) || null;
+}
+
+// Release renderer bindings only at context loss or final page teardown.
+// Reuse the decoded vertex buffers on restore, without another download.
+export function releaseTownGpu(){
+  for(const geometry of shapes.values())geometry.dispose();
 }
 
 export function townArtInfo() {
@@ -65,7 +72,7 @@ async function prepare(T,compact) {
   const request=new AbortController();
   let timer;
   const load=async()=>{
-    const url=new URL('./town/'+source+'?v=1',import.meta.url);
+    const url=new URL('./town/'+source+'?v=2',import.meta.url);
     const [{GLTFLoader},{MeshoptDecoder},data]=await Promise.all([
       import('three/addons/loaders/GLTFLoader.js'),
       import('three/addons/libs/meshopt_decoder.module.js'),

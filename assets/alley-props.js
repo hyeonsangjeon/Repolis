@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { townGeometry } from './town-art.js?v=1';
+import { townGeometry } from './town-art.js?v=2';
 import { assembly } from './plaza.js?v=5';
 
 const {sin,cos,PI}=Math;

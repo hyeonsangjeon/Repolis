@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { townGeometry } from './town-art.js?v=1';
+import { townGeometry } from './town-art.js?v=2';
 
 const tau=Math.PI*2;
 const brass=0xf4b346, bronze=0x935636, jade=0x0c6570, ivory=0xffedce, iron=0x244457;

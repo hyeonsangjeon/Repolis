@@ -17,8 +17,10 @@ export function validMark(game,mark){
   }
 }
 
-export function placedResult(id,result){
-  if(result?.won!==true)return null;
+// Stage 1 is the common three-question / eleven-beat course. Its two
+// integers remain compatible with existing daily records and room clients.
+export function placedResult(id,result,mode='standard',level=1){
+  if(mode!=='standard'||level!==1||result?.won!==true)return null;
   let game=id,mark;
   switch(id){
     case 'fish':mark=[result.cm,result.score];break;

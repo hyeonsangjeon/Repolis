@@ -95,3 +95,15 @@
 }
 #livingStart .townIcon{color:#ffcf84}
 #livingBook .track{width:100%;border-radius:10px;background:#f6e4bd;color:#6e4325}
+#livingBook .logboard{position:relative;background:linear-gradient(135deg,#193e43,#185254);border:3px solid #9c6240;outline:1px solid #f1c68887;outline-offset:-7px;
+  box-shadow:0 2px 0 #694431;border-radius:13px;color:#fffaed;padding:16px 18px 15px}
+#livingBook .logboard small{color:#ffd485}
+#livingBook .logboard h3{color:#fff6dc;font:700 17px/1.5 system-ui,sans-serif;margin:6px 0}
+#livingBook .logboard p{color:#d4eee2;line-height:1.55;font-size:13px}
+#livingBook .logboard .finding{padding:9px 0 3px;border-top:1px dashed #fff5ce56;margin-top:9px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#livingBook .finding div{flex:1;min-width:min(136px,100%)}
+#livingBook .finding a{color:#ffefba;display:inline;font-weight:700;font-size:14px}
+#livingBook .finding button{border-radius:9px;background:#faf3d9;color:#174648;padding:7px 10px;font-size:13px}
+#livingBook .finding .facts{flex-basis:100%;margin-top:5px;font-size:14px}
+#livingBook .logboard details{background:none;border:none;margin:7px 0 0;color:#ffedc7}
+#livingBook .logboard summary{display:list-item;cursor:pointer;padding:8px 0 0;color:#ffedc7;font-weight:700;font-size:13px}

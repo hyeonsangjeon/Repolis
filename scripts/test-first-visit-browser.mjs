@@ -248,6 +248,13 @@ async function session(test){
     }
     if(url.hostname==='api.github.com'){
       if(event.request.method==='OPTIONS') return fulfill(event,204,'');
+      if(test.rounds&&url.href==='https://api.github.com/repos/hyeonsangjeon/Repolis/pulls/42'){
+        assert.equal(event.request.method,'GET');
+        assert(!Object.keys(event.request.headers).some(name=>/authorization|cookie|referer/i.test(name)));
+        return fulfill(event,200,{base:{repo:{full_name:'hyeonsangjeon/Repolis',private:false,visibility:'public'}},
+          number:42,title:'Fixture <em>Winter wheels</em>',html_url:'https://github.com/hyeonsangjeon/Repolis/pull/42',
+          state:'open',merged:false,additions:41,deletions:7,changed_files:3,updated_at:test.instant});
+      }
       if(url.pathname.endsWith('/readme')){
         assert(test.exhibitReadme,'README access requires an explicit document fixture');
         assert(!Object.keys(event.request.headers).some(name=>/authorization|cookie/i.test(name)),'README requests are anonymous, never credential-bearing');
@@ -345,6 +352,16 @@ async function session(test){
       config=Object.freeze({...value,services:Object.freeze({...value.services,grounded:${JSON.stringify(fixture.origin+'/__atelier_chat_fixture')}})});
     }});
   }`;
+  if(test.rounds){
+    const {advancePlans,planDay}=await import('../assets/resident-plans.js');
+    const {bookKey}=await import('../assets/town-daybook.js');
+    const now=Date.parse(test.instant),day=planDay(now),repo='Repolis';
+    const state=advancePlans(null,now,{weather:'snow',events:[
+      {day,repo,number:42,kind:'ci'},{day,repo,number:16,kind:'bot'},
+      {day:planDay(now-86400000),repo,number:42,kind:'pr'}
+    ]});
+    source+='\nlocalStorage.setItem('+JSON.stringify(bookKey)+','+JSON.stringify(JSON.stringify({state,personal:true}))+');';
+  }
   if(test.lowEnd) source+="\nObject.defineProperty(navigator,'hardwareConcurrency',{get:()=>4});Object.defineProperty(navigator,'deviceMemory',{get:()=>4});";
   if(test.failure==='webgl') source+=`\nconst nativeContext=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return /webgl/i.test(type)?null:nativeContext.call(this,type,...args);};`;
   if(test.hostRejection) source+=`\n{

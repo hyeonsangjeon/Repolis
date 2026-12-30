@@ -149,7 +149,7 @@ export function createStreetLife({scene,player,traveler,material,toon,compact,re
     tracks?.update(dt,snow&&group.visible,view);
   }
 
-  function update(dt,time,enabled,seated,moving,ambientDue,sheltering=false){
+  function update(dt,time,enabled,seated,moving,ambientDue,sheltering=false,cheer=0){
     if(disposed) return;
     const pet=gestures?gestures.update(dt,time,enabled,seated,moving,sheltering):0;
     if(!group.visible) return;
@@ -164,6 +164,7 @@ export function createStreetLife({scene,player,traveler,material,toon,compact,re
     if(!ginger.visible || (d>12 && !ambientDue)) return;
     attention+=((!scenic&&d<12?1:0)-attention)*Math.min(1,dt*4);
     const walking=snowWalk(dt,enabled&&!scenic&&!pet&&d>12&&!sheltering);
+    if(!walking)ginger.position.y=pet?0:cheer;
     const sleepy=!pet&&!walking&&attention<.1&&(dark||sheltering||time%37>23);
     sleep+=((sleepy?1:0)-sleep)*Math.min(1,dt*(sleepy?1.4:5.6));
     const angle=Math.atan2(player.position.x-ginger.position.x,player.position.z-ginger.position.z);

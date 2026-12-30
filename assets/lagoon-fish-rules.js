@@ -11,13 +11,18 @@ export const fishBook=[
 ];
 const lengths=[16,27,25,32,13,21],seconds=[2.6,2.8,2.95,3.05,2.6,2.85];
 
-export function moonFishing(seed,collected=[],reduced=false,challenge=false){
+// Fictional album weight, in proportion to the catch's volume.
+export const fishWeight=cm=>Math.round(.014*cm**3)+' g';
+export function moonFishing(seed,collected=[],reduced=false,challenge=false,level=1){
+  const rank=level-1;
+  let slack=0,goal=1,run=0,warning=false,runAge=0,lunges=[];
+  const loose=(reduced?5:3.6)-rank*.31;
   let phase='aim',age=0,spot=1,choice=-1,cm=0,approach=0;
   let effort=0,pressure=0,holding=false,pulse=0,peak=0,quick=false,lost='';
-  const window=challenge?(reduced?2.7:1.6):(reduced?3.6:2.55);
+  const window=(challenge?(reduced?2.7:1.6):(reduced?3.6:2.55))*(1-.09*rank);
   const flight=reduced?.15:.70,returnTime=reduced?.4:1.38;
   const seen=new Set(collected);
-  const progress=()=>choice<0?0:effort/seconds[choice];
+  const progress=()=>choice<0?0:effort/goal;
   const enter=next=>{ phase=next; age=0; };
   const stop=()=>{ holding=false;pulse=0; };
   function select(index){
@@ -33,6 +38,12 @@ export function moonFishing(seed,collected=[],reduced=false,challenge=false){
     choice=a+Number(first===second?side:first);
     cm=lengths[choice]+Math.floor(rand()*13);
     approach=1.85+rand()*1.35;
+    // Every pull is telegraphed. Rank 5 saves its strongest dive for
+    // the last few metres. Taps and reduced-motion users get extra time.
+    goal=seconds[choice]+rank*.32;
+    lunges=Array.from({length:rank},(_,i)=>({
+      start:.85+.32*rand()+i*(1.73+.43*rand()),length:.48+rank*.065+.21*rand()
+    }));
     enter('cast');
   }
   function press(){
@@ -64,15 +75,23 @@ export function moonFishing(seed,collected=[],reduced=false,challenge=false){
     else if(phase==='reel'){
       // Stop exactly at the dock. A long frame must not add another tenth
       // of a second of tension to a fish that was already safely landed.
-      const wind=Math.min(holding?step:Math.min(pulse,step),seconds[choice]-effort);
+      const lunge=lunges.find(p=>age>=p.start-.48&&age<p.start+p.length);
+      if(level===5&&effort/goal>=.82&&!lunges[rank]){
+        lunges.push({start:age+.47,length:.78});
+      }
+      run=lunge&&age>=lunge.start?1:0;
+      runAge=run?age-lunge.start:0;
+      warning=!!lunge&&!run;
+      const wind=Math.min(holding?step:Math.min(pulse,step),goal-effort);
       pulse=Math.max(0,pulse-step);
-      // In the faster current it takes more rests to land the same fish.
-      // The fish keeps its distance while we rest.
-      effort+=wind;
-      if(seconds[choice]-effort<1e-8)effort=seconds[choice];
-      pressure+=wind*(spot===1?.47:.45)*(challenge?1.38:1);
+      effort+=wind*(run?.09:1);
+      if(goal-effort<1e-8)effort=goal;
+      const strain=(spot===1?.47:.45)*(challenge?1.38:1)+rank*.035;
+      pressure+=wind*(strain+run*(reduced?.54:1.07));
+      slack=wind>0||pressure>.1||warning||run?0:slack+step;
       peak=Math.max(peak,pressure);
-      if(pressure>=1)miss('line');
+      if(slack>=loose)miss('slack');
+      else if(pressure>=1)miss('line');
       else if(progress()===1){stop();enter('caught');}
       else pressure=Math.max(0,pressure-(step-wind)*.86);
       pressure=Math.min(1,pressure);
@@ -86,6 +105,8 @@ export function moonFishing(seed,collected=[],reduced=false,challenge=false){
     get biteLeft(){return phase==='bite'?1-age/window:0;},
     get released(){return phase==='release'?age/returnTime:0;},
     get holding(){return holding;},get winding(){return holding||pulse>0;},
+    get slack(){return slack/loose;},get surge(){return run;},get warning(){return warning;},get runAge(){return runAge;},
+    get level(){return level;},get feint(){return level===5&&phase==='wait'&&this.approach>.45&&this.approach<.57;},
     get tension(){return pressure;},get progress(){return progress();},
     get fish(){return fishBook[choice];},get cm(){return cm;},get lost(){return lost;},
     get won(){return choice>=0&&!lost&&progress()===1;},

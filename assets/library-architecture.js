@@ -1,7 +1,7 @@
 // The arcade seen from the lending stalls. The front of this model faces
 // local +Z. Its parent turns it towards town, along the library's -Z axis.
 import { workshop } from './fairground.js?v=2';
-import { townGeometry } from './town-art.js?v=1';
+import { townGeometry } from './town-art.js?v=2';
 const {sin,cos,PI}=Math;
 const pine=0x124848,deep=0x123235,brass=0xe5a84e,gold=0xffd57c,amber=0x1ffdb77,
   teal=0x24736d,walnut=0x49281e,cedar=0x91502d,ivory=0xfff2d8,sand=0xe4cda5,red=0x9d2833;

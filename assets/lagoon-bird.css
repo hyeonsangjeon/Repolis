@@ -50,3 +50,13 @@
   .lagoonBird .birdDeck{bottom:6px}
   .lagoonBird .birdDeck button{padding:8px 16px;font-size:14px;min-height:44px}
 }
+.lagoonBird[data-target="3"]{--plumage:#f45467;--scarf:#ffc440}
+.lagoonBird[data-target="4"]{--plumage:#ffd034;--scarf:#1768ad}
+.lagoonBird[data-target="5"]{--plumage:#af7adb;--scarf:#007162}
+.lagoonBird[data-target="6"]{--plumage:#9f5935;--scarf:#f18572}
+.lagoonBird:not([data-count="3"]) .birdChoice{min-width:0;width:min(calc(98% / var(--birds)),calc(135vh / var(--birds)));height:24%;min-height:72px}
+.lagoonBird:not([data-count="3"]) .birdChoice>span{min-width:0;padding:4px 8px}
+@media(max-width:730px),(max-height:530px){
+  .lagoonBird:not([data-count="3"]) .birdChoice>span>span{display:none}
+  .lagoonBird:not([data-count="3"]) .birdChoice>span{padding:3px 6px}
+}

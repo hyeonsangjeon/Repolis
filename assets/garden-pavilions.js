@@ -1,7 +1,7 @@
 // Five open garden shelters share a kit of cut cedar shingles, carved
 // knee braces and lantern posts. Only the two real seats are interactive.
 import { workshop } from './fairground.js?v=2';
-import { townGeometry } from './town-art.js?v=1';
+import { townGeometry } from './town-art.js?v=2';
 
 const {PI,cos,sin}=Math;
 const cedar=0x995130, walnut=0x592e23, maple=0xca7d47, gold=0xe99d39, honey=0x1ffd273,

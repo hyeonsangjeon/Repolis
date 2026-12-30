@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {moonLight,skyQuiz} from '../assets/lagoon-sky-quiz.js';
+import {moonLight,skyQuiz,skyBankSize} from '../assets/lagoon-sky-quiz.js';
 import {createGame} from '../assets/lagoon-sky.js';
-import {phaseAt} from '../assets/lagoon-sky-atlas.js';
+import {phaseAt,atlas} from '../assets/lagoon-sky-atlas.js';
 
 assert.equal(typeof createGame,'function');
 const near=(v,n)=>assert.ok(Math.abs(v-n)<1e-12,v+' expected '+n);
@@ -34,7 +34,7 @@ const phaseNames=[
   ['삭 (신월)','초승달','상현달','차오르는 볼록달','보름달','기우는 볼록달','하현달','그믐달'],
   ['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent']
 ];
-const illustrations=['orion','cassiopeia','cygnus','lyra','leo','scorpius'];
+const illustrations=['orion','cassiopeia','cygnus','lyra','leo','scorpius','dipper','cub','bull','twins','dog','pup','princess','horse','eagle','ram','kite','cross','coach','crown'];
 for(const id of ['stars','moon']){
   const seen=new Set(),slots=new Set();
   for(let seed=0;seed<128;seed++){
@@ -107,6 +107,38 @@ for(const id of ['stars','moon']){
     }
     if(id==='moon')assert(subjects.has(2)&&subjects.has(6));
   }
-  assert.equal(seen.size,id==='moon'?8:6);assert.equal(slots.size,4);
+  assert.equal(seen.size,id==='moon'?8:20);assert.equal(slots.size,4);
 }
-console.log('Lagoon sky: 6 constellations, 8 lunar phases, 2 languages, keyboard slots, hints, scoring and replay passed.');
+console.log('Lagoon sky: 20 constellations, 8 lunar phases, 2 languages, keyboard slots, hints, scoring and replay passed.');
+
+// Count genuinely distinct tasks, independent of shuffling the answer keys.
+for(const id of ['stars','moon']){
+  const unique=new Set();
+  for(let seed=0;seed<180;seed++){
+    for(let level=2;level<=5;level++){
+      const g=skyQuiz(id,seed%2?'ko':'en',seed,false,level);
+      const round=new Set();
+      for(let i=0;i<level+2;i++){
+        const s=g.status();
+        assert.equal(s.total,level+2);
+        if(id==='stars'){
+          const plate=atlas[s.art];
+          assert(plate?.outline&&plate.etch);
+          for(const chain of plate.chains)for(const index of chain)assert(plate.points[index]);
+        }else assert.equal((s.view+s.step+8)%8,s.subject);
+        const key=s.task+'-'+s.subject;
+        assert(!round.has(key));
+        unique.add(key);round.add(key);
+        assert.equal(new Set(s.choices).size,4);
+        assert.equal(g.pick(s.answer),'good');
+        assert.equal(g.status().name,s.choices[s.answer-1]);
+        const next=g.advance();
+        if(i===level+1)assert(next.won&&next.score===3);
+        else assert.equal(next,'next');
+      }
+    }
+  }
+  assert.equal(unique.size,skyBankSize[id]);
+  assert(unique.size>=(id==='stars'?100:60));
+  console.log(id,unique.size,'unique tasks and 5 levels');
+}

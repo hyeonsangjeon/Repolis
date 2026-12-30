@@ -25,6 +25,15 @@ to the data-driven walls, floor count and front door.
 * `T`, `M`, `X` and `V` cover planting, street furniture, market stalls, the
   taxi and the canal. `D` adds strings of lamps. Night glass and ledge snow
   use the existing toon pass and the mask in `assets/town-dusk.js`.
+* `W` adds the World Tree’s seasonal crown, pendants and spring. The three
+  channels of `W_Crown` store volume, edge and star masks. Edit those masks
+  in `town_arbor.py` and the seasonal colors in `assets/world-tree/arbor.js`.
+  Each crown and pendant shares an anchor on the existing branch rig.
+  Gold highlights, new shoots and rose blossoms follow dated house events.
+  Public towns without these events retain the aggregate growth model.
+* `H_Arc`, `H_Awning` and `H_Lace` are cast into the existing house trim
+  within its byte budget. Keep the repository sign clear in every style.
+  `V_Paddle` and `V_Rosette` are the moving fittings for the rowing game.
 
 When renaming parts update the callers and both manifests in
 `assets/town-art.js`. Keep the version on its imports consistent across the
@@ -93,3 +102,14 @@ When changing the GLBs, update the asset query in `assets/remi-model.js` and
 the corresponding module queries. Check the [workshop browser cases](../../docs/first-visit-evidence/README.md)
 and run `bash scripts/check-hermetic.sh`. Compare both sizes at the same
 camera position, season and time of day.
+
+## The Repository Atelier
+
+Run `blender -b --factory-startup -P scripts/blender/build_parlor.py` from
+the repository root to rebuild both versions of the window and reading nook.
+The first room visit loads one parlor GLB. Each later house reuses its
+`WinterGarden` and `HouseEnamel` meshes, tinting the enamel for the language.
+The original room remains usable during loading and on download failure.
+Keep both exports vertex-painted and self-contained. Check their budgets
+with `node scripts/test-plaza-lights.mjs` and exercise the workshop browser
+group to check lazy loading, including an incomplete outdoor model.

@@ -1,4 +1,4 @@
-// Three tiny gardens on cork pontoons. Batch each garden, bird body, and
+// Up to seven tiny gardens on cork pontoons. Batch each garden, bird body, and
 // pair of shared wings independently so the whole flock can keep moving.
 import * as T from 'three';
 import {assembly} from './plaza.js?v=5';
@@ -8,7 +8,11 @@ const cream=0xffedc0,honey=0xffbb38,petal=0xfff7de,umber=0x6c3340,ink=0x201931;
 const paint=[
   [0x508eff,0x184383,0x71d6ff,0xf53e33],
   [0xff9341,0xb84632,0xffd876,0x1f795b],
-  [0x4aceb0,0x266976,0xa6e8ae,0x6450a8]
+  [0x4aceb0,0x266976,0xa6e8ae,0x6450a8],
+  [0xf45467,0x80183b,0xff9b74,0xffc440],
+  [0xffd034,0xba5a2d,0xffec74,0x1768ad],
+  [0xaf7adb,0x563588,0xe1c0ff,0x007162],
+  [0x9f5935,0x3e2b27,0xf5b367,0xf18572]
 ];
 
 function clay(compact){
@@ -45,6 +49,14 @@ function plumage(index,compact){
     oval(tip,s*.09,-.227,-.328,.109,.294,.069,s*.2,.83);
     oval(0xf49035,s*.131,-.375,.116,.09,.061,.124);
   }
+  if(index===3)oval(cap,0,.761,.023,.18,.282,.153,.42);
+  if(index===5)for(const s of [-1,1]){
+    oval(tip,s*.255,.32,.449,.19,.193,.044);
+    oval(cream,s*.255,.32,.48,.147,.153,.047);
+    oval(ink,s*.245,.318,.525,.084,.091,.04);
+    oval(0xffffff,s*.217,.353,.561,.025,.025,.014);
+  }
+  if(index===6)for(const s of [-1,1])oval(tip,s*.34,.312,.38,.162,.06,.068,s*.28);
   oval(light,-.061,.724,.263,.128,.048,.061,.14,.56);
   oval(light,.101,.679,.297,.06,.03,.061,-.33,.56);
   add(new T.ConeGeometry(.114,.18,5).rotateX(PI/2),honey,0,.208,.566);
@@ -81,7 +93,11 @@ export function songbird(index,compact,material){
 const colors=[
   [0xff5480,0xaf385f,0xffa4ba,0xc7364c],
   [0xffbb35,0x96502b,0xffe572,0xf4782c],
-  [0x4eaeef,0x305c9d,0xb8e3ff,0x8370cf]
+  [0x4eaeef,0x305c9d,0xb8e3ff,0x8370cf],
+  [0x34afa1,0x215353,0x7ae4ac,0xffcf57],
+  [0xad71eb,0x502771,0xd5c9ff,0xea6e9c],
+  [0xed7541,0x9f353d,0xffd2ae,0x40f7e2],
+  [0x137490,0x194470,0x61d9ec,0xfbb743]
 ];
 function garden(index,compact){
   const [main,shade,light,bloom]=colors[index];
@@ -135,6 +151,17 @@ function garden(index,compact){
   }else if(index===1){
     for(let i=0;i<8;i++)pearl(0xff9427,.203*sin(i*PI/4),3.389+.203*cos(i*PI/4),0,.07);
     oval(honey,0,3.389,0,.172,.175,.094);
+  }else if(index===3){
+    oval(light,0,3.38,0,.145,.286,.064,-.62);
+    box(cream,0,3.38,.061,.02,.47,.02,-.62);
+  }else if(index===4){
+    add(new T.TorusGeometry(.187,.073,6,18,4.2).rotateZ(1.04),cream,0,3.38,0);
+    pearl(honey,.105,3.4,0,.073);
+  }else if(index===5){
+    oval(honey,0,3.37,0,.208,.206,.074);
+    for(let i=0;i<3;i++)box(i===1?bloom:cream,0,3.25+i*.07,.086,.529-.084*i,.044,.025);
+  }else if(index===6){
+    for(let j=0;j<2;j++)for(let i=0;i<5;i++)pearl(j?cream:light,(i-2)*.093,3.31+.12*j+.045*sin(i*1.7),0,.072);
   }else{
     for(let i=0;i<5;i++)box(light,.113*sin(i*tau/5),3.38+.113*cos(i*tau/5),0,.129,.244,.091,-i*tau/5);
     pearl(cream,0,3.38,.006,.152);
@@ -145,37 +172,39 @@ function garden(index,compact){
 export function floatingGardens(api,flock){
   const {group,camera,compact,reduced}=api;
   const material=new T.MeshLambertMaterial({vertexColors:true,emissive:0x211322,fog:false});
-  const birds=paint.map((_,i)=>songbird(i,compact,material));
+  const birds=paint.slice(0,flock.capacity).map((_,i)=>songbird(i,compact||i>=3,material));
   const circles=clay(true);
   for(let i=0;i<3;i++)circles.add(new T.TorusGeometry(1.79+i*.204,.016,3,44).rotateX(PI/2),i?0x8dc8c4:0xffda98,0,.019,0);
   const ripple=circles.finish(),gloss=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.51,depthWrite:false});
-  const gardens=paint.map((_,i)=>{
-    const base=new T.Mesh(garden(i,compact),material),ring=new T.Mesh(ripple,gloss);
+  const gardens=birds.map((_,i)=>{
+    const base=new T.Mesh(garden(i,compact||i>=3),material),ring=new T.Mesh(ripple,gloss);
     group.add(base,ring,birds[i].root);return {base,ring};
   });
   const aim=new T.Vector3();
-  let lane,height,ratio,scale;
+  let lane,height,ratio,scale,count;
   function arrange(){
-    ratio=camera.aspect;
+    ratio=camera.aspect;count=flock.count;
     // Reserve the top and the lower fifth for copy. Meter in screen space
     // so an entire crossing survives rotation at any point in the flight.
     height=Math.max(12.3,13.56/ratio);
     const distance=height*1.169;
-    lane=Math.min(height*.429,height*ratio*.329);
-    scale=Math.min(1.28,Math.max(.86,height*.078));
+    lane=Math.min(height*1.36/count,height*ratio*.985/count);
+    scale=Math.min(1.28,Math.max(.86,height*.078),lane*.274);
     camera.fov=46.32;
     camera.position.set(0,.238*height,distance);
     camera.rotation.set(-.017,0,0);
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
   }
   function frame(t){
-    if(ratio!==camera.aspect)arrange();
-    for(let i=0;i<3;i++){
+    if(ratio!==camera.aspect||count!==flock.count)arrange();
+    for(let i=0;i<birds.length;i++){
       const {base,ring}=gardens[i],bird=birds[i];
+      base.visible=ring.visible=i<count;
+      if(i>=count){bird.root.visible=false;continue;}
       const drift=reduced?0:sin(t*1.44+i*1.93);
-      base.position.set((i-1)*lane,.038*drift,0);
+      base.position.set((i-(count-1)/2)*lane,.038*drift,0);
       base.scale.setScalar(scale);
-      base.rotation.y=(1-i)*.146+drift*.016;
+      base.rotation.y=((count-1)/2-i)*.117+drift*.016;
       ring.position.x=base.position.x;ring.scale.setScalar((1+.044*drift)*scale);
       const {x,y,fall,turn}=flock.position(i);
       const target=i===flock.target;
@@ -183,17 +212,24 @@ export function floatingGardens(api,flock){
       const fly=flock.phase==='fly'&&!reduced;
       const waiting=flock.phase==='meet';
       // The larger bird can now start at either edge of a portrait screen.
-      const size=Math.min(1.83,height*.108)*(waiting&&target?1.33:1);
-      const level=height*(revealed?.321:.326+y*.128)+(reduced?0:.086*cos(t*2.488+i));
-      bird.root.position.set(x*lane,level*(1-fall)+1.92*scale*fall,.385+.42*fall);
+      const size=Math.min(1.83,height*.108,lane*.53)*(waiting&&target?1.25:1);
+      const level=height*(revealed?.321:.326+y*.145)+(reduced?0:.086*cos(t*2.488+i));
+      bird.root.position.set((x+1-(count-1)/2)*lane,level*(1-fall)+1.92*scale*fall,.385+.42*fall);
       bird.root.scale.setScalar(size*(1-.93*fall));
+      // Keep the scarf visible at crowded crossings. Move the target along
+      // its view ray and scale by the same factor to preserve the silhouette.
+      if(fly&&target&&count>3){
+        bird.root.position.lerp(camera.position,.108);
+        bird.root.scale.multiplyScalar(.892);
+      }
       bird.root.rotation.set(.015+.284*fall,turn*.7+.095*drift,-.126*turn+.061*drift);
       bird.root.visible=fall<1;
       bird.flap(t,fly||revealed&&!reduced);
     }
   }
   function pin(i){
-    aim.set((i-1)*lane,1.64*scale,0).project(camera);
+    if(count!==flock.count||ratio!==camera.aspect)arrange();
+    aim.set((i-(count-1)/2)*lane,1.64*scale,0).project(camera);
     return {x:(aim.x+1)*50,y:(1-aim.y)*50};
   }
   arrange();

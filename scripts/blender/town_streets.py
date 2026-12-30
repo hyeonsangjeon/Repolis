@@ -18,11 +18,11 @@ def paint(p, points, faces, tints):
     p.colors[start:] = [rgb(c) for c in tints]
 
 
-def sprig(p, x, y, z, a, w, h, root, tip):
+def sprig(p, x, y, z, a, w, h, root, tip, hanging=False):
     dx, dz = cos(a)*w, sin(a)*w
     paint(p, [(x,y,z), (x+dx*.48-dz*.33,y+h*.74,z+dz*.33+dx*.33),
               (x+dx,y+h,z+dz), (x+dx*.62+dz*.26,y+h*.41,z+dz*.62-dx*.26)],
-          [(0,1,2), (0,2,3)], [root, tip, tip, root])
+          [(0,2,1),(0,3,2)] if hanging else [(0,1,2),(0,2,3)], [root, tip, tip, root])
 
 
 def bloom(p, x, y, z, radius, color, azimuth=0, tilt=.6):
@@ -42,32 +42,37 @@ def bloom(p, x, y, z, radius, color, azimuth=0, tilt=.6):
 
 
 def tuft(p, center, w, h, tones, n, phase, spire=False):
-    """Curl the lobes around the crown, then attach leaves to the actual rim."""
+    """Curl the lobes around the crown. A single folded shell, with a dark
+    undercut and a broad scalloped lip to catch snow and sunlight."""
     x, y, z = center
     points = [(x,y-h,z), (x-.094*w,y+h,z)]
     faces, tints = [], [tones[0], tones[-1]]
+    # The lip and return use the same fold, avoiding intersecting surfaces.
     for j in range(n):
         a = tau*j/n+phase
         t, q = sin(3.2*j+phase), cos(1.76*j+phase)
-        for i, (v,r,color) in enumerate((
-            (-.69, .975 if spire else .727, tones[1]),
-            (-.324 if spire else .032, .886 if spire else 1, tones[2+(q>.33)]),
-            (.479 if spire else .664, .433 if spire else .758, tones[3+(t>-.1)])
-        )):
-            b = a+i*.147
-            d = w*r*(1+.093*t)
-            points.append((x+d*cos(b), y+h*(v+.113*q), z+.969*d*sin(b)))
+        scallop = cos(j*3.23)
+        fold = .15*scallop + .077*q
+        level = (-.38 if spire else -.094)+fold
+        rings = (
+            (-.737+.051*q, .928 if spire else .732, tones[1]),
+            (level-.065, .778 if spire else .87, tones[2]),
+            (level-.127, .926 if spire else 1.07, tones[1+(scallop>0)]),
+            (level+.113, .867 if spire else 1.015, tones[3+(scallop>.26)]),
+            (.483 if spire else .65, .433 if spire else .744, tones[3+(t>-.1)])
+        )
+        u,v = 2+5*j, 2+5*((j+1)%n)
+        for i, (dy,r,color) in enumerate(rings):
+            b = a+.147+.058*max(i-2,0)
+            d = w*r*(1+.087*t)
+            points.append((x+d*cos(b),y+h*dy,z+.971*d*sin(b)))
             tints.append(color)
-        u, v = 2+j*3, 2+((j+1)%n)*3
-        faces.extend([(0,u,v), (u,u+1,v+1,v), (u+1,u+2,v+2,v+1), (u+2,1,v+2)])
+            if i: faces.append((u+i-1,u+i,v+i,v+i-1))
+        faces.extend([(0,u,v), (u+4,1,v+4)])
+        if j%2==0:
+            sprig(p,*points[u+2],a+.285,w*.227,-h*.173,tones[1],tones[3],hanging=True)
     paint(p, points, faces, tints)
-    for j in range(0,n,2):
-        a = tau*j/n+phase
-        base = points[2+j*3+(0 if spire else 1)]
-        sprig(p, *base, a+.53, w*.223, h*(-.268 if spire else .17), tones[2], tones[4])
-        if not p.compact:
-            sprig(p, *base, a-.61, w*.24, h*(-.108 if spire else .324), tones[1], tones[3])
-    return points[3::3]
+    return points[4::5]
 
 
 def tree(p, season, tones):
@@ -75,12 +80,12 @@ def tree(p, season, tones):
     spire, olive = season=='Cypress', season=='Olive'
     radius = .153 if spire else .213 if olive else .258
     fork = .77 if spire else 1.25 if olive else 1.78
-    p.loft(BARK, [(0,0,0,radius*1.33,radius*1.41), (-.035,.31,0,radius,radius),
+    p.loft(0x814730 if season=='Winter' else BARK, [(0,0,0,radius*1.33,radius*1.41), (-.035,.31,0,radius,radius),
                   (.063,fork*.69,.03,radius*.816,radius*.791),
                   (-.044,fork+.509,-.02,radius*.43,radius*.43)], n=9)
     if spire:
         for i in range(4):
-            w = (.726,.704,.563,.371)[i]
+            w = (.784,.743,.633,.421)[i]
             tuft(p, (.013*i*i,1.68+i*.792,0), w, 1.075, tones, 6 if p.compact else 9,
                  i*.519, True)
         return
@@ -107,6 +112,12 @@ def tree(p, season, tones):
                 half = (len(p.colors)-start)//2
                 p.colors[start:start+half] = [rgb(0xF36812)]*half
                 p.colors[-1] = rgb(HONEY)
+            elif season in ('Olive','Winter') and j==1:
+                sprig(p,x,t,z,b-.53,.237,.108,0x194938,0x77BB58,hanging=True)
+                sprig(p,x,t,z,b+.37,.249,.098,0x27594C,0x9FCD54,hanging=True)
+                for q in range(1 if p.compact else 2):
+                    p.oval(0xC22332 if q else 0xFA5629, x+.12*q,t-.097-.063*q,z,
+                           .105,.117,.113,n=5,rings=3)
             elif season=='Blossom':
                 bloom(p,x+.028*cos(b),t,z+.028*sin(b),.188,
                       (0xFFF0EC,0xFF93B0,0xFFF9E2)[j%3],b,.48)

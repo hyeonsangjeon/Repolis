@@ -96,3 +96,7 @@
   .lagoonFish .fishTension{width:184px;height:12px}
   .lagoonFish .fishTension i{width:17px;height:17px}
 }
+.lagoonFish:is([data-line=warn],[data-line=dive]) .fishHint{color:#ffdfa0}
+.lagoonFish[data-line=dive] .fishTension{box-shadow:0 0 12px 4px #fc6744}
+.lagoonFish[data-line=slack] .fishTension{background:linear-gradient(to right,#efffff var(--loose),#547b9f var(--loose))}
+#lagoonDialog .lagoonFish:is([data-line=warn],[data-line=dive]) .fishAct{background:#dc4d3a;color:white}

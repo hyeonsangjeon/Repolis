@@ -4,8 +4,9 @@
 <meta charset="UTF-8" />
 <link rel="stylesheet" href="./assets/seventh.css?v=2">
 <link rel="stylesheet" href="./assets/mail.css?v=3">
-<link rel="stylesheet" href="./assets/lagoon.css?v=4">
-<link rel="stylesheet" href="./assets/living-town.css?v=1">
+<link rel="stylesheet" href="./assets/lagoon.css?v=5">
+<link rel="stylesheet" href="./assets/living-town.css?v=2">
+<link rel="stylesheet" href="./assets/observatory/visit.css?v=1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <script>
 /*GALLERY_DIRECT_LINK:START*/
@@ -160,6 +161,9 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
     background:radial-gradient(circle at 11px 50%,#fff 8px,transparent 8.7px),#947d66; }
   #townToolsPanel #townSound[aria-pressed=true] { background:#deefe4; color:#15574d; }
   #townSound[aria-pressed=true]::after { background:radial-gradient(circle at 25px 50%,#fff 8px,transparent 8.7px),#167262; }
+  #townTools :is(#yearCard,#yearStart):not([hidden]){display:flex;align-items:center;justify-content:center;cursor:pointer;flex:1 1 132px;
+    border:1px solid #e8bd75;background:linear-gradient(132deg,#124854,#20314c);color:#ffe5a4;min-height:44px;font:inherit;font-weight:700}
+  #townTools :is(#yearCard,#yearStart)[hidden]{display:none}
   #townMusic { width:100%; min-width:0; margin-top:-10px; padding:0 10px 2px 14px;
     background:#deefe4; color:#174e47; border-radius:0 0 14px 14px; }
   #townToolsPanel #townSound[aria-pressed=true] { border-radius:14px 14px 0 0; }
@@ -2276,6 +2280,8 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   <button id="dayBtn" class="badge" title="Time of day" aria-label="Time of day" style="border:none;cursor:pointer;font-family:inherit;color:#4a2f1e;">🌙</button>
   <div class="badge"><span data-i18n="visited">탐험</span> <b id="visitCount">0</b>/<span id="totalCount">0</span></div>
   <button id="passBtn" class="badge" title="Explorer Passport" style="border:none;cursor:pointer;font-family:inherit;color:#4a2f1e;">🛂 <span data-i18n="passport">여권</span></button>
+  <button id="yearStart" type="button" class="badge" hidden>✧</button>
+  <button id="yearCard" type="button" class="badge" hidden>✧</button>
   <button id="scenicStart" type="button" class="badge">
     <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="16.5" cy="9" r="2"/><path d="m3 17 6-7 8 10m-3-3 4-4 4 4"/></svg>
     <span data-i18n="scenicStart">풍경 감상</span>
@@ -2876,12 +2882,12 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   </div>
 </div>
 
-<div id="obsModal">
+<div id="obsModal" role="dialog" aria-modal="true" aria-labelledby="obsHeading">
   <div class="libcard">
     <div class="libhead">
       <button class="x" id="obsClose" aria-label="close">✕</button>
       <div class="ic">🔭</div>
-      <h2 data-i18n="obsTitle">🔭 별빛 전망대</h2>
+      <h2 id="obsHeading" data-i18n="obsTitle">🔭 별빛 전망대</h2>
       <div class="sub" data-i18n="obsSub">밤하늘 현자들의 별자리를 한자리에서.</div>
       <div class="cnt" id="obsHintEl" data-i18n="obsHint">밤에 오르면 현자들의 별자리가 가장 또렷하게 보여요. ☾</div>
     </div>
@@ -3166,12 +3172,14 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "./assets/town-art.js?v=1": "./assets/town-art.js?v=2"
 } }
 </script>
 
 <script type="module">
 import * as THREE from 'three';
+import { makePlazaLights,plazaReel,stitchWishes } from './assets/year-turn.js?v=1';
 import { movingShadows, compassFountain, piazzaMap, streetFurniture } from './assets/plaza.js?v=5';
 import { createFilteredLight } from './assets/filtered-light.js?v=1';
 import { dressStreets, wrapStreet } from './assets/town-streets.js?v=1';
@@ -3179,12 +3187,12 @@ import { installAtelierInterior, atelierUV, ACTION_WIDTH, furnitureKit } from '.
 import { furnishRootHall } from './assets/undercroft-craft.js?v=1';
 import { createPromenades } from './assets/promenades.js?v=1';
 import { createReadingNook, createGardenReader } from './assets/atelier-reading.js?v=2';
-import { createStreetLife } from './assets/street-life.js?v=7';
+import { createStreetLife } from './assets/street-life.js?v=8';
 import { studyCircle, seatLabel } from './council/study.js?v=2';
 import { BANDSTAND, fairPoint, createChestnutFair } from './assets/chestnut-fair.js?v=2';
 import { scenicViews, frameScenicView, scenicSeconds, eveningReel, reelTime } from './assets/scenic-walk.js?v=5';
 import { createTownSound, townThemes } from './assets/town-sound.js?v=6';
-import { createTownWeather } from './assets/town-weather.js?v=3';
+import { createTownWeather } from './assets/town-weather.js?v=4';
 import { createTravelUmbrella } from './assets/travel-umbrella.js?v=2';
 import { createAtelierWeather } from './assets/atelier-weather.js?v=1';
 import { createValley, skyFragment, contactShading } from './assets/town-atmosphere.js?v=4';
@@ -3193,10 +3201,11 @@ import { createMoon, lanternLevel, lanternLight, createFireflies, createMeteor, 
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { CHOW_COATS, chowFactory, poseChow } from './assets/chow.js?v=ruff-2';
 import { dressScholar } from './assets/town-scholars.js?v=1';
-import { prepareTownArt, townArtInfo, townGeometry } from './assets/town-art.js?v=1';
+import { createParlor } from './assets/atelier-parlor.js?v=1';
+import { prepareTownArt, townArtInfo, townGeometry, packPaint, releaseTownGpu } from './assets/town-art.js?v=2';
 import { createTraveler, placeTravelerBag, poseTraveler, resetTravelerPose, scholarBoot, TRAVELER_COAT } from './assets/traveler.js?v=compass-v5';
-import { alignRoofShingles, gableRoofGeometry, houseCrestDepth, houseGardenPalette, houseTrimGeometry,
-  gardenEdgeGeometry, tintGardenEdge, shapeTopiary, tintTopiary, settleGardenPlot, distantHouseTrim, distantVault } from './assets/house-architecture.js?v=6';
+import { alignRoofShingles, gableRoofGeometry, houseCrestDepth, houseGardenPalette, houseTrimGeometry, houseWash,
+  gardenEdgeGeometry, tintGardenEdge, shapeTopiary, tintTopiary, settleGardenPlot, distantHouseTrim, distantVault } from './assets/house-architecture.js?v=7';
 import { houseNews, gardenNotes } from './assets/house-garden.js?v=1';
 import { createStarlightRoutes } from './assets/starlight-routes.js?v=2';
 import { cottagePaint, cottageRoof, cottageSign, starlightSign, dressStarlightRow, onStarlightWalk, starlightHomeOffset, starlightWalk } from './assets/starlight-row.js?v=9';
@@ -3220,9 +3229,10 @@ import { TexturePass } from 'three/addons/postprocessing/TexturePass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { createArbor } from './assets/world-tree/arbor.js?v=1';
 import { createRepolisHero, REPOLIS_FACTORY_REVISION } from './assets/world-tree/createRepolisHero.js?v=azimuth-energy-v6-dual-face-b-pendant-bloom-r1';
 import { CAMERA_OBSTRUCTION_DEFAULTS, CAMERA_ARRIVAL_OFFSETS, resolveCameraObstruction, houseFootprint, clearHouseCorner, liftCloseCamera, stepCameraResolvedDistance, chooseCameraArrivalYaw } from './assets/camera-obstruction.js?v=clearsight-v2';
-import {livingTown} from './assets/living-town.js?v=2';
+import {livingTown} from './assets/living-town.js?v=3';
 import {createRemiWorkshop} from './assets/remi-workshop.js?v=3';
 import { CANAL_FERRY_DEFAULTS, sampleCanalFerryRoute } from './assets/canal-ferry.js?v=petite-venise-ferry-v1';
 import { RAIN_GARDEN_DEFAULTS, sampleRainGarden, seedRainDrop, wrapRainDropY } from './assets/rain-garden.js?v=weather-bell-v1';
@@ -3789,8 +3799,8 @@ const I18N = {
     tourChrono:'<b>크로노폴리스</b>에서 첫 발언자를 골라 보세요. 세 현자가 토론하면 크로노스가 결론과 이유를 들려줘요.',
     tourPassport:'여권에는 직접 발견한 곳만 남아요. 주민부터 이어지는 <b>오늘의 마을 이야기</b>도 여기서 시작합니다.',
     tourEnd:'투어 끝! 이제 자유롭게 마을을 누벼보세요. 🌟',
-    obsName:'별빛 전망대', obsReached:' — 별빛 전망대. <span class="key">Enter</span> 또는 클릭으로 올라가기',
-    obsTitle:'🔭 별빛 전망대', obsSub:'밤하늘 현자들의 별자리를 한자리에서.', obsHint:'밤에 오르면 현자들의 별자리가 가장 또렷하게 보여요. ☾',
+    obsName:'별빛 전망대', obsReached:' · <span class="key">Enter</span> 또는 클릭으로 관측하기',
+    obsTitle:'별빛 전망대', obsSub:'베가와 함께 별을 찾아 마을 하늘에 수놓아요.', obsHint:'밤에 오르면 현자들의 별자리가 가장 또렷하게 보여요. ☾',
     obsSign:'OBSERVATORY', obsStar:'으뜸별', obsConstel:'별자리', obsMyth:'신화', obsClose:'닫기',
     trailKicker:'저장소 별자리 탐사', trailTitle:'망원경이 찾은 연결', trailThemeTopic:'#{theme} 연결', trailThemeLang:'{theme}로 지은 별자리', trailThemeMix:'마을 신호 별자리',
     trailTopicDesc:'{theme} 주제를 함께 품은 세 저장소가 밤하늘에 이어졌어요.', trailLangDesc:'{theme}로 지어진 세 저장소가 밤하늘에 이어졌어요.', trailMixDesc:'도시의 서로 다른 세 신호를 별길로 엮었어요.',
@@ -4262,8 +4272,8 @@ const I18N = {
     tourChrono:'Choose the first speaker at <b>Chronopolis</b>. Three sages debate your question and Kronos explains the verdict.',
     tourPassport:'The passport keeps only places you discover. Today\u2019s <b>Village Chronicle</b> starts here with a resident.',
     tourEnd:'Tour complete! Now roam the town freely. 🌟',
-    obsName:'Stargazer\'s Observatory', obsReached:' — the Stargazer\'s Observatory. <span class="key">Enter</span> or click to climb up',
-    obsTitle:'🔭 Stargazer\'s Observatory', obsSub:'The night-sky scholars\' constellations, all in one place.', obsHint:'Climb up at night to see the scholars\' constellations at their brightest. ☾',
+    obsName:'Stargazer\'s Observatory', obsReached:' · <span class="key">Enter</span> or click to stargaze',
+    obsTitle:'Stargazer’s Observatory', obsSub:'Find a star with Vega and light up the village sky.', obsHint:'Climb up at night to see the scholars\' constellations at their brightest. ☾',
     obsSign:'OBSERVATORY', obsStar:'Star', obsConstel:'Constellation', obsMyth:'Myth', obsClose:'Close',
     trailKicker:'Repository Constellation Trail', trailTitle:'A connection in the telescope', trailThemeTopic:'#{theme} thread', trailThemeLang:'Built in {theme}', trailThemeMix:'Town-signal constellation',
     trailTopicDesc:'Three repos sharing the {theme} theme have joined across the night sky.', trailLangDesc:'Three repos built in {theme} have joined across the night sky.', trailMixDesc:'Three different signals from this town are woven into a trail of stars.',
@@ -5911,6 +5921,18 @@ function wallTexture(style,seed,color,variantOverride=null){
     else { _surfaceSpeckle(x,W,H,random,SURFACE_COMPACT?440:1100,[T.light,T.mid,T.dark],.1,1.15);
       for(let i=0;i<(SURFACE_COMPACT?12:28);i++){ const px=random()*W,py=random()*H,r=5+random()*15; x.strokeStyle=random()>.5?T.light:T.dark; x.globalAlpha=.04+random()*.05; x.lineWidth=1;
         _surfaceTile(x,W,H,()=>{ x.beginPath(); x.arc(px,py,r,0,Math.PI*2); x.stroke(); }); } x.globalAlpha=1; }
+    // Ochre flecks, short mortar chips and hairline mineral veins.
+    if(family==='stone'||family==='brick'){
+      x.save();
+      for(let i=0;i<24;i++){
+        const u=4+random()*(W-8),v=3+random()*(H-6);
+        x.globalAlpha=.164;x.fillStyle=i%2?'#aa5f33':'#fff1bf';
+        x.beginPath();x.ellipse(u,v,2.7,1.4,.54,0,Math.PI*2);x.fill();
+        x.strokeStyle=i%3?T.dark:T.deep;x.lineWidth=.82;
+        x.beginPath();x.moveTo(u-3,v+.11);x.lineTo(u-1,v-.67);x.lineTo(u+2,v+1.02);x.stroke();
+      }
+      x.restore();
+    }
     // Split-grain wood and knots run along the boards, never across joints.
     if(family==='board'||family==='siding'){
       x.save();
@@ -5919,6 +5941,9 @@ function wallTexture(style,seed,color,variantOverride=null){
         const y=row*16,grain=20+random()*80;
         x.globalAlpha=.38; x.strokeStyle=T.deep; x.lineWidth=.87;
         x.beginPath(); x.ellipse(grain,y+7,4,1.38,0,0,Math.PI*2); x.stroke();
+        x.fillStyle='#87502c';x.beginPath();x.ellipse(grain,y+7,1.95,.89,0,0,Math.PI*2);x.fill();
+        x.strokeStyle=T.light;x.beginPath();x.ellipse(grain,y+7,6,1.88,0,.2,Math.PI-.22);x.stroke();
+        x.strokeStyle=T.deep;
         x.globalAlpha=.23;
         for(let i=0;i<3;i++){
           const h=y+3+i*4.52;
@@ -6041,12 +6066,15 @@ const foregroundStone=_surfacePrivateUuid('foreground',()=>{
   const mat=toon(0xffffff); mat.vertexColors=true;
   return softenForeground(mat,GARDEN.focus);
 });
+let fountainTarget;
+const plazaLights=_surfacePrivateUuid('plaza-lights',()=>makePlazaLights(THREE,SURFACE_COMPACT,REDUCED));
+scene.add(plazaLights.mesh);
 // central landmark — a town-square fountain on low stone tiers (kept modest so distant houses stay visible)
 (function(){
   const fontTime=REDUCED?{value:0}:WATER_TIME;
   const {bowl,jets}=_surfacePrivateUuid('font',()=>compassFountain(LOW_END,fontTime,WATER_NIGHT));
   const tilework=new THREE.Mesh(bowl,plazaStone);
-  tilework.name='Fountain_Compass'; tilework.castShadow=true; tilework.receiveShadow=true;
+  fountainTarget=tilework; tilework.name='Fountain_Compass'; tilework.castShadow=true; tilework.receiveShadow=true;
   const basin=makeWater(1.63,48), topw=makeWater(.68,32);
   basin.position.y=.710; topw.position.y=1.74;
   basin.material.forceSinglePass=topw.material.forceSinglePass=true;
@@ -6105,11 +6133,12 @@ const SWAY=[];
 function regSway(g,amp){ g.userData.sway={sp:0.5+Math.random()*0.5, ph:Math.random()*6.2832, amp:amp*(0.7+Math.random()*0.6)}; SWAY.push(g); }
 function updateSway(t){ const gust=0.72+0.28*Math.sin(t*0.27); for(const g of SWAY){ const u=g.userData.sway;
   g.rotation.z=Math.sin(t*u.sp+u.ph)*u.amp*gust; g.rotation.x=Math.cos(t*u.sp*0.83+u.ph*1.3)*u.amp*0.55*gust; } }
-const orchardCanopies=[];
+const orchardCanopies=[],orchardTrees=[];
 function groveTree(kind,x,z,s,amp){
   walkProps.tree(kind,x,z,s);
   if(kind!=='cypress')orchardCanopies.push([x,z,s]);
   const g=new THREE.Group(), tree=new THREE.Mesh(GARDEN.shapes[kind],GARDEN.trees[kind]);
+  if(kind==='citrus')orchardTrees.push(tree);
   tree.scale.setScalar(s); tree.castShadow=tree.receiveShadow=true; g.add(tree);
   // One merged mesh replaces a rounded trunk, individual crowns and their
   // outlines. Preserve the old r160 UUID / olive jitter count and outline cache.
@@ -6180,11 +6209,17 @@ function lavenderClump(parent,lx,lz,s=1){
     _registerStaticInstance(sp,'lavender-clump-spike'); }
   g.position.set(lx,0,lz); g.scale.setScalar(s); parent.add(g); return g;
 }
+const OBS_POS = new THREE.Vector3(203, 0, 22); // east clearing. Its approach follows the radial avenue.
+const LIBRARY_Z=192;
 for(let i=0;i<104;i++){ const a=Math.random()*Math.PI*2, r=168+Math.random()*58;
   let x=Math.cos(a)*r,z=Math.sin(a)*r;
-  // Keep the same seeded trees, but outside the chamber, doors and park.
+  // Keep vegetation off the library steps, observation deck and approach.
+  // Relocate the plant and its collider together without another RNG draw.
+  const onLibrary=Math.abs(x)<22&&Math.abs(z-LIBRARY_Z)<35;
+  const onDeck=Math.hypot(x-OBS_POS.x,z-OBS_POS.z)<13;
+  const onApproach=x>0&&x<OBS_POS.x&&Math.abs(z-x*OBS_POS.z/OBS_POS.x)<4.4;
   if(Math.hypot(x+70,z+193)<17||Math.hypot(x-BANDSTAND.x,z-BANDSTAND.z)<12||Math.hypot(x-PARK.x,z-PARK.z)<15||
-    REPOS.some(b=>Math.hypot(x-b._x,z-b._z)<b._yard+1.4)){
+    onLibrary||onDeck||onApproach||REPOS.some(b=>Math.hypot(x-b._x,z-b._z)<b._yard+1.4)){
     x=Math.cos(a)*228;z=Math.sin(a)*228;
   }
   const t=Math.random();
@@ -6866,6 +6901,7 @@ function _setWorldTreeGlowLayers(night){
 }
 function _memHeroUpdate(elapsed){
   if(!MEMORIAL_TREE) return; if(!REDUCED) MEMORIAL_TREE.hero.update(elapsed);
+  MEMORIAL_TREE.arbor?.tick(elapsed,!!plazaLights.calendar?.finale);
   const ratio=MEM_TREE_HERO_SCALE/MEM_TREE_HERO_NATIVE_SCALE,m=MEMORIAL_TREE.hero.materials,gain=MEMORIAL_TREE.growth.energyGain; MEMORIAL_TREE.light.distance=7*ratio;
   if(isNight){ m.bark.emissive.setHex(0x4f240c); m.bark.emissiveIntensity=0.14; m.ornamentEnergy.emissiveIntensity=(1.9+Math.sin(elapsed*2.3)*0.08)*gain; m.amberLeaf.emissiveIntensity=0.58*gain; m.cyanLeaf.emissiveIntensity=0.78*gain; if(REDUCED){ m.energy.emissiveIntensity=1.3*gain; MEMORIAL_TREE.light.intensity=18; } else m.energy.emissiveIntensity*=gain; }
   else { m.bark.emissive.setHex(0x603016); m.bark.emissiveIntensity=0.2; m.energy.emissiveIntensity=0.28*gain; m.ornamentEnergy.emissiveIntensity=0.36*gain; m.amberLeaf.emissiveIntensity=0.28*gain; m.cyanLeaf.emissiveIntensity=0.34*gain; MEMORIAL_TREE.light.intensity=2; }
@@ -6880,6 +6916,7 @@ function makeMemorialTree(x,z){
   const living=hero.runtime.nodes['living-system'];
   living.scale.setScalar(WORLD_TREE_GROWTH.scale);
   living.scale.y*=MEM_TREE_SKYLINE_LIFT;
+  const arbor=_surfacePrivateUuid('world-tree-garden',()=>createArbor(THREE,hero,townGeometry,scenerySeason,MEM_TREE_LITE,REDUCED,WATER_NIGHT,WORLD_TREE_GROWTH,REPOS));
   const nativeBox=_memHeroBox(root); root.name='RepolisWorldTreeSolarArchive'; root.scale.setScalar(MEM_TREE_HERO_SCALE);
   root.position.set(x,-nativeBox.min.y*MEM_TREE_HERO_SCALE,z); scene.add(root); const environment=_memHeroEnvironment(root); invalidateTownShadows('world-tree-added');
   let light=null; root.traverse(o=>{ if(o.isPointLight){ light=o; o.name='WorldTree_GuideLight'; o.castShadow=false; } });
@@ -6919,7 +6956,7 @@ function makeMemorialTree(x,z){
   const branchGlowMeshes=0, branchDepthMeshes=bloomExtractEntries.filter(entry=>entry.baseMaterial===hero.materials.bark).length,
     pendantBloomMeshes=bloomExtractEntries.filter(entry=>entry.baseMaterial===hero.materials.ornamentEnergy).length;
   const bloomLights=[light].filter(Boolean);
-  MEMORIAL_TREE={hero,group:root,runtime:hero.runtime,crowns,sockets,light,environment,bloomRoots,bloomLights,bloomMaterials,bloomMaterialList:Object.values(bloomMaterials),bloomExtractEntries,bloomExtractMeshSet,extractingBloom:false,
+  MEMORIAL_TREE={hero,arbor,group:root,runtime:hero.runtime,crowns,sockets,light,environment,bloomRoots,bloomLights,bloomMaterials,bloomMaterialList:Object.values(bloomMaterials),bloomExtractEntries,bloomExtractMeshSet,extractingBloom:false,
     branchGlowMeshes,branchDepthMeshes,pendantBloomMeshes,glowHalos,glowWorld:new THREE.Vector3(),distanceLod:0,glowDistance:0,lastBloomAt:-Infinity,lastBloomFrame:-Infinity,bloomDirty:true,
     bloomCurrentBounds:new THREE.Vector4(),bloomCaptureBounds:new THREE.Vector4(),bloomCurrentValid:false,bloomCaptureValid:false,bloomReprojectionPx:0,bloomReprojectionMaxPx:0,bloomReprojectedFrames:0,bloomReprojectionRejectedFrames:0,
     dynamicOccluderGroups:new Set(),occludersReady:false,requestedVisible:true,treeShadowDirty:false,stats:hero.stats,collider,seed:MEMORIAL_TREE_SEED,nativeBox,growth:WORLD_TREE_GROWTH,sapFlow:null};
@@ -7378,6 +7415,11 @@ const _winTex=(function(){
     x.beginPath(); x.moveTo(12,4); x.quadraticCurveTo(12,14,7,29); x.lineTo(10,49); x.stroke();
     x.fillStyle='#a74a42'; x.fillRect(3,28,7,2.8); x.restore();
   }
+  x.fillStyle='#ffe7bb';
+  for(let i=0;i<6;i++){
+    const u=4+i*6;
+    x.beginPath();x.moveTo(u,4);x.lineTo(u+6,4);x.quadraticCurveTo(u+3,11,u,4);x.fill();
+  }
   x.fillStyle='rgba(239,253,255,.27)'; x.transform(1,0,-.69,1,22,0);
   x.fillRect(6,0,8,H); x.fillRect(17,0,3,H); x.restore();
   x.strokeStyle='#ffefcb'; x.lineWidth=2.4; x.beginPath(); x.moveTo(W/2,4); x.lineTo(W/2,H-4); x.moveTo(4,H*.4); x.lineTo(W-4,H*.4); x.stroke();
@@ -7690,6 +7732,7 @@ function makeBuilding(repo){
   else if(kind==='shop'){ signY=3.16; signZ=d/2+1.16; }
   else if(kind==='cottage'||kind==='cabin'){ signW=Math.min(w,3.1); signH=signW*.342; signY=2.46+signH*.5; signZ=d/2+.75; }
   repo._lodSpec.board={width:signW,height:signH,y:signY,z:signZ};
+  houseWash(THREE,g,repo._lodSpec);
   houseTrimGeometry(THREE,plinth.geometry,repo._lodSpec,SURFACE_COMPACT,plinth);
   if(plinth.geometry.attributes.glaze) kilnPaint(plinth.material,ceramicEvening,valley.material.uniforms.snow);
   const boardAccent=repo._ruin?0x6d8257:(CATS[repo._cat]||CATS.Software).color;
@@ -8278,7 +8321,7 @@ function libCount(){ return libCats().reduce((n,c)=>n+((c.items&&c.items.length)
 let LIB=null; const libNightBoost=[];
 function makeLibrary(){
   // The original Doric silhouette, with a copper roof and an arcaded reading gallery.
-  const LZ=192;                                  // world z of the library centre (well past the r=150 ring)
+  const LZ=LIBRARY_Z;
   const W=30, D=54, colH=14;                     // entrance width (x), depth (z), column height
   const MARB=0xeee6d2, TRIM=0xe6dcc4, STEP=0xded0b2, ROOFC=0x25635e, GOLD=0xffd23f;
   const WARM=0x342614, WARMR=0x2a1d10;           // night emissive tints
@@ -8337,9 +8380,13 @@ function makeLibrary(){
   glowDisc(0xffc878, 7, 0, frontFootZ-3.5, 0, 0.4);
 
   // ---- a few cypress trees framing the monument ----
-  [[-24,-22],[24,-22],[-26,24],[26,24]].forEach(([x,z])=>{ const tr=rbox(0.5,3,0.5,0x6b4a2c,0.1); tr.position.set(x,1.5,z); g.add(tr);
+  [[-24,-22],[24,-22],[-26,24],[26,24]].forEach(([x,z])=>{
     walkProps.post(x,LZ+z,1.02);
-    const cone=new THREE.Mesh(new THREE.ConeGeometry(2.0,8.5,10), toon(0x3f6b46)); cone.position.set(x,6.0,z); cone.castShadow=true; g.add(cone); });
+    const cypress=new THREE.Mesh(GARDEN.shapes.cypress,GARDEN.trees.cypress);
+    cypress.position.set(x,0,z);cypress.scale.setScalar(2);cypress.rotation.y=x;
+    cypress.castShadow=cypress.receiveShadow=true;
+    g.add(cypress);
+  });
 
   scene.add(g);
   LIB={ _isLibrary:true, label:t('libName'), color:GOLD, _x:0, _z:LZ, _cw:18, _ring:ring,
@@ -8503,8 +8550,25 @@ const ROLE_LABELS={olddoc:{ko:'기록관',en:'Archivist'},livewire:{ko:'발명�
 })();
 
 /* ───────── 🔭 Stargazer's Observatory — a view-deck landmark; climb it to meet the night-sky scholars & their constellations (best after dark) ───────── */
-const OBS_POS = new THREE.Vector3(203, 0, 22);   // east clearing (r≈204 < player clamp 215); library is north (+z), Chronopolis south
 let OBS=null, nearObs=null, obsScope=null;
+let observatoryDome=null,observatoryRequest=null;
+function updateObservatoryDeck(dt,focus){
+  if(!OBS||!townGeometry('O_Scope'))return;
+  const distance=Math.hypot(focus.x-OBS_POS.x,focus.z-OBS_POS.z);
+  if(observatoryDome){
+    if(distance<55)observatoryDome.update(dt,distance,REDUCED);
+    return;
+  }
+  if(distance>108||observatoryRequest)return;
+  observatoryRequest=new AbortController();
+  const timer=setTimeout(()=>observatoryRequest.abort(),5500);
+  import('./assets/observatory/dome.js?v=1').then(m=>m.bringDome({
+    parent:OBS._group,paint:ceramicPaint,T:THREE,pack:packPaint,glaze:markGlass,signal:observatoryRequest.signal
+  })).then(dome=>{observatoryDome=dome;}).catch(()=>{}).finally(()=>clearTimeout(timer));
+}
+addEventListener('pagehide',event=>{
+  if(!event.persisted){observatoryRequest?.abort();observatoryDome?.dispose();clearObservation();}
+});
 let FERRIS=null, nearFerris=null, ferris=null;   // 🎡 grand Ferris wheel — board it to ride up high for a whole-village panorama
 let CAROUSEL=null, nearCarousel=null, carousel=null;   // 🎠 carousel — board a horse for a gentle spin-and-bob at the ESE funfair
 /* ───────── civic arrival landmarks — visual-only props keep the busy plaza walkable ───────── */
@@ -8572,9 +8636,9 @@ function refreshCreatorHallSign(){
   [[0,0,0],[Math.PI/2,0,0],[0,0,Math.PI/2]].forEach(r=>{ const ring=new THREE.Mesh(new THREE.TorusGeometry(0.6,0.045,7,28), toon(0xc9a24a)); ring.position.y=1.0; ring.rotation.set(r[0],r[1],r[2]); arm.add(ring); });
   const aCore=new THREE.Mesh(new THREE.SphereGeometry(0.12,12,12), new THREE.MeshBasicMaterial({color:0xffe9a8})); aCore.position.y=1.0; arm.add(aCore);
   // engraved sign by the stair
-  const slab=new THREE.Group(); slab.position.set(-4.6,0,6.0); slab.rotation.y=0.45; og.add(slab);
-  const post2=rbox(0.3,2.2,0.3,STONE,0.04); post2.position.y=1.1; slab.add(post2);
-  const board=new THREE.Mesh(new THREE.PlaneGeometry(3.0,1.0), new THREE.MeshBasicMaterial({map:signTexture(t('obsSign'),0x9fc0ff),transparent:true})); board.position.set(0,2.2,0.17); slab.add(board);
+  const slab=new THREE.Group(); slab.position.set(-4.6,0,6.0); slab.rotation.y=0.24; og.add(slab);
+  const post2=rbox(0.2,3.2,0.2,STONE,0.04); post2.position.y=1.6; slab.add(post2);
+  const board=new THREE.Mesh(new THREE.PlaneGeometry(3.0,1.0), new THREE.MeshBasicMaterial({map:signTexture(t('obsSign'),0x9fc0ff),transparent:true})); board.position.set(0,3.2,0.17); slab.add(board);
   const board2=board.clone(); board2.rotation.y=Math.PI; board2.position.z=-0.17; slab.add(board2);
   // cypress framing + night lanterns (world-space helpers)
   [[-7.8,-7.8],[7.8,-7.8],[-9.4,5.4],[9.4,5.4]].forEach(([lx,lz])=>{ const w=WX(lx,lz); makeCypress(w.x,w.z,1.15); });
@@ -9275,7 +9339,44 @@ document.getElementById('lanternWatchRide').onclick=()=>{ if(LANTERN_WATCH&&LANT
 
 /* ---- 🔭 Observatory modal: launch either truthful repo route, or meet the active night-sky scholars (deterministic, 0 KS) ---- */
 const obsModal=document.getElementById('obsModal');
+let observationId=0,endObservation=null;
+function clearObservation(){
+  observationId++;endObservation?.();endObservation=null;
+}
+function openSkyDesk(root,ko){
+  const visit=observationId;
+  Promise.all([import('./assets/observatory/visit.js?v=1'),import('./assets/observatory/theatre.js?v=1')])
+    .then(([desk,stage])=>{
+      if(visit!==observationId||!obsModal.classList.contains('show'))return;
+      const canAsk=()=>!FILM&&taxiOnline()&&llmMode==='grounded';
+      endObservation=desk.enter({root,ko,repos:REPOS,
+        walk(repo){closeObservatory();setNav(repo);},
+        show(title,points,figure){
+          closeObservatory();
+          if(!mayWatchTown()){openObservatory();return;}
+          startScenery(true,false,stage.makeTheatre(THREE,scene,title,points,figure,REDUCED,LOW_END||IS_MOBILE));
+        },
+        ask:!canAsk()?null:async(name,q,signal)=>{
+          if(!canAsk())throw Error('Vega offline');
+          const question=(ko?'천문 관측 수업입니다. 선택한 별자리':'Astronomy lesson. Selected figure')+' · '+name+'\n'+q;
+          const response=await fetch(GROUNDED_DEFAULT,{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(aiRequestPayload({question,npc:'msdocs',chat:true,lang:ko?'ko':'en',history:[]})),
+            credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store',signal});
+          if(!response.ok)throw Error('Vega unavailable');
+          const {message}=await response.json();
+          if(typeof message!=='string'||!message)throw Error('No answer');
+          return message.slice(0,1400);
+        }
+      });
+    }).catch(()=>{
+      // The original local trails still work if an optional chart module fails.
+      if(visit===observationId&&root.querySelector('.osNotebook')){
+        root.replaceChildren(...root.querySelector('.osNotebook').childNodes);
+      }
+    });
+}
 function renderObservatory(){ const body=document.getElementById('obsBody'); if(!body) return; const ko=LANG==='ko';
+  clearObservation();
   const plan=dailyConstellation(), same=plan&&STAR_TRAIL&&STAR_TRAIL.plan.id===plan.id, done=same?STAR_TRAIL.index:0;
   const trail=plan
     ? `<div class="obsTrail"><div class="otK">${_esc(t('trailKicker'))}</div><div class="otT">🌌 ${_esc(starTrailTheme(plan))}</div>`
@@ -9301,9 +9402,10 @@ function renderObservatory(){ const body=document.getElementById('obsBody'); if(
   }).join('');
   const start=document.getElementById('obsTrailStart'); if(start) start.onclick=startStarTrail;
   const watchStart=document.getElementById('obsNightWatchStart'); if(watchStart) watchStart.onclick=startLanternWatch;
+  openSkyDesk(body,ko);
 }
 function openObservatory(){ modalOpen=true; obsModal.classList.add('show'); renderObservatory(); document.getElementById('obsBody').scrollTop=0; }
-function closeObservatory(){ modalOpen=false; obsModal.classList.remove('show'); }
+function closeObservatory(){ clearObservation();modalOpen=false; obsModal.classList.remove('show'); }
 document.getElementById('obsClose').onclick=closeObservatory;
 obsModal.addEventListener('click',e=>{ if(e.target===obsModal) closeObservatory(); });
 
@@ -10797,29 +10899,41 @@ function _ambientTick(){ const now=clock.elapsedTime;
   if(!_ambientAllowed() || now<_guestCdUntil) return;
   if(now>=_ambNextAt) _startAmb(); }
 // ---- 🎆 plaza bonfire festival: once a session the whole town drops what it's doing, gathers round the campfire, fireworks bloom overhead, everyone cheers, then they drift back to their districts ----
-function _festLine(res){ const ko=LANG==='ko', b= ko?['다 같이 모였네요! 🎉','오늘 밤 최고예요!','우리 도시에 건배! 🥂','불꽃 예쁘다…','같이 있으니 참 좋네요!','또 이런 밤 있었으면!']
+function _festLine(res){
+  const c=plazaLights.calendar;
+  if(c?.active){
+    const ko=LANG==='ko';
+    if(c.remaining&&c.remaining<=10)return String(c.remaining)+'!';
+    if(!c.welcome)return ko?'올 한 해, 같이 걸어 줘서 고마워요!':'Thank you for walking with me this year!';
+    const lines={rin:['올해는 어떤 이야기를 쓸까요?','What shall we write this year?'],
+      nari:['새해에는 숨은 집을 더 찾아봐요!','Let’s find a hidden house together!'],
+      vega:['저기 새해 첫 별이 떠올랐어요!','The first star of the year!']};
+    return lines[res.id]?.[ko?0:1]||(ko?'새해 복 많이 받아요!':'Happy New Year!');
+  }
+  const ko=LANG==='ko', b= ko?['다 같이 모였네요! 🎉','오늘 밤 최고예요!','우리 도시에 건배! 🥂','불꽃 예쁘다…','같이 있으니 참 좋네요!','또 이런 밤 있었으면!']
                                     :['We\u2019re all here! 🎉','What a night!','Cheers to our city! 🥂','The fireworks are lovely…','Good to be together!','Let\u2019s do this again!'];
   return b[(Math.random()*b.length)|0]; }
 function _freshRepoName(){ try{ const f=REPOS.filter(r=>r&&r._fresh); if(f.length){ const r=f[(Math.random()*f.length)|0]; return r.label||r.repo; } }catch(e){} return null; }
 function startFestival(repo){ if(_festival||RESIDENTS_LIVE.some(L=>_residentSpeechLocked(L))) return false; if(_sharedJoy) _endSharedJoy('festival'); if(_ambConv) _endAmb('festival');
-  const c=(typeof HEARTH!=='undefined'&&HEARTH)?{x:HEARTH.x,z:HEARTH.z}:{x:0,z:8}, now=clock.elapsedTime, nm=repo||_freshRepoName();
+  const turn=plazaLights.calendar,atMidnight=turn&&(turn.finale||turn.remaining>0&&turn.remaining<=60);
+  const c=(typeof HEARTH!=='undefined'&&HEARTH)?{x:HEARTH.x,z:HEARTH.z}:{x:0,z:8}, now=clock.elapsedTime, nm=atMidnight?null:repo||_freshRepoName();
   _festival={ phase:'gather', center:c, celebrateAt:now+5, endAt:now+(LOW_END?18:23), nextFw:0, repo:nm };
   for(const L of RESIDENTS_LIVE){ L._festSlot=null; L._festSay=0; L._commute=null; L._rt=null; L._toFav=false; L._toBond=false;
     if(L._atHome) _setResidentAtHome(L,false); if(L._rest) _seatRelease(L); }
-  fireworksShow(LOW_END?4:6);
+  if(!REDUCED&&!atMidnight)fireworksShow(LOW_END?4:6);
   const ko=LANG==='ko';
   showWave(ko?(nm?`🎆 광장에 다 같이 모였어요 — ${nm} 축하해요!`:'🎆 오늘 밤, 온 마을이 광장에 모였어요!'):(nm?`🎆 The town is gathering in the plaza — celebrating ${nm}!`:'🎆 Tonight the whole town gathers in the plaza!'), 4400);
   _festDone=true; try{ _emitMetric('npc_festival',{repo:nm||null,size:RESIDENTS_LIVE.length}); }catch(e){}
   return true; }
 function _endFestival(){ if(!_festival) return; _festival=null; const now=clock.elapsedTime;
-  for(let i=0;i<RESIDENTS_LIVE.length;i++){ const L=RESIDENTS_LIVE[i]; L._festSlot=null; L._rp=now+1+Math.random()*3; L._routineAt=now+1+i*(LOW_END?1.4:0.8);
+  for(let i=0;i<RESIDENTS_LIVE.length;i++){ const L=RESIDENTS_LIVE[i]; if(L._yearHop){L._yearHop=false;L.group.position.y=walkingSurface(L.group.position);} L._festSlot=null; L._rp=now+1+Math.random()*3; L._routineAt=now+1+i*(LOW_END?1.4:0.8);
     _resCd.set(L.res.id, now+4+Math.random()*5); } _ambNextAt=now+7+Math.random()*9; }
 function _festivalTick(tt){
   if(_festival){ const F=_festival;
     if(document.hidden){ _endFestival(); return; }
     if(F.phase==='gather' && tt>=F.celebrateAt) F.phase='celebrate';
     if(tt>=F.endAt){ _endFestival(); return; }
-    if(tt>=F.nextFw && (F.phase==='gather'||F.phase==='celebrate')){ F.nextFw=tt+(LOW_END?1.1:0.55)+Math.random()*0.7;
+    if(!REDUCED&&!(plazaLights.calendar?.remaining>0&&plazaLights.calendar.remaining<=60)&&tt>=F.nextFw && (F.phase==='gather'||F.phase==='celebrate')){ F.nextFw=tt+(LOW_END?1.1:0.55)+Math.random()*0.7;
       const a=Math.random()*Math.PI*2, r=Math.random()*14; launchFirework(F.center.x+Math.cos(a)*r, F.center.z+Math.sin(a)*r, FEST_COLS[(Math.random()*FEST_COLS.length)|0]); }
     return; }
   if(_festDone || _sharedJoy || document.hidden || _resChatActive() || !NPC_CFG.motionEnabled || RESIDENTS_LIVE.length<2 || tt<_festNextAt) return;   // once a session, a while in, when the visitor isn't mid-chat
@@ -11045,6 +11159,9 @@ function updateResidents(dt){ if(!RESIDENTS_LIVE.length) return; const tt=clock.
         g._armL.rotation.x=up; g._armR.rotation.x=up; g._armL.rotation.z=0.18*k; g._armR.rotation.z=-0.18*k; }
       else if(L._gt>0){ L._gt-=dt; g._armL.rotation.z=1.0-Math.sin(tt*7)*0.3; g._armL.rotation.x*=0.85; g._armR.rotation.x*=0.85; }
       else { g._armL.rotation.z+=(0-g._armL.rotation.z)*0.1; g._armL.rotation.x*=0.85; g._armR.rotation.x*=0.85; } }
+    if(_festival?.newYear&&!chatBound&&!hidden&&NPC_CFG.motionEnabled&&!REDUCED){
+      g.position.y=walkingSurface(g.position)+yearHop(tt,L._ph||0); L._yearHop=true;
+    }
     if(L._craft&&NPC_CFG.motionEnabled&&!hidden&&!_festival&&!inConv&&!chatBound)posePastime(L,tt,dt,player.position,SURFACE_COMPACT);
   }
   RES_QUARTER?.group._cottageLights(isNight,dt,REDUCED);
@@ -11408,6 +11525,9 @@ const decorButtons=document.querySelectorAll('#decorPicker button');
 function setTownDecor(value){
   _surfacePrivateUuid('decor:'+value,()=>seasonDecor.set(value));
   scenerySeason=value;
+  MEMORIAL_TREE?.arbor?.plant(value);
+  const orchard=townGeometry(({spring:'T_Blossom',summer:'T_Citrus',autumn:'T_Autumn',winter:'T_Winter'})[value]);
+  if(orchard)for(const tree of orchardTrees)tree.geometry=orchard;
   fair.plant(value);
   valley.material.uniforms.meadow.value.setHex(({spring:0x94bc69,summer:0x729c58,autumn:0xbf8945,winter:0x8da990})[value]);
   paintHouseGardens(value,activeWeather);
@@ -11470,7 +11590,7 @@ for(const button of weatherButtons) button.addEventListener('click',()=>{
   lastAct=performance.now();
 });
 addEventListener('pagehide',event=>{
-  if(!event.persisted){ seasonDecor.dispose(); travelUmbrella?.dispose(); weatherFx?.dispose(); REPOSITORY_ATELIER?.windowWeather?.object.material.dispose(); }
+  if(!event.persisted){ plazaLights.releaseGpu(); MEMORIAL_TREE?.arbor?.releaseGpu(); releaseTownGpu(); seasonDecor.dispose(); travelUmbrella?.dispose(); weatherFx?.dispose(); REPOSITORY_ATELIER?.windowWeather?.object.material.dispose(); REPOSITORY_ATELIER?.parlor?.dispose(); }
 });
 if(_DBG) window.__townWeather=()=>({
   selected:selectedWeather,active:activeWeather,bell:rainGardenActive,umbrella:!!travelUmbrella?.mesh.visible,
@@ -11620,6 +11740,7 @@ if(_DBG){
 // r160 can retain its dispose listeners and try to delete stale handles on
 // the next effect expiry or page exit. Leave CPU data and cache keys intact.
 renderer.domElement.addEventListener('webglcontextlost',()=>{
+  plazaLights.releaseGpu(); MEMORIAL_TREE?.arbor?.releaseGpu(); releaseTownGpu();
   seasonDecor.releaseGpu();
   streetLife.releaseGpu();
   porchAir?.release();
@@ -11627,6 +11748,7 @@ renderer.domElement.addEventListener('webglcontextlost',()=>{
   weatherFx?.releaseGpu();
   travelUmbrella?.mesh.geometry.dispose();
   REPOSITORY_ATELIER?.windowWeather?.object.material.dispose();
+  REPOSITORY_ATELIER?.parlor?.releaseGpu();
   for(const texture of _surfaceCache.values()) texture.dispose();
   for(const material of _surfaceMaterialCache.values()) material.dispose();
   SESSION_FOOTPRINT_MESH.dispose();
@@ -11947,6 +12069,75 @@ const menuBtn=document.getElementById('menuBtn');
 menuBtn.onclick=()=>{ if(modalOpen){ closeCard(); panel.classList.remove('hidden'); menuBtn.setAttribute('aria-expanded','true'); return; }   // an open repo card is a lid, never a floor for the panel
   const hidden=panel.classList.toggle('hidden'); menuBtn.setAttribute('aria-expanded',String(!hidden)); };
 
+// Midnight belongs to the outdoor clock. Menus and interiors retain focus.
+const yearStart=document.getElementById('yearStart'),yearCard=document.getElementById('yearCard');
+let yearLanguage='',yearEdition='',yearDebug=null,yearDebugStart=0,yearLast='',yearMusic='',yearGather='',yearChime=-100;
+function yearHop(t,phase){
+  const age=t-yearChime;
+  if(REDUCED||age>=2.6)return 0;
+  return .24*Math.abs(Math.sin(age*6+phase))*Math.sin(age*1.2);
+}
+function yearMotto(c){return (c.welcome?'Happy New Year ':'Goodbye ')+c.year;}
+function yearConcert(c){
+  const music=townSound.snapshot().music;
+  const track=townThemes.findIndex(t=>t.title==='Seven Little Lights');
+  if(townSound.enabled&&!music.single&&music.volume>0&&track>=0&&music.track!==track)townSound.selectTrack(track);
+  yearChime=clock.elapsedTime; plazaLights.wish();
+  if(!REDUCED)_auroraBoost=Math.max(9,_auroraBoost);
+  if(!scenic)showWave('✦  '+yearMotto(c)+'  ✦',3400);
+}
+function tickPlazaYear(dt,blocked){
+  const ms=yearDebug===null?Date.now():yearDebug+performance.now()-yearDebugStart;
+  const near=Math.hypot(player.position.x,player.position.z)<28;
+  const preview=scenic?.planetarium?.celebration;
+  const play=!GROWTH_REPLAY.active&&!FILM&&!document.hidden&&(preview||!scenic&&!blocked);
+  const c=plazaLights.update(ms,dt,camera,renderer,isNight,!!christmasModule&&scenerySeason==='winter',
+    preview||near&&!FILM&&!GROWTH_REPLAY.active&&!scenic,play,VISUAL_GOVERNOR_RUNTIME.policy.particleScale);
+  if(c.key!==yearLast||LANG!==yearLanguage){
+    yearLanguage=LANG;
+    yearLast=c.key;
+    if(preview)scenicCaption.textContent=yearMotto(c)+' ✧';
+    yearStart.hidden=yearCard.hidden=!c.active||!!FILM;
+    yearStart.textContent='✦  '+(LANG==='ko'?(c.welcome?'새해':'송년')+' 불꽃놀이':yearMotto(c)+' · Fireworks');
+    yearCard.textContent='✉  '+(LANG==='ko'?c.year+(c.welcome?' 새해':' 송년')+' 엽서':yearMotto(c)+' · Postcard');
+  }
+  if(!c.active||!play)return;
+  if(c.welcome&&passport.newYear!==c.year){passport.newYear=c.year;savePassport();flashPassport();}
+  if(preview)return;
+  if(c.remaining&&c.remaining<=60||c.finale){
+    if(!REDUCED&&NPC_CFG.motionEnabled&&yearGather!==c.year-Number(c.welcome)&&!_resChatActive()&&!_sharedJoy){
+      if(_festival||startFestival()){
+        yearGather=c.year-Number(c.welcome);
+        _festival.newYear=true;_festival.endAt=clock.elapsedTime+c.remaining+20;
+      }
+    }
+    if(c.remaining&&c.remaining<=10&&yearMusic!==c.key+c.second){
+      yearMusic=c.key+c.second;
+      showWave('✦   '+c.remaining+'   ✦',1000);
+      townSound.postEffect('spark');
+    }
+  }
+  if((c.finale||c.hourly&&near)&&yearMusic!==c.key){
+    yearMusic=c.key;yearConcert(c);
+  }
+
+}
+yearStart.onclick=()=>{
+  document.getElementById('townTools').open=false;
+  const c=plazaLights.calendar;if(!c?.active||townInputBlocked())return;
+  if(!mayWatchTown())return;
+  startScenery(true,false,plazaReel(yearMotto(c),REDUCED,plazaLights));
+  MEMORIAL_TREE?.arbor?.celebrate?.();yearConcert(c);
+};
+yearCard.onclick=()=>{
+  document.getElementById('townTools').open=false;
+  const c=plazaLights.calendar;if(!c?.active)return;
+  yearEdition=yearMotto(c);if(!openPostcardStudio('menu'))yearEdition='';
+};
+if(_DBG)window.__yearTurn=(ms)=>{
+  if(ms===null||Number.isFinite(ms)){yearDebug=ms;yearDebugStart=performance.now();}
+  return plazaLights.debug();
+};
 /* ───────── 🛂 Explorer Passport — local-only visit stamps (no server, no PII) ───────── */
 const PASSPORT_KEY='repolisPassport';
 const PASS_LANDMARKS=[
@@ -11970,7 +12161,7 @@ const PASS_LANDMARKS=[
 ];
 let visited=0;
 let passport=loadPassport();
-function loadPassport(){ try{ const p=JSON.parse(localStorage.getItem(PASSPORT_KEY)); if(p&&typeof p==='object') return {repos:Array.isArray(p.repos)?p.repos:[], stamps:Array.isArray(p.stamps)?p.stamps:[], first:p.first||0, last:p.last||0}; }catch(e){} return {repos:[], stamps:[], first:0, last:0}; }
+function loadPassport(){ try{ const p=JSON.parse(localStorage.getItem(PASSPORT_KEY)); if(p&&typeof p==='object') return {newYear:Number.isInteger(p.newYear)?p.newYear:0,repos:Array.isArray(p.repos)?p.repos:[], stamps:Array.isArray(p.stamps)?p.stamps:[], first:p.first||0, last:p.last||0}; }catch(e){} return {repos:[], stamps:[], first:0, last:0}; }
 function savePassport(){ if(FILM)return; passport.last=Date.now(); if(!passport.first) passport.first=passport.last; try{ localStorage.setItem(PASSPORT_KEY, JSON.stringify(passport)); }catch(e){} }
 function passHasStamp(id){ return passport.stamps.indexOf(id)>=0; }
 // 🪪 the town quietly remembers YOU — an anonymous, on-device visit tally (a localStorage counter, never sent anywhere) so residents can welcome a familiar face back
@@ -12087,6 +12278,10 @@ function renderPassport(){ renderFreshness(); renderCourse(); renderGrowthPasspo
   for(const lm of PASS_LANDMARKS){ const got=passHasStamp(lm.id);
     const d=document.createElement('div'); d.className='stamp'+(got?' got':'');
     d.innerHTML=`<div class="ico">${lm.ico}</div><div class="nm">${t(lm.key)}</div>`; grid.appendChild(d); }
+  if(passport.newYear){
+    const seal=document.createElement('div');seal.className='stamp got';
+    seal.innerHTML='<div class="ico">🎆</div><div class="nm">'+passport.newYear+(LANG==='ko'?' 새해':' New Year')+'</div>';grid.appendChild(seal);
+  }
   document.getElementById('pRepoN').textContent=passport.repos.length;
   document.getElementById('pRepoT').textContent=REPOS.length;
   const missing=PASS_LANDMARKS.filter(l=>!passHasStamp(l.id));
@@ -12655,6 +12850,9 @@ function _updateWorldTreeTrigger(){
   let x=(WORLD_TREE_TRIGGER_PROJECTED.x*.5+.5)*innerWidth, y=(-WORLD_TREE_TRIGGER_PROJECTED.y*.5+.5)*innerHeight;
   x=Math.min(innerWidth-12-_wtHalfW,Math.max(12+_wtHalfW,x));
   if(x-_wtHalfW<_wtTopbarRight+8) y=Math.max(y,96);   // the labelled pill stays under the top bar when they share columns
+  // Leave room for the skyline without removing the Chronicle shortcut.
+  if(plazaLights.lettering&&Math.abs(x-innerWidth*.5)<innerWidth*.27+_wtHalfW)
+    y=Math.max(y,innerHeight*.28+Math.min(innerHeight,innerWidth)*.085+28);
   // The tree remains clickable above a nearby conversation without covering a line.
   for(const box of townSpeechBoxes){
     if(box.visible&&x+_wtHalfW>box.x&&x-_wtHalfW<box.x+box.width&&y+28>box.y&&y-28<box.y+box.height)
@@ -14159,10 +14357,11 @@ async function renderTownPostcard(trigger='retake'){
       const growthIndex=Number.isFinite(growthYear)?townGrowthIndexForYear(TOWN_GROWTH,growthYear):-1;
       const growthShot=growthIndex>=0?townGrowthSnapshot(TOWN_GROWTH,growthIndex):null;
       const composed=composeTownPostcard({canvas:postcardCanvas,sourceCanvas:frame.canvas,format,identity,
-        kicker:growthShot?t('growthKicker'):t('postcardKicker'),
-        title:'@'+currentUser+' · '+(growthShot?String(growthShot.year):(cityMode==='public'?tf('townOf',{user:currentUser}):t('myCity'))),
-        repoLine:growthShot?tf('growthPostcardRepoCount',{count:growthShot.visibleCount,year:growthShot.year}):tf('postcardRepoCount',{count:REPOS.length}),
-        signature:growthShot?tf('growthPostcardSignature',{first:TOWN_GROWTH.firstYear}):_postcardSummary(),shareUrl,madeWith:t('postcardMadeWith')});
+        kicker:growthShot?t('growthKicker'):yearEdition?'✦  REPOLIS  ✦  '+(LANG==='ko'?'분수 광장':'Fountain Square'):t('postcardKicker'),
+        title:yearEdition||'@'+currentUser+' · '+(growthShot?String(growthShot.year):(cityMode==='public'?tf('townOf',{user:currentUser}):t('myCity'))),
+        repoLine:yearEdition?(LANG==='ko'?'함께 별을 세던 밤을 기억해요.':'Remember the night we counted stars together.') :growthShot?tf('growthPostcardRepoCount',{count:growthShot.visibleCount,year:growthShot.year}):tf('postcardRepoCount',{count:REPOS.length}),
+        signature:yearEdition?'@'+currentUser+'  ·  '+tf('postcardRepoCount',{count:REPOS.length}):growthShot?tf('growthPostcardSignature',{first:TOWN_GROWTH.firstYear}):_postcardSummary(),shareUrl,madeWith:t('postcardMadeWith')});
+      if(yearEdition)stitchWishes(postcardCanvas.getContext('2d'),format);
       const blob=await postcardCanvasToBlob(postcardCanvas);
       if(renderId!==POSTCARD.renderId) return false;
       POSTCARD.blob=blob; POSTCARD.last={ok:true,trigger,orientation:composed.orientation,width:composed.width,height:composed.height,
@@ -14205,6 +14404,7 @@ function openPostcardStudio(entry='menu'){
   renderTownPostcard('open'); return true;
 }
 function closePostcardStudio(){
+  yearEdition='';
   if(!POSTCARD.open) return false;
   POSTCARD.open=false; postcardModal.classList.remove('show'); postcardModal.setAttribute('aria-hidden','true');
   modalOpen=document.body.classList.contains('growth-replay-active');
@@ -15722,19 +15922,19 @@ function mayWatchTown(){
   return !STARLESS.session&&!modalOpen&&['open-world','seated'].includes(_cameraOwnerAtFrameStart());
 }
 const eveningStart=document.getElementById('eveningStart');
-townTools.addEventListener('toggle',()=>{ if(townTools.open)eveningStart.disabled=scenicStart.disabled=!mayWatchTown(); });
+townTools.addEventListener('toggle',()=>{ if(townTools.open)yearStart.disabled=eveningStart.disabled=scenicStart.disabled=!mayWatchTown(); });
 scenicStart.addEventListener('click',()=>startScenery(false));
 const filmStart=document.getElementById('filmStart');
 if(cityMode!=='owner'||OWNER!=='hyeonsangjeon')filmStart.remove();
 else filmStart.onclick=()=>location.assign(location.pathname+'?film=1');
 const filmTake=capture?.mountFilm(LANG==='ko',REDUCED);
 eveningStart.addEventListener('click',()=>startScenery(true));
-function startScenery(film,relay=false){
+function startScenery(film,relay=false,planetarium=null){
   if(!mayWatchTown()) return;
   townTools.open=false; clearTownInput(); syncTownPanels();
   const views=scenicViews(RES_QUARTER?.pos,_residentHomeById('rin')||RESIDENT_HOMES[0],streetLife.ginger.position,FERRIS_POS,_RES_QUARTER_SIGN?.parent.position);
   const sky=film?{skyT,skyTarget,skyAuto,skyPhaseIdx,isNight}:null;
-  scenic={views:relay?[{id:'relay'}]:film?eveningReel(views):views,sky,relay,index:0,time:0,last:-1,focus:new THREE.Vector3(),eye:camera.position.clone(),rotation:camera.quaternion.clone(),
+  scenic={views:planetarium?[{id:'planetarium'}]:relay?[{id:'relay'}]:film?eveningReel(views):views,sky,relay,planetarium,index:0,time:0,last:-1,focus:new THREE.Vector3(),eye:camera.position.clone(),rotation:camera.quaternion.clone(),
     player:player.visible,nav:navHolder.visible};
   document.body.classList.add('scenicWalking');
   player.visible=navHolder.visible=false;
@@ -15744,6 +15944,17 @@ function startScenery(film,relay=false){
 function frameScenery(dt){
   const s=scenic;
   if(!document.hidden) s.time+=dt;
+  if(s.planetarium){
+    if(s.last<0){
+      s.last=0;scenicCut=true;setTimeOfDay(true);
+      scenicTip.hidden=!s.planetarium.celebration;
+      if(!scenicTip.hidden)scenicTip.textContent=LANG==='ko'?'탭 또는 Esc로 돌아가기':'Tap or Esc to return';
+      scenicCaption.textContent=s.planetarium.caption+' ✧';
+      scenicCurtain.style.opacity='0';scenicText.style.opacity='1';
+    }
+    if(!s.planetarium.frame(s.time,camera,s.focus))stopScenery();
+    return;
+  }
   if(s.relay){
     if(!relayStreet?.frameParade(camera,s.focus)){stopScenery();return;}
     if(s.last<0){
@@ -15784,6 +15995,8 @@ function frameScenery(dt){
 }
 function stopScenery(){
   if(!scenic)return;
+  scenic.planetarium?.dispose();
+  scenicTip.textContent=t('scenicHint');
   if(scenic.relay)relayStreet?.stopParade();
   camera.position.copy(scenic.eye); camera.quaternion.copy(scenic.rotation); camera.updateMatrixWorld();
   player.visible=scenic.player; navHolder.visible=scenic.nav;
@@ -15797,7 +16010,7 @@ function stopScenery(){
   clearTownInput(); scenicScreen.blur(); lastAct=performance.now();
 }
 function stepScenery(direction){
-  if(scenic.relay){stopScenery();return;}
+  if(scenic.relay||scenic.planetarium){stopScenery();return;}
   const n=scenic.views.length;
   scenic.index=(scenic.index+n+direction)%n;
   scenic.time=.08; frameScenery(0);
@@ -16632,6 +16845,7 @@ function _createRepositoryAtelier(){
   const key=new THREE.PointLight(0xffe4b4,50,19,2); key.position.set(2.8,5.5,3.35); A.group.add(key);
   const fill=new THREE.PointLight(0xffcc85,59,21,2); fill.position.set(-3.5,5.2,-5.8); A.group.add(fill); A.roomLights={key,fill};
   installAtelierInterior(THREE,A,LOW_END||IS_MOBILE,_atelierMesh);
+  A.parlor=createParlor(THREE,A,_atelierMesh,SURFACE_COMPACT,packPaint);
   A.nook=createReadingNook(THREE,A,_atelierMesh);
   A.lifeTime=0;
   _atelierLayer(A.group); A.group.visible=false; A.created=true; A.createCount++; A.texturesAtCreate=A.resources.textures.size;
@@ -17253,6 +17467,7 @@ function _bindRepositoryAtelier(repo){
     hash=_atelierHash(canonical.repo),score=Math.min(1,Math.max(0,(canonical.score||0)/_maxScore)),
     stars=Math.min(1,Math.log1p(canonical.stars||0)/Math.log(1001)),activity=canonical._activity||0;
   A.repo=canonical; A.lastRepo=canonical.repo; A.bindCount++; A.hash=hash; A.score=score; A.activity=activity;
+  A.parlor.bind(langColor);
   A.materials.shell.color.set(0x254d52).lerp(A.color.set(zoneColor),.065);
   A.materials.core.color.set(langColor); A.materials.core.emissive.set(langColor).multiplyScalar(.34);
   A.materials.core.emissiveIntensity=.25+activity*.78; A.materials.ring.color.set(zoneColor); A.materials.ring.emissive.set(zoneColor).multiplyScalar(.16);
@@ -17756,6 +17971,7 @@ function _repositoryAtelierDebug(){
   const interior=A.lastInterior||{calls:0,triangles:0},peak=A.peakInterior||interior;
   return {state:A.state,phase:A.phase,activeRepo:A.repo&&A.repo.repo||null,lastRepo:A.lastRepo,created:A.created,createCount:A.createCount,bindCount:A.bindCount,restoreCount:A.restoreCount,
     layers:{camera:camera.layers.mask,atelier:1<<REPOSITORY_ATELIER_LAYER,interior:A.renderInterior,roomVisible:!!A.group?.visible},
+    parlor:A.parlor?.snapshot(),
     resources:{rooms:A.created?1:0,geometries:A.resources.geometries.size,materials:A.resources.materials.size,canvasTextures:A.resources.textures.size,
       sharedAvatarDraws:A.avatarDraws||0,exhibitBatches:A.created?5:0},
     render:{calls:interior.calls,triangles:interior.triangles,peakCalls:peak.calls,peakTriangles:peak.triangles,exteriorCalls:A.renderInterior?0:null},
@@ -18736,7 +18952,7 @@ function placeCanalShop(){
     {point:local(-1.46,4.96),pose:'inspect',face:-2.49},{point:porch,pose:'idle',face:0}];
   const checked=p.clone();
   let goal=null,pause=5,pose='idle',face=0,index=0,hello=0,trip='',nextCheck=0,stalls=0;
-  let nextTime=0,near=false,enterAt=0,sent='',dispatch=null,answerAt=0;
+  let nextTime=0,near=false,enterAt=0,sent='',dispatch=null,answerAt=0,wasAtShop=false;
   const start=document.getElementById('livingStart');
   const free=()=>mailAvailable()&&!ride&&!sitting&&!ferris&&!carousel&&!canalFerryRide&&!GROWTH_REPLAY.active&&!tour?.active;
   let watching=false,watchTime=0;
@@ -18844,17 +19060,23 @@ function placeCanalShop(){
     if(remiDoor.hidden===show)remiDoor.hidden=!show;
     if(show&&!guideToast.hidden)_hideGuideToast();
     if(livingBook.open)return;
+    // When the mechanic is out, the note still arrives at the workshop door.
+    if(show&&!close&&!wasAtShop&&now>=hello){
+      const line=book.brief();
+      if(line){showWave((LANG==='ko'?'레미의 메모 · ':'Rémi’s note · ')+line,4900);hello=now+32;}
+    }
+    wasAtShop=show;
     const mood=book.state.people.remi.mood;
     if(close&&!near&&!busy&&!watching)enterAt=now+1.8;
     if(close&&near&&enterAt&&now>=enterAt&&now>=hello&&!busy){
       enterAt=0;
       hello=now+32;
       const ko=LANG==='ko';
-      bubble.say(trip?(ko?'이 집의 점검표를 보러 왔어요.':'Here to check this house’s log.'):
+      bubble.say(book.brief()||(trip?(ko?'이 집의 점검표를 보러 왔어요.':'Here to check this house’s log.'):
         book.state.garden?(ko?'화단이 또 자랐어요! 보셨나요?':'Look how the garden has grown!'):
-        (ko?'레미예요! 어디를 살펴볼까요?':'I’m Rémi! Which house shall we check?'),'#36796d');
+        (ko?'레미예요! 어디를 살펴볼까요?':'I’m Rémi! Which house shall we check?')),'#36796d');
     }
-    near=close&&!busy;
+    near=close&&!busy&&!watching;
     if(trioTrip?.plan.living&&trioTrip.stage==='talk'&&trioTrip.index===1&&p.distanceToSquared(trioTrip.center)<7**2&&answerAt<now){
       bubble.say(LANG==='ko'?'그럼 제가 등불을 들게요!':'I’ll carry the lantern!','#36796d');answerAt=now+31;
     }
@@ -18995,7 +19217,7 @@ async function boardMailBoat(mode='start',near=-1){
   try{
     if(lagoon){
       lagoonNotice('lagoonLoading');lagoonView.showModal();
-      const {mountLagoon}=await import('./assets/lagoon.js?v=6');
+      const {mountLagoon}=await import('./assets/lagoon.js?v=7');
       if(take!==mailTrip)return;
       take.trip=_surfacePrivateUuid('lagoon',()=>mountLagoon({
         renderer,traveler,compact:SURFACE_COMPACT,reduced:REDUCED,winter:scenerySeason==='winter',
@@ -19476,7 +19698,7 @@ function animate(){
     &&intentCard.classList.contains('hidden')&&!document.hidden;
   const sheltering=rainGardenActive||selectedWeather==='rain';
   streetLife.surroundings(dt,scenic?.focus,isNight,selectedWeather==='snow'&&!rainGardenActive);
-  streetLife.update(dt,clock.elapsedTime,canRest,!!sitting,moving,ambientDue,sheltering);
+  streetLife.update(dt,clock.elapsedTime,canRest,!!sitting,moving,ambientDue,sheltering,yearHop(clock.elapsedTime,0));
   promenades.update(dt,clock.elapsedTime,scenic?.focus||player.position,walkingCamera&&player.visible&&!inputBlocked&&!document.hidden
     &&chatEl.classList.contains('hidden')&&intentCard.classList.contains('hidden'),
     ambientDue,GROWTH_REPLAY.active);
@@ -19497,7 +19719,10 @@ function animate(){
   updateChows(clock.elapsedTime,dt);
   updateChrono(dt);
   if(ambientDue){
-    if(obsScope) obsScope.rotation.y+=ambientDt*0.05;   // the great telescope slowly sweeps the sky
+    if(obsScope){
+      if(!REDUCED)obsScope.rotation.y+=ambientDt*(scenic?.planetarium ? .42 : .05);
+      updateObservatoryDeck(ambientDt,viewFocus);
+    }
     if(!isNight){ updateBirds(clock.elapsedTime); updateButterflies(clock.elapsedTime); }
     if(starsGroup.visible){ bigStars.material.opacity=0.62+Math.sin(clock.elapsedTime*2.6)*0.38; starsGroup.rotation.y+=ambientDt*0.0016; updateFireflies(clock.elapsedTime);
       for(let i=0;i<scholarStars.length;i++) scholarStars[i].mat.opacity=0.55+Math.sin(clock.elapsedTime*2.1+i*1.9)*0.45;
@@ -19512,6 +19737,7 @@ function animate(){
     updateGlowFlora(clock.elapsedTime);
   }
   if(_auroraBoost>0) _auroraBoost=Math.max(0,_auroraBoost-dt);
+  tickPlazaYear(dt,inputBlocked);
   updateFireworks(dt);
   updateVisitFx(dt);
   updateStarTrail(clock.elapsedTime);
@@ -19765,7 +19991,9 @@ function emoteBubble(group,kind){
   }
   fade();
 }
-function playEmote(kind){ const E=EMOTES[kind]; if(!E||emoteT>0.3) return; emoteT=E.dur; emoteKind=kind; emoteBubble(model,kind); rtSend({t:'emote',id:guestId(),kind}); }
+function playEmote(kind){ const E=EMOTES[kind]; if(!E||emoteT>0.3) return; emoteT=E.dur; emoteKind=kind;
+  if(kind==='heart'&&Math.hypot(player.position.x,player.position.z)<11)plazaLights.wish('local',performance.now()/1000);
+  emoteBubble(model,kind); rtSend({t:'emote',id:guestId(),kind}); }
 const _ray=new THREE.Raycaster(), _ndc=new THREE.Vector2();
 function townPointerRay(cx,cy){
   const r=dom.getBoundingClientRect();
@@ -19852,6 +20080,12 @@ function tapAt(cx,cy,pointerId){
     }
   }
   if(streetLife.tap(ray)) return;
+  if(!ride&&!ferris&&!carousel&&!canalFerryRide&&!townInputBlocked()&&
+      Math.hypot(player.position.x,player.position.z)<16&&ray.intersectObject(fountainTarget,false).length){
+    plazaLights.wish();townSound.postEffect('spark');
+    if(REDUCED)showWave(LANG==='ko'?'♡ 분수에 소원을 담았어요.':'♡ A wish for the fountain.',2000);
+    return;
+  }
   if(promenades.tap(ray,clock.elapsedTime,player.position)) return;
   if(worldTreeAtScreen(ray)){ openWorldTreeChronicle('pointer',worldTreeTrigger); return; }
   if(!ride&&!ferris&&!carousel&&!canalFerryRide&&!sitting&&!GROWTH_REPLAY.active){
@@ -19891,7 +20125,8 @@ function rtHandle(m){
   else if(m.t==='sync'){ const ids=new Set(m.ids||[]); for(const id of [...peers.keys()]) if(!ids.has(id)) removePeer(id); if(m.live!=null) setLive(m.live); }   // authoritative roster: drop any ghost avatar the server no longer knows about
   else if(m.t==='stats'){ applyStats(m); }
   else if(m.t==='wave'){ const p=peers.get(m.id); if(p){ p.emoteT=EMOTES.wave.dur; p.emoteKind='wave'; emoteBubble(p.group,'wave'); if(m.to===guestId()) showWave(LANG==='ko'?`${p.name} 님이 인사했어요 👋`:`${p.name} waved at you 👋`); } }
-  else if(m.t==='emote'){ const p=peers.get(m.id); if(p){ const E=EMOTES[m.kind]; if(E){ p.emoteT=E.dur; p.emoteKind=m.kind; emoteBubble(p.group,m.kind); } } }
+  else if(m.t==='emote'){ const p=peers.get(m.id); if(p){ const E=EMOTES[m.kind]; if(E){ p.emoteT=E.dur; p.emoteKind=m.kind; emoteBubble(p.group,m.kind);
+    if(m.kind==='heart'&&Math.hypot(p.group.position.x,p.group.position.z)<11)plazaLights.wish('remote',performance.now()/1000); } } }
 }
 let _lastRealtimeJoinPose=null;
 function _realtimeExteriorPose(){

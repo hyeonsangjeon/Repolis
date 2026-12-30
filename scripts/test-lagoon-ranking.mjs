@@ -22,6 +22,10 @@ const log=dailyRecords(storage);
 for(const [i,game] of boards.entries()){
   const [id,value,mark]=wins[i];
   assert.deepEqual(placedResult(id,{...value,won:true,summary:'excluded'}),{game,mark});
+  for(const mode of ['practice','challenge','standard'])for(let stage=1;stage<=5;stage++){
+    const placed=placedResult(id,{...value,won:true},mode,stage);
+    assert.deepEqual(placed,mode==='standard'&&stage===1?{game,mark}:null);
+  }
   for(const bad of [[mark[0]],[...mark,0],['1',2],[NaN,1],null,[mark[0],Infinity],{...mark}]){
     assert.equal(validMark(game,bad),false);
   }

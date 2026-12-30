@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {assembly} from './plaza.js?v=5';
-import {makeSkiff} from './lagoon-row-boat.js?v=2';
+import {makeSkiff} from './lagoon-row-boat.js?v=3';
 
 const {sin,cos,PI}=Math,turn=2*PI;
 const clamp=f=>Math.min(1,Math.max(0,f));
@@ -152,6 +152,7 @@ function waterEffects(trail,compact,reduced){
   return (a,b,speed,time)=>{
     foam.material.uniforms.time.value=time;
     foam.material.uniforms.speed.value=speed;
+    splash.material.color.setHex(speed>1.01?0xffcb2d:0xfff9dd);
     count=0;spray(-1,a);spray(1,b);
     splash.count=count;splash.instanceMatrix.needsUpdate=count>0;
   };
@@ -192,6 +193,21 @@ export function rowStage(api,race){
   regatta(group,race.route,compact);
   const {boat,left,right}=makeSkiff(launch,compact);
   const wake=waterEffects(launch,compact,reduced);
+  // A floating trunk blocks the *other* path. The arrow always points
+  // toward the navigable lane and remains the only input required.
+  if(race.level>=4){
+    const wood=assembly();
+    for(const i of (race.level===5?[2,4,5]:[2,4])){
+      const x=(2*race.route[i]-race.route[i+1])*width,z=start-(i+1)*step;
+      wood.add(new T.CylinderGeometry(.27,.22,1.95,10).rotateZ(PI/2),0x813829,x,.082,z);
+      for(const side of [-1,1]){
+        wood.add(new T.CylinderGeometry(.226,.226,.054,10).rotateZ(PI/2),0xffca74,x+.99*side,.082,z);
+        wood.add(new T.CylinderGeometry(.284,.284,.15,10).rotateZ(PI/2),0xf6a443,x+.695*side,.082,z);
+      }
+      wood.add(new T.CylinderGeometry(.083,.15,.51,7).rotateZ(.63),0x6b382b,x-.17,.32,z);
+    }
+    group.add(new T.Mesh(wood.finish(),new T.MeshLambertMaterial({vertexColors:true})));
+  }
   const finish=reduced?null:festival(launch,compact);
   const times=[-10,-10],dirs=[0,0];
   function stroke(player,dir){
@@ -211,7 +227,8 @@ export function rowStage(api,race){
     // A late stroke can be followed immediately by an early one. Carry
     // forward the actual boat position so the camera never jumps a gate.
     if(leg!==i){from=distance;leg=i;}
-    if(!reduced)distance=from+(leg-from)*ease((t-race.moveAt)/.97);
+    const boosted=race.last==='perfect'||race.streak>=3;
+    if(!reduced)distance=from+(leg-from)*ease((t-race.moveAt)/Math.min(race.period*.87,boosted?.71:.97));
     const gate=Math.floor(distance),u=distance-gate,prev=race.route[gate];
     const dir=(race.route[gate+1]??prev)-prev,speed=sin(PI*u);
     const x=width*(prev+dir*ease(u)),z=start-distance*step;
@@ -223,7 +240,7 @@ export function rowStage(api,race){
       boat.position.y=.024*sin(2.66*time)+speed*.038;
       boat.rotation.z=.009*sin(1.49*time)+dir*speed*.041;
       boat.rotation.x=.009*cos(1.63*time)+.028*speed;
-      wake(a,b,speed,time);
+      wake(a,b,speed*(boosted?1.45:1),time);
       if(race.won)finish(tail);
     }
     pose(left,time,reduced?9:a,dirs[0],cheer);

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {townGeometry} from './town-art.js?v=1';
+import {townGeometry} from './town-art.js?v=2';
 import {createTraveler} from './traveler.js?v=compass-v5';
 
 const robes={

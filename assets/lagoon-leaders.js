@@ -1,5 +1,5 @@
-import {boards,rankDay,compareMarks} from './lagoon-ranking.js?v=1';
-import {requestBoard} from './lagoon-records.js?v=1';
+import {boards,rankDay,compareMarks} from './lagoon-ranking.js?v=2';
+import {requestBoard} from './lagoon-records.js?v=2';
 import {enamelPin} from './lagoon-pins.js?v=1';
 
 function el(tag,cls,text){
@@ -83,7 +83,7 @@ export function mountLeaders({box,records,initial,socket,ko,button,close}){
       !online?L('마을 순위에 연결할 수 없어 내 기록만 표시해요.','The town board is offline. Only device scores are shown.'):
       canPost?L('기록을 올리면 오늘만 쓰는 별명과 함께 공개돼요.','Post your best under a nickname just for today.'):
       mine?L('내 기록이 올라갔어요. 동점이면 같은 순위예요.','Your best is on the board. Equal scores share a place.'):
-      L('한 판 이기면 오늘의 기록을 올릴 수 있어요.','Win a round to post your best.');
+      L('보통 1단계에서 이기면 오늘의 기록을 올릴 수 있어요.','Win Standard stage 1 to post your best.');
     const rows=online?remote.rows:local.rows;
     list.replaceChildren();
     if(!rows.length){
@@ -111,7 +111,7 @@ export function mountLeaders({box,records,initial,socket,ko,button,close}){
     date.textContent=day.replaceAll('-','.')+L('  ·  한국 시간 자정에 초기화','  ·  Resets at midnight KST');
     timer=setTimeout(()=>{if(!document.hidden)load();},86400000-(now+32400000)%86400000+50);
     for(const [i,tab] of Array.from(nav.children).entries())tab.setAttribute('aria-pressed',String(game===boards[i]));
-    hint.textContent=rules[game==='pair'?'row':game==='moon'?'stars':game];
+    hint.textContent=L('보통 1단계 · ','Standard stage 1 · ')+rules[game==='pair'?'row':game==='moon'?'stars':game];
     const ws=socket?.();
     show(local,null,!!ws);
     if(!ws)return;

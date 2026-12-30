@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { softenForeground } from './foreground-clearance.js?v=1';
-import { townGeometry } from './town-art.js?v=1';
+import { townGeometry } from './town-art.js?v=2';
 
 // Small shared, indexed meshes. Each plant has a single material slot, from roots
 // through leaves. Linear vertex colours supply shadow under each tier of foliage.

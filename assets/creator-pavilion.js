@@ -1,7 +1,7 @@
 // A public sketchbook on a round stone stoop. The craftwork is static:
 // one batch of joinery and one cut-tile mesh, including the tiny landscape.
 import { workshop } from './fairground.js?v=2';
-import { townGeometry } from './town-art.js?v=1';
+import { townGeometry } from './town-art.js?v=2';
 const {sin,cos,PI}=Math;
 const ink=0x213a40,green=0x155655,turquoise=0x25817d,cedar=0x894523,walnut=0x532c24,
   oak=0xbf7540,cream=0xffebbc,ivory=0xfff5d9,brass=0xe9a33a,light=0x1ffdb75,

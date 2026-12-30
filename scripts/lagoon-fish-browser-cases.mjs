@@ -3,7 +3,7 @@ import {fishBook} from '../assets/lagoon-fish-rules.js';
 
 // Use a real key hold on desktop and a continuous finger on mobile. Wait
 // for the visible meter, not a wall-clock delay on a slow renderer.
-async function wind(page,mobile,until){
+export async function wind(page,mobile,until){
   const point=await page.until("(()=>{const b=document.querySelector('.lagoonFish .fishAct'),"+
     "r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;"+
     "return b.contains(document.elementFromPoint(x,y))&&{x,y};})()");

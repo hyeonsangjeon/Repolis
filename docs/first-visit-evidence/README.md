@@ -235,6 +235,14 @@ model swap on an Atelier round trip. Use `REPOLIS_THREE_DIR`
 for a fully local run. This checks the offline path. The [Worker guide](../../cloudflare-taxi/README.md#rémi-and-the-town-clock)
 covers the separate operator check against Foundry.
 
+Within this group, `FIRST_VISIT_CASE=midnight,rounds` checks both sides of
+the KST year boundary, the reduced-motion preview, postcard render-target
+cleanup, the original camera position after three Atelier visits and a
+single parlor download. The rounds cases inject a fictional PR into a
+temporary daybook and intercept its one explicit, credential-free read.
+They check that reopening the summary reuses the result and that title
+markup stays literal text.
+
 For the optional two-browser test, use a fresh loopback room each run.
 Serve the project on 127.0.0.1 port 8000. Use Node 24 with `ws` and
 Playwright 1.48 or later available to `require` through `NODE_PATH`.

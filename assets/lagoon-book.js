@@ -1,4 +1,4 @@
-import {fishBook} from './lagoon-fish-rules.js?v=2';
+import {fishBook} from './lagoon-fish-rules.js?v=3';
 
 export const games=['fish','row','stars','moon','bird'];
 export const shelfKey='repolis:lagoon:v1';

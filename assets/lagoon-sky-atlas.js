@@ -1,10 +1,11 @@
-import {moonLight} from './lagoon-sky-quiz.js?v=3';
+import {moonLight} from './lagoon-sky-quiz.js?v=4';
+import {charts} from './lagoon-sky-charts.js?v=1';
 
 // Small engraved plates in an 800 × 520 sky. Positions are rounded, rotated
 // sketches of the main stars, not constellation borders or a live ephemeris.
 // Each list is [x,y,relative size,optional hue] in the same frame as its
 // illustration. Keeping the lines independent preserves the puzzle's clues.
-const atlas={
+export const atlas={...charts,
   orion:{
     points:[[399,100,5],[318,141,9,'#ff8852'],[440,158,6],[412,267,5],[395,282,5],[376,294,5],[348,420,6],[482,396,9,'#8adfff']],
     chains:[[0,1,5,4,3,2,0],[5,6,7,3]],
@@ -105,7 +106,7 @@ function field(c,moon,reveal){
   c.restore();
 }
 
-function constellate(c,{points,chains,outline,etch},reveal){
+function constellate(c,{points,chains,outline,etch},reveal,missing){
   if(reveal){
     const wash=c.createLinearGradient(245,64,532,405);
     wash.addColorStop(0,'#a4ffff58');wash.addColorStop(.57,'#5d9dd731');wash.addColorStop(1,'#ff966e38');
@@ -123,7 +124,10 @@ function constellate(c,{points,chains,outline,etch},reveal){
   c.strokeStyle=reveal?'#fff2b3':'#d1faffed';c.lineWidth=3.2;
   if(!reveal)c.setLineDash([9,7]);
   c.stroke();c.setLineDash([]);
-  for(const [x,y,r,hue] of points){
+  for(const [index,[x,y,r,hue]] of points.entries()){
+    if(missing&&index===Math.floor(points.length/2)){
+      dot(c,x,y,17,'#192043');ring(c,x,y,17,'#ffcc66',3);continue;
+    }
     const color=hue||(reveal?'#ffbd55':'#8adfff');
     haze(c,x,y,8*r,color+'5a');
     haze(c,x,y,4*r,color+'e6');
@@ -307,7 +311,18 @@ export function skyPlate(canvas,{compact,reduced}){
     ink.lineCap='round';ink.lineJoin='round';
     const reveal=state.phase==='reveal';
     field(ink,!state.art,reveal);
-    if(state.art)constellate(ink,atlas[state.art],reveal);
+    if(state.art)constellate(ink,atlas[state.art],reveal,!reveal&&state.task==='missing');
+    else if(!reveal&&state.task==='eclipse'){
+      const lunar=state.subject===4;
+      const earth=lunar?405:617,moon=lunar?617:405;
+      ink.strokeStyle='#ffea92';ink.lineWidth=2;ink.setLineDash([5,7]);
+      ink.beginPath();ink.moveTo(178,255);ink.lineTo(617,255);ink.stroke();ink.setLineDash([]);
+      haze(ink,178,255,163,'#ffb631dd');
+      dot(ink,178,255,63,'#ffe17c');dot(ink,171,250,56,'#fff0aa');
+      dot(ink,earth,255,49,'#5da3e6');
+      brush(ink,'M'+earth+' 207l-21 13l4 21l23 13l-6 23l9 21l23 -28l-9 -29l-24 -11l18 -16Z','#80c9b6',1,'#91d7ad');
+      dot(ink,moon,255,24,'#dedbce');dot(ink,moon+7,249,6,'#b8b6b1');dot(ink,moon-8,257,5,'#c4c1b5');
+    }
     else paintMoon(ink,texture??=lunarTexture(compact),step,reveal);
   }
   function show(){
@@ -342,7 +357,7 @@ export function skyPlate(canvas,{compact,reduced}){
     t=0;from=state?.view;direction=delta;state=next;
     action=reduced?'':kind;
     if(action==='turn')return;
-    if(action==='predict'){direction=1;draw(from);show();return;}
+    if(action==='predict'){direction=state.step;draw(from);show();return;}
     draw(state.view);show();
   }
   return {paint,frame,dispose(){

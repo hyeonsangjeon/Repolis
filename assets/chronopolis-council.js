@@ -1,7 +1,7 @@
 // The Council is an open clock gallery. Only the moving hands, the individual
 // bodies and the three sections of wall that can hide a player are separate.
 import { workshop } from './fairground.js?v=2';
-import { townGeometry } from './town-art.js?v=1';
+import { townGeometry } from './town-art.js?v=2';
 
 const {PI,sin,cos,hypot,atan2,min,max,abs}=Math,tau=PI*2;
 const dark=0x17293c,ink=0x1c2333,walnut=0x562a22,cherry=0x833c27,oak=0xaf602f,

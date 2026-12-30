@@ -727,16 +727,20 @@ and the games share the landing and keep separate progress.
 
 | Game | How to play | How to earn a stamp |
 |---|---|---|
-| Fishing | Choose a spot with 1–3 or tap it. Cast, wait for the bite, then hold the button or Space. Ease off when the line gets tight. | Reel in a fish and release it. Each spot has two species. |
-| Rowing | Pick Nari for solo play or share one screen. Match the gold arrow on the beat. In a duet use A/D and ←/→, or touch both sets of paddles together. | Make seven good strokes in eleven beats. Both players must press the indicated direction within 300 ms of one another. |
-| Stars | Pick one of four names with a tap or 1–4. A first miss gives a clue. The reveal draws the figure through the stars. | Identify at least two of three constellations. |
-| Moon | Use the same four controls. Explore the phases after a reveal. The last question asks which phase comes next. | Answer at least two of three questions. |
-| Birds | Check the portrait and scarf before each flight. Follow Blue, Tangerine and Mint once each in shuffled order. Tap an island or press 1–3. Watch again repeats the same flight. | Find the bird in at least two of three flights. |
+| Fishing | Pick a spot with 1–3 or tap it. Cast and wait for the bite. Hold the button or Space to reel. Release when the line tightens or the fish pulls hard. Reel again before too much slack builds up. | Catch and release one fish. Each spot has two species. Later stages add sudden dives, a false dip and a final pull. |
+| Rowing | Pick Nari for solo play or share one screen. Match the gold arrow. In a duet use A/D and ←/→, or touch both sets of paddles together. The pace picks up after good strokes. Follow the arrow past floating logs in stages 4 and 5. | Make seven good strokes in eleven beats. Both players must press the indicated direction within 300 ms of one another. A wrong turn costs one beat. |
+| Stars | Choose with a tap or 1–4. Follow the star patterns and identify a constellation, figure, member star or chart abbreviation. | Get at least two thirds right, starting with two of three. |
+| Moon | Use the same four controls. Explore the phases after a reveal. Later questions ask about earlier and later phases and eclipse alignments. | Get at least two thirds right, starting with two of three. |
+| Birds | Check the portrait and scarf. Tap an island or press its number (1–7). Each correct guess can bring another bird to the flock. Watch again repeats the same flight. | Find the bird in at least two of three flights. Each flight has a different target. |
 
-The sky games use six illustrated constellations and eight Moon phases with
-north up. They show recognizable patterns independently of the date and location.
-See [IAU astroEDU on Orion](https://astroedu.iau.org/activities/orion-constellation-in-3d/)
-and [NASA on Moon phases](https://science.nasa.gov/moon/moon-phases/).
+Each sky round draws three to seven questions without repeating the correct
+subject. The [quiz](../assets/lagoon-sky-quiz.js) has 120 combinations of
+20 illustrated constellations and six tasks. The Moon bank has 64 phase
+and time-step combinations plus two eclipse questions. These are learning
+diagrams with north up on the Moon, independent of date and location.
+See the [IAU constellation list](https://iauarchive.eso.org/public/themes/constellations/),
+[NASA on Moon phases](https://science.nasa.gov/moon/moon-phases/) and
+[NASA on eclipses](https://science.nasa.gov/eclipses/types/).
 
 Open **Album** to pick a game or a fishing spot. Collected fish swim by the
 pier. Tap the whale to greet it. All five stamps unlock **Starwhale Night**
@@ -749,14 +753,24 @@ six species IDs in this tab's `sessionStorage` under `repolis:lagoon:v1`. If
 storage is unavailable, it uses page memory. Rowing partners share one screen.
 The five minigames make no model calls. Anonymous filming omits both departures.
 
-Choose **Standard** or **Challenge** at the pier. Each pace has its own
-[win streak](../assets/lagoon-streak.js) in this tab. Three consecutive wins
-earn a golden or coral captain’s hat for the whale. A loss resets that streak
-and the hat stays unlocked. Only Standard wins enter daily rankings.
-Challenge tightens the fishing and rowing timing, changes the sky quiz and
-speeds up the birds. In Challenge each flight has four to six crossings and
-the interval falls from 460 to 290 ms. A win in either mode lets you send
-a lantern bearing that game’s stamp.
+Open the pace button at the pier to choose **Standard**, **Challenge** or
+**Practice**. Standard and Challenge each have [five stages](../assets/lagoon-levels.js)
+per game. Win to unlock the next stage or choose an unlocked one in the pace
+menu. Clear stage 5 to earn a crown on that game. The device keeps
+up to 50 best stage ratings and six longest released fish in `localStorage`
+under `repolis:lagoon:courses:v1`. A recorded length restores that fish to the
+album on the next visit. Weight is a fictional estimate from length. Practice
+replays stage 1 without changing the album, streaks, records or lanterns.
+
+Standard and Challenge each have their own [win streak](../assets/lagoon-streak.js)
+in this tab. Three consecutive wins earn a golden or coral captain’s hat for
+the whale. A loss resets that streak and the hat stays unlocked. Challenge
+tightens fishing and rowing timing, allows a single guess on each sky
+question and speeds up the birds. A win in either mode lets you send a
+lantern bearing that game’s stamp. **Only Standard stage 1** enters the daily
+rankings so longer quizzes and harder courses keep separate scores.
+Rowing partners share stage progress on the device. Solo and duet results
+use different daily boards.
 
 Open the trophy at the pier or **Daily rankings** after a win. Each board
 starts fresh at midnight in Korea. Stamps and the album keep their own
@@ -786,8 +800,8 @@ self-reported and checked against [game limits](../assets/lagoon-ranking.js).
 Escape pauses or resumes play. The back arrow returns to the pier and the
 exit button returns to town. Switching tabs pauses the round. Reduced motion
 gives the player manual control of the bird flight, a longer bite window and
-28 seconds for rowing with a 500 ms duet window. Standard rowing takes up to
-20 seconds. The [lagoon](../assets/lagoon.js) borrows the existing renderer,
+up to 28 seconds for rowing with a 500 ms duet window. Standard rowing
+without reduced motion takes up to 20 seconds. The [lagoon](../assets/lagoon.js) borrows the existing renderer,
 pauses the exterior and releases each game's scene and controls on exit. In
 `?dbg`, inspect `window.__lagoon()`. Run `FIRST_VISIT_GROUP=lagoon,mail` with
 the [local browser runner](first-visit-evidence/README.md) to check both routes.
@@ -841,6 +855,20 @@ Korea. You can finish in one visit or spread the deliveries across seven nights.
   notebook also clears the device’s week, pictures and receipt. The shared
   room retains its anonymous lights until the end of the week.
 
+### Fountain Square at the turn of the year
+
+Tap the fountain from nearby or send a heart by the water. Two visitors who
+exchange hearts within four seconds light up a second heart. The lights
+use one fixed point buffer shared with the [year show](../assets/year-turn.js).
+
+The celebration uses Korea Standard Time. On December 30–31 and January 1–3,
+**Town · visits** offers a short fireworks view and a seasonal postcard.
+A tap or Escape restores your camera and time of day. Outdoors, the last ten
+seconds of December 31 count down to midnight. January's first three days
+also have a short hourly show near the fountain. The passport keeps just
+the latest New Year stamp on the device. Reduced motion skips automatic
+bursts and holds the manual composition still.
+
 ### Life by the canal
 
 In the original town, open **Town · visits → Journal & Workshop**. Expand a
@@ -873,6 +901,12 @@ talking to a visitor and existing story invitations can delay the 3D walk.
   and eight public signals. Memories and articles age out after 30 days,
   signals after seven. The board holds links, PR titles and live lines in
   page memory. The saved record can include a public slug and PR number.
+* [Rémi’s board](../assets/remi-briefing.js) groups today's PR sightings
+  with yesterday's entries by public house and number. A sighting date
+  records a patrol. A merge date follows GitHub's merge time. Choosing
+  **Changes** makes an anonymous GET for that one public PR. The board
+  shows its title, state, file count and line totals in the current view.
+  This action uses no AI calls and stores no response.
 * The workshop checks up to five recently updated open PRs for the chosen
   public house. It distinguishes verified Dependabot PRs and reads check
   runs and status contexts for each head. The button allows three manual

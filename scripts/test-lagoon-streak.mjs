@@ -80,3 +80,38 @@ for(const id of ['stars','moon']){
   assert.equal(quiz.advance().won,true);
 }
 console.log('Lagoon challenge rules, streak isolation and captain hats passed.');
+
+import {lagoonLevels} from '../assets/lagoon-levels.js';
+const fresh=lagoonLevels(),rewards={won:true,score:3};
+for(const id of ['fish','row','bird','moon','stars']){
+  for(let i=1;i<=5;i++){
+    assert.equal(fresh.course('standard',id).level,i);
+    assert(!fresh.select('standard',id,i+1));
+    fresh.finish('standard',id,i,{won:false,score:1});
+    assert.equal(fresh.course('standard',id).done,i-1);
+    fresh.finish('standard',id,i,rewards);
+    assert.equal(fresh.course('challenge',id).level,1);
+  }
+  const copy=lagoonLevels(fresh.export());
+  assert.equal(copy.course('standard',id).done,5);
+  assert.deepEqual(copy.course('standard',id).grades,[3,3,3,3,3]);
+}
+assert.equal(lagoonLevels('{"standard":[[1,0,1,1,1]]}').course('standard','fish').done,1);
+assert.equal(lagoonLevels('null').course('challenge','fish').done,0);
+assert(fresh.export().length<768);
+const shared=lagoonLevels();
+shared.finish('standard','fish',1,{...rewards,species:1,cm:35});
+shared.merge('{"standard":[[1,2],[1,0,3]],"challenge":[[3]],"catch":[17,27,999]}');
+assert.equal(shared.course('challenge','fish').done,1);
+assert.deepEqual(shared.course('standard','fish').grades,[3,2,0,0,0]);
+assert.equal(shared.course('standard','row').done,1);
+assert.deepEqual([0,1,2].map(shared.catchAt),[17,35,0]);
+const kept=shared.export();
+for(const invalid of [null,'wrong',' '.repeat(769),'{"standard":[{"0":3}],"catch":[null,-1]}']){
+  shared.merge(invalid);
+  assert.equal(shared.export(),kept);
+}
+for(const mode of ['practice','__proto__'])assert.equal(shared.select(mode,'bird',1),false);
+shared.finish('standard','bird',1,{won:true,score:5});
+assert.equal(shared.export(),kept);
+console.log('Lagoon courses · device grades, tab merges, stage gates and released catches passed.');

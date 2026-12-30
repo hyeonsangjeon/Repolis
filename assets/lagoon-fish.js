@@ -1,5 +1,5 @@
-import {fishBook,fishingSpots,moonFishing} from './lagoon-fish-rules.js?v=2';
-import {fishingPier} from './lagoon-fish-view.js?v=3';
+import {fishBook,fishingSpots,moonFishing,fishWeight} from './lagoon-fish-rules.js?v=3';
+import {fishingPier} from './lagoon-fish-view.js?v=4';
 
 function add(parent,tag,name,text){
   const el=document.createElement(tag);
@@ -12,13 +12,13 @@ function add(parent,tag,name,text){
 export function createGame(api){
   const {signal,lang,seed,collected=[],reduced,camera}=api;
   const L=(ko,en)=>lang==='en'?en:ko;
-  const game=moonFishing(seed,collected,reduced,api.challenge);
+  const game=moonFishing(seed,collected,reduced,api.challenge,api.level);
   if(api.spot!==undefined)game.select(api.spot);
   const pier=fishingPier(api,game);
   const hud=add(api.root,'section','lagoonFish');
   const title=L('달빛 낚시','Moonfloat Fishing');
   hud.setAttribute('aria-label',title);
-  const heading=add(hud,'strong','fishTitle',title);
+  const heading=add(hud,'strong','fishTitle',title+' · Lv.'+game.level);
   const blocked=()=>api.blocked()||signal.aborted;
   const spots=add(hud,'div','fishSpots');
   const labels=fishingSpots[lang];
@@ -81,16 +81,24 @@ export function createGame(api){
   }
   function reel(){
     const value=Math.round(game.tension*100),percent=Math.floor(game.progress*100);
-    const status=value>=64||(mode==='hot'&&!game.winding&&value>23)?'hot':'wind';
+    const status=game.surge?'dive':game.warning?'warn':game.slack>.42?'slack':
+      value>=64||(mode==='hot'&&!game.winding&&value>23)?'hot':'wind';
     if(status!==mode){
       mode=hud.dataset.line=status;
-      if(mode==='hot'){
+      if(mode==='warn'||mode==='dive'){
+        if(mode==='warn')api.effect('tick');
+        present('reel',L('손 떼기','Let go'),mode==='warn'?L('곧 힘을 써요!','A pull is coming!'):L('물고기가 힘을 써요!','It’s pulling hard!'));
+      }else if(mode==='slack'){
+        api.effect('tick');
+        present('reel',L('지금 감기','Reel now'),L('줄이 느슨해요!','Too much slack!'));
+      }else if(mode==='hot'){
         api.effect('tick');
         present('reel',L('손 떼기','Let go'),L('줄이 팽팽해요!','The line is tight!'));
       }else{
         present('reel',L('꾹 눌러 감기','Hold to reel'),L('빨간 칸에 닿으면 손을 떼요.','Let go when you reach red.'));
       }
     }
+    if(mode==='slack')bar.style.setProperty('--loose',(game.slack*100).toFixed(1)+'%');
     if(force!==value){
       needle.style.left=value+'%';bar.setAttribute('aria-valuenow',String(value));
       force=value;
@@ -112,19 +120,20 @@ export function createGame(api){
         if(api.collect(fish.id)){
           heading.textContent=L('물빛 도감','Lagoon album')+' · '+(collected.length+1)+'/6';
         }
-        present('release',L('놓아주기','Release'),fish[lang]+' · '+game.cm+' cm');
+        present('release',L('놓아주기','Release'),fish[lang]+' · '+game.cm+' cm · '+fishWeight(game.cm));
       }
       if(phase==='lost'){
         held=null;
-        present('','',game.lost==='line'?L('앗, 줄이 끊겼어요!','Oh! The line snapped.'):L('아쉽게 놓쳤어요.','It swam away.'));
+        present('','',game.lost==='slack'?L('줄이 풀려 놓쳤어요.','The hook slipped loose.'):game.lost==='line'?L('앗, 줄이 끊겼어요!','Oh! The line snapped.'):L('아쉽게 놓쳤어요.','It swam away.'));
       }
       if(phase==='release')present('','',L('또 만나, '+fish.ko+'!','See you, '+fish.en+'!'));
       if(phase==='done'){
         hud.hidden=true;
-        const summary=game.won?fish[lang]+' · '+game.cm+' cm':
+        const summary=game.won?fish[lang]+' · '+game.cm+' cm · '+fishWeight(game.cm):
+          game.lost==='slack'?L('줄이 느슨해지면 바로 감아요.','Reel in as soon as the line goes slack.'):
           game.lost==='line'?L('빨간 칸에 닿을 때 잠깐 쉬어 봐요.','Let go at red and give the line a rest.'):
             L('찌가 잠기면 바로 낚아채요.','Hook as soon as the float dips.');
-        api.finish({won:game.won,score:game.score,cm:game.cm,summary,collect:game.won?[fish.id]:[]});
+        api.finish({won:game.won,score:game.score,cm:game.cm,species:fishBook.indexOf(fish),summary,collect:game.won?[fish.id]:[]});
         return;
       }
     }
@@ -193,7 +202,7 @@ export function createGame(api){
     pause(paused){if(paused)reset();},
     status(){
       const {phase,spot,progress,tension,holding}=game;
-      return {phase,spot,progress,tension,holding,caught:game.won?game.fish.id:null};
+      return {phase,spot,progress,tension,holding,level:game.level,surge:game.surge,warning:game.warning,slack:game.slack,caught:game.won?game.fish.id:null};
     },
     dispose(){reset();hud.remove();}
   };

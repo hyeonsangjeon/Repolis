@@ -92,3 +92,22 @@ for(const hz of [10,30,60,120]){
   assert.equal(difficult.score,1,'a late hook and high line tension cost only bonus stars');
 }
 console.log('Moonfloat Fishing: six species, cast, bite, gentle winding, misses, release and input timing passed.');
+for(let level=1;level<=5;level++)for(const challenge of [false,true])for(const reduced of [true,false]){
+  for(const hz of [10,30,60,120]){
+    const g=moonFishing(hz,[],reduced,challenge,level);
+    g.press();until(g,'bite');g.press();
+    let sawDive=false;
+    for(let i=0;i<hz*36&&g.phase==='reel';i++){
+      if(g.tension>.61||g.warning||g.surge)g.lift();
+      else if(g.tension<.21&&!g.holding)g.press();
+      if(g.surge)sawDive=true;
+      g.tick(1/hz);
+    }
+    assert.equal(g.phase,'caught');
+    assert.equal(sawDive,level>1);
+    const loose=moonFishing(hz,[],reduced,challenge,level);
+    loose.press();until(loose,'bite');loose.press();loose.lift();
+    for(let i=0;i<hz*20&&loose.phase==='reel';i++)loose.tick(1/hz);
+    assert.equal(loose.lost,'slack');
+  }
+}

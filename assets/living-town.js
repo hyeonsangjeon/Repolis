@@ -1,3 +1,4 @@
+import {briefing,readPull} from './remi-briefing.js?v=1';
 import {createDaybook,localConversation} from './town-daybook.js';
 import {residents,bondKey} from './resident-plans.js';
 import {inspectResult,reviewEvents,meetingResult} from './town-events.js';
@@ -43,6 +44,61 @@ export function livingTown({dialog,catalog,language,weather,night,endpoint,chang
   const body=dialog.querySelector('section'),status=dialog.querySelector('small'),tabs=dialog.querySelector('nav');
   const key=()=>book.state.day+'/'+book.state.slot;
   const cue=()=>reviewEvents(report,book.state.day)[0]?.kind||book.state.signals[0]?.kind||book.state.promise.kind;
+  const briefingNow=()=>briefing(book,report,ko());
+  let detail=null;
+  const stopRead=()=>{detail?.abort();detail=null;};
+  function drawBoard(){
+    const b=briefingNow();
+    const board=el('article','logboard');
+    board.append(el('small','','✦  '+pick('레미의 오늘 순찰 기록','Rémi’s rounds today')+'  ·  '+book.state.day.slice(5).replace('-','.')+' KST'));
+    board.append(el('h3','',b.line||pick('오늘 점검한 PR 기록은 아직 없어요. 어느 집부터 들러 볼까요?',
+      'No PRs in today’s log yet. Which house shall we visit?')));
+    const count=b.rows.length;
+    if(count)board.append(el('p','',pick('오늘 기록한 PR '+count+'건','PRs logged today · '+count)+
+      (b.checked?'  ·  '+pick('점검 ','Checked ')+new Date(Date.parse(b.checked)+32400000).toISOString().slice(11,16)+' KST':'')));
+    function finding(e){
+      const node=el('div','finding'),info=el('div');
+      const caption=e.kind==='merge'?word('merge'):(e.dependabot||e.kind==='bot'?'Dependabot':word(e.kind))+
+        (e.ci?'  ·  CI '+word(e.ci):'');
+      info.append(link(e.repo+' #'+e.number,e.url),el('p','',caption));
+      node.append(info);
+      const facts=el('p','facts'); facts.setAttribute('role','status');
+      const more=button('facts-'+e.day+'-'+e.id,pick('변경 요약','Changes'),async()=>{
+        if(more.disabled)return;
+        if(facts.dataset.ready){facts.hidden=!facts.hidden;return;}
+        stopRead();
+        const ctrl=detail=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);
+        facts.textContent=pick('GitHub 공개 기록 확인 중…','Reading this public PR…');
+        more.disabled=true;
+        let result;
+        try{ result=await readPull(e,ctrl.signal); }catch{}finally{
+          clearTimeout(timer);more.disabled=false;
+          if(detail===ctrl)detail=null;
+        }
+        if(!facts.isConnected||!dialog.open||page!=='shop')return;
+        if(!result||ctrl.signal.aborted){
+          facts.textContent=pick('기록을 불러오지 못했어요. PR 링크에서 확인해 주세요.','Could not load details. Open the PR link.');
+          return;
+        }
+        facts.dataset.ready='yes';
+        const state={merged:pick('병합','Merged'),open:pick('열림','Open'),closed:pick('닫힘','Closed')}[result.state];
+        facts.replaceChildren(el('b','',result.title),el('br'),state+' · '+result.files+pick('개 파일',' files')+
+          ' · +'+result.added+'  −'+result.removed+' · '+localTime(result.updated));
+      });
+      node.append(more,facts);
+      return node;
+    }
+    for(const e of b.rows.slice(0,2))board.append(finding(e));
+    if(count>2||b.yesterday.length){
+      const others=el('details','previous');
+      others.append(el('summary','',pick('나머지 기록과 어제의 PR','More entries and yesterday’s PRs')));
+      for(const e of b.rows.slice(2))others.append(finding(e));
+      if(b.yesterday.length)others.append(el('small','',pick('어제의 기록','Yesterday')));
+      for(const e of b.yesterday)others.append(finding(e));
+      board.append(others);
+    }
+    body.append(board);
+  }
   function resetSlot(){
     turns=null;queued=null;report=null;failed=false;nextPoll=0;discussions=1;warning='';
   }
@@ -62,6 +118,7 @@ export function livingTown({dialog,catalog,language,weather,night,endpoint,chang
     }catch{}finally{clearTimeout(timer);if(ctrl===edition)edition=null;}
   }
   function cancel(){
+    stopRead();
     request?.abort();request=null;loading='';
     edition?.abort();edition=null;
   }
@@ -163,6 +220,7 @@ export function livingTown({dialog,catalog,language,weather,night,endpoint,chang
     }
   }
   function render(top=false){
+    stopRead();
     const expanded=top?[]:[...body.querySelectorAll('details[open]')].map(n=>n.className);
     const scroll=top?0:body.scrollTop,focus=body.contains(document.activeElement)?document.activeElement.dataset.book:null;
     online=!!endpoint();updateTitle();body.replaceChildren();
@@ -215,6 +273,7 @@ export function livingTown({dialog,catalog,language,weather,night,endpoint,chang
       }
       note(pick('마을 시계는 한국 시간으로 0시, 6시, 12시, 18시에 넘어가요.','The town clock turns at 00, 06, 12 and 18 KST.'));
     }else{
+      drawBoard();
       const select=el('select');select.dataset.book='repo';select.setAttribute('aria-label',pick('공개 저장소','Public repository'));
       for(const name of choices)select.add(new Option(name,name,false,name===repo));
       select.onchange=()=>{stop();repo=select.value;selected=repo;failed=false;report=null;render();};
@@ -266,7 +325,7 @@ export function livingTown({dialog,catalog,language,weather,night,endpoint,chang
     if(dialog.open&&(rev!==book.state.rev||online!==!!endpoint()))render();
     readEdition();
   }
-  return {outing,tick,forget,greeting,get state(){return book.state;},started(plan){planKey=plan.slot;queued=null;},
+  return {outing,tick,forget,greeting,brief:()=>briefingNow().line,get state(){return book.state;},started(plan){planKey=plan.slot;queued=null;},
     workshopReady(){if(dialog.open&&page==='shop'&&!loading&&canWatch?.())render();},
     open(tab='book'){
       clear();page=tab;warning='';

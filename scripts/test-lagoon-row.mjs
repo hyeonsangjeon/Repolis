@@ -83,6 +83,9 @@ for(const reduced of [false,true]){
   assert.equal(lose.won,false);
   assert.equal(lose.score,0);
   assert.equal(lose.last,'miss');
+  const tail=rowRace(999,reduced);tail.start(1);
+  tail.tick(tail.limit-1e-10);
+  assert.equal(tail.phase,'finish');assert.equal(tail.limit-tail.time,0);
 
   const edge=rowRace(15,reduced);
   edge.start(2);
@@ -104,3 +107,37 @@ for(const reduced of [false,true]){
   assert.equal(edge.best,1);
 }
 console.log('Lagoon rowing · seeded turns, two distinct inputs, synchronization, solo partner, final beat, accessibility and timeout passed.');
+for(let level=1;level<=5;level++)for(const reduced of [false,true])for(const challenge of [true,false]){
+  const r=rowRace(71,reduced,challenge,level);
+  const start=r.period,window=r.window;
+  r.start(2);
+  for(let i=0;i<7;i++){
+    next(r);
+    assert.equal(r.obstacle,level>=4&&(i===2||i===4||i===5&&level===5));
+    assert(r.press(1,r.target));
+    assert(r.press(2,r.target));
+  }
+  assert(r.won&&r.window<window&&r.period<start);
+}
+
+// After six accelerated strokes, a missed final turn must still have a
+// monotonic countdown and a clean timeout at different frame rates.
+for(const dt of [1/10,1/30,1/60,1/120,.087])for(const reduced of [false,true]){
+  for(const challenge of [true,false])for(let level=1;level<=5;level++){
+    const race=rowRace(1,reduced,challenge,level);
+    race.start(2);
+    let left=race.limit;
+    for(let i=0;i<3600&&race.phase==='row';i++){
+      race.tick(dt);
+      if(race.open&&race.offset>=0&&race.progress<6){
+        race.press(1,race.target);race.press(2,race.target);
+      }
+      const remaining=race.limit-race.time;
+      assert(remaining<=left+1e-7);
+      left=remaining;
+    }
+    assert.equal(race.phase,'finish');
+    assert.equal(race.progress,6);
+    assert.equal(left,0);
+  }
+}

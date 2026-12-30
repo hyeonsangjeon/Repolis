@@ -1,7 +1,7 @@
 // The same step-through bicycle hangs in the rack and carries the traveler.
 // Frame coordinates face +Z. The hubs and crank all turn about local +X.
 import { workshop } from './fairground.js?v=2';
-import { townGeometry } from './town-art.js?v=1';
+import { townGeometry } from './town-art.js?v=2';
 
 const {PI,sin,cos,atan2,hypot}=Math;
 const paint=0x139994,deep=0x105758,night=0x183046,ivory=0xfff0ca,
