@@ -1,3 +1,4 @@
+import { townGeometry } from './town-art.js?v=1';
 import { plantNews } from './house-garden.js?v=1';
 
 // The cap has two continuous slopes. Its depth and rise stay inside the
@@ -185,7 +186,7 @@ export function alignRoofShingles(geometry,roof){
 // One static, indexed batch per close-up house. All pieces are authored in
 // local street coordinates, then turned together for the other three faces.
 // Packed colors and normals avoid a texture atlas or per-piece materials.
-export function houseTrimGeometry(THREE,geometry,spec,compact){
+export function houseTrimGeometry(THREE,geometry,spec,compact,plinth){
   const {w,h,d,topW,topH,kind,roof,roofColor,accent,ruin}=spec;
   const positions=[],indices=[],colors=[],normals=[];
   const front=d*.5,half=w*.5,wood=0x643e31,cream=0xfff2d6,stone=0xe6bf8e,
@@ -690,8 +691,73 @@ export function houseTrimGeometry(THREE,geometry,spec,compact){
     turn=0;
   }
   if(spec.garden) plantNews(spec,compact,{block,beam,carving,trim,jewel,roundel,dome,bloom});
+  // Cast ornaments into this house's existing packed plinth. Prioritize
+  // the door over upper floors. A busy garden may already fill its budget.
+  const packed=plinth&&townGeometry('H_Enamel');
+  if(packed&&!ruin&&spec.board){
+    const room=(compact?82:144)*1024;
+    const castStart=positions.length/3,finish=[];
+    const cost=part=>part.attributes.position.count*13+part.index.count*2;
+    const fits=(part,count=1)=>positions.length/3*13+indices.length*2+cost(part)*count<=room;
+    function inlay(name,x,y,z,sx=1,sy=1){
+      const part=townGeometry('H_'+name);
+      if(!part) return;
+      const {position,normal,color}=part.attributes,index=part.index;
+      const start=positions.length/3;
+      if(!fits(part)) return;
+      const p=position.array,n=normal.array,c=color.array;
+      for(let i=0;i<position.count*3;i+=3){
+        positions.push(x+p[i]*sx,y+p[i+1]*sy,z+p[i+2]);
+        const u=n[i]/sx,v=n[i+1]/sy,w=n[i+2],k=127/(Math.hypot(u,v,w)||1);
+        normals.push(Math.round(u*k),Math.round(v*k),Math.round(w*k));
+        colors.push(c[i],c[i+1],c[i+2]);
+        // Mark milky glass separately from gold caps. A negative value
+        // catches snow only on the upper horizontal trim.
+        const pane=name==='Pendant'&&c[i+2]>70&&p[i+1]<.067&&p[i+1]>-.33;
+        finish.push(pane?127:n[i+1]>104?-93:0);
+      }
+      for(let i=0;i<index.count;i++) indices.push(start+index.array[i]);
+      return true;
+    }
+    const {width,height,y,z}=spec.board,scale=width/3.1;
+    if(inlay('Enamel',0,y,z,scale,height/1.06)){
+      if(kind!=='villa') inlay('Filigree',0,y,z,scale,height/1.06);
+      const pendant=townGeometry('H_Pendant');
+      if(pendant&&w>=4&&kind!=='shop'&&fits(pendant,2)){
+        for(const sign of [-1,1]) inlay('Pendant',sign*1.84*scale,y-.278,z+.131,.84,.84);
+      }
+    }
+    if(roof==='flat') inlay('Parapet',0,topH+.109,topW*.505,topW*.247);
+    if(grand||villa){
+      const wh=h*(villa?.66:kind==='mansion'?.8:.72),n=wh>8.2?3:wh>4.9?2:1;
+      const upper=wh*(n-.43)/n,wd=d*(villa?.4:.41);
+      for(const s of villa?[1]:[-1,1]){
+        const x=s*w*(villa?.66:.72);
+        if(wh-upper>1.19) inlay('Fanlight',x,upper+.835,wd+.198);
+        if(n>1) inlay('Loggia',x,upper-.789,wd+.136);
+      }
+    }
+    if(a>.66&&h-floors.at(-1)>b*.812+1.04){
+      for(const x of xs) inlay('Fanlight',x,floors.at(-1)+.86*b,front+.268,a,1);
+    }
+    if(finish.length){
+      const glaze=new Int8Array(positions.length/3);
+      glaze.set(finish,castStart);
+      geometry.setAttribute('glaze',new THREE.BufferAttribute(glaze,1,true));
+    }
+  }
   geometry.setIndex(indices);
-  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  if(packed){
+    // Sub-millimetre precision on a 20-unit house, including desktop
+    // facades. Keep the pre-existing outline in the original world units.
+    let extent=1;
+    for(const value of positions) extent=Math.max(extent,Math.abs(value));
+    const quantized=new Int16Array(positions.length);
+    for(let i=0;i<positions.length;i++) quantized[i]=Math.round(positions[i]*32767/extent);
+    geometry.setAttribute('position',new THREE.BufferAttribute(quantized,3,true));
+    plinth.scale.setScalar(extent);
+    for(const child of plinth.children) child.scale.multiplyScalar(1/extent);
+  }else geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
   geometry.setAttribute('normal',new THREE.Int8BufferAttribute(normals,3,true));
   geometry.setAttribute('color',new THREE.Uint8BufferAttribute(colors,3,true));
   geometry.computeBoundingSphere();

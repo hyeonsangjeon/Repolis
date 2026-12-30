@@ -1,6 +1,6 @@
 // A local walk links the market’s story addresses to their actual garden gates.
 // The art is painted from a fixed palette. Catalog strings only go to textContent.
-import {paper,workshop} from './lantern-crafts.js?v=1';
+import {paper,workshop} from './lantern-crafts.js?v=2';
 import * as T from 'three';
 
 const notes=[

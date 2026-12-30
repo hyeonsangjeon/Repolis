@@ -1,7 +1,7 @@
 // Rémi's canal-side repair shop. All coordinates stay local to the building.
 // The resident is a separate rig so the town can send him out on his rounds.
 import * as T from 'three';
-import {assembly} from './plaza.js?v=4';
+import {assembly} from './plaza.js?v=5';
 
 const {sin,cos,PI}=Math, tau=PI*2;
 const ink=0x241e32,oak=0x653129,walnut=0x3b2024,chestnut=0xb45e35,
@@ -63,33 +63,36 @@ function cog(p,x,y,z,r,c=brass){
 
 // One atlas, drawn once. The lower strip is a painted enamel sign;
 // the two upper fields paint clay slates and uneven limewashed bricks.
-function facade(compact,lang){
+function facade(compact,lang,signOnly=false){
   const canvas=document.createElement('canvas'),scale=compact?.5:1;
-  canvas.width=1024*scale;canvas.height=512*scale;
+  canvas.width=1024*scale;canvas.height=(signOnly?128:512)*scale;
   const c=canvas.getContext('2d');c.scale(scale,scale);
   const gradient=(y,h,a,b)=>{
     const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);return g;
   };
-  c.fillStyle='#142538';c.fillRect(0,0,512,384);
-  c.save();c.beginPath();c.rect(0,0,512,384);c.clip();
-  for(let j=13;j>=-1;j--)for(let i=-1;i<15;i++){
-    const x=i*38+19*(j%2),y=j*32-5;
-    const tint=['#207d7b','#287470','#408c83','#126875','#377c76'][(i*17+j*13+67)%5];
-    c.fillStyle=gradient(y,46,'#0c344e',tint);c.strokeStyle='#122c37';c.lineWidth=2;
-    c.beginPath();c.roundRect(x,y,38,48,[0,0,17,17]);c.fill();c.stroke();
-    c.strokeStyle='#94d4b9';c.globalAlpha=.55;
-    c.beginPath();c.arc(x+19,y+29,15,.14*PI,.78*PI);c.stroke();c.globalAlpha=1;
+  if(signOnly)c.translate(0,-384);
+  else{
+    c.fillStyle='#142538';c.fillRect(0,0,512,384);
+    c.save();c.beginPath();c.rect(0,0,512,384);c.clip();
+    for(let j=13;j>=-1;j--)for(let i=-1;i<15;i++){
+      const x=i*38+19*(j%2),y=j*32-5;
+      const tint=['#207d7b','#287470','#408c83','#126875','#377c76'][(i*17+j*13+67)%5];
+      c.fillStyle=gradient(y,46,'#0c344e',tint);c.strokeStyle='#122c37';c.lineWidth=2;
+      c.beginPath();c.roundRect(x,y,38,48,[0,0,17,17]);c.fill();c.stroke();
+      c.strokeStyle='#94d4b9';c.globalAlpha=.55;
+      c.beginPath();c.arc(x+19,y+29,15,.14*PI,.78*PI);c.stroke();c.globalAlpha=1;
+    }
+    c.restore();
+    c.fillStyle='#bb7251';c.fillRect(512,0,512,384);
+    c.save();c.beginPath();c.rect(512,0,512,384);c.clip();
+    for(let j=0;j<12;j++)for(let i=-1;i<8;i++){
+      const x=512+64*i+j%2*32,y=32*j;
+      c.fillStyle=gradient(y,32,'#ffdfa1',['#e69059','#f1a871','#e79c6c','#ec9c63','#f7b573'][(j*17+i*13+17)%5]);
+      c.beginPath();c.roundRect(x+1,y+1,62,30,4);c.fill();
+      c.fillStyle='#9b603520';c.fillRect(x+11+j%5*4,y+12,9,4);
+    }
+    c.restore();
   }
-  c.restore();
-  c.fillStyle='#bb7251';c.fillRect(512,0,512,384);
-  c.save();c.beginPath();c.rect(512,0,512,384);c.clip();
-  for(let j=0;j<12;j++)for(let i=-1;i<8;i++){
-    const x=512+64*i+j%2*32,y=32*j;
-    c.fillStyle=gradient(y,32,'#ffdfa1',['#e69059','#f1a871','#e79c6c','#ec9c63','#f7b573'][(j*17+i*13+17)%5]);
-    c.beginPath();c.roundRect(x+1,y+1,62,30,4);c.fill();
-    c.fillStyle='#9b603520';c.fillRect(x+11+j%5*4,y+12,9,4);
-  }
-  c.restore();
   c.fillStyle=gradient(384,128,'#196766','#0c3548');c.fillRect(0,384,1024,128);
   c.strokeStyle='#fcca71';c.lineWidth=5;c.beginPath();c.roundRect(12,394,1000,108,27);c.stroke();
   c.font=lang==='ko'?'bold 84px "Apple SD Gothic Neo",sans-serif':'bold 83px Georgia,serif';
@@ -109,11 +112,11 @@ function facade(compact,lang){
     for(const [i,j] of [[0,0],[1,0],[1,1],[0,1]]){
       const v=new T.Vector3((i-.5)*w,(j-.5)*h,0).applyEuler(q);
       xyz.push(v.x+x,v.y+y,v.z+z);
-      uv.push((left+3+(width-6)*i)/1024,1-(top+3+(height-6)*(1-j))/512);
+      uv.push((left+3+(width-6)*i)/1024,1-(top+3+(height-6)*(1-j)-(signOnly?384:0))/(signOnly?128:512));
     }
     indices.push(base,base+1,base+2,base,base+2,base+3);
   }
-  for(const s of [-1,1]){
+  if(!signOnly)for(const s of [-1,1]){
     field(s*1.79,5.124,0,5.92,Math.hypot(3.5,3),-Math.atan2(3.5,3),s*PI/2,0,0,512,384);
     field(s*3.18,1.86,0,5.03,3.24,0,s*PI/2,512,0,512,384);
     field(0,1.86,s*2.492,6.33,3.24,0,s===1?0:PI,512,0,512,384);
@@ -124,7 +127,7 @@ function facade(compact,lang){
   geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   geom.setIndex(indices);geom.computeVertexNormals();
   const mesh=new T.Mesh(geom,new T.MeshLambertMaterial({map,emissiveMap:map}));
-  mesh.name='Rémi · hand-painted tiles';mesh.receiveShadow=true;
+  mesh.name=signOnly?'Rémi · enamel':'Rémi · hand-painted tiles';mesh.receiveShadow=true;
   return mesh;
 }
 
@@ -586,19 +589,47 @@ function washes(porch){
   return {mesh,show:(night,flower)=>geom.setDrawRange(0,night?(flower?index.length:dusk):day)};
 }
 
-export function createRemiWorkshop({compact=false,reduced=false,winter=false,night=false,lang='ko'}={}){
+export function createRemiWorkshop({compact=false,reduced=false,winter=false,night=false,lang='ko',defer=false}={}){
   const root=new T.Group();root.name='Rémi · atelier';
   const lit=new T.MeshLambertMaterial({vertexColors:true});
   const skin=new T.MeshLambertMaterial({vertexColors:true});
   const glowing=new T.MeshBasicMaterial({vertexColors:true});
   const detail=new T.MeshBasicMaterial({vertexColors:true});
-  const frame=paint(compact,lit),glass=paint(compact,glowing),painted=facade(compact,lang);
-  house(frame,glass,winter);
-  const timber=frame.finish('Rémi · timber and copper');
-  timber.castShadow=true;
-  const panes=glass.finish('Rémi · honey glass');
-  const mint=paint(compact,lit);bicycle(mint);
-  const bike=mint.finish('Rémi · mint bicycle');bike.position.set(2.35,.016,3.75);bike.rotation.y=-.156;
+  const remi=new T.Group();
+  remi.name='Rémi';
+  let painted,view,loading,model='waiting',disposed=false;
+  const ctrl=new AbortController();
+  // Leave a silhouette in distant views and during slow downloads. These
+  // two batches retire as soon as the full model or its fallback is ready.
+  function outline(){
+    const wall=paint(true,lit),worker=paint(true,lit);
+    wall.box(cream,0,1.86,0,6.3,3.6,4.95);
+    wall.box(oak,0,4.14,0,3.89,3.89,4.92,PI/4);
+    for(const s of [-1,1]){
+      wall.box(blue,1.86*s,4.97,0,4.91,.24,5.93,-s*.67);
+      wall.box(brass,2*s,1.87,2.53,1.72,1.71,.18);
+    }
+    wall.coin(ivory,0,4.8,2.59,.93,.27,10);
+    wall.box(bay,0,1.36,2.59,1.65,2.69,.26);
+    worker.post(blue,0,.78,0,.39,1.52);
+    worker.bud(chestnut,0,1.99,0,.68,.71,.68);
+    worker.post(teal,0,2.46,0,.64,.47,.78);
+    const house=wall.finish('Rémi · distant gable'),cap=worker.finish('Rémi · distant cap');
+    root.add(house);remi.add(cap);
+    return [house,cap];
+  }
+  // The original sculpt remains playable offline or without meshopt.
+  function classic(){
+    const frame=paint(compact,lit),glass=paint(compact,glowing),mint=paint(compact,lit);
+    house(frame,glass,winter);
+    const timber=frame.finish('Rémi · timber and copper');
+    timber.castShadow=true;
+    bicycle(mint);
+    const bike=mint.finish('Rémi · mint bicycle');bike.position.set(2.35,.016,3.75);bike.rotation.y=-.156;
+    const {rig,animate}=mechanic(compact,lit,skin,detail);
+    root.add(timber,glass.finish('Rémi · honey glass'),bike);remi.add(rig);
+    return {bike,animate,rig};
+  }
   const flowers=paint(compact,lit),decor=paint(compact,glowing);
   // The milestones are prefixes of a single indexed mesh. Replaying an
   // earlier day or changing stages never allocates or frees a geometry.
@@ -606,13 +637,55 @@ export function createRemiWorkshop({compact=false,reduced=false,winter=false,nig
   planter(flowers,planting);bunting(decor,festoon);
   const garden=flowers.finish('Rémi · canal garden'),ornament=decor.finish('Rémi · festoon');
   garden.position.set(-2.45,0,3.65);
-  const {rig:remi,animate}=mechanic(compact,lit,skin,detail);
   const porch=washes(true);
   remi.position.set(0,0,4.1);remi.add(washes(false).mesh);
-  root.add(timber,panes,painted,garden,bike,ornament,remi,porch.mesh);
-  const owned=new Set();
-  root.traverse(o=>{if(o.isMesh){owned.add(o.geometry);owned.add(o.material);}});
-  owned.add(painted.material.map);
+  root.add(garden,ornament,remi,porch.mesh);
+  const owned=new Set([lit,skin,glowing,detail]);
+  const distant=outline();
+  function own(o){
+    if(o.isMesh){owned.add(o.geometry);owned.add(o.material);}
+  }
+  root.traverse(own);
+  async function prepare(){
+    if(disposed)return;
+    model='loading';
+    let timer;
+    try{
+      // Dynamic imports themselves cannot be aborted. Bound them too and
+      // discard any result that arrives after fallback or scene teardown.
+      const load=async()=>{
+        const {loadAtelier,attachAtelier}=await import('./remi-model.js?v=2');
+        ctrl.signal.throwIfAborted();
+        const asset=await loadAtelier(compact,ctrl.signal);
+        if(ctrl.signal.aborted){asset.release();return;}
+        view=attachAtelier(asset,{root,remi,lit,skin,glowing,detail,winter,reduced});
+        model='blender';
+      };
+      await Promise.race([load(),new Promise((_,fail)=>{
+        timer=setTimeout(()=>fail(Error('Workshop load timeout')),8000);
+      })]);
+    }catch{
+      ctrl.abort();
+      if(disposed)return;
+      view=classic();
+      model='classic';
+    }finally{clearTimeout(timer);}
+    if(disposed)return;
+    for(const mesh of distant){
+      mesh.removeFromParent();owned.delete(mesh.geometry);mesh.geometry.dispose();
+    }
+    distant.length=0;
+    painted=facade(compact,lang,model==='blender');root.add(painted);
+    owned.add(painted.material.map);
+    root.traverse(own);
+    // The town reparents Rémi to the scene and attaches its own speech
+    // sprite. Only the rig and shadow belong to this factory.
+    view.rig.traverse(own);
+    lightingReady=false;
+    setNight(night);
+    root.updateMatrixWorld(true);remi.updateMatrixWorld(true);
+  }
+  function preload(){return loading??=prepare();}
   let inBloom=false,lightingReady=false;
   function setStage(stage){
     const n=T.MathUtils.clamp(stage|0,0,3);
@@ -624,6 +697,7 @@ export function createRemiWorkshop({compact=false,reduced=false,winter=false,nig
     ornament.geometry.setDrawRange(0,count);ornament.visible=count>0;
   }
   function setNight(on){
+    view?.clock?.(Date.now());
     if(lightingReady&&night===on)return;
     lightingReady=true;
     night=on;porch.show(night,inBloom);
@@ -631,16 +705,21 @@ export function createRemiWorkshop({compact=false,reduced=false,winter=false,nig
     skin.color.setRGB(...(on?[3.46,2.49,1.33]:[1,1,1]));
     lit.emissive.setHex(on?0x20151c:0x09050b);
     skin.emissive.setHex(on?0x3a2420:0x22120c);
-    painted.material.emissive.setScalar(on?.437:.131);
+    if(painted)painted.material.emissive.setScalar(on?.437:.131);
     glowing.color.setRGB(...(on?[1.68,1.06,.67]:[.946,.946,.946]));
   }
   setStage(0);setOrnament(0);setNight(night);
-  return {root,remi,bike,garden,ornament,setNight,setStage,setOrnament,
-    tick(t,dt,pose='idle',mood='quiet'){animate(t,dt,pose,mood,reduced);},
+  if(!defer)preload();
+  return {root,remi,garden,ornament,setNight,setStage,setOrnament,preload,
+    get bike(){return view?.bike;},get model(){return model;},get ready(){return preload();},
+    restartRepair(){view?.restartRepair?.();},
+    tick(t,dt,pose='idle',mood='quiet'){view?.animate(t,dt,pose,mood,reduced);},
     dispose(){
+      if(disposed)return;
+      disposed=true;ctrl.abort();view?.dispose?.();
       remi.removeFromParent();root.removeFromParent();
       for(const resource of owned)resource.dispose();
-      owned.clear();root.clear();remi.clear();
+      owned.clear();distant.length=0;root.clear();remi.clear();view=painted=null;
     }
   };
 }

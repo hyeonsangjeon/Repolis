@@ -1,8 +1,8 @@
 // Hand-painted pieces for the seven-night procession. Each rigid prop uses
 // one enamel batch, a second for lit glass and a single batch of soft halos.
 import * as T from 'three';
-import {assembly} from './plaza.js?v=4';
-import {jewel} from './lagoon-whale.js?v=2';
+import {assembly} from './plaza.js?v=5';
+import {jewel} from './lagoon-whale.js?v=3';
 
 const {sin,cos,PI}=Math,tau=2*PI;
 const wood=0x6c3040,cedar=0xc0653a,night=0x201f42,brass=0xffb547,cream=0xffe6ad;

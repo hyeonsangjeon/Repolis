@@ -1,6 +1,7 @@
 // The same step-through bicycle hangs in the rack and carries the traveler.
 // Frame coordinates face +Z. The hubs and crank all turn about local +X.
-import { workshop } from './fairground.js?v=1';
+import { workshop } from './fairground.js?v=2';
+import { townGeometry } from './town-art.js?v=1';
 
 const {PI,sin,cos,atan2,hypot}=Math;
 const paint=0x139994,deep=0x105758,night=0x183046,ivory=0xfff0ca,
@@ -145,17 +146,27 @@ function stand(put,compact){
 }
 
 export function createTownBicycles(T,{scene,material,compact,stations}){
-  const {put,batch,dispose}=workshop(T,compact);
+  const {put,stamp,batch,dispose}=workshop(T,compact);
   const pose={seat,grip,crank,radius,wheelRadius};
   const bike=new T.Group();
   bike.name='TownBicycle';
-  frame(put,compact);batch(bike,'BicycleFrame',material);
-  wheel(put,compact);batch(bike,'BicycleWheel',material);
+  const model=townGeometry('T_Bike'),tire=townGeometry('T_Wheel'),gear=townGeometry('T_Crank');
+  function fit(geometry,fallback,name){
+    if(geometry){
+      const part=new T.Mesh(geometry,material);
+      part.name=name;part.receiveShadow=true;
+      bike.add(part);
+    }else{
+      fallback(put,compact);batch(bike,name,material);
+    }
+  }
+  fit(model,frame,'BicycleFrame');
+  fit(tire,wheel,'BicycleWheel');
   const back=bike.children[1],ahead=back.clone();
   back.position.set(0,wheelRadius,rear);
   ahead.position.set(0,wheelRadius,front);
   bike.add(ahead);
-  pedals(put);batch(bike,'BicycleCrank',material);
+  fit(gear,pedals,'BicycleCrank');
   const drive=bike.children[3];
   drive.position.set(0,...crank);
 
@@ -171,9 +182,12 @@ export function createTownBicycles(T,{scene,material,compact,stations}){
       put(shape,color,.098+z,.191+y,.145-x,w,h,d,e.z,e.x,e.y);
     }
     const at=(dy,dz)=>(shape,tint,x,y,z,...rest)=>parked(shape,tint,x,y+dy,z+dz,...rest);
-    frame(parked,compact);
-    for(const z of [rear,front])wheel(at(wheelRadius,z),compact);
-    pedals(at(...crank));
+    const mountPart=(g,y,z)=>stamp(g,.098+z,.191+y,.145,PI/2);
+    if(!mountPart(model,0,0))frame(parked,compact);
+    for(const z of [rear,front]){
+      if(!mountPart(tire,wheelRadius,z))wheel(at(wheelRadius,z),compact);
+    }
+    if(!mountPart(gear,...crank))pedals(at(...crank));
     const holder=new T.Group();
     batch(holder,'BicycleStation',material,true);
     const template=holder.children[0];

@@ -1,6 +1,6 @@
 // The room keeps its three existing atlases. The static view and the woven runner
 // share the right side of the actions sheet, outside the re-localized text.
-import { createScarfCat } from './scarf-cat.js?v=3';
+import { createScarfCat } from './scarf-cat.js?v=4';
 import { drawAtelierValley } from './atelier-valley.js?v=1';
 import { bookcase, plant } from './atelier-library.js?v=1';
 import { installReadingChair } from './atelier-reading.js?v=2';

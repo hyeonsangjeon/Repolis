@@ -218,10 +218,20 @@ photo replacement, the album and the return from the town parade. They
 also check the two outdoor entrances, a garden letter, the companion switch
 and its Monday reset.
 
+The `seventh` and `mail` groups also inspect Vega in her star room and on
+the landing. Both check that the scholar's tablet, face and headdress reach
+the new scene together. The boat and games must stay local after boarding.
+The ordinary ferry can trigger one separate workshop download on the bank.
+
 Select `FIRST_VISIT_GROUP=workshop` to check the original town’s daybook,
 four memory panels, local discussion, gazette, public house selection and
-the taxi ride to Rémi on desktop and emulated mobile. The run reopens the
-workshop three times with remote services blocked. Use `REPOLIS_THREE_DIR`
+the taxi ride to Rémi on desktop and emulated mobile. It checks the chosen
+[workshop model](../../scripts/blender/README.md), the wrench and glove
+positions at the axle, and camera and player restoration. The run reopens
+the workshop three times with remote services blocked. It checks the chosen
+village kit, then repeats startup in a fresh context with one pivot renamed
+in memory. The incomplete kit must fall back as a unit, with no retry or
+model swap on an Atelier round trip. Use `REPOLIS_THREE_DIR`
 for a fully local run. This checks the offline path. The [Worker guide](../../cloudflare-taxi/README.md#rémi-and-the-town-clock)
 covers the separate operator check against Foundry.
 

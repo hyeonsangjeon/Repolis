@@ -1,6 +1,7 @@
 // The arcade seen from the lending stalls. The front of this model faces
 // local +Z. Its parent turns it towards town, along the library's -Z axis.
-import { workshop } from './fairground.js?v=1';
+import { workshop } from './fairground.js?v=2';
+import { townGeometry } from './town-art.js?v=1';
 const {sin,cos,PI}=Math;
 const pine=0x124848,deep=0x123235,brass=0xe5a84e,gold=0xffd57c,amber=0x1ffdb77,
   teal=0x24736d,walnut=0x49281e,cedar=0x91502d,ivory=0xfff2d8,sand=0xe4cda5,red=0x9d2833;
@@ -228,7 +229,7 @@ function colonnade(T,parent,kit,material,compact){
   parent.add(shafts);
 }
 
-function pediment(put,side,compact){
+function pediment(put,side,compact,folio){
   const width=16.5,angle=Math.atan2(5.2,width),slant=Math.hypot(5.2,width);
   const z=28*side;
   // Raised bands alongside the pitch of the original roof.
@@ -257,14 +258,14 @@ function pediment(put,side,compact){
     const a=(i+.5)*PI/20;
     put('box',i%2?brass:gold,3.611*cos(a),18.515+3.477*sin(a),z+.072*side,.575,.212,.292,a-PI/2);
   }
-  // A book emblem over the main lintel, with a red silk ribbon.
-  for(const s of [-1,1]){
+  // The carved version carries the open book on the ridge.
+  if(!folio)for(const s of [-1,1]){
     put('box',walnut,s*1.061,19.389,z+.233*side,2.219,1.783,.221,s*.202);
     put('box',brass,s*1.061,19.425,z+.356*side,2.134,1.698,.136,s*.202);
     put('box',ivory,s*1.061,19.483,z+.443*side,1.993,1.554,.131,s*.202);
     for(let j=0;j<4;j++)put('box',j===3?red:cedar,s*1.035,18.992+j*.313,z+.535*side,j===3?.93:1.444,.071,.036,s*.202);
   }
-  put('box',red,0,19.279,z+.577*side,.162,1.757,.136);
+  if(!folio)put('box',red,0,19.279,z+.577*side,.162,1.757,.136);
   // Short portico pendants in the spaces between the hanging standards.
   for(const x of [-12.857,-4.286,4.286,12.857]){
     put('box',walnut,x,14.359,z-side*.757,.106,3.66,.113);
@@ -276,7 +277,7 @@ function pediment(put,side,compact){
   }
 }
 
-function trim(put,compact){
+function trim(put,compact,folio){
   // The reading gallery has a coffered eave and dark oak pilasters.
   put('box',pine,0,14.158,0,21.533,2.937,41.374);
   for(const s of [-1,1]){
@@ -302,7 +303,7 @@ function trim(put,compact){
     }
     put('box',pine,s*16.436,18.805,0,.462,.603,57.223);
     put('box',brass,s*16.647,18.685,0,.183,.141,57.265);
-    pediment(put,s,compact);
+    pediment(put,s,compact,folio&&s===1);
   }
   put('box',brass,0,24.39,0,.734,.38,57.209);
   put('box',pine,0,24.574,0,.496,.178,57.239);
@@ -335,7 +336,13 @@ export function dressLibrary(T,parent,{compact,material,sign,anisotropy}){
   hall.rotation.y=PI;parent.add(hall);
   gallery(T,hall,paintings(T,compact,sign,anisotropy),kit);
   colonnade(T,hall,kit,material,compact);
-  trim(kit.put,compact);
+  const folio=townGeometry('L_Folio'),lintel=townGeometry('L_Lintel'),arch=townGeometry('L_Arcade');
+  if(folio&&lintel){
+    kit.stamp(folio,0,24.55,26.4);
+    kit.stamp(lintel);
+    for(let j=-3;j<=3;j++)kit.stamp(arch,j*30/7,13.911,27.32);
+  }
+  trim(kit.put,compact,folio&&lintel);
   kit.batch(hall,'Library_CopperAndOak',material);
   kit.dispose();
 }

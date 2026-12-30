@@ -60,7 +60,7 @@ function sleeve(saved,pitch,roll,vega){
   if(!saved)return;
   const {part,x,y,z}=saved;
   part.rotation.set(pitch,0,roll);
-  if(!vega)return;
+  if(!vega||part.name==='Sleeve')return;
   // Vega's capsule is centred on the bicep, unlike the residents' sleeves.
   const dy=.22*Math.cos(roll);
   part.position.set(x+.22*Math.sin(roll),y+.22-dy*Math.cos(pitch),z-dy*Math.sin(pitch));

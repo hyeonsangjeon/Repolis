@@ -366,7 +366,7 @@ export function mountPost(api){
     note(L('문을 열고 있어요…','Opening the door…'));
     const token=ticket;
     try{
-      const {createFriendRoom}=await import('./seventh-rooms.js?v=1');
+      const {createFriendRoom}=await import('./seventh-rooms.js?v=2');
       if(!dialog.open||ticket!==token)return;
       api.openRoom(id,createFriendRoom);
       showingRoom=true;

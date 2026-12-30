@@ -40,6 +40,13 @@ node scripts/test-town-daybook.mjs
 node scripts/test-town-clock.mjs
 node scripts/test-town-meeting.mjs
 node scripts/test-remi.mjs
+node --check assets/remi-model.js
+node scripts/test-remi-model.mjs
+node --check assets/town-art.js
+node --check assets/town-fauna.js
+node --check assets/town-scholars.js
+node --check assets/town-dusk.js
+node scripts/test-town-art.mjs
 node --check scripts/remi-foundry.mjs
 node scripts/test-trio-memory.mjs
 node scripts/test-trio-life.mjs

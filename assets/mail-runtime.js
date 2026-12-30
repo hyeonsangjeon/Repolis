@@ -1,5 +1,5 @@
 import {mailRoute,mailJourney,couriers} from './mail-route.js?v=1';
-import {mailScene} from './mail-scene.js?v=1';
+import {mailScene} from './mail-scene.js?v=2';
 import {paintMailCard,cardCaption,captionLimit,defaultCaption} from './mail-card.js?v=2';
 
 export {replyTrail} from './mail-trail.js?v=1';

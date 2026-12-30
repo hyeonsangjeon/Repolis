@@ -1,4 +1,4 @@
-import { workshop } from './fairground.js?v=1';
+import { workshop } from './fairground.js?v=2';
 
 const {PI,sin,cos}=Math,tau=PI*2;
 const ink=0x273044,emerald=0x10565c,amber=0xc47724,brass=0xffbf43,light=0x1ffdc7b,

@@ -1,7 +1,7 @@
 // Three tiny gardens on cork pontoons. Batch each garden, bird body, and
 // pair of shared wings independently so the whole flock can keep moving.
 import * as T from 'three';
-import {assembly} from './plaza.js?v=4';
+import {assembly} from './plaza.js?v=5';
 
 const {sin,cos,PI}=Math,tau=2*PI;
 const cream=0xffedc0,honey=0xffbb38,petal=0xfff7de,umber=0x6c3340,ink=0x201931;

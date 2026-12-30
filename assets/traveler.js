@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { townGeometry } from './town-art.js?v=1';
 
 export const TRAVELER_COAT = 0x107f81;
 
@@ -167,7 +168,120 @@ function portrait({ hero, style, hair, skin, hat, segments, lit, face, ink, feat
   return head;
 }
 
-export function createTraveler({ toon, compact, resident, driver = false, breeze = false, outfit }) {
+// The glTF stores linear paint in normalized bytes. Only replace swatches
+// belonging to clothes or skin. Embroidery, trim and eyes retain their paint.
+function swatch(hex, brightness = 1) {
+  const c = new THREE.Color(hex).multiplyScalar(brightness);
+  return Math.round(c.r*255)<<16 | Math.round(c.g*255)<<8 | Math.round(c.b*255);
+}
+
+function wardrobe(skin, coat, hat, scarf, tail) {
+  const palette = new Map();
+  function dye(from, to, brightness) {
+    if (to !== undefined && from !== to) palette.set(swatch(from), swatch(to, brightness));
+  }
+  dye(0xffc294, skin);
+  dye(TRAVELER_COAT, coat);
+  dye(0xf04b2d, hat);
+  dye(0xd53f2c, hat, .74);
+  dye(0xf94725, scarf);
+  dye(0xc62e26, tail);
+  return palette;
+}
+
+// Lagoons, visiting peers and temporary walking companions own their own
+// VAOs. Detach borrowed buffers before Three handles the disposal event.
+// The only per-palette GPU data is a color attribute, allocated on first hit.
+function dressed(source, palette) {
+  const g = new THREE.BufferGeometry();
+  g.setIndex(source.index);
+  const {position, normal, color} = source.attributes;
+  g.setAttribute('position', position);
+  g.setAttribute('normal', normal);
+  let painted = color;
+  if (palette.size) {
+    const a = color.array;
+    for (let i=0; i<a.length; i+=3) {
+      const tint = palette.get(a[i]<<16 | a[i+1]<<8 | a[i+2]);
+      if (tint === undefined) continue;
+      if (painted === color) painted = color.clone();
+      painted.array[i] = tint>>16;
+      painted.array[i+1] = tint>>8;
+      painted.array[i+2] = tint;
+    }
+  }
+  g.setAttribute('color', painted);
+  g.dispose = function () {
+    const {attributes, index} = this;
+    this.attributes = painted === color ? {} : {color:painted};
+    this.index = null;
+    try {
+      THREE.BufferGeometry.prototype.dispose.call(this);
+    } finally {
+      // A room clone can still share this very wrapper with the live actor.
+      this.index = index;
+      this.attributes = attributes;
+    }
+  };
+  return g;
+}
+
+export function createTraveler(options) {
+  const {toon, resident, driver, breeze, outfit} = options;
+  const hero = !resident && !driver, flowing = hero && breeze;
+  const small = !!resident || !!outfit;
+  const id = Object.hasOwn(portraits, resident?.id) ? resident.id : 'sol';
+  const parts = {
+    Face: small ? 'SmallFace' : 'Face',
+    Expression: !small ? 'Eyes' : !resident || resident.scholar ? 'SmallEyes'
+      : ['nari','kai','mira'].includes(id) ? 'Gentle' : ['sol','noa'].includes(id) ? 'Curious' : 'SmallEyes',
+    HairAndHat: driver ? 'Polaris' : resident ? (resident.scholar ? 'BareHair' : id)
+      : flowing ? 'Hat' : 'StillHat',
+    Coat: driver ? 'DriverCoat' : resident ? 'TownCoat' : flowing ? 'Coat' : 'StillCoat',
+    Sleeve: small || driver ? 'TownSleeve' : 'Sleeve',
+    Boot: small || driver ? 'TownBoot' : 'Boot',
+  };
+  if (hero) parts.Satchel = 'Pack';
+  if (flowing) { parts.Feathers = 'Plume'; parts.ScarfEnds = 'Tails'; }
+  for (const name of Object.keys(parts)) {
+    const geometry = townGeometry('P_'+parts[name]);
+    if (!geometry) return proceduralTraveler(options);
+    parts[name] = geometry;
+  }
+  const skin = driver ? 0xf6bb87 : portraits[resident?.id]?.[2] ?? 0xffc294;
+  const palette = wardrobe(skin, driver ? 0x21654d : resident?.color ?? outfit?.coat,
+    resident?.color ?? outfit?.hat, resident?.accent ?? outfit?.scarf, outfit?.hat);
+  const model = new THREE.Group(), scale = driver ? .87 : hero ? 1 : .82;
+  const lit = toon(0xffffff), face = toon(0xffffff);
+  const ink = new THREE.MeshBasicMaterial({vertexColors:true});
+  lit.vertexColors = face.vertexColors = true;
+  function attach(name, x, y, z=0, parent=model, material=lit) {
+    const mesh = new THREE.Mesh(dressed(parts[name], palette), material);
+    mesh.name = name;
+    mesh.receiveShadow = true;
+    if (parent === model) mesh.scale.setScalar(scale);
+    mesh.position.set(x, y, z).multiplyScalar(mesh.scale.x);
+    parent.add(mesh);
+    return mesh;
+  }
+  const head = attach('Face', 0, 2.34, 0, model, face);
+  if (resident) head.position.y = 2;
+  attach('Expression', 0, 0, 0, head, ink);
+  attach('HairAndHat', 0, 0, 0, head);
+  if (hero) attach('Satchel', 0, 0);
+  attach('Coat', 0, 0);
+  const armL = attach('Sleeve', -.521, 1.63), armR = armL.clone();
+  armR.position.x *= -1;
+  model.add(armR);
+  const legL = attach('Boot', -.22, .925), legR = legL.clone();
+  legR.position.x *= -1;
+  model.add(legR);
+  const plume = flowing ? attach('Feathers', .647, .383, .343, head) : null;
+  const scarfEnds = flowing ? attach('ScarfEnds', -.46, 1.72, -.13) : null;
+  return { model, head, armL, armR, legL, legR, plume, scarfEnds };
+}
+
+function proceduralTraveler({ toon, compact, resident, driver = false, breeze = false, outfit }) {
   const hero = !resident && !driver;
   const closeUp = hero && !outfit;
   const [style, hair, skin] = driver ? ['driver', 0x42282c, 0xf6bb87]

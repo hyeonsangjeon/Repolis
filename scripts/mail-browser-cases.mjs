@@ -138,6 +138,15 @@ export async function runMailBrowserCases({run,ready,activate,screenshot,ownerCa
       const closedAt=await page.evaluate('__clearSightCamera().resolver.frames');
       await page.until(`__clearSightCamera().resolver.frames>${closedAt}`);
       await page.evaluate('__browserGate.townId=__browserGate.scene.uuid');
+      // Only this case teleports to all three *outdoor* addresses. The
+      // rotating catalog can put a letter beside Rémi's streamed workshop.
+      // Load that separate destination first and keep the strict no-request
+      // assertion across every boat trip, stamp and return to the village.
+      if(mobile&&reduced){
+        await page.evaluate("__det('레미의 정비소로 데려다줘')");
+        await page.until("__livingTown()?.model==='blender'");
+        assert.equal(requestInfo.filter(r=>new URL(r.url).pathname.endsWith('/remi/canal-small.glb')).length,1);
+      }
       assert(!requestInfo.some(isBoatModule),'no boat code until boarding');
       const start=await getPose(page),requestsBefore=requestInfo.length;
       await board();
@@ -183,6 +192,14 @@ export async function runMailBrowserCases({run,ready,activate,screenshot,ownerCa
         assert.equal(row.value,source[field]);
         const [address,fact]=await page.evaluate("[document.querySelector('#mailContent .mailAddress span').textContent,document.querySelector('#mailContent small').textContent]");
         assert.equal(address,row.repo);assert(fact.includes(row.value.toLocaleString('en-US')),'visible evidence matches the source');
+        if(row.id==='vega'){
+          assert(await page.evaluate(`(()=>{
+            const host=__browserGate.scene.getObjectByName('Vega · visitor');
+            return !!host?.getObjectByName('Face')?.getObjectByName('Vega · headdress')&&
+              !!host.getObjectByName('Vega · screen')&&host.children.filter(o=>o.name==='Sleeve').length===2;
+          })()`),'Vega arrives at the landing with her hat, sleeves and tablet');
+          await screenshot(page,name+'-vega');
+        }
         if(!k)await screenshot(page,name+'-letter');
         await tap('next');
       }

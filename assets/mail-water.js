@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {assembly} from './plaza.js?v=4';
+import {assembly} from './plaza.js?v=5';
 import {couriers,lanes} from './mail-route.js?v=1';
 
 // One reusable, half-resolution reflection. The quays don't move. Project the

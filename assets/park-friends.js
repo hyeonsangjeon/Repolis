@@ -1,6 +1,6 @@
 // A visitor can share the sprouts in the central clearing. One reversible
 // departure/return clock and a permanently pooled handful of garden props.
-import { workshop } from './fairground.js?v=1';
+import { workshop } from './fairground.js?v=2';
 const {sin,cos,PI,min,max,atan2}=Math;
 const cream=0xffefd4,white=0xfff7e8,peach=0xff938c,pink=0xffb8ac,coal=0x301f2a,
   ochre=0xad5829,chestnut=0x763a26,caramel=0xd08a48,butter=0xffdb4a,orange=0xf67825,

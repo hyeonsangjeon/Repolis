@@ -512,6 +512,7 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
     background: rgba(60,40,24,.9); color: #fff; padding: 12px 20px; border-radius: 14px; font-weight: 600;
     font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.3); opacity: 0; transition: all .2s ease;
     display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  body.mailAboard #prompt, body.mailAboard #actBtn { display:none!important; }
   #prompt.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   #prompt .key { background: #fff; color: #4a2f1e; border-radius: 7px; padding: 2px 9px; font-weight: 800; font-size: 12px; }
 
@@ -3171,43 +3172,46 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
 
 <script type="module">
 import * as THREE from 'three';
-import { movingShadows, compassFountain, piazzaMap, streetFurniture } from './assets/plaza.js?v=4';
+import { movingShadows, compassFountain, piazzaMap, streetFurniture } from './assets/plaza.js?v=5';
 import { createFilteredLight } from './assets/filtered-light.js?v=1';
 import { dressStreets, wrapStreet } from './assets/town-streets.js?v=1';
-import { installAtelierInterior, atelierUV, ACTION_WIDTH, furnitureKit } from './assets/atelier-interior.js?v=5';
+import { installAtelierInterior, atelierUV, ACTION_WIDTH, furnitureKit } from './assets/atelier-interior.js?v=6';
 import { furnishRootHall } from './assets/undercroft-craft.js?v=1';
 import { createPromenades } from './assets/promenades.js?v=1';
 import { createReadingNook, createGardenReader } from './assets/atelier-reading.js?v=2';
-import { createStreetLife } from './assets/street-life.js?v=6';
+import { createStreetLife } from './assets/street-life.js?v=7';
 import { studyCircle, seatLabel } from './council/study.js?v=2';
-import { BANDSTAND, fairPoint, createChestnutFair } from './assets/chestnut-fair.js?v=1';
-import { scenicViews, frameScenicView, scenicSeconds, eveningReel, reelTime } from './assets/scenic-walk.js?v=4';
+import { BANDSTAND, fairPoint, createChestnutFair } from './assets/chestnut-fair.js?v=2';
+import { scenicViews, frameScenicView, scenicSeconds, eveningReel, reelTime } from './assets/scenic-walk.js?v=5';
 import { createTownSound, townThemes } from './assets/town-sound.js?v=6';
 import { createTownWeather } from './assets/town-weather.js?v=3';
-import { createTravelUmbrella } from './assets/travel-umbrella.js?v=1';
+import { createTravelUmbrella } from './assets/travel-umbrella.js?v=2';
 import { createAtelierWeather } from './assets/atelier-weather.js?v=1';
 import { createValley, skyFragment, contactShading } from './assets/town-atmosphere.js?v=4';
-import { createMoon, lanternLight, createFireflies, createMeteor, createStarShower } from './assets/town-night.js?v=3';
+import { kilnPaint, lampHalos, markGlass } from './assets/town-dusk.js?v=1';
+import { createMoon, lanternLevel, lanternLight, createFireflies, createMeteor, createStarShower } from './assets/town-night.js?v=3';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { CHOW_COATS, chowFactory, poseChow } from './assets/chow.js?v=ruff-1';
-import { createTraveler, placeTravelerBag, poseTraveler, resetTravelerPose, scholarBoot, TRAVELER_COAT } from './assets/traveler.js?v=compass-v4';
+import { CHOW_COATS, chowFactory, poseChow } from './assets/chow.js?v=ruff-2';
+import { dressScholar } from './assets/town-scholars.js?v=1';
+import { prepareTownArt, townArtInfo, townGeometry } from './assets/town-art.js?v=1';
+import { createTraveler, placeTravelerBag, poseTraveler, resetTravelerPose, scholarBoot, TRAVELER_COAT } from './assets/traveler.js?v=compass-v5';
 import { alignRoofShingles, gableRoofGeometry, houseCrestDepth, houseGardenPalette, houseTrimGeometry,
-  gardenEdgeGeometry, tintGardenEdge, shapeTopiary, tintTopiary, settleGardenPlot, distantHouseTrim, distantVault } from './assets/house-architecture.js?v=5';
+  gardenEdgeGeometry, tintGardenEdge, shapeTopiary, tintTopiary, settleGardenPlot, distantHouseTrim, distantVault } from './assets/house-architecture.js?v=6';
 import { houseNews, gardenNotes } from './assets/house-garden.js?v=1';
 import { createStarlightRoutes } from './assets/starlight-routes.js?v=2';
-import { cottagePaint, cottageRoof, cottageSign, starlightSign, dressStarlightRow, onStarlightWalk, starlightHomeOffset, starlightWalk } from './assets/starlight-row.js?v=8';
-import { createAcornPark, parkTrees } from './assets/acorn-park.js?v=3';
-import { PARK, parkPoint, bicycleStations, nearestRack, createCycling } from './assets/cycling.js?v=3';
-import { buildCarouselRide } from './assets/carousel.js?v=1';
-import { createCanalGarden, canalFragment } from './assets/canal-garden.js?v=3';
-import { dressLibrary } from './assets/library-architecture.js?v=1';
-import { createGardenShelters } from './assets/garden-pavilions.js?v=2';
-import { furnishCreatorHall, creatorSign, creatorBookplate } from './assets/creator-pavilion.js?v=1';
-import { decorateMooring } from './assets/mail-mooring.js?v=1';
-import { createPetiteVenise } from './assets/petite-venise.js?v=2';
-import { districtCrafts } from './assets/district-crafts.js?v=1';
-import { createChronopolis } from './assets/chronopolis-council.js?v=2';
-import { buildFairground } from './assets/fairground.js?v=1';
+import { cottagePaint, cottageRoof, cottageSign, starlightSign, dressStarlightRow, onStarlightWalk, starlightHomeOffset, starlightWalk } from './assets/starlight-row.js?v=9';
+import { createAcornPark, parkTrees } from './assets/acorn-park.js?v=4';
+import { PARK, parkPoint, bicycleStations, nearestRack, createCycling } from './assets/cycling.js?v=4';
+import { buildCarouselRide } from './assets/carousel.js?v=2';
+import { createCanalGarden, canalFragment } from './assets/canal-garden.js?v=4';
+import { dressLibrary } from './assets/library-architecture.js?v=2';
+import { createGardenShelters } from './assets/garden-pavilions.js?v=3';
+import { furnishCreatorHall, creatorSign, creatorBookplate } from './assets/creator-pavilion.js?v=2';
+import { decorateMooring } from './assets/mail-mooring.js?v=2';
+import { createPetiteVenise } from './assets/petite-venise.js?v=3';
+import { districtCrafts } from './assets/district-crafts.js?v=2';
+import { createChronopolis } from './assets/chronopolis-council.js?v=3';
+import { buildFairground } from './assets/fairground.js?v=2';
 import { createReadingGarden, readingLampAngle } from './assets/reading-garden.js?v=4';
 import { inHomeRange, preparePastimes, clearPastime, posePastime, consultTablet } from './assets/resident-life.js?v=3';
 import { dayPlan, finishErrand, resetErrand, commuter } from './assets/resident-day.js?v=1';
@@ -3218,16 +3222,16 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createRepolisHero, REPOLIS_FACTORY_REVISION } from './assets/world-tree/createRepolisHero.js?v=azimuth-energy-v6-dual-face-b-pendant-bloom-r1';
 import { CAMERA_OBSTRUCTION_DEFAULTS, CAMERA_ARRIVAL_OFFSETS, resolveCameraObstruction, houseFootprint, clearHouseCorner, liftCloseCamera, stepCameraResolvedDistance, chooseCameraArrivalYaw } from './assets/camera-obstruction.js?v=clearsight-v2';
-import {livingTown} from './assets/living-town.js?v=1';
-import {createRemiWorkshop} from './assets/remi-workshop.js?v=1';
+import {livingTown} from './assets/living-town.js?v=2';
+import {createRemiWorkshop} from './assets/remi-workshop.js?v=3';
 import { CANAL_FERRY_DEFAULTS, sampleCanalFerryRoute } from './assets/canal-ferry.js?v=petite-venise-ferry-v1';
 import { RAIN_GARDEN_DEFAULTS, sampleRainGarden, seedRainDrop, wrapRainDropY } from './assets/rain-garden.js?v=weather-bell-v1';
-import { surveyLanes, createCountryLanes, terraceHeight } from './assets/country-lanes.js?v=2';
+import { surveyLanes, createCountryLanes, terraceHeight } from './assets/country-lanes.js?v=3';
 import { makePorchAir } from './assets/porch-air.js?v=1';
 import { createWalkingProps } from './assets/walking-props.js?v=1';
 import { softenForeground } from './assets/foreground-clearance.js?v=1';
-import { createVillageGarden, gardenPart, plantAvenues, gardenView } from './assets/village-garden.js?v=grove-v6';
-import { createSeasonDecor } from './assets/town-seasons.js?v=7';
+import { createVillageGarden, gardenPart, plantAvenues, gardenView } from './assets/village-garden.js?v=grove-v7';
+import { createSeasonDecor } from './assets/town-seasons.js?v=8';
 import { CITY_STATE_SCHEMA, CITY_STATE_VERSION, REPO_NEWCOMER_DAYS, cityReferenceTimestamp, constructionScaffoldPlan, projectCityTime, resolveCitySeason, seasonPalette, visitSeasonDefaults } from './assets/city-time.js?v=calendar-v2';
 import { PORTABLE_TOWN_LIMITS, SAP_FLOW_LIMITS, UNDERCROFT_LIMITS, bindPortableResidentSlots, projectPortableTown, projectUndercroftArchive, projectWorldTreeChronicle, projectWorldTreeGrowth, resolveSapFlowMode } from './assets/world-tree/world-tree-state.js?v=undercroft-v1';
 import { analyzeTownFrame, composeTownPostcard, createCardShareUrl, createTownPostcardIdentity, createTownReadmePortal, flipPixelRows, postcardCanvasToBlob, postcardCaptureSize, postcardFormatForViewport, summarizeTownRepos } from './assets/town-postcard.js?v=town-postcard-v3';
@@ -3240,16 +3244,16 @@ import { JOURNEY_LIMITS, createJourney, recordJourneyHouse, recordJourneyPath, r
 import { DIRECT_ENTRY_LIMITS, PUBLIC_TOWN_CACHE_INDEX_KEY, PUBLIC_TOWN_CACHE_LIMITS, REPO_PORTAL_LIMITS, GITHUB_LOGIN_RE, arrivalRef, compactPublicTown, createPlazaDirectLink, createRepoOwnerTownUrl, createRepoPortalUrl, createRepositoryBlueprintDeepLink, parsePublicTownCacheKey, parseRepoPortalInput, planPublicTownCache, projectPublicRepo, projectPublicRepos, publicTownCacheKey, readPublicTownCache, repoPortalLatencyBucket, resolvePlazaDirectLink, resolveRepoPortalRequest, resolveRepositoryAtelierDirectLink, resolveRepositoryBlueprintDeepLink } from './assets/repo-portal.js?v=repo-portal-v6';
 import { REPO_ROUTE_LIMITS, createRepoRouteUrl, resolveRepoRouteRequest } from './assets/repo-route.js?v=repo-route-v1';
 import { CONTRIBUTION_QUEST_LIMITS, createContributionQuestSearchUrl, selectContributionQuests } from './assets/contribution-quests.js?v=open-source-quests-v1';
-import { seventhTown } from './assets/seventh-runtime.js?v=4';
+import { seventhTown } from './assets/seventh-runtime.js?v=5';
 import { trailTitle, trailLines, inviteLine } from './assets/seventh-walks.js?v=1';
 import { createTrioCelebration } from './assets/trio-celebration.js?v=1';
 import { createTrioMemory } from './assets/trio-memory.js?v=4';
 import { lanternSeason, lanternKey, addresses, replyFor as relayGreeting } from './assets/lantern-season.js?v=2';
 import { mountTrioNotebook } from './assets/trio-notebook.js?v=4';
 import { clearLanternAlbum } from './assets/lantern-journal.js?v=2';
-import { lanternLanding } from './assets/lantern-landing.js?v=1';
+import { lanternLanding } from './assets/lantern-landing.js?v=2';
 import { friends as trioIds, welcomeBack, planOuting, outingTitle, outingLines, makeRoom } from './assets/trio-life.js?v=4';
-import { poseTrio, resetTrioPose } from './assets/trio-poses.js?v=1';
+import { poseTrio, resetTrioPose } from './assets/trio-poses.js?v=2';
 import { streetSetting, localConversation, readConversation, invitation, introduction, ownThought } from './assets/neighbor-talk.js?v=starlight-1';
 import { bindResidentSlots, createResidentProfileStore, loadResidentManifest, residentLocalResponse, residentNewcomerLine } from './assets/resident-profiles.js?v=world-tree-phase4-v1';
 import { allocateElderFragments, createLoreDeliveryState, loadLoreFragments } from './assets/lore-fragments.js?v=world-tree-phase4-v1';
@@ -3320,6 +3324,14 @@ const ANALYTICS_ENDPOINT = (function(){
 })();
 if(ANALYTICS_ENDPOINT){ try{ const _pn = document.getElementById('privacyNote'); if(_pn) _pn.classList.remove('hidden'); }catch(e){} }
 const _DBG = _QUERY.has('dbg');
+const _coarse = matchMedia('(pointer:coarse)').matches;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const IS_MOBILE = _coarse && Math.min(innerWidth, innerHeight) <= 820;      // phone/tablet-ish touch surface
+const LOW_END = (navigator.hardwareConcurrency||8) <= 4 || (navigator.deviceMemory||8) <= 4 || (IS_MOBILE && innerWidth <= 430);
+// Fetch the selected local art alongside the catalog, before building any
+// articulated actors, so clones and room visitors all share the same pivots.
+const townArtReady=_DBG&&_QUERY.get('townArt')==='off'?null:prepareTownArt(THREE,LOW_END||IS_MOBILE);
+if(_DBG)window.__townArt=townArtInfo;
 const _DIAGNOSTICS = _DBG || _QUERY.get('perf')==='1';
 const SESSION_ID = (()=>{ try{ return (crypto.randomUUID && crypto.randomUUID()) || (Date.now()+'-'+Math.random().toString(36).slice(2)); }
   catch(e){ return Date.now()+'-'+Math.random().toString(36).slice(2); } })();
@@ -4652,7 +4664,7 @@ const CITY_SEASON=resolveCitySeason(CITY_STATE,_CITY_SEASON_OVERRIDE);
 const VISIT_DEFAULTS=visitSeasonDefaults(new Date(),_CITY_SEASON_OVERRIDE);
 // Only Christmas visits need the extra geometry. A missing decoration must never block entry.
 const christmasModule=VISIT_DEFAULTS.christmasWeek
-  ? await import('./assets/christmas-plaza.js?v=4').catch(()=>null) : null;
+  ? await import('./assets/christmas-plaza.js?v=5').catch(()=>null) : null;
 let scenerySeason=VISIT_DEFAULTS.season;
 const CITY_SEASON_STYLE=seasonPalette(scenerySeason);
 const _now=CITY_STATE?cityReferenceTimestamp(CITY_STATE,REPOS,Date.now()):Date.now();
@@ -4801,10 +4813,6 @@ renderer.domElement.addEventListener('webglcontextrestored',()=>{ if(_DIAGNOSTIC
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) RENDER_METRICS.lastStartedAt=0; });
 
 /* ---- device quality tier: gate detail density so mobile/low-end lower overdraw without touching desktop ---- */
-const _coarse = matchMedia('(pointer:coarse)').matches;
-const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const IS_MOBILE = _coarse && Math.min(innerWidth, innerHeight) <= 820;      // phone/tablet-ish touch surface
-const LOW_END = (navigator.hardwareConcurrency||8) <= 4 || (navigator.deviceMemory||8) <= 4 || (IS_MOBILE && innerWidth <= 430);
 const DETAIL = IS_MOBILE ? (LOW_END ? 0.5 : 0.72) : (LOW_END ? 0.82 : 1);   // scene-density multiplier (1=full desktop)
 const detail = n => Math.max(0, Math.round(n*DETAIL));                       // scale a per-instance count by the device tier
 /*VISUAL_GOVERNOR_CORE:START*/
@@ -4898,6 +4906,7 @@ const UNDERCROFT_ARCHIVE=projectUndercroftArchive({owner:currentUser,roots:WORLD
 const WORLD_TREE_GROWTH=projectWorldTreeGrowth(CITY_STATE);
 const WORLD_TREE_SAP_MODE=resolveSapFlowMode(WORLD_TREE_RECORD.lastSapFlow,{reducedMotion:REDUCED,lowEnd:LOW_END});
 
+await townArtReady;
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(CITY_SEASON_STYLE.fog, 28, 206);
 const camera = new THREE.PerspectiveCamera(54, innerWidth/innerHeight, 0.1, 760);
@@ -6191,25 +6200,44 @@ for(let i=0;i<104;i++){ const a=Math.random()*Math.PI*2, r=168+Math.random()*58;
 // Keep lettering and plate size in logical pixels. Two samples per pixel
 // on compact displays save 5/9 of each backing canvas and its mip chain.
 const PLATE_SCALE=SURFACE_COMPACT?2:3;
-function signTexture(text, accent){
+function signTexture(text, accent, enamel=false){
   const S=PLATE_SCALE, W=340, H=116;
   const cv=document.createElement('canvas'); cv.width=W*S; cv.height=H*S; const ctx=cv.getContext('2d'); ctx.scale(S,S);
   const ac='#'+(((accent==null?0x6b4a2e:accent)>>>0)&0xffffff).toString(16).padStart(6,'0');
-  // cream plate
-  const grad=ctx.createLinearGradient(0,6,0,110); grad.addColorStop(0,'#fffdf6'); grad.addColorStop(1,'#f1e2c4');
-  ctx.fillStyle=grad; rr(ctx,7,7,326,102,17); ctx.fill();
-  // vivid category colour band across the top
-  ctx.save(); rr(ctx,7,7,326,102,17); ctx.clip(); ctx.fillStyle=ac; ctx.fillRect(7,7,326,30); ctx.restore();
-  // bold coloured frame for legibility at distance
-  ctx.lineWidth=7; ctx.strokeStyle=ac; rr(ctx,7,7,326,102,17); ctx.stroke();
-  ctx.lineWidth=1.8; ctx.strokeStyle='rgba(255,255,255,0.65)'; rr(ctx,13,13,314,90,13); ctx.stroke();
+  if(enamel){
+    // Gilt rim and two enamel lozenges keep the live district colour.
+    const glaze=ctx.createLinearGradient(0,0,0,H);
+    glaze.addColorStop(0,'#327773'); glaze.addColorStop(.57,'#175152'); glaze.addColorStop(1,'#12353c');
+    ctx.fillStyle=glaze; rr(ctx,0,0,W,H,14); ctx.fill();
+    ctx.lineWidth=3; ctx.strokeStyle='#ffd988'; rr(ctx,4,4,W-8,H-8,13); ctx.stroke();
+    ctx.lineWidth=1.5; ctx.strokeStyle='#ca8c43'; rr(ctx,9,9,W-18,H-18,10); ctx.stroke();
+    for(const x of [23,W-23]){
+      ctx.save(); ctx.translate(x,H/2); ctx.scale(1,1.45); ctx.rotate(Math.PI/4);
+      ctx.fillStyle='#ffe5a2'; ctx.fillRect(-7,-7,14,14); ctx.fillStyle=ac; ctx.fillRect(-5,-5,10,10);
+      ctx.restore();
+    }
+  }else{
+    // cream plate
+    const grad=ctx.createLinearGradient(0,6,0,110); grad.addColorStop(0,'#fffdf6'); grad.addColorStop(1,'#f1e2c4');
+    ctx.fillStyle=grad; rr(ctx,7,7,326,102,17); ctx.fill();
+    // vivid category colour band across the top
+    ctx.save(); rr(ctx,7,7,326,102,17); ctx.clip(); ctx.fillStyle=ac; ctx.fillRect(7,7,326,30); ctx.restore();
+    // bold coloured frame for legibility at distance
+    ctx.lineWidth=7; ctx.strokeStyle=ac; rr(ctx,7,7,326,102,17); ctx.stroke();
+    ctx.lineWidth=1.8; ctx.strokeStyle='rgba(255,255,255,0.65)'; rr(ctx,13,13,314,90,13); ctx.stroke();
+  }
   // name — bigger, with a white halo so it reads from across the city
   ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='800 34px -apple-system, system-ui, sans-serif';
   const words=text.split(' '); let line='', lines=[];
   for(const w of words){ const test=line?line+' '+w:w; if(ctx.measureText(test).width>296 && line){ lines.push(line); line=w; } else line=test; }
   if(line) lines.push(line); lines=lines.slice(0,2);
-  const y0=70-(lines.length-1)*19;
+  if(enamel) ctx.font='bold '+(lines.length===1?44:36)+'px Georgia, system-ui, sans-serif';
+  const y0=(enamel?60:70)-(lines.length-1)*19;
   lines.forEach((l,i)=>{ const y=y0+i*38;
+    if(enamel){
+      ctx.fillStyle='#0c2a2f'; ctx.fillText(l,170,y+2,264);
+      ctx.fillStyle='#fff4d7'; ctx.fillText(l,170,y,264); return;
+    }
     ctx.lineWidth=6; ctx.lineJoin='round'; ctx.strokeStyle='rgba(255,255,255,0.95)'; ctx.strokeText(l,170,y,300);
     ctx.fillStyle='#241405'; ctx.fillText(l,170,y,300); });
   const t=new THREE.CanvasTexture(cv);
@@ -6252,7 +6280,8 @@ function addReleaseGarland(g, w, d, topH, repo){
   const cord=new THREE.Line(cordGeo, new THREE.LineBasicMaterial({color:0x6b4a2e})); cord.userData.buildingLodActive=true; g.add(cord);
   // glowing 🎉 tag badge above the door, brighter at night
   const badge=new THREE.Sprite(new THREE.SpriteMaterial({map:releaseBadgeTex(FILM?'':repo.release_tag),transparent:true,depthWrite:false}));
-  badge.scale.set(3.4,1.04,1); badge.position.set(0,topH+1.55,d/2+0.3); badge.renderOrder=7; badge.userData.buildingLodActive=true; g.add(badge);
+  badge.scale.set(3.4,1.04,1); badge.position.set(-Math.min(2.3,w*.36),topH+(repo._lodSpec.roof==='flat'?1.19:1.73),
+    houseCrestDepth(repo._lodSpec.roof,w)+.44); badge.renderOrder=7; badge.userData.buildingLodActive=true; g.add(badge);
   const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW_TEX,color:0xffd267,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
   halo.scale.set(4.6,3.0,1); halo.position.copy(badge.position); halo.position.z-=0.05; halo._n=0.6; halo.userData.buildingLodActive=true; g.add(halo); NIGHT_GLOWS.push(halo);
   GARLANDS.push({penns, badge, by:badge.position.y});
@@ -6358,6 +6387,16 @@ for(let a=0;a<6;a++){ const ang=a/6*Math.PI*2, len=160;
 reserveTownUuids(3*streetInlay.count-4); // the old dash meshes, minus the inlay batch and pose
 
 /* ---- street lamps + plaza benches (pretty townhouse street feel) ---- */
+let castingId=0;
+const ceramicEvening={value:0},ceramicHalos=[];
+const ceramicPaint=_surfacePrivateUuid('ceramic',()=>{
+  const m=toon(0xffffff);m.vertexColors=true;
+  return kilnPaint(m,ceramicEvening,valley.material.uniforms.snow);
+});
+function castLights(parent,anchors){
+  const halo=_surfacePrivateUuid('halo:'+castingId++,()=>lampHalos(THREE,anchors,ceramicEvening,GLOW_TEX));
+  parent.add(halo); ceramicHalos.push(halo);
+}
 const FURNITURE=_surfacePrivateUuid('lantern',streetFurniture);
 const lamplight=_surfacePrivateUuid('lantern-light',()=>lanternLight(THREE,GLOW_TEX));
 for(const light of lamplight.rings){
@@ -6401,8 +6440,13 @@ for(let i=0;i<4;i++){ const a=i/4*Math.PI*2+Math.PI/4; makeBench(Math.cos(a)*8.0
 // repository gardens so the two facing benches own the seated action.
 const pavilionSites=[[46.75,23.4],[-54,55],[-69,-72],[89,-98],[27,74]];
 outlineMat(.04); outlineMat(.05);  // preserve the two original shared entries
+const columnPaint=_surfacePrivateUuid('shelter-paint',()=>{
+  const m=toon(0xffffff);m.vertexColors=true;
+  return softenForeground(kilnPaint(m,ceramicEvening,valley.material.uniforms.snow),GARDEN.focus);
+});
+if(townGeometry('T_Column')) markGlass(THREE,townGeometry('T_Column'),'T_Column');
 const updateShelterDistance=_surfacePrivateUuid('garden-shelters',()=>
-  createGardenShelters(THREE,scene,plazaStone,SURFACE_COMPACT,pavilionSites,lamplight,foregroundStone));
+  createGardenShelters(THREE,scene,plazaStone,SURFACE_COMPACT,pavilionSites,lamplight,foregroundStone,columnPaint));
 for(const [px,pz] of pavilionSites){
   reserveTownUuids(43); // the old unmerged platform, columns, roof and finial
   // One rounded obstacle per column and its attached flower urn.
@@ -6429,7 +6473,15 @@ function makeCanalFerry(curve,dock){
   hull.scale.set(1.1,1,0.22); hull.position.y=0.08; outline(hull,0.025); root.add(hull);
   const deck=capsule(0.62,2.45,0x3f2d27,8); deck.name='canal-ferry-cockpit'; deck.rotation.x=Math.PI/2;
   deck.scale.set(1.06,0.92,0.08); deck.position.y=0.34; root.add(deck);
-  [-0.68,0.68].forEach(x=>{ const trim=rbox(0.08,0.1,3.45,0xffe0a3,0.025); trim.position.set(x,0.3,0); root.add(trim); });
+  [-0.68,0.68].forEach(x=>{
+    const carved=townCasting(root,'V_Gunwale');
+    if(carved){
+      reserveTownUuids(4);
+      carved.position.set(x,.3,0); carved.rotation.y=x<0?Math.PI:0;
+    }else{
+      const trim=rbox(0.08,0.1,3.45,0xffe0a3,0.025); trim.position.set(x,0.3,0); root.add(trim);
+    }
+  });
   [-0.72,0,0.72].forEach(z=>{ const seat=rbox(1.02,0.07,0.13,0xc78347,0.025); seat.position.set(0,0.38,z); root.add(seat); });
   const lampMat=new THREE.MeshBasicMaterial({color:0xffe6a8});
   const lamp=new THREE.Mesh(new THREE.SphereGeometry(0.09,8,6),lampMat); lamp.position.set(0,0.34,1.72); root.add(lamp);
@@ -6496,13 +6548,19 @@ function stripeTex(c1,c2){ const cv=document.createElement('canvas'); cv.width=6
   t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; t.needsUpdate=true; return t; }
 function makeFlowerCart(x,z,rot=0){
   const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot; scene.add(g);
-  const bed=rbox(1.5,0.44,0.86,0x9a6b3f,0.06); bed.position.y=0.62; outline(bed,0.03); g.add(bed);
-  [-0.43,0.43].forEach(zz=>{ const rail=rbox(1.5,0.18,0.06,0x7e5532,0.02); rail.position.set(0,0.86,zz); g.add(rail); });
-  [-0.55,0.55].forEach(sz=>{ const w=new THREE.Group(); w.position.set(-0.45,0.4,sz);
-    const tire=new THREE.Mesh(new THREE.TorusGeometry(0.4,0.08,8,16), toon(0x5a3b22)); w.add(tire);
-    for(let i=0;i<4;i++){ const sp=rbox(0.05,0.7,0.05,0x6e4a2e,0.02); sp.rotation.z=i/4*Math.PI; w.add(sp); }
-    const hub=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,0.16,8), toon(0x6e4a2e)); hub.rotation.x=Math.PI/2; w.add(hub); g.add(w); });
-  [-0.34,0.34].forEach(zz=>{ const h=rbox(1.0,0.07,0.07,0x7e5532,0.02); h.position.set(1.05,0.66,zz); g.add(h); });
+  const casting=townCasting(g,'M_Cart',foregroundStone);
+  if(casting){
+    reserveTownUuids(67);
+    casting.castShadow=true;
+  }else{
+    const bed=rbox(1.5,0.44,0.86,0x9a6b3f,0.06); bed.position.y=0.62; outline(bed,0.03); g.add(bed);
+    [-0.43,0.43].forEach(zz=>{ const rail=rbox(1.5,0.18,0.06,0x7e5532,0.02); rail.position.set(0,0.86,zz); g.add(rail); });
+    [-0.55,0.55].forEach(sz=>{ const w=new THREE.Group(); w.position.set(-0.45,0.4,sz);
+      const tire=new THREE.Mesh(new THREE.TorusGeometry(0.4,0.08,8,16), toon(0x5a3b22)); w.add(tire);
+      for(let i=0;i<4;i++){ const sp=rbox(0.05,0.7,0.05,0x6e4a2e,0.02); sp.rotation.z=i/4*Math.PI; w.add(sp); }
+      const hub=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,0.16,8), toon(0x6e4a2e)); hub.rotation.x=Math.PI/2; w.add(hub); g.add(w); });
+    [-0.34,0.34].forEach(zz=>{ const h=rbox(1.0,0.07,0.07,0x7e5532,0.02); h.position.set(1.05,0.66,zz); g.add(h); });
+  }
   bloom(g,0,0.98,0,0.64,18,1.15);
   EXTRA_COLLIDERS.push({x,z,r:1.5});
 }
@@ -6515,18 +6573,25 @@ function makeStall(x,z,rot,c1,c2){
   const awn=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.4), awnMat); awn.position.set(0,2.16,0.46); awn.rotation.x=-Math.PI/2.5; g.add(awn);
   const val=new THREE.Mesh(new THREE.PlaneGeometry(2.5,0.34,5,1), awnMat); val.position.set(0,1.86,1.06); g.add(val);
   for(let i=-1;i<=1;i++){ const b=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.2,0.26,10), toon(0x9a6b3f)); b.position.set(i*0.7,1.22,0); g.add(b); bloom(g,i*0.7,1.4,0,0.24,7,0.9); }
+  townCasting(g,'D_Festoon')?.position.set(0,1.817,1.114);
   EXTRA_COLLIDERS.push({x,z,r:1.7});
 }
 function makeWell(x,z){
   const g=new THREE.Group(); g.position.set(x,0,z); scene.add(g);
-  const wall=new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.95,1.0,16,1,true), toon(0x9c958a)); wall.position.y=0.5; wall.receiveShadow=true; outline(wall,0.03); g.add(wall);
-  const cope=new THREE.Mesh(new THREE.TorusGeometry(0.92,0.12,8,18), toon(0x837c72)); cope.rotation.x=Math.PI/2; cope.position.y=1.0; g.add(cope);
+  const casting=townCasting(g,'M_Well',foregroundStone);
+  if(casting){
+    reserveTownUuids(28); // stone, tiled roof and bucket
+    casting.castShadow=true;
+  }else{
+    const wall=new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.95,1.0,16,1,true), toon(0x9c958a)); wall.position.y=0.5; wall.receiveShadow=true; outline(wall,0.03); g.add(wall);
+    const cope=new THREE.Mesh(new THREE.TorusGeometry(0.92,0.12,8,18), toon(0x837c72)); cope.rotation.x=Math.PI/2; cope.position.y=1.0; g.add(cope);
+    [-0.78,0.78].forEach(px=>{ const p=rbox(0.12,1.7,0.12,0x6e4a2e,0.03); p.position.set(px,1.7,0); g.add(p); });
+    const roof=new THREE.Mesh(new THREE.ConeGeometry(1.2,0.7,4), toon(0xb05a3a)); roof.position.y=2.78; roof.rotation.y=Math.PI/4; outline(roof,0.04); g.add(roof);
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,1.6,8), toon(0x6e4a2e)); beam.rotation.z=Math.PI/2; beam.position.y=2.3; g.add(beam);
+    const bucket=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.13,0.24,10), toon(0x7e5532)); bucket.position.y=1.5; g.add(bucket);
+    const rope=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.8,5), toon(0xcdbb88)); rope.position.y=1.9; g.add(rope);
+  }
   const water=makeWater(0.82,18); water.position.y=0.62; g.add(water);
-  [-0.78,0.78].forEach(px=>{ const p=rbox(0.12,1.7,0.12,0x6e4a2e,0.03); p.position.set(px,1.7,0); g.add(p); });
-  const roof=new THREE.Mesh(new THREE.ConeGeometry(1.2,0.7,4), toon(0xb05a3a)); roof.position.y=2.78; roof.rotation.y=Math.PI/4; outline(roof,0.04); g.add(roof);
-  const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,1.6,8), toon(0x6e4a2e)); beam.rotation.z=Math.PI/2; beam.position.y=2.3; g.add(beam);
-  const bucket=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.13,0.24,10), toon(0x7e5532)); bucket.position.y=1.5; g.add(bucket);
-  const rope=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.8,5), toon(0xcdbb88)); rope.position.y=1.9; g.add(rope);
   bloom(g,0.96,1.05,0.4,0.3,7,0.9);
   EXTRA_COLLIDERS.push({x,z,r:1.1});
 }
@@ -6542,20 +6607,41 @@ function makeRoseArch(x,z,rot){
 }
 function makeBarrel(x,z,flowers){
   const g=new THREE.Group(); g.position.set(x,0,z); scene.add(g);
-  const b=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.3,0.86,14), toon(0x9a6b3f)); b.position.y=0.43; b.castShadow=true; outline(b,0.03); g.add(b);
-  [0.18,0.62].forEach(yy=>{ const hoop=new THREE.Mesh(new THREE.TorusGeometry(0.345,0.035,6,16), toon(0x5a4631)); hoop.rotation.x=Math.PI/2; hoop.position.y=yy; g.add(hoop); });
+  const casting=townCasting(g,'M_Cask',foregroundStone);
+  if(casting){
+    reserveTownUuids(10);
+    casting.castShadow=true;
+  }else{
+    const b=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.3,0.86,14), toon(0x9a6b3f)); b.position.y=0.43; b.castShadow=true; outline(b,0.03); g.add(b);
+    [0.18,0.62].forEach(yy=>{ const hoop=new THREE.Mesh(new THREE.TorusGeometry(0.345,0.035,6,16), toon(0x5a4631)); hoop.rotation.x=Math.PI/2; hoop.position.y=yy; g.add(hoop); });
+  }
   if(flowers) bloom(g,0,0.92,0,0.32,11,1.0);
   return g;
 }
 function makeCrate(x,z){
   const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=Math.random()*0.6-0.3; scene.add(g);
-  const box=rbox(0.6,0.5,0.6,0xb88a52,0.04); box.position.y=0.25; box.castShadow=true; g.add(box);
-  for(let i=0;i<5;i++){ const ap=new THREE.Mesh(new THREE.SphereGeometry(0.1,8,6), basic(Math.random()<0.5?0xd23b3b:0xe0a93b)); ap.position.set((Math.random()-0.5)*0.4,0.56,(Math.random()-0.5)*0.4); g.add(ap); }
+  const casting=townCasting(g,'M_Apples',foregroundStone);
+  if(casting){
+    reserveTownUuids(19);
+    casting.castShadow=true;
+    // Colour, x and z from each of the original five apples.
+    for(let i=0;i<15;i++) Math.random();
+  }else{
+    const box=rbox(0.6,0.5,0.6,0xb88a52,0.04); box.position.y=0.25; box.castShadow=true; g.add(box);
+    for(let i=0;i<5;i++){ const ap=new THREE.Mesh(new THREE.SphereGeometry(0.1,8,6), basic(Math.random()<0.5?0xd23b3b:0xe0a93b)); ap.position.set((Math.random()-0.5)*0.4,0.56,(Math.random()-0.5)*0.4); g.add(ap); }
+  }
   return g;
 }
 function makePlanter(x,z,s=1){
   const g=new THREE.Group(); g.position.set(x,0,z); scene.add(g);
-  const box=new THREE.Mesh(new THREE.CylinderGeometry(0.34*s,0.28*s,0.42*s,8), toon(0xcaa56e)); box.position.y=0.21*s; box.castShadow=true; outline(box,0.03); g.add(box);
+  const casting=townCasting(g,'M_Crock',foregroundStone);
+  if(casting){
+    reserveTownUuids(4);
+    casting.castShadow=true;
+    casting.scale.setScalar(s);
+  }else{
+    const box=new THREE.Mesh(new THREE.CylinderGeometry(0.34*s,0.28*s,0.42*s,8), toon(0xcaa56e)); box.position.y=0.21*s; box.castShadow=true; outline(box,0.03); g.add(box);
+  }
   bloom(g,0,0.44*s,0,0.3*s,11,s);
   return g;
 }
@@ -6841,6 +6927,19 @@ function makeMemorialTree(x,z){
   return MEMORIAL_TREE;
 }
 /*MEMORIAL_TREE:END*/
+// These castings share the town paint. Keep their UUIDs out of the
+// scene generator so adding a lantern cannot move a tree down the street.
+function townCasting(parent,name,material=plazaStone){
+  const geometry=townGeometry(name);
+  if(!geometry) return null;
+  if(name.startsWith('O_')||name.startsWith('D_')){
+    markGlass(THREE,geometry,name);
+    material=ceramicPaint;
+  }
+  const mesh=_surfacePrivateUuid(name+':'+castingId++,()=>new THREE.Mesh(geometry,material));
+  mesh.name=name; mesh.receiveShadow=true; parent.add(mesh);
+  return mesh;
+}
 function makePark(cx, cz, memorial=false){   // 🌳 a calm rest park set off the plaza — gravel stroll path, sittable benches, shade trees, a low flower bed, a lantern & a signpost (no flashy balloons/particles)
   const toPlaza=Math.atan2(-cz,-cx);
   const g=new THREE.Group(); g.position.set(cx,0,cz); scene.add(g);
@@ -6852,6 +6951,14 @@ function makePark(cx, cz, memorial=false){   // 🌳 a calm rest park set off th
     const bedrim=new THREE.Mesh(new THREE.TorusGeometry(1.46,0.1,6,24), toon(0x9c958a)); bedrim.rotation.x=Math.PI/2; bedrim.position.y=0.18; g.add(bedrim);
     for(let i=0;i<5;i++){ const a=i/5*Math.PI*2; lavenderClump(g, Math.cos(a)*0.78, Math.sin(a)*0.78, 0.9); }
     EXTRA_COLLIDERS.push({x:cx,z:cz,r:1.7}); }
+  if(memorial&&townCasting(g,'O_Seeds')){
+    const lanterns=[];
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4+.26;
+      lanterns.push(9.35*Math.sin(a),2.813,9.35*Math.cos(a));
+    }
+    castLights(g,lanterns);
+  }
   // sittable benches on the far side, facing the flower bed
   for(let i=0;i<3;i++){ const a=toPlaza+Math.PI+(i-1)*1.15, br=memorial?14.8:4.25, bx=cx+Math.cos(a)*br, bz=cz+Math.sin(a)*br;
     makeBench(bx, bz, Math.atan2(-Math.cos(a),-Math.sin(a))); }
@@ -7559,7 +7666,6 @@ function makeBuilding(repo){
   }));
   // The ground floor of each wing follows an existing room's night state.
   wingPanes.forEach((pane,i)=>{ pane.userData={...repo._windows[i].userData}; repo._windows.push(pane); });
-  houseTrimGeometry(THREE,plinth.geometry,repo._lodSpec,SURFACE_COMPACT);
   // bunting flags (fancy = clones)
   if(flags>0){
     for(let f=0;f<flags;f++){
@@ -7583,8 +7689,11 @@ function makeBuilding(repo){
   else if(kind==='house'){ signY=3.4; signZ=d/2+1.48; }
   else if(kind==='shop'){ signY=3.16; signZ=d/2+1.16; }
   else if(kind==='cottage'||kind==='cabin'){ signW=Math.min(w,3.1); signH=signW*.342; signY=2.46+signH*.5; signZ=d/2+.75; }
+  repo._lodSpec.board={width:signW,height:signH,y:signY,z:signZ};
+  houseTrimGeometry(THREE,plinth.geometry,repo._lodSpec,SURFACE_COMPACT,plinth);
+  if(plinth.geometry.attributes.glaze) kilnPaint(plinth.material,ceramicEvening,valley.material.uniforms.snow);
   const boardAccent=repo._ruin?0x6d8257:(CATS[repo._cat]||CATS.Software).color;
-  const board=new THREE.Mesh(new THREE.PlaneGeometry(signW,signH), new THREE.MeshBasicMaterial({map:signTexture(repo.label,boardAccent),transparent:true}));
+  const board=new THREE.Mesh(new THREE.PlaneGeometry(signW,signH), new THREE.MeshBasicMaterial({map:signTexture(repo.label,boardAccent,!!townGeometry('H_Enamel')&&!repo._ruin),transparent:true}));
   board.position.set(0,signY,signZ); g.add(board); repo._sign=board;
   // category emblem high on the front, facing street
   const emb=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.1), new THREE.MeshBasicMaterial({map:emblemTexture(repo._cat),transparent:true,depthWrite:false}));
@@ -7677,7 +7786,7 @@ function refreshRepoCardTimeTrace(repo){
 }
 function refreshTimeTraceLabels(){
   for(const repo of REPOS){ if(!repo._sign) continue; const accent=repo._ruin?0x6d8257:(CATS[repo._cat]||CATS.Software).color,old=repo._sign.material.map;
-    repo._sign.material.map=signTexture(repo.label,accent); repo._sign.material.needsUpdate=true; if(old) old.dispose(); }
+    repo._sign.material.map=signTexture(repo.label,accent,!!townGeometry('H_Enamel')&&!repo._ruin); repo._sign.material.needsUpdate=true; if(old) old.dispose(); }
   const list=document.getElementById('ruinNameplates'); if(list){ list.setAttribute('aria-label',t('ruinListAria'));
     list.replaceChildren(...REPOS.filter(repo=>repo._ruin).map(repo=>{ const item=document.createElement('span'); item.setAttribute('role','listitem'); item.textContent=repo.label+' — '+t('ruinStatus'); return item; })); }
   const active=REPOS.find(repo=>repo.repo===(document.getElementById('modal')?._repoKey||'')); if(active) refreshRepoCardTimeTrace(active);
@@ -8441,15 +8550,22 @@ function refreshCreatorHallSign(){
   for(let i=0;i<4;i++){ const s=new THREE.Mesh(new THREE.BoxGeometry(3.4,0.4,1.0), toon(i%2?STONE:MARBLE)); s.position.set(0,0.2+i*0.4,8.5-i*0.85); outline(s,0.02); og.add(s); }
   // ── the giant telescope (points up at the sky) ──
   const scope=new THREE.Group(); scope.position.set(0,DECK_Y+0.3,-0.4); og.add(scope); obsScope=scope;
-  const ped=new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.9,1.3,18), toon(0x4a4640)); ped.position.y=0.65; outline(ped,0.03); scope.add(ped);
-  const yoke=new THREE.Mesh(new THREE.TorusGeometry(0.72,0.12,8,20,Math.PI), toon(0x7a756a)); yoke.position.y=1.35; yoke.rotation.x=Math.PI/2; scope.add(yoke);
   const tube=new THREE.Group(); tube.position.y=1.4; tube.rotation.x=-Math.PI*0.34; scope.add(tube);   // local +y = toward the sky
-  const barrel=new THREE.Mesh(new THREE.CylinderGeometry(0.44,0.52,4.6,22), toon(0x2c3454)); outline(barrel,0.03); tube.add(barrel);
-  [-1.7,-0.4,0.9].forEach(o=>{ const b=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.07,7,18), toon(0xcaa64e)); b.rotation.x=Math.PI/2; b.position.y=o; tube.add(b); });
-  const lens=new THREE.Mesh(new THREE.CircleGeometry(0.44,22), new THREE.MeshBasicMaterial({color:0xbfe0ff})); lens.position.y=2.35; lens.rotation.x=-Math.PI/2; tube.add(lens);
-  const eye=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.5,12), toon(0x33384e)); eye.position.y=-2.45; tube.add(eye);
+  if(townGeometry('O_Alidade')&&townGeometry('O_Scope')){
+    reserveTownUuids(26); // base, yoke, tube, collars, lens, eyepiece and two outlines
+    if(townCasting(og,'O_Dial')) castLights(og,[-2.423,2.22,6.705,2.423,2.22,6.705,0,7.625,-2.54]);
+    townCasting(scope,'O_Alidade');
+    townCasting(tube,'O_Scope');
+  }else{
+    const ped=new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.9,1.3,18), toon(0x4a4640)); ped.position.y=0.65; outline(ped,0.03); scope.add(ped);
+    const yoke=new THREE.Mesh(new THREE.TorusGeometry(0.72,0.12,8,20,Math.PI), toon(0x7a756a)); yoke.position.y=1.35; yoke.rotation.x=Math.PI/2; scope.add(yoke);
+    const barrel=new THREE.Mesh(new THREE.CylinderGeometry(0.44,0.52,4.6,22), toon(0x2c3454)); outline(barrel,0.03); tube.add(barrel);
+    [-1.7,-0.4,0.9].forEach(o=>{ const b=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.07,7,18), toon(0xcaa64e)); b.rotation.x=Math.PI/2; b.position.y=o; tube.add(b); });
+    const lens=new THREE.Mesh(new THREE.CircleGeometry(0.44,22), new THREE.MeshBasicMaterial({color:0xbfe0ff})); lens.position.y=2.35; lens.rotation.x=-Math.PI/2; tube.add(lens);
+    const eye=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.5,12), toon(0x33384e)); eye.position.y=-2.45; tube.add(eye);
+  }
   const lglow=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW_TEX,color:0x9fd0ff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
-  lglow.scale.set(2.2,2.2,1); lglow.position.y=2.4; lglow._nightOp=0.85; tube.add(lglow); LAMP_GLOWS.push(lglow);   // objective lens glints at night (auto-toggled)
+  lglow.scale.set(2.2,2.2,1); lglow.position.y=2.48; lglow._nightOp=0.85; tube.add(lglow); LAMP_GLOWS.push(lglow);   // objective lens glints at night (auto-toggled)
   // armillary-sphere ornament on the deck
   const arm=new THREE.Group(); arm.position.set(3.4,DECK_Y+0.3,2.7); og.add(arm);
   const aBase=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.15,0.7,10), toon(0x6e6a60)); aBase.position.y=0.35; arm.add(aBase);
@@ -9243,6 +9359,8 @@ function applySky(t,forceShadow=false){
   skyMat.uniforms.afterglow.value=evening*(activeWeather==='rain'?.44:activeWeather==='snow'?.81:1);
   if(!rainGardenActive) _setRainGardenClouds(activeWeather==='rain'?.97:activeWeather==='snow'?.47:0);
   lamplight.setTime(t);
+  ceramicEvening.value=lanternLevel(t,0);
+  for(const halo of ceramicHalos) halo.visible=ceramicEvening.value>0;
   skyMat.uniforms.top.value.lerpColors(a.cTop,b.cTop,f);
   skyMat.uniforms.mid.value.lerpColors(a.cMid,b.cMid,f);
   skyMat.uniforms.bot.value.lerpColors(a.cBot,b.cBot,f);
@@ -9346,26 +9464,39 @@ initTimeOfDay();
 const TAXI_POS=new THREE.Vector3(12,0,9), TAXI_PARK_YAW=.54;
 const taxiStand=_surfacePrivateUuid('signpost',()=>new THREE.Group());
 const taxi=new THREE.Group(); taxi.position.copy(TAXI_POS); taxi.rotation.y=TAXI_PARK_YAW;
+const cabWheels=[];
 (function buildTaxi(){
-  const Y=0xffc430, DK=0x24242c, GLASS=0x4f8a9c;
-  taxi.add(_surfacePrivateUuid('taxi-trim',()=>new THREE.Mesh(FURNITURE.cab,plazaStone)));
-  const base=rbox(3.5,1.0,1.8,Y,0.16); base.position.y=0.82; outline(base,0.05); taxi.add(base);
-  const cab=rbox(2.0,0.92,1.62,Y,0.18); cab.position.set(-0.15,1.62,0); outline(cab,0.05); taxi.add(cab);
-  // checker stripe
-  for(let i=0;i<7;i++){ const c=rbox(0.5,0.26,0.05,(i%2?0x222222:0xffffff),0.02); c.position.set(-1.5+i*0.5,0.95,0.92); taxi.add(c); const c2=c.clone(); c2.position.z=-0.92; taxi.add(c2); }
-  // windows (emissive)
-  const ws=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.66), basic(GLASS)); ws.position.set(0.86,1.62,0); ws.rotation.y=Math.PI/2; taxi.add(ws);
-  [-0.83,0.83].forEach(z=>{ const sw=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.6), basic(GLASS)); sw.position.set(-0.15,1.64,z); if(z<0) sw.rotation.y=Math.PI; taxi.add(sw); });
-  // wheels
-  [[-1.05,0.9],[1.05,0.9],[-1.05,-0.9],[1.05,-0.9]].forEach(([wx,wz])=>{
-    const w=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.32,16), toon(DK)); w.rotation.x=Math.PI/2; w.position.set(wx,0.42,wz); outline(w,0.04); taxi.add(w);
-    const h=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.15,0.34,12), basic(0xd6d6d6)); h.rotation.x=Math.PI/2; h.position.set(wx,0.42,wz); taxi.add(h); });
-  // rooftop TAXI sign
-  const sb=rbox(1.0,0.42,0.56,0xfff4cf,0.06); sb.position.set(-0.15,2.32,0); outline(sb,0.03); taxi.add(sb);
+  if(townGeometry('X_Cab')&&townGeometry('X_Wheel')&&townGeometry('X_Glass')){
+    reserveTownUuids(113); // Keep the same town after the merged coachwork.
+    townCasting(taxi,'X_Cab');
+    townCasting(taxi,'X_Glass',_surfacePrivateUuid('cab-glass',()=>new THREE.MeshBasicMaterial({vertexColors:true})));
+    for(const x of [-1.05,1.05]) for(const z of [-.9,.9]){
+      const wheel=townCasting(taxi,'X_Wheel');
+      wheel.position.set(x,.42,z);
+      if(z<0) wheel.rotation.y=Math.PI;
+      cabWheels.push(wheel);
+    }
+  }else{
+    const Y=0xffc430, DK=0x24242c, GLASS=0x4f8a9c;
+    taxi.add(_surfacePrivateUuid('taxi-trim',()=>new THREE.Mesh(FURNITURE.cab,plazaStone)));
+    const base=rbox(3.5,1.0,1.8,Y,0.16); base.position.y=0.82; outline(base,0.05); taxi.add(base);
+    const cab=rbox(2.0,0.92,1.62,Y,0.18); cab.position.set(-0.15,1.62,0); outline(cab,0.05); taxi.add(cab);
+    // checker stripe
+    for(let i=0;i<7;i++){ const c=rbox(0.5,0.26,0.05,(i%2?0x222222:0xffffff),0.02); c.position.set(-1.5+i*0.5,0.95,0.92); taxi.add(c); const c2=c.clone(); c2.position.z=-0.92; taxi.add(c2); }
+    // windows (emissive)
+    const ws=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.66), basic(GLASS)); ws.position.set(0.86,1.62,0); ws.rotation.y=Math.PI/2; taxi.add(ws);
+    [-0.83,0.83].forEach(z=>{ const sw=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.6), basic(GLASS)); sw.position.set(-0.15,1.64,z); if(z<0) sw.rotation.y=Math.PI; taxi.add(sw); });
+    // wheels
+    [[-1.05,0.9],[1.05,0.9],[-1.05,-0.9],[1.05,-0.9]].forEach(([wx,wz])=>{
+      const w=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.32,16), toon(DK)); w.rotation.x=Math.PI/2; w.position.set(wx,0.42,wz); outline(w,0.04); taxi.add(w);
+      const h=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.15,0.34,12), basic(0xd6d6d6)); h.rotation.x=Math.PI/2; h.position.set(wx,0.42,wz); taxi.add(h); });
+    // rooftop TAXI sign
+    const sb=rbox(1.0,0.42,0.56,0xfff4cf,0.06); sb.position.set(-0.15,2.32,0); outline(sb,0.03); taxi.add(sb);
+    // headlights + taillights
+    [[1.78,0.55,0xfff3c0],[1.78,-0.55,0xfff3c0],[-1.78,0.55,0xe8442e],[-1.78,-0.55,0xe8442e]].forEach(([lx,lz,col])=>{
+      const l=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8), basic(col)); l.position.set(lx*0.92,0.86,lz); taxi.add(l); });
+  }
   [0.29,-0.29].forEach(z=>{ const f=new THREE.Mesh(new THREE.PlaneGeometry(0.92,0.34), new THREE.MeshBasicMaterial({map:signTexture('TAXI'),transparent:true})); f.position.set(-0.15,2.32,z); if(z<0) f.rotation.y=Math.PI; taxi.add(f); });
-  // headlights + taillights
-  [[1.78,0.55,0xfff3c0],[1.78,-0.55,0xfff3c0],[-1.78,0.55,0xe8442e],[-1.78,-0.55,0xe8442e]].forEach(([lx,lz,col])=>{
-    const l=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,8), basic(col)); l.position.set(lx*0.92,0.86,lz); taxi.add(l); });
   // Leave the stand in the plaza when Gitber drives away.
   taxiStand.position.copy(TAXI_POS); taxiStand.rotation.y=TAXI_PARK_YAW; scene.add(taxiStand);
   const post=rbox(0.16,2.0,0.16,0x8a5e38,0.05); post.position.set(2.4,1.0,-1.3); outline(post,0.03); taxiStand.add(post);
@@ -9493,6 +9624,7 @@ _surfacePrivateUuid('creator-hall',function buildCreatorHall(){
 // 📘 Microsoft Docs engineer — answers from the live Microsoft Learn MCP server (official docs)
 const engineer=new THREE.Group(); engineer.position.set(-10.5,0,0);
 (function buildEngineer(){
+  if(dressScholar(engineer,'msdocs',toon,npcFaces))return;
   const SH=0x2b3576, SK=0xf0c79a, HR=0x2b2118, PANT=0x2a3346;
   const tb=capsule(0.42,0.46,SH); tb.position.y=1.3; tb.scale.z=0.82; outline(tb,0.04); engineer.add(tb);
   const col=rbox(0.34,0.1,0.16,0xeef3fb,0.02); col.position.set(0,1.62,0.34); engineer.add(col);            // tidy shirt collar
@@ -9527,6 +9659,7 @@ NPCS.push({ group:engineer, pos:engineer.position, kind:'msdocs', reach:4.6 });
 // 🗺️ RIGEL the Cartographer — DeepWiki oracle: maps the inner architecture of any indexed public repo
 const rigel=new THREE.Group(); rigel.position.set(6.5,0,-9.5);
 (function buildRigel(){
+  if(dressScholar(rigel,'deepwiki',toon,npcFaces))return;
   const ROBE=0x123a3c, DEEP=0x0b2a2b, CAPE=0x081f20, SK=0xf0c79a, HR=0x2b2118, STARC=0x7fe3da, BRIGHT=0xbdeee6, GOLD=0xe8c87a;
   // floor-length teal cartographer robe (cone skirt + bean torso)
   const skirt=new THREE.Mesh(new THREE.ConeGeometry(0.62,1.18,20), toon(DEEP)); skirt.position.y=0.604; skirt.castShadow=true; rigel.add(skirt);
@@ -9582,7 +9715,9 @@ function _scholarPatrol(kind){ const zid=kind==='context7'?'library':'ai', hub=Z
   return [new THREE.Vector3(base.x+6,0,base.z),new THREE.Vector3(base.x,0,base.z+6),new THREE.Vector3(base.x-6,0,base.z)]; }
 function buildRoamingScholar(kind){ const sc=window.scholarByKind&&window.scholarByKind(kind); if(!sc||!sc.active) return null;
   const mira=kind==='context7', ROBE=mira?0x6a4050:0x7a4324, DEEP=mira?0x34203d:0x3d2117, ACC=sc.color, SK=0xf0c79a, HR=0x2b2118;
-  const g=new THREE.Group(), skirt=new THREE.Mesh(new THREE.ConeGeometry(0.62,1.16,18),toon(DEEP)); skirt.position.y=0.594; g.add(skirt);
+  const g=new THREE.Group();
+  if(!dressScholar(g,kind,toon,npcFaces)){
+  const skirt=new THREE.Mesh(new THREE.ConeGeometry(0.62,1.16,18),toon(DEEP)); skirt.position.y=0.594; g.add(skirt);
   const body=capsule(0.43,0.48,ROBE); body.position.y=1.34; body.scale.z=0.84; outline(body,0.04); g.add(body);
   const head=ball(0.5,SK,18); head.position.y=2.12; head.scale.set(1,0.98,0.96); outline(head,0.04); g.add(head);
   const hair=ball(0.53,HR,16); hair.position.set(0,2.34,-0.04); hair.scale.set(1.04,0.56,1.06); outline(hair,0.03); g.add(hair);
@@ -9599,6 +9734,7 @@ function buildRoamingScholar(kind){ const sc=window.scholarByKind&&window.schola
     const handle=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.72,8),toon(0x66422a)); handle.position.set(0.36,1.06,0.28); handle.rotation.z=-0.35; g.add(handle);
     const spark=new THREE.Sprite(new THREE.SpriteMaterial({map:GLINT_TEX,color:ACC,transparent:true,opacity:0.9,depthWrite:false,fog:false,blending:THREE.AdditiveBlending})); spark.scale.set(0.58,0.58,1); spark.position.set(0.68,1.65,0.34); g.add(spark); }
   g._head=head; g._armL=al; g._armR=ar; g._legL=ll; g._legR=lr; npcFaces.add(head.material);
+  }
   const points=_scholarPatrol(kind); g.position.copy(points[0]); g.rotation.y=Math.atan2(-g.position.x,-g.position.z); disableDynamicShadowCasters(g); scene.add(g);
   const npc={group:g,pos:g.position,kind,reach:4.6,patrol:{points,index:1,waitUntil:0,speed:LOW_END?0.62:0.88}}; NPCS.push(npc); return npc; }
 const MIRA_NPC=buildRoamingScholar('context7'), LYRA_NPC=buildRoamingScholar('huggingface');
@@ -10729,11 +10865,11 @@ function _residentReactToRepo(repo){ if(!repo||!repo.repo||repo._isLibrary||docu
 // ---- resident locomotion: step toward a target with a simple leg-swing gait; returns true once arrived ----
 function _resolveResidentQuarterColliders(p){ for(const c of RES_QUARTER_COLLIDERS){ const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),r=c.r||0;
     if(d<r){ if(d<1e-3){ p.x=c.x+r; p.z=c.z; } else { const k=r/d; p.x=c.x+dx*k; p.z=c.z+dz*k; } } } }
-function _resWalk(L,tx,tz,spd,dt,avoid=false){ const g=L.group;
+function _resWalk(L,tx,tz,spd,dt,avoid=false,arrival=RES_MOVE.arrive){ const g=L.group;
   // Keep the final destination in _rt for debug, greeting and pause/resume.
   // Only the commuter advances the intermediate steps. An interrupted route
   // is released automatically with its owner when _rt is replaced.
-  let arrive=RES_MOVE.arrive;
+  let arrive=arrival;
   if(avoid&&L._rt?.via){
     const rt=L._rt;
     while(rt.next<rt.via.length){
@@ -11540,6 +11676,7 @@ function clearTownInput(){
 const isTyping=()=>{ const a=document.activeElement; return a&&(a.isContentEditable||/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)); };
 const isUiKeyTarget=e=>{ const target=e&&e.target; return !!(target&&(target.isContentEditable||/^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(target.tagName)||target.closest?.('summary,[role="button"]'))); };
 addEventListener('keydown',e=>{ if(e.defaultPrevented||e.isComposing||e.keyCode===229) return;
+  if(e.code==='Escape'&&canalShop?.stopWatching()){e.preventDefault();return;}
   if(isTyping()||isUiKeyTarget(e)||townInputBlocked()) return;
   if(e.code==='Escape'&&undercroftActive()){ e.preventDefault(); exitUndercroft(); return; }
   if(undercroftTransitioning()){ if(MOVE.has(e.code)) e.preventDefault(); clearKeys(); return; }
@@ -11751,7 +11888,7 @@ addEventListener('pointermove',e=>{ if(e.pointerType==='touch') return; if(!drag
   else freeLook=true; });                                             // left drag = free look: camera holds its angle
 addEventListener('pointerup',e=>{ if(dragging&&!dragMoved&&dragBtn===0&&!townInputBlocked()){ tapAt(e.clientX,e.clientY,e.pointerId); }
   dragging=false; TOWN_UI.mousePointer=null; dom.style.cursor=''; document.body.style.cursor=''; });
-dom.addEventListener('wheel',e=>{ if(!townInputBlocked()) camDist=Math.min(28,Math.max(6,camDist+e.deltaY*0.012)); },{passive:true});
+dom.addEventListener('wheel',e=>{ if(!townInputBlocked()&&!canalShop?.stopWatching()) camDist=Math.min(28,Math.max(6,camDist+e.deltaY*0.012)); },{passive:true});
 
 /* ===== Roblox-style touch controls =====
    Left half: a floating thumbstick spawns wherever you first touch (drives stickVec — camera-relative move).
@@ -15133,7 +15270,11 @@ let ride=null, ridePostActionUntil=0, _taxiRideSeq=0, _lastTaxiObservation=null;
 function driveTaxiToward(px,pz,speed,dt,stop=0){
   const dx=px-taxi.position.x, dz=pz-taxi.position.z, dd=Math.hypot(dx,dz);
   if(dd>stop+0.01){ const step=Math.min(dd-stop, speed*dt); taxi.position.x+=dx/dd*step; taxi.position.z+=dz/dd*step;
-    taxi.rotation.y=lerpA(taxi.rotation.y, Math.atan2(-dz,dx), 0.2); }
+    taxi.rotation.y=lerpA(taxi.rotation.y, Math.atan2(-dz,dx), 0.2);
+    if(!REDUCED) for(const wheel of cabWheels){
+      wheel.rotation.z=(wheel.rotation.z-Math.sign(wheel.position.z)*step/.42)%(2*Math.PI);
+    }
+  }
   return dd;
 }
 function _showTaxiRideObservation(current){
@@ -18266,7 +18407,7 @@ async function prepareStarless(play){
   starlessButton.disabled=true;
   try{
     const [{createStarlessEpisode},{createStarlessScene,createStarlessKeepsake}]=await Promise.all([
-      import('./assets/starless-episode.js?v=starless-1'),import('./assets/starless-scene.js?v=starless-2')
+      import('./assets/starless-episode.js?v=starless-1'),import('./assets/starless-scene.js?v=starless-3')
     ]);
     const place=starlessLocation();
     const showProp=choice=>{
@@ -18406,7 +18547,7 @@ function relayRestore(fly=false){
   if(!book.lit.length){relayRemove();return;}
   relayDeadline=Date.parse(book.week)+7*86400000-9*3600000;
   const epoch=++relayEpoch;
-  import('./assets/lantern-street.js?v=2').then(({lanternStreet})=>{
+  import('./assets/lantern-street.js?v=3').then(({lanternStreet})=>{
     if(epoch!==relayEpoch)return;
     if(!relayStreet)relayStreet=_surfacePrivateUuid('lantern-street',()=>lanternStreet({
       scene,curve:CANAL_FERRY.curve,compact:SURFACE_COMPACT,reduced:REDUCED,catalog:relayCatalog,
@@ -18544,7 +18685,7 @@ function placeCanalShop(){
     }
   }
   if(!site)return null;
-  const art=createRemiWorkshop({compact:SURFACE_COMPACT,reduced:REDUCED,winter:scenerySeason==='winter',night:isNight,lang:LANG});
+  const art=createRemiWorkshop({compact:SURFACE_COMPACT,reduced:REDUCED,winter:scenerySeason==='winter',night:isNight,lang:LANG,defer:true});
   const {root,remi}=art;
   root.position.copy(site);root.rotation.y=yaw;
   scene.add(root);root.updateMatrixWorld(true);scene.attach(remi);
@@ -18559,7 +18700,13 @@ function placeCanalShop(){
   starlightRoutes=null;
   const porch=local(0,4.18),meeting=local(0,5.95),drop=local(-2.27,6.72);
   resolveColliders(drop,WALKING_FOOTPRINTS);
-  const destination=()=>({_workshop:true,_relayGate:true,label:t('remiShop'),_pos:drop.clone(),door:site,yaw});
+  function preloadShop(){
+    if(art.model==='waiting')art.preload().then(()=>book.workshopReady());
+  }
+  function destination(){
+    preloadShop();
+    return {_workshop:true,_relayGate:true,label:t('remiShop'),_pos:drop.clone(),door:site,yaw};
+  }
   // From this narrow courtyard the coarse grid may have no first
   // cell. Guide the first bends by hand, use the centre of the flower
   // bridge, then route on dry land with the water and gables blocked.
@@ -18584,15 +18731,66 @@ function placeCanalShop(){
   const worker={group:remi,_wk:0},bubble=makeResBubble(),p=remi.position;
   const screen=new THREE.Vector3();
   remi.add(bubble.sprite);
-  const rounds=[{point:local(1.18,5.07),pose:'repair',face:2.29},{point:porch,pose:'idle',face:0},
+  // The wrench and rear axle meet at this exact mark in the Blender take.
+  const rounds=[{point:local(1.18,5.07),pose:'repair',face:2.06},{point:porch,pose:'idle',face:0},
     {point:local(-1.46,4.96),pose:'inspect',face:-2.49},{point:porch,pose:'idle',face:0}];
   const checked=p.clone();
   let goal=null,pause=5,pose='idle',face=0,index=0,hello=0,trip='',nextCheck=0,stalls=0;
   let nextTime=0,near=false,enterAt=0,sent='',dispatch=null,answerAt=0;
   const start=document.getElementById('livingStart');
   const free=()=>mailAvailable()&&!ride&&!sitting&&!ferris&&!carousel&&!canalFerryRide&&!GROWTH_REPLAY.active&&!tour?.active;
+  let watching=false,watchTime=0;
+  const canWatch=()=>art.model==='blender'&&NPC_CFG.motionEnabled&&!trip&&!dispatch&&
+    !cycling.state.riding&&p.distanceToSquared(porch)<16&&player.position.distanceToSquared(porch)<6.2**2;
+  function watchRepair(){
+    if(!canWatch())return;
+    watching=true;watchTime=0;enterAt=0;bubble.clear();art.restartRepair();
+    face=rounds[0].face;index=1;path(rounds[0].point);
+  }
+  // An opt-in insert shot. Leave the follow camera, zoom and player alone.
+  const lens=local(5.57,6.46),subject=local(2,4.41),aim=new THREE.Object3D();
+  const savedEye=new THREE.Vector3(),savedRotation=new THREE.Quaternion();
+  const sight=new THREE.Line3(subject,lens),nearest=new THREE.Vector3();
+  let savedZoom=1,savedPlayer=true;
+  function stopWatching(){
+    const consumed=watching&&!REDUCED;
+    watching=false;
+    return consumed;
+  }
+  function closeUp(dt,cancel){
+    if(!watching)return false;
+    if(cancel||trip||!free()||livingBook.open||watchTime>10){watching=false;return false;}
+    watchTime+=dt;
+    if(REDUCED)return false;
+    const amount=THREE.MathUtils.smoothstep(Math.min(watchTime,pose==='repair'?pause:1),0,.86);
+    savedEye.copy(camera.position);savedRotation.copy(camera.quaternion);savedZoom=camera.zoom;
+    // Keep a visitor standing between the lens and the axle out of this
+    // shot only. Even a cancelled shot restores their previous visibility.
+    savedPlayer=player.visible;
+    sight.closestPointToPoint(player.position,true,nearest);
+    nearest.y=player.position.y;
+    if(nearest.distanceToSquared(player.position)<2.1**2)player.visible=false;
+    // Stay inside the courtyard. Backing up on portrait screens would put
+    // the camera behind the neighbouring house and its lantern.
+    const halfHeight=Math.max(2.08,2.13/camera.aspect);
+    const zoom=lens.distanceTo(subject)*Math.tan(camera.fov*Math.PI/360)/halfHeight;
+    camera.zoom=THREE.MathUtils.lerp(savedZoom,zoom,amount);
+    camera.updateProjectionMatrix();
+    camera.position.lerp(lens,amount);
+    aim.position.copy(subject);aim.lookAt(lens);
+    camera.quaternion.slerp(aim.quaternion,amount);
+    camera.updateMatrixWorld();
+    return true;
+  }
+  lens.y=2.22;subject.y=1.33;
+  function restoreEye(){
+    player.visible=savedPlayer;
+    camera.zoom=savedZoom;camera.updateProjectionMatrix();
+    camera.position.copy(savedEye);camera.quaternion.copy(savedRotation);camera.updateMatrixWorld();
+  }
   function clean(){document.getElementById('townTools').open=false;closeTownPanels();clearTownInput();}
   const book=livingTown({dialog:livingBook,catalog:REPOS,language:()=>LANG,
+    canWatch,watchRepair,
     weather:()=>rainGardenActive||activeWeather==='rain'?'rain':activeWeather==='snow'?'snow':'clear',night:()=>isNight,
     endpoint:()=>taxiOnline()&&llmMode==='grounded'&&NPC_CFG.ambientAiEnabled&&NPC_CFG.worker===GROUNDED_DEFAULT?GROUNDED_DEFAULT:'',
     clear:clean,changed:s=>{art.setStage(s.garden);art.setOrnament(s.ornament);},
@@ -18636,14 +18834,18 @@ function placeCanalShop(){
     root.visible=!hidden&&camera.position.distanceToSquared(site)<(scene.fog.far+12)**2;
     remi.visible=!hidden&&camera.position.distanceToSquared(p)<(scene.fog.far+6)**2;
     if(hidden){remiDoor.hidden=true;return;}
+    // A map pan or a letter delivery two streets away need not warm the
+    // west bank. Explicit directions still start streaming immediately.
+    if(art.model==='waiting'&&(camera.position.distanceToSquared(site)<62**2||
+       camera.position.distanceToSquared(p)<42**2||player.position.distanceToSquared(site)<48**2))preloadShop();
     if(now>=nextTime){nextTime=now+4;book.tick();art.setNight(isNight);}
     const close=player.position.distanceToSquared(p)<5.8**2;
-    const show=!busy&&(close||player.position.distanceToSquared(porch)<6.2**2);
+    const show=!busy&&!watching&&(close||player.position.distanceToSquared(porch)<6.2**2);
     if(remiDoor.hidden===show)remiDoor.hidden=!show;
     if(show&&!guideToast.hidden)_hideGuideToast();
     if(livingBook.open)return;
     const mood=book.state.people.remi.mood;
-    if(close&&!near&&!busy)enterAt=now+1.8;
+    if(close&&!near&&!busy&&!watching)enterAt=now+1.8;
     if(close&&near&&enterAt&&now>=enterAt&&now>=hello&&!busy){
       enterAt=0;
       hello=now+32;
@@ -18671,17 +18873,18 @@ function placeCanalShop(){
       bubble.sprite.position.y=3.66+1.74*k;
       bubble.sprite.visible=screen.z<1&&Math.abs(screen.x)<.85;
     }
-    const greet=bubble.speaking&&close;
+    const greet=bubble.speaking&&close&&!watching&&pose!=='repair';
     if(greet){
       remi.rotation.y=lerpA(remi.rotation.y,Math.atan2(player.position.x-p.x,player.position.z-p.z),.13);
     }else if(NPC_CFG.motionEnabled){
       if(!goal){
-        remi.rotation.y=lerpA(remi.rotation.y,yaw+face,.12);
-        if((pause-=dt)<=0)patrol();
+        remi.rotation.y=lerpA(remi.rotation.y,yaw+face,pose==='repair'?1-Math.exp(-12*dt):.12);
+        if((pause-=dt)<=0){watching=false;patrol();}
       }
       if(goal){
         pose='walk';
-        if(_resWalk(worker,goal.x,goal.z,trip||p.distanceToSquared(site)>11**2?RES_MOVE.commuteSpd:1.35,dt,true)){
+        const dock=goal===rounds[0].point;
+        if(_resWalk(worker,goal.x,goal.z,trip||p.distanceToSquared(site)>11**2?RES_MOVE.commuteSpd:1.35,dt,true,dock ? .002 : RES_MOVE.arrive)){
           pose=trip?'inspect':goal===porch?'idle':rounds[(index+3)%4].pose;
           goal=null;pause=trip?11:5.5;
         }else if(now>=nextCheck){
@@ -18711,7 +18914,7 @@ function placeCanalShop(){
     resolveColliders(target,WALKING_FOOTPRINTS);L._agendaSlot=slot;
     return {kind:id==='rin'?'library':'flowers',x:target.x,z:target.z,stay:15,agenda:true};
   }
-  return {book,frame,yaw,meeting,destination,errand,pathBetween,
+  return {book,frame,yaw,meeting,destination,errand,pathBetween,closeUp,restoreEye,stopWatching,
     forget(){
       book.forget();dispatch=null;sent='';bubble.clear();
       if(trip){trip='';path(porch);}
@@ -18724,7 +18927,7 @@ function placeCanalShop(){
       }
       return false;
     },
-    debug:()=>({site,drop,meeting,player:player.position,pose,remi:p,goal,trip,stalls,night:isNight,
+    debug:()=>({site,drop,meeting,player:player.position,pose,remi:p,goal,trip,stalls,night:isNight,model:art.model,watching,
       state:book.state,online:!!NPC_CFG.ambientAiEnabled,mode:llmMode,ride:ride?.phase,group:trioTrip?.plan.living&&trioTrip.stage})
   };
 }
@@ -18792,7 +18995,7 @@ async function boardMailBoat(mode='start',near=-1){
   try{
     if(lagoon){
       lagoonNotice('lagoonLoading');lagoonView.showModal();
-      const {mountLagoon}=await import('./assets/lagoon.js?v=4');
+      const {mountLagoon}=await import('./assets/lagoon.js?v=6');
       if(take!==mailTrip)return;
       take.trip=_surfacePrivateUuid('lagoon',()=>mountLagoon({
         renderer,traveler,compact:SURFACE_COMPACT,reduced:REDUCED,winter:scenerySeason==='winter',
@@ -18814,7 +19017,7 @@ async function boardMailBoat(mode='start',near=-1){
     }
     mailContent.textContent=t('mailLoading');
     mailView.showModal();
-    const {mountMail,mountReplies,replyTrail}=await import('./assets/mail-runtime.js?v=2');
+    const {mountMail,mountReplies,replyTrail}=await import('./assets/mail-runtime.js?v=3');
     if(take!==mailTrip)return;
     if(!mailTrail)mailTrail=replyTrail({
       scene,player,compact:SURFACE_COMPACT,reduced:REDUCED,glow:GLOW_TEX,blockers:CAMERA_BLOCKERS,
@@ -19347,7 +19550,11 @@ function animate(){
     TOWN_LABEL_STATS.visible=0;
     for(const e of TOWN_SIGN_CAPS){e.object.scale.x=e.scaleX;e.object.scale.y=e.scaleY;}
   }else updateTownLabels();
-  _beginRenderMetrics(_idle,hudMs,OUTDOOR_HUD_METRICS?.writes); _renderWorldTreeFrame(); _endRenderMetrics();
+  const repairView=canalShop?.closeUp(dt,moving||(dragging&&dragMoved)||(lookTid!==null&&lookMoved)||
+    mapOpen||scenic||cameraOwner!=='open-world');
+  try{
+    _beginRenderMetrics(_idle,hudMs,OUTDOOR_HUD_METRICS?.writes); _renderWorldTreeFrame(); _endRenderMetrics();
+  }finally{if(repairView)canalShop.restoreEye();}
 }
 FIRST_ARRIVAL.initialized=true;
 requestAnimationFrame(animate);
@@ -19385,6 +19592,16 @@ const liveCountEl=document.getElementById('liveCount'), allWrap=document.getElem
 function guestId(){ let id=localStorage.getItem('repolisGuestId'); if(!id){ id='g'+Math.random().toString(36).slice(2,9); localStorage.setItem('repolisGuestId',id); } return id; }
 function guestName(){ let n=localStorage.getItem('repolisGuestName'); if(!n){ n='Guest-'+Math.floor(1000+Math.random()*9000); localStorage.setItem('repolisGuestName',n); } return n; }
 const peers=new Map();
+// A context restore reuses the CPU-side templates and the live roster.
+// Detach old renderer callbacks before the same outfits are uploaded again.
+renderer.domElement.addEventListener('webglcontextlost',()=>{
+  for(const {group} of peers.values()){
+    group._dismissEmote?.();
+    const label=group._nameTag.material;
+    label.map.dispose(); label.dispose();
+  }
+  for(const suit of peerWardrobe.values()) releaseSuit(suit.model);
+});
 // Stable colors without a new websocket field. A busy square shares at most
 // six suits of vertex-painted clothes. Each traveler gets its own joint pose.
 const PEER_OUTFITS=[
@@ -19406,7 +19623,7 @@ function nameTag(name){
   x.fillStyle='#fff7ec'; x.fillText(name,128,37,210);
   const tx=new THREE.CanvasTexture(cv); tx.anisotropy=MAXANISO; tx.colorSpace=THREE.SRGBColorSpace;
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false,depthWrite:false}));
-  sp.scale.set(2.46,.692,1); sp.position.y=3.72; return sp;
+  sp.scale.set(PEER_TAG_WIDTH,PEER_TAG_HEIGHT,1); sp.position.y=3.72; return sp;
 }
 function makePeerAvatar(name,id){
   const outfit=PEER_OUTFITS[hashStr(id)%PEER_OUTFITS.length];
@@ -19466,9 +19683,27 @@ function peerObscuresTraveler(peer,local,eye,hidden){
   const sideX=dx-t*vx,sideZ=dz-t*vz,radius=.64+.76*(1-t)+pad;
   return sideX*sideX+sideZ*sideZ<radius*radius;
 }
+const PEER_TAG_WIDTH=2.46,PEER_TAG_HEIGHT=.692,EMOTE_SIZE=1.2;
+function fitPeerSprite(sprite,width,height,depth,capPerDepth){
+  // Blend the projected cap into the original world size with matching
+  // slopes at both ends. Reversing the camera never accumulates scale drift.
+  const r=Math.max(camera.near,depth)*capPerDepth/height;
+  const scale=r>=1.2?1:r<=.8?r:1-1.25*(1.2-r)**2;
+  if(sprite.scale.y!==height*scale) sprite.scale.set(width*scale,height*scale,1);
+}
 function syncPeerVisibility(group){
   group.visible=!STARLESS.session&&!GROWTH_REPLAY.active&&(!player.visible||!model.visible||
     !peerObscuresTraveler(group.position,player.position,camera.position,!group.visible));
+  if(!group.visible) return;
+  // Guests stand upright with both sprites on the yaw axis. Only the view
+  // matrix's depth row is needed, even as an emote floats above its tag.
+  const p=group.position,m=camera.matrixWorldInverse.elements,v=TOWN_LABEL_VIEWPORT;
+  const depth=-(m[2]*p.x+m[6]*p.y+m[10]*p.z+m[14]);
+  const cap=v.mobile||v.width<=520?TOWN_LABEL_LIMITS.mobileHeight:TOWN_LABEL_LIMITS.height;
+  const capPerDepth=2*cap/(camera.projectionMatrix.elements[5]*v.height);
+  const tag=group._nameTag,emote=group._peerEmote;
+  fitPeerSprite(tag,PEER_TAG_WIDTH,PEER_TAG_HEIGHT,depth-m[6]*tag.position.y,capPerDepth);
+  if(emote) fitPeerSprite(emote,EMOTE_SIZE,EMOTE_SIZE,depth-m[6]*emote.position.y,capPerDepth*1.75);
 }
 function addPeer(p){ if(!p||p.id===guestId()||peers.has(p.id)) return;
   const g=makePeerAvatar(p.name,p.id); g.position.set(p.x||0,0,p.z||0); g.rotation.y=p.yaw||0; scene.add(g);
@@ -19492,10 +19727,14 @@ function removePeer(id){
   if(--group._suit.users>0) return;
   peerWardrobe.delete(group._suit.outfit);
   npcFaces.delete(group._faceMat);
+  releaseSuit(group._body);
+}
+function releaseSuit(body){
   const geometries=new Set(),materials=new Set();
-  group._body.traverse(child=>{
+  body.traverse(child=>{
     if(!child.isMesh) return;
-    geometries.add(child.geometry); materials.add(child.material);
+    if(!child.geometry.userData?.townPart)geometries.add(child.geometry);
+    materials.add(child.material);
   });
   for(const geometry of geometries) geometry.dispose();
   for(const material of materials) material.dispose();
@@ -19510,11 +19749,13 @@ function emoteBubble(group,kind){
   group._dismissEmote?.();
   const E=EMOTES[kind]||EMOTES.wave;
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:emojiTex(E.emoji),transparent:true,depthTest:false}));
-  sp.scale.set(1.2,1.2,1); group.add(sp);
+  sp.scale.set(EMOTE_SIZE,EMOTE_SIZE,1); group.add(sp);
+  if(group._nameTag) group._peerEmote=sp;
   const start=performance.now(),base=group._nameTag?4.47:3.9;
   let frameId=0;
   group._dismissEmote=()=>{
     cancelAnimationFrame(frameId);
+    if(group._peerEmote===sp) group._peerEmote=null;
     group.remove(sp); sp.material.dispose(); delete group._dismissEmote;
   };
   function fade(){
@@ -19590,6 +19831,7 @@ function tapAt(cx,cy,pointerId){
   if(FILM)return;
   const press=mailPress;
   mailPress=null;
+  if(canalShop?.stopWatching())return;
   if(undercroftActive()){ undercroftAct(); return; }
   if(repositoryAtelierActive()){ if(repositoryBlueprintOpen()) return; repositoryAtelierAct(); return; }
   const ray=townPointerRay(cx,cy),g=peerAtScreen(ray);

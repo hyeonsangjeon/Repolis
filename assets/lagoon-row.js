@@ -1,5 +1,5 @@
 import {ROW_GOAL,ROW_BEATS,rowRace} from './lagoon-row-race.js?v=2';
-import {rowStage} from './lagoon-row-stage.js?v=1';
+import {rowStage} from './lagoon-row-stage.js?v=2';
 
 const controls={KeyA:[1,-1],KeyD:[1,1],ArrowLeft:[2,-1],ArrowRight:[2,1]};
 function node(tag,cls,text){

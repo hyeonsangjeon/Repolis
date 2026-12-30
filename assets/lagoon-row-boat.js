@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {assembly} from './plaza.js?v=4';
-import {createTraveler,TRAVELER_COAT} from './traveler.js?v=compass-v4';
+import {assembly} from './plaza.js?v=5';
+import {createTraveler,TRAVELER_COAT} from './traveler.js?v=compass-v5';
 
 const {sin,cos,PI}=Math,turn=2*PI;
 const navy=0x112e45,blue=0x154869,jade=0x058e86,teal=0x08525e;

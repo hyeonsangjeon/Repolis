@@ -1632,6 +1632,10 @@ const townVisuals = ['walking-props','foreground-clearance','filtered-light','ch
   'garden-pavilions','library-architecture','petite-venise','fairground','carousel','canal-garden','house-architecture','plaza','town-streets','town-atmosphere','traveler','chow','village-garden','town-weather','travel-umbrella',
   'atelier-weather','atelier-reading','reading-garden','town-night','town-seasons','town-sound','scenic-walk','christmas-plaza'].map(name=>'assets/'+name+'.js');
 const runtimeLocalFiles = [
+  // Count the larger of the two mutually exclusive town kits. Rémi's
+  // on-demand canal kit has its own limits in test-remi-model.mjs.
+  'assets/town/village.glb','assets/town-art.js','assets/town-fauna.js','assets/town-scholars.js',
+  'assets/town-dusk.js','assets/starlight-row.js','assets/remi-workshop.js',
   ...townVisuals,'assets/porch-air.js','assets/quay-studio.js','assets/house-garden.js','assets/park-friends.js','assets/resident-day.js','assets/christmas-crafts.js','assets/acorn-garden.js','assets/park-animals.js','assets/town-bicycles.js','council/study.js',
   'index.html','repolis.config.js','scholars.js','repos.json','data/city-state.json','assets/contribution-library.json',
   'assets/world-tree/createRepolisHero.js','assets/camera-obstruction.js','assets/canal-ferry.js',

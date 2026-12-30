@@ -1,5 +1,5 @@
 import {fishBook,fishingSpots,moonFishing} from './lagoon-fish-rules.js?v=2';
-import {fishingPier} from './lagoon-fish-view.js?v=1';
+import {fishingPier} from './lagoon-fish-view.js?v=3';
 
 function add(parent,tag,name,text){
   const el=document.createElement(tag);

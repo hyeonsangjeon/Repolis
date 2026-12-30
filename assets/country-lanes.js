@@ -1,6 +1,6 @@
 // Six avenues cross five ring roads. Fit each stopping place to real, current
 // lots. A crossing underneath a house gets a curved path to its garden gate.
-import {workshop} from './fairground.js?v=1';
+import {workshop} from './fairground.js?v=2';
 
 const {PI,sin,cos,hypot,atan2,abs}=Math,turn=2*PI;
 const tile=[0xd2a373,0xf1c68c,0xffddae,0xedbb86,0xffe6c3];

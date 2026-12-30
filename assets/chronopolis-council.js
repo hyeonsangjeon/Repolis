@@ -1,6 +1,7 @@
 // The Council is an open clock gallery. Only the moving hands, the individual
 // bodies and the three sections of wall that can hide a player are separate.
-import { workshop } from './fairground.js?v=1';
+import { workshop } from './fairground.js?v=2';
+import { townGeometry } from './town-art.js?v=1';
 
 const {PI,sin,cos,hypot,atan2,min,max,abs}=Math,tau=PI*2;
 const dark=0x17293c,ink=0x1c2333,walnut=0x562a22,cherry=0x833c27,oak=0xaf602f,
@@ -137,7 +138,7 @@ function libraryWall(put,compact,side){
   }
 }
 
-function clockTower(put,compact){
+function clockTower(put,compact,orrery){
   put('box',dark,0,4.682,-9.028,7.077,9.29,1.716);
   put('box',pine,0,5.624,-8.097,6.92,7.348,.209);
   for(const s of [-1,1]){
@@ -163,8 +164,12 @@ function clockTower(put,compact){
   put('oval',tile,0,10.31,-9.014,3.773,2.31,3.773);
   put('tube',brass,0,12.473,-9.014,.734,.276,.734);
   put('tube',pine,0,12.841,-9.014,.521,.559,.521);
-  put('cap',gold,0,13.487,-9.014,.553,.912,.553);
-  put('gem',glow,0,14.111,-9.014,.206,.413,.206);
+  if(orrery){
+    put('bead',glow,0,15.589,-8.096,.19);
+  }else{
+    put('cap',gold,0,13.487,-9.014,.553,.912,.553);
+    put('gem',glow,0,14.111,-9.014,.206,.413,.206);
+  }
   const y=6.14;
   for(const [r,z,col] of [[2.967,-7.947,walnut],[2.806,-7.812,brass],[2.694,-7.674,pearl],
     [2.549,-7.551,pine],[2.388,-7.436,dark],[1.817,-7.329,brass],[1.754,-7.212,0x193554]]){
@@ -186,11 +191,18 @@ function chamber(T,root,kit,material,compact){
   const {put}=kit;
   mosaic(put,compact);
   finish(kit,root,'ChronopolisMarquetry',material);
-  clockTower(put,compact);
+  const orrery=kit.stamp(townGeometry('L_Orrery'),0,12.563,-9.014);
+  if(orrery){
+    const rib=townGeometry('L_DomeRib');
+    for(let i=0;i<12;i++)kit.stamp(rib,0,10.31,-9.014,tau*i/12);
+    kit.stamp(townGeometry('L_Dial'),0,6.14,-7.667);
+  }
+  clockTower(put,compact,orrery);
   const tower=finish(kit,root,'ChronopolisTower',material,true);
   const sides=[];
   for(const s of [-1,1]){
     libraryWall(put,compact,s);
+    kit.stamp(townGeometry('L_WingCrest'),0,8.204,-1.794);
     const wing=finish(kit,root,'ChronopolisStacks',material,true);
     wing.position.set(s*8.107,0,-4.012);
     wing.rotation.y=-s*.892;
@@ -340,7 +352,8 @@ function character(T,kit,root,material,id,hex,i){
   group.scale.setScalar(chair?1.127:1);
   suit(put,id,tint);
   finish(kit,group,'Jacket',material);
-  portrait(put,id,skin,kit.compact);
+  const portraitShape=townGeometry('L_'+id[0].toUpperCase()+id.slice(1));
+  if(!kit.stamp(portraitShape))portrait(put,id,skin,kit.compact);
   const head=finish(kit,group,'Face',material);
   head.position.y=2.296;
   put('tube',tint,0,-.263,0,.165,.563,.165);

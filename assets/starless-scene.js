@@ -1,6 +1,7 @@
+import {borrowVega} from './town-scholars.js?v=1';
 import * as THREE from 'three';
-import { assembly } from './plaza.js?v=4';
-import { createTraveler } from './traveler.js?v=compass-v4';
+import { assembly } from './plaza.js?v=5';
+import { createTraveler } from './traveler.js?v=compass-v5';
 
 const gold=0xffbf49, teal=0x157478, navy=0x153546, cream=0xffedbf, red=0xdb3c35;
 const sin=Math.sin, cos=Math.cos, smooth=THREE.MathUtils.smoothstep;
@@ -431,10 +432,12 @@ export function createStarlessScene({scene,anchor,yaw=0,actors,toon,glow,compact
   const {mesh,lit,ink,contact,own}=paint;
   lightWindows(group,house,roomMap,paint,compact);
   function resident(id){
-    const body=new THREE.Group(),template=actors[id];
-    if(template?.isGroup&&template.getObjectByName('Face')){
+    const body=new THREE.Group(),source=actors[id];
+    if(id==='vega'){
+      borrowVega(body,source,lit,ink);
+    }else if(source?.isGroup&&source.getObjectByName('Face')){
       // Exclude nameplates, personal bubbles, job badges and weather props.
-      for(const part of template.children) if(['Coat','Face','Sleeve','Boot'].includes(part.name)) body.add(part.clone());
+      for(const part of source.children) if(['Coat','Face','Sleeve','Boot'].includes(part.name)) body.add(part.clone());
     }else{
       // Lower tiers may not have instantiated every resident in this town.
       const rig=createTraveler({toon,compact,resident:residents[id]});
@@ -450,7 +453,7 @@ export function createStarlessScene({scene,anchor,yaw=0,actors,toon,glow,compact
     return {body,head:body.getObjectByName('Face'),armL,armR,legL,legR};
   }
   function actor(id,x,z,angle){
-    const rig=id==='vega'?scholar(actors.vega,mesh,lit,ink):resident(id);
+    const rig=id==='vega'&&actors.vega._head?.name!=='Face'?scholar(actors.vega,mesh,lit,ink):resident(id);
     const base=new THREE.Group();
     base.name='Starless-'+id;
     base.position.set(x,0,z);

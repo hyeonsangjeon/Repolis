@@ -1,6 +1,7 @@
+import {borrowVega} from './town-scholars.js?v=1';
 import * as T from 'three';
-import {assembly} from './plaza.js?v=4';
-import {createScarfCat} from './scarf-cat.js?v=3';
+import {assembly} from './plaza.js?v=5';
+import {createScarfCat} from './scarf-cat.js?v=4';
 import {couriers} from './mail-route.js?v=1';
 
 // Three tiny landings. The friends borrow the town's immutable character
@@ -95,7 +96,11 @@ export function mailCast({scene,boat,actor,traveler,reduced,compact}){
     const base=landing(i);
     owned.push(base);dock.add(new T.Mesh(base,lit));
     let face,wave;
-    if(host)for(const part of host.children){
+    const visitor=i===2&&borrowVega(body,host,lit,ink);
+    if(visitor){
+      face=visitor.head;
+      wave=visitor.arm;
+    }else if(host)for(const part of host.children){
       if(!part.isMesh||part.userData.residentJob)continue;
       if(i!==2&&!['Coat','Face','Sleeve','Boot'].includes(part.name))continue;
       const clone=take(part);
@@ -112,9 +117,11 @@ export function mailCast({scene,boat,actor,traveler,reduced,compact}){
       if(part===host._armL)wave=clone;
       body.add(clone);
     }
-    const trim=costume(i);
-    owned.push(trim);
-    body.add(new T.Mesh(trim,lit));
+    if(!visitor){
+      const trim=costume(i);
+      owned.push(trim);
+      body.add(new T.Mesh(trim,lit));
+    }
     body.scale.setScalar(i===2?.704:.795);body.position.y=.285;
     dock.add(body);scene.add(dock);
     return {dock,body,face,wave};

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Plant } from './village-garden.js?v=grove-v6';
+import { Plant } from './village-garden.js?v=grove-v7';
 import { snowFriend, wrappedGift } from './christmas-crafts.js?v=1';
 
 const {cos,sin,PI}=Math,TAU=2*PI;

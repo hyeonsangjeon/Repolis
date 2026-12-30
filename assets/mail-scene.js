@@ -1,10 +1,10 @@
 import * as T from 'three';
 import {buildMailSky} from './mail-sky.js?v=1';
 import {buildQuays} from './mail-quays.js?v=1';
-import {buildMailBoat} from './mail-boat.js?v=1';
+import {buildMailBoat} from './mail-boat.js?v=2';
 import {buildRegatta} from './mail-regatta.js?v=1';
-import {mailCast,piers} from './mail-cast.js?v=1';
-import {mailWater,floatingLights} from './mail-water.js?v=1';
+import {mailCast,piers} from './mail-cast.js?v=2';
+import {mailWater,floatingLights} from './mail-water.js?v=2';
 import {couriers,lanes} from './mail-route.js?v=1';
 
 const smooth=f=>f*f*(3-2*f);

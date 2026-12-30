@@ -22,17 +22,29 @@ export function workshop(T,compact){
     scale=new T.Vector3(),euler=new T.Euler(),tint=new T.Color();
   const pos=[],nor=[],col=[],idx=[];
   function put(part,color,x,y,z,w,h=w,d=w,roll=0,pitch=0,yaw=0){
-    const g=parts[part],{position,normal:n}=g.attributes,base=pos.length/3;
-    m.compose(p.set(x,y,z),q.setFromEuler(euler.set(pitch,yaw,roll,'ZXY')),scale.set(w,h,d));
-    normal.getNormalMatrix(m); tint.setHex(color&0xffffff);
+    tint.setHex(color&0xffffff);
     // The enamel dial catches the light even under the evening sky.
     if(color>0xffffff)tint.multiplyScalar(2.12);
+    append(parts[part],x,y,z,w,h,d,roll,pitch,yaw,null);
+  }
+  // Append vertex-painted geometry to this kit's existing draw. The town
+  // library keeps ownership of the source, including its packed attributes.
+  function stamp(g,x=0,y=0,z=0,yaw=0,size=1){
+    if(!g)return false;
+    append(g,x,y,z,size,size,size,0,0,yaw,g.attributes.color);
+    return true;
+  }
+  function append(g,x,y,z,w,h,d,roll,pitch,yaw,paint){
+    const {position,normal:n}=g.attributes,base=pos.length/3;
+    m.compose(p.set(x,y,z),q.setFromEuler(euler.set(pitch,yaw,roll,'ZXY')),scale.set(w,h,d));
+    normal.getNormalMatrix(m);
     for(let i=0;i<position.count;i++){
       p.fromBufferAttribute(position,i).applyMatrix4(m);
       pos.push(p.x,p.y,p.z);
       p.fromBufferAttribute(n,i).applyNormalMatrix(normal);
       nor.push(p.x,p.y,p.z);
-      col.push(tint.r,tint.g,tint.b);
+      if(paint)col.push(paint.getX(i),paint.getY(i),paint.getZ(i));
+      else col.push(tint.r,tint.g,tint.b);
     }
     if(g.index)for(const i of g.index.array)idx.push(base+i);
     else for(let i=0;i<position.count;i++)idx.push(base+i);
@@ -48,7 +60,7 @@ export function workshop(T,compact){
     mesh.name=name; mesh.castShadow=cast; mesh.receiveShadow=true;
     parent.add(mesh);
   }
-  return {put,batch,dispose(){for(const g of Object.values(parts))g.dispose();}};
+  return {put,stamp,batch,dispose(){for(const g of Object.values(parts))g.dispose();}};
 }
 
 function carriage(put,paint){

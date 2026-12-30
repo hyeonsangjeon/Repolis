@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {souvenir} from './lagoon-flight.js?v=1';
 import {enamelPin} from './lagoon-pins.js?v=1';
-import {pier} from './lagoon-pier.js?v=2';
+import {pier} from './lagoon-pier.js?v=4';
 import {lagoonWorld} from './lagoon-world.js?v=1';
 import {games,lagoonBook,shelfKey} from './lagoon-book.js?v=2';
 import {fishBook,fishingSpots} from './lagoon-fish-rules.js?v=2';
@@ -13,9 +13,9 @@ import {dailyRecords} from './lagoon-records.js?v=1';
 import {mountLeaders} from './lagoon-leaders.js?v=1';
 
 const entry={
-  row:()=>import('./lagoon-row.js?v=3'),fish:()=>import('./lagoon-fish.js?v=3'),
+  row:()=>import('./lagoon-row.js?v=2'),fish:()=>import('./lagoon-fish.js?v=4'),
   stars:()=>import('./lagoon-sky.js?v=3'),moon:()=>import('./lagoon-sky.js?v=3'),
-  bird:()=>import('./lagoon-bird.js?v=3')
+  bird:()=>import('./lagoon-bird.js?v=4')
 };
 const styles=new Map();
 function stylesheet(id){
@@ -213,7 +213,7 @@ export function mountLagoon(api){
     play.append(node('div','lagoonLoading',local('야시장을 여는 중…','Lighting the market…')));
     try{
       const [{mountRelay},{lanternMarket}]=await Promise.all([
-        import('./lantern-relay.js?v=2'),import('./lantern-market.js?v=1'),
+        import('./lantern-relay.js?v=2'),import('./lantern-market.js?v=2'),
         ...['relay','locks','album'].map(k=>stylesheet('lantern-'+k))
       ]);
       if(active!==turn)return;

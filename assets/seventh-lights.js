@@ -1,7 +1,7 @@
 // The seventh point on the seal belongs to the house the visitor found.
 // Models are shared between slots. Only the sleeve, note and glow move.
 import * as T from 'three';
-import { assembly } from './plaza.js?v=4';
+import { assembly } from './plaza.js?v=5';
 import {friends} from './seventh-house.js?v=2';
 
 const ink=0x173745,pine=0x09635e,green=0x27967d,gold=0xffbd49,cream=0xffefc2,

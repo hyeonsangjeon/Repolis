@@ -1,6 +1,6 @@
 // The camera visits the town. The visitor (including a seated visitor) stays put.
 // Small arcs stay inside surveyed clearances, with a separate portrait framing.
-import { BANDSTAND, fairPoint } from './chestnut-fair.js?v=1';
+import { BANDSTAND, fairPoint } from './chestnut-fair.js?v=2';
 export function scenicViews(quarter,home,cat,wheel,sign){
   const views=[];
   function add(id,ko,en,x,y,z,yaw,pitch,distance,portrait,turn=.095){

@@ -1,5 +1,6 @@
 import { vapour } from './porch-air.js?v=1';
-import { createQuayStudio } from './quay-studio.js?v=1';
+import { createQuayStudio } from './quay-studio.js?v=2';
+import { townGeometry } from './town-art.js?v=1';
 
 // Alsatian riverside. Lot centres and bearings leave the existing towpath,
 // three bridge approaches, ring roads and repository doors open. Each row
@@ -69,6 +70,19 @@ function paintBatch(T){
       face(color,p,q,bottom,null,signal);
     }
   }
+  // Small reliefs use the same distance-culled, snow-aware batch as each
+  // shop's flowers. The batch will compute normals for all its faces once.
+  function relief(name,x,y,z){
+    const g=townGeometry('V_'+name);
+    if(!g)return false;
+    const {position:p,color:c}=g.attributes,first=signals.length;
+    for(let i=0;i<p.count;i++){
+      positions.push(x+p.getX(i),y+p.getY(i),z+p.getZ(i));
+      colors.push(c.getX(i),c.getY(i),c.getZ(i));signals.push(0);
+    }
+    for(const i of g.index.array)indices.push(first+i);
+    return true;
+  }
   function mesh(parent,name,material,cast=false){
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
@@ -82,7 +96,7 @@ function paintBatch(T){
     positions.length=colors.length=signals.length=indices.length=0;
     return object;
   }
-  return {box,panel,face,diamond,mesh};
+  return {box,panel,face,diamond,mesh,relief};
 }
 
 function riverPaint(T,material,night,snow,dusk,time){
@@ -191,6 +205,8 @@ function windowBox(body,trim,x,y,z,shutter,index,compact){
 function shop(body,trim,x,w,shutter,stripe,index,compact){
   const {panel,box}=body,z=depth+.019;
   const left=x-w*.283,right=x+w*.15;
+  if(trim.relief('Sign',left+.04,2.516,z+.278))
+    trim.relief(index%2===0?'Florist':index%4===1?'Coffee':'Bread',left+.04,2.516,z+.278);
   // Recessed panel door, bakery display lights and alternating canvas stripes.
   panel(ink,left,1.149,z,1.279,2.312);
   panel(shutter,left,1.092,z+.011,1.084,2.111);
@@ -208,7 +224,7 @@ function shop(body,trim,x,w,shutter,stripe,index,compact){
   panel(beam,right,1.622,z+.176,wall-.163,.079);
   trim.box(honey,right,.595,z+.124,wall+.144,.152,.425);
   if(index%2===0)planter(trim,right,.754,z+.374,wall*.91,compact?5:9,index);
-  else if(!compact)for(let j=-2;j<=2;j++){
+  else if(!trim.relief('Bakery',right,.676,z+.327)&&!compact)for(let j=-2;j<=2;j++){
     const u=right+j*.423;
     trim.box(oak,u,.84,z+.217,.331,.392,.211);
     trim.diamond(honey,u,.995,z+.216,.173,.103,.137);
@@ -337,21 +353,26 @@ function bistro(batch,x,z,stripe,compact){
     diamond(leaf,x+.111*s,1.249,z-.12,.086,.053,.041);
     diamond(s===0?0xffbf47:0xff4877,x+.079*s,1.363-.079*s*s,z-.115,.092);
   }
-  box(ivory,x+.049,1.063,z+.211,.251,.055,.223);
-  box(oak,x+.049,1.14,z+.211,.185,.107,.166);
-  box(ivory,x+.049,1.203,z+.211,.193,.047,.164);
-  diamond(0xcf2754,x+.049,1.261,z+.211,.061,.072,.062);
+  const china=batch.relief('Bistro',x,0,z);
+  if(!china){
+    box(ivory,x+.049,1.063,z+.211,.251,.055,.223);
+    box(oak,x+.049,1.14,z+.211,.185,.107,.166);
+    box(ivory,x+.049,1.203,z+.211,.193,.047,.164);
+    diamond(0xcf2754,x+.049,1.261,z+.211,.061,.072,.062);
+  }
   for(const s of [-1,1]){
     const u=x+s*.824;
     for(const k of [-1,1])box(beam,u,.31,z+k*.207,.393,.556,.09);
     box(oak,u+.212*s,.871,z,.084,.61,.462);
     box(stripe,u,.591,z,.541,.119,.542);
     box(stripe,u+s*.225,.989,z,.119,.232,.517);
-    const mug=x+.304*s;
-    box(stripe,mug,1.012,z+.018,.237,.043,.23);
-    box(ivory,mug,1.104,z+.018,.162,.147,.161);
-    box(ink,mug,1.181,z+.018,.134,.012,.134);
-    box(ivory,mug+s*.083,1.117,z+.018,.085,.075,.034);
+    if(!china){
+      const mug=x+.304*s;
+      box(stripe,mug,1.012,z+.018,.237,.043,.23);
+      box(ivory,mug,1.104,z+.018,.162,.147,.161);
+      box(ink,mug,1.181,z+.018,.134,.012,.134);
+      box(ivory,mug+s*.083,1.117,z+.018,.085,.075,.034);
+    }
     if(!compact)for(let i=-1;i<2;i++)box(ivory,u+s*.225,.997,z+.146*i,.127,.227,.055);
   }
   box(oak,x,1.893,z-.372,.078,1.941,.089);

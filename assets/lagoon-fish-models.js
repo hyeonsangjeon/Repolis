@@ -1,6 +1,7 @@
 import * as T from 'three';
-import {assembly} from './plaza.js?v=4';
+import {assembly} from './plaza.js?v=5';
 import {scales} from './lagoon-fish-art.js?v=1';
+import {townGeometry} from './town-art.js?v=1';
 
 const honey=0xffbc48,wood=0x713633,teal=0x11545c,ink=0x29233b,cream=0xfff0c6,red=0xe33129;
 const tau=Math.PI*2;
@@ -141,6 +142,10 @@ export function pontoon(){
 }
 
 export function lamppost(){
+  // The pier and fishing scene dispose their own meshes when a round
+  // ends. Keep the library's source buffers out of those lifetimes.
+  const lamp=townGeometry('V_Lamp');
+  if(lamp)return lamp.clone();
   const b=kit();
   b.post(wood,0,.44,0,.164,.885,.185);
   for(let j=0;j<4;j++)b.post(j%2?0xd99142:0xffcb7d,0,.33+j*.054,0,.195,.053);
@@ -178,6 +183,8 @@ export function flowerbox(){
 
 // A wicker creel with a coiled line and a spare cork float.
 export function creel(){
+  const basket=townGeometry('V_Creel');
+  if(basket)return basket.clone();
   const b=kit();
   for(let i=0;i<10;i++){
     const r=.312+.074*Math.sin(i*.33);
@@ -198,6 +205,8 @@ export function creel(){
 }
 
 export function bambooRod(){
+  const rod=townGeometry('V_Rod');
+  if(rod)return rod.clone();
   const b=kit();
   const shaft=(z,length,r0,r1,color)=>b.add(new T.CylinderGeometry(r1,r0,length,9).rotateX(Math.PI/2),color,0,0,z);
   shaft(-.04,.586,.061,.049,wood);
@@ -212,6 +221,8 @@ export function bambooRod(){
 }
 
 export function cork(){
+  const float=townGeometry('V_Cork');
+  if(float)return float.clone();
   const b=kit();
   b.oval(red,0,.139,0,.183,.242,.183,0,0,18);
   b.post(cream,0,.131,0,.185,.105,.183,18);

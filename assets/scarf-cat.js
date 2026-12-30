@@ -1,16 +1,11 @@
 import * as THREE from 'three';
-import { assembly } from './plaza.js?v=4';
+import { assembly } from './plaza.js?v=5';
+import { animalParts, together } from './town-fauna.js?v=1';
 
 const ginger=0xffaa42, cinnamon=0xc75826, cream=0xffefd0, ink=0x301c2a;
 const red=0xf62b27, ruby=0xb71726, gold=0xffbf37;
 
-// Seated, facing local +Z. The outdoor cat keeps its four rigid parts.
-// Only the napping cat needs independent forelegs and a yawning mouth.
-export function createScarfCat(compact, toon, napping=false){
-  const group=new THREE.Group();
-  group.name='ScarfCat';
-  const coat=toon(0xffffff);
-  coat.vertexColors=true;
+function originalCat(compact,napping){
   const n=compact?8:12;
   const body=assembly(), face=assembly(), ears=assembly(), tail=assembly();
   const forelegs=napping?assembly():body;
@@ -38,15 +33,6 @@ export function createScarfCat(compact, toon, napping=false){
     patch.computeVertexNormals();
     face.add(patch,cinnamon);
   }
-  function joint(part,name,parent,x,y,z){
-    const mesh=new THREE.Mesh(part.finish(),coat);
-    mesh.name=name;
-    mesh.position.set(x,y,z);
-    mesh.receiveShadow=true;
-    parent.add(mesh);
-    return mesh;
-  }
-
   // Haunches tucked behind two little white socks and a cream bib.
   oval(body,ginger,0,.32,-.065,.263,.31,.294);
   oval(body,cream,0,.335,.105,.211,.245,.152);
@@ -68,7 +54,6 @@ export function createScarfCat(compact, toon, napping=false){
   oval(body,0xe9941d,0,.451,.295,.072,.012,.068,0,0,8);
   oval(body,0x813819,0,.436,.357,.013,.014,.007,0,0,6);
   oval(body,0xfff1ac,-.026,.48,.35,.014,.012,.009,0,0,6);
-  const torso=joint(body,'Scarf',group,0,0,0);
 
   // Broad cheeks, pointed ears with salmon linings, and the three tabby marks.
   oval(face,ginger,0,0,0,.409,.313,.33,0,0,compact?14:22);
@@ -103,23 +88,61 @@ export function createScarfCat(compact, toon, napping=false){
     face.add(eye,ink,s*.161,.01,.311);
     face.add(glint,0xffffff,s*.161-.016,.04,.335+.006*s);
   }
-  const head=joint(face,'Tabby',group,0,.91,.07);
-  const earPair=joint(ears,'Ears',head,0,.18,0);
-  const full=head.geometry.index.count;
-
   // The striped tail curls up at the side. Its pivot stays buried in the haunch.
   const steps=compact?16:24;
   curve(tail,ginger,.079,[[0,0,0],[.24,-.05,.016],[.437,-.021,.101],
     [.544,.143,.149],[.522,.312,.145],[.403,.362,.178]],steps,n);
   oval(tail,cream,.403,.362,.178,.08,.079,.079,0,0,compact?6:8);
-  const plume=joint(tail,'Tail',group,.127,.158,-.268);
-  const tint=new THREE.Color(),colors=plume.geometry.attributes.color;
+  const striped=tail.finish();
+  const tint=new THREE.Color(),colors=striped.attributes.color;
   for(let ring=0;ring<=steps;ring++){
     const t=ring/steps;
     const band=(t>.27&&t<.4)||(t>.565&&t<.71);
     tint.setHex(t>.86?cream:band?cinnamon:ginger);
     for(let j=0;j<=n;j++) colors.setXYZ(ring*(n+1)+j,tint.r,tint.g,tint.b);
   }
+  let jaw;
+  if(napping){
+    jaw=assembly();
+    oval(jaw,0x561e2d,0,0,0,.083,.093,.019);
+    oval(jaw,0xff8493,0,-.044,.012,.055,.031,.011);
+  }
+  return [body.finish(),face.finish(),ears.finish(),striped,openCount,napping?forelegs.finish():null,jaw?.finish()];
+}
+
+function paintedCat(napping){
+  const pieces=animalParts('Cat',['Body','Paws','Face','Eyes','Ears','Tail','Yawn']);
+  if(!pieces)return null;
+  const [body,paws,face,eyes,ears,tail,jaw]=pieces;
+  // The atelier moves its paws independently. Each room owns the cat buffers
+  // it releases on exit, and each cat has its own blink range.
+  return [napping?body.clone():together(THREE,body,paws),together(THREE,face,eyes),
+    ears.clone(),tail.clone(),eyes.index.count,napping?paws.clone():null,napping?jaw.clone():null];
+}
+
+// Seated, facing local +Z. The outdoor cat keeps its four rigid parts.
+// Only the napping cat needs independent forelegs and a yawning mouth.
+export function createScarfCat(compact, toon, napping=false){
+  const group=new THREE.Group();
+  group.name='ScarfCat';
+  const coat=toon(0xffffff);
+  coat.vertexColors=true;
+  const [body,face,ears,tail,openCount,forelegs,jaw]=paintedCat(napping)??originalCat(compact,napping);
+  function joint(part,name,parent,x,y,z){
+    const mesh=new THREE.Mesh(part,coat);
+    mesh.name=name;
+    mesh.position.set(x,y,z);
+    mesh.receiveShadow=true;
+    parent.add(mesh);
+    return mesh;
+  }
+
+  const torso=joint(body,'Scarf',group,0,0,0);
+  const head=joint(face,'Tabby',group,0,.91,.07);
+  const earPair=joint(ears,'Ears',head,0,.18,0);
+  const full=head.geometry.index.count;
+
+  const plume=joint(tail,'Tail',group,.127,.158,-.268);
   // Time in seconds. Attention and the petting envelope are both in [0,1].
   function pose(time,attention,pet,reduced,sleep=0){
     const t=reduced?0:time;
@@ -143,9 +166,6 @@ export function createScarfCat(compact, toon, napping=false){
     const paws=joint(forelegs,'Forelegs',group,0,.067,.231);
     // Pivot at the little white socks so they stay on the seat as they reach.
     paws.geometry.translate(0,-.067,-.231);
-    const jaw=assembly();
-    oval(jaw,0x561e2d,0,0,0,.083,.093,.019);
-    oval(jaw,0xff8493,0,-.044,.012,.055,.031,.011);
     const mouth=joint(jaw,'Yawn',head,0,-.157,.339);
     nap=napPose(torso,paws,head,mouth,earPair,plume,full,openCount);
     nap(0);

@@ -72,6 +72,18 @@ for(let i=0;i<12;i++){
   resetTrioPose(g);
   assert.deepEqual(snapshot(g),before,'interruption restores every part');
 }
+// The painted scholar already has a shoulder pivot. The sleeve must stay
+// attached when Vega lifts the tablet or points to a star.
+const shoulder=part(-.427,1.337);
+shoulder.name='Sleeve';
+const shoulderHome=snapshot(shoulder.position);
+const scholar={_armL:shoulder};
+for(const act of ['inspect','stars','visit']){
+  run(scholar,'vega',act,1);
+  assert.deepEqual(snapshot(shoulder.position),shoulderHome);
+  resetTrioPose(scholar);
+}
+
 for(const group of [null,{}, {_head:part()}, {_armL:part()}]){
   poseTrio(group,'vega','stars',NaN,0,false);
   resetTrioPose(group);

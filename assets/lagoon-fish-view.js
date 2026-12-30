@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {dockTraveler} from './lagoon-traveler.js?v=1';
-import {assembly} from './plaza.js?v=4';
-import {createScarfCat} from './scarf-cat.js?v=3';
-import {pontoon,lamppost,flowerbox,creel,bambooRod,cork,lilies,lanterns,prizeFish} from './lagoon-fish-models.js?v=1';
+import {dockTraveler} from './lagoon-traveler.js?v=2';
+import {assembly} from './plaza.js?v=5';
+import {createScarfCat} from './scarf-cat.js?v=4';
+import {pontoon,lamppost,flowerbox,creel,bambooRod,cork,lilies,lanterns,prizeFish} from './lagoon-fish-models.js?v=2';
 
 const {sin,cos,PI}=Math,blend=T.MathUtils.lerp,ease=T.MathUtils.smoothstep;
 const deck=.477;

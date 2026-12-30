@@ -1,6 +1,6 @@
 // The back of the clearing is a miniature woodland village. Keep the
 // approach from the path and both diagonals to the trees open for play.
-import { workshop } from './fairground.js?v=1';
+import { workshop } from './fairground.js?v=2';
 
 const {PI,cos,sin,hypot,atan2}=Math;
 const bark=0x68321e,oak=0x9d5028,chestnut=0xb66430,honey=0xf09c46,

@@ -1,6 +1,6 @@
 // Local X points along a rack, +Z faces the boarding lane.
-import { createTownBicycles } from './town-bicycles.js?v=1';
-import { workshop } from './fairground.js?v=1';
+import { createTownBicycles } from './town-bicycles.js?v=2';
+import { workshop } from './fairground.js?v=2';
 
 const {sin,cos,hypot,PI}=Math;
 export const PARK={x:128,z:118,yaw:Math.atan2(-47,-37)};

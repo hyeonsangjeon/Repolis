@@ -1,4 +1,5 @@
 import { cottageLights } from './resident-life.js?v=3';
+import { townGeometry } from './town-art.js?v=1';
 
 // The walk branches from the northeast avenue past the canal and flower
 // cart. Points are world X/Z, shared by the promenade, plantings and hubs.
@@ -137,6 +138,25 @@ function atelier(T,compact){
   let ox=0,oz=0,c=1,s=0,paint=solid;
   function face(x,z,yaw){ ox=x; oz=z; c=Math.cos(yaw); s=Math.sin(yaw); }
   function place(x,z){ return [ox+c*x+s*z,oz-s*x+c*z]; }
+  // Stamp the shared, indexed Blender pieces into the existing near batch
+  // once. Rotate the packed normals with the facade. The library stays
+  // immutable and the seasonal roof UVs and illuminated glass stay separate.
+  function carve(name,x,y,z,color=0xffffff,scale=1){
+    const geometry=townGeometry('C_'+name);
+    if(!geometry)return false;
+    const {position,normal,color:albedo}=geometry.attributes;
+    const {p,n,rgb,idx}=fine,base=p.length/3;
+    tint.set(color);
+    for(let i=0;i<position.count;i++){
+      const u=x+position.getX(i)*scale,v=z+position.getZ(i)*scale;
+      p.push(ox+c*u+s*v,y+position.getY(i)*scale,oz-s*u+c*v);
+      const nx=normal.getX(i),nz=normal.getZ(i);
+      n.push(Math.round(127*(c*nx+s*nz)),Math.round(127*normal.getY(i)),Math.round(127*(c*nz-s*nx)));
+      rgb.push(Math.round(255*albedo.getX(i)*tint.r),Math.round(255*albedo.getY(i)*tint.g),Math.round(255*albedo.getZ(i)*tint.b));
+    }
+    for(const i of geometry.index.array)idx.push(base+i);
+    return true;
+  }
   function piece(x,y,z,w,h,d,color,angle=0,shape=cube,target=paint){
     const {p,n,rgb,idx}=target,{position,normal}=shape.attributes;
     const a=Math.cos(angle),b=Math.sin(angle),base=p.length/3;
@@ -195,7 +215,7 @@ function atelier(T,compact){
     cube.dispose(); gem.dispose(); bush.dispose();
     return {trimTriangles:(solid.idx.length+lit.idx.length+fine.idx.length+snow.idx.length)/3,nearTriangles:(fine.idx.length+snow.idx.length)/3};
   }
-  return {face,place,box:piece,finish,panel,round,lightOffset:()=>lit.rgb.length,detail:on=>{paint=on?fine:solid;},
+  return {face,place,box:piece,finish,panel,round,carve,lightOffset:()=>lit.rgb.length,detail:on=>{paint=on?fine:solid;},
     drift:(x,y,z,w,h,d,angle=0,soft=false)=>piece(x,y,z,w,h,d,0xf0f6ff,angle,soft?bush:cube,snow),
     shrub:(x,y,z,w,h,d,col,angle)=>piece(x,y,z,w,h,d,col,angle,bush),
     jewel:(x,y,z,w,h,d,col,angle)=>piece(x,y,z,w,h,d,col,angle,gem),
@@ -231,11 +251,14 @@ function attic(a,home,x,z,top,compact,pools){
     drift(0,top+height+.082,0,.21,.062,d+.015);
   }
   face(x,z,rot);
+  if(!gable)a.carve(hex?'Hex':'Hip',0,top,0,trim);
   if(details.chimney){
     const y=top+2.13;
     box(-1.35,y,-.7,.656,.18,.658,walnut);
-    box(-1.35,y-.185,-.7,.57,.09,.57,0xd79f79);
-    box(-1.35,y+.16,-.7,.364,.224,.375,0xac5b40);
+    if(!a.carve('Flue',-1.35,y,-.7)){
+      box(-1.35,y-.185,-.7,.57,.09,.57,0xd79f79);
+      box(-1.35,y+.16,-.7,.364,.224,.375,0xac5b40);
+    }
     drift(-1.35,y+.103,-.7,.68,.099,.679);
     for(let i=0;i<4;i++)box(-1.35+(i%2?.117:-.117),y-.336-i*.126,-.445,.199,.094,0,i%2?0xb7785a:0xcc8d68);
   }
@@ -270,6 +293,14 @@ function attic(a,home,x,z,top,compact,pools){
       }
     }
     const y=top+(gable?1.195:1.083),r=gable?.504:.426;
+    if(gable)a.carve('Gable',0,top,2.556);
+    a.carve('Oculus',0,y,2.618,0xffffff,gable?1:.85);
+    if(!back){
+      const crestY=top+peak+.235;
+      a.carve('Crown',0,crestY,2.531);
+      a.carve('Enamel',0,crestY,2.531,trim);
+      a.carve(Object.hasOwn(paints,res.id)?res.id:'star',0,crestY,2.531);
+    }
     box(0,top+peak-.356,2.52,.108,.623,.1,walnut);
     round(0,y,2.58,r+.072,walnut);
     round(0,y,2.589,r,brass);
@@ -288,6 +319,7 @@ function attic(a,home,x,z,top,compact,pools){
 
 // Each resident leaves one small, recognizable object in the right bay.
 // The porch centre, seat, and walkable approach all stay clear.
+const porchTools={sol:'Specimen',jun:'Toolbox',tae:'Abacus',auri:'Scales',mira:'Easel',kai:'Wayfinder',noa:'Scope'};
 function workbench(a,id,f){
   const {box,round,jewel,panel}=a;
   const x=1.54,z=f+.345;
@@ -296,6 +328,7 @@ function workbench(a,id,f){
     box(x,.732,z,.986,.133,.437,oak);
     box(x,.756,z+.219,.951,.034,0,honey);
   }
+  if(Object.hasOwn(porchTools,id)&&a.carve(porchTools[id],x,0,z))return;
   if(id==='sol'){
     box(x,.867,z,.428,.149,.338,ink);
     box(x,.946,z,.491,.046,.379,brass);
@@ -425,6 +458,7 @@ function cottage(a,home,center,compact,pools,windows,shadows){
     }
     a.detail(false);
     box(side*2.235,2.184,f+.185,.279,.079,.375,ink);
+    a.carve('Lamp',side*2.235,1.976,f+.216);
     glow(side*2.235,1.976,f+.216,.208,.364,.223,0xffdf85);
     box(side*2.235,1.756,f+.216,.272,.085,.275,ink);
     if(!compact) pools.push([...place(side*2.235,f+.36),1.93,1.976,rot]);
@@ -439,6 +473,7 @@ function cottage(a,home,center,compact,pools,windows,shadows){
     for(let k=-4;k<=4;k++) box(k*.256,2.92*h+.13,f+.25,.14,.035,.8,ivory);
   }
   // A painted panel door, brass letter flap, star light and a short stoop.
+  a.carve('Door',0,0,f);
   box(0,2.01,f+.055,1.32,.1,.17,oak);
   round(0,2.01,f+.053,.575,walnut,false,true);
   round(0,2.01,f+.065,.473,honey,false,true);
@@ -458,6 +493,7 @@ function cottage(a,home,center,compact,pools,windows,shadows){
   box(0,.265,f+.213,.901,0,.373,tile);
   box(0,.267,f+.219,.862,0,.32,trim);
   // Centre the stool under the resident's actual rest pose.
+  a.carve('Apron',0,0,2.16);
   for(const side of [-1,1]) box(-1.25+side*.307,.278,3.2,.107,.496,.385,walnut);
   box(-1.25,.52,3.2,.875,.127,.541,oak);
   box(-1.25,.607,3.2,.756,.076,.481,res.accent||ivory);
@@ -466,7 +502,7 @@ function cottage(a,home,center,compact,pools,windows,shadows){
   a.detail(true);
   workbench(a,id,f);
   // Rin keeps a lending shelf on the veranda. Nari grows flowers in pots.
-  if(id==='rin'){
+  if(id==='rin'&&!a.carve('Library',1.58,0,f+.24)){
     box(1.685,.89,f+.24,1.22,1.25,.36,walnut);
     for(let row=0;row<2;row++){
       box(1.685,.53+row*.432,f+.3,1.26,.071,.405,honey);
@@ -477,7 +513,7 @@ function cottage(a,home,center,compact,pools,windows,shadows){
     }
     box(1.685,1.5,f+.24,1.33,.092,.68,pine);
   }
-  if(id==='nari'){
+  if(id==='nari'&&!a.carve('Pots',1.566,0,f+.35)){
     for(let i=0;i<3;i++){
       const px=1.323+i*.4,y=.74+(i%2)*.18;
       box(px,.4,f+.35,.34,.6,.38,0xcd673b);
@@ -504,6 +540,7 @@ function cottage(a,home,center,compact,pools,windows,shadows){
   for(const turn of [-1,1,2]){
     const yaw=rot+turn*Math.PI/2,depth=turn===2?d:w;
     face(x,z,yaw);
+    a.carve('Bay',0,0,depth);
     windows.push([...place(0,depth+.05),yaw]);
     box(0,1.918,depth+.012,1.54,1.59,.068,walnut);
     box(0,1.127,depth+.075,1.87,.142,.27,ivory);

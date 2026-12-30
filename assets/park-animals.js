@@ -1,6 +1,7 @@
 // The bird table sits between two trees. All paths and poses are evaluated
 // from the town clock, so the park can sleep off camera with no catch-up.
-import { workshop } from './fairground.js?v=1';
+import { workshop } from './fairground.js?v=2';
+import { animalParts, together } from './town-fauna.js?v=1';
 
 const {sin,cos,PI,hypot,atan2,min,max}=Math;
 const floor=.05,cream=0xffe6af,black=0x271f28,peach=0xff8e74,oak=0x743819,
@@ -60,6 +61,25 @@ function habitat(put,compact){
     }
     if(u!==x)nut(put,u,.155,v+.408,.724);
   }
+}
+
+function joint(T,shape,name,parent,material){
+  const part=new T.Mesh(shape,material);
+  part.name=name;
+  part.receiveShadow=true;
+  parent.add(part);
+  return part;
+}
+
+function paintedSquirrel(T,name,root,material){
+  const pieces=animalParts(name,['Body','Face','Eyes','Paws','Tail']);
+  if(!pieces)return null;
+  const [torso,face,eyes,feet,plume]=pieces;
+  const body=joint(T,torso,'Squirrel',root,material);
+  const head=joint(T,together(T,face,eyes),'SquirrelCheeks',body,material);
+  const paws=joint(T,feet,'SquirrelAcorn',body,material);
+  const tail=joint(T,plume,'SquirrelPlume',body,material);
+  return {body,head,paws,tail,closed:face.index.count};
 }
 
 function squirrel(paint,dark,kit,root,material,compact){
@@ -134,10 +154,20 @@ function scurry(actor,time,side,guestX,guestZ){
   body.rotation.y=yaw;
   head.position.set(0,.671+.049*notice-.056*nibble-.221*gather,.115+.183*gather);
   head.rotation.set(.053+.127*nibble-.285*notice+.53*gather,.526*notice*sin(look),side*.176*notice);
+  if(actor.closed)head.geometry.setDrawRange(0,(time+side*.94)%4.27>4.13?actor.closed:head.geometry.index.count);
   paws.position.set(0,.513-.073*notice+.041*nibble-.095*gather,.102);
   paws.rotation.x=.117-.174*nibble+1.014*gather;
   tail.position.set(0,.219,-.125);
   tail.rotation.set(.088*sin(3.3*time)+.254*hop,-side*(.28+.126*sin(2.4*time)),0);
+}
+
+function paintedBird(T,name,root,material){
+  const pieces=animalParts(name,['Body','Eyes','Wing']);
+  if(!pieces)return null;
+  const [feathers,eyes,wing]=pieces;
+  const body=joint(T,together(T,feathers,eyes),'Songbird',root,material);
+  joint(T,wing,'SongbirdWing',body,material);
+  return wings(body,feathers.index.count);
 }
 
 function bird(colors,kit,root,material){
@@ -156,12 +186,15 @@ function bird(colors,kit,root,material){
   put('bead',flight,.171,0,-.109,.191,.06,.109,0,0,.346);
   put('bead',bib,.214,.039,-.12,.065,.027,.104);
   batch(body,'SongbirdWing',material);
+  return wings(body,0);
+}
+function wings(body,closed){
   const right=body.children[0],left=right.clone();
   left.scale.x=-1;
   right.position.set(.143,.338,.012);
   left.position.set(-.143,.338,.012);
   body.add(left);
-  return {body,left,right};
+  return {body,left,right,closed};
 }
 
 function flutter(actor,t,blue){
@@ -177,6 +210,7 @@ function flutter(actor,t,blue){
   body.position.set(x,y+1.161*flight+hop,z+(blue?.917:.266)*flight);
   const turn=smooth((phase-.44)/.066)-smooth((phase-.771)/.059);
   const peck=(1-flight)*max(0,sin(t*4.3))**4;
+  if(actor.closed)body.geometry.setDrawRange(0,peck>.91?actor.closed:body.geometry.index.count);
   body.rotation.set(.42*peck-.127*flight,(blue?1:-1)*(.5+1.71*turn-1.234*u+.126*sin(t*3)),0);
   right.rotation.z=-1.24+min(1,flight*6)*(1.44+.76*sin(t*29));
   left.rotation.z=-right.rotation.z;
@@ -186,10 +220,10 @@ export function createParkAnimals(T,{root,material,compact,reduced}){
   const kit=workshop(T,compact);
   habitat(kit.put,compact);
   kit.batch(root,'SparrowHouse',material,true);
-  const hazel=squirrel(0xc35d22,0x662911,kit,root,material,compact);
-  const maple=squirrel(0xeb882c,0x923914,kit,root,material,compact);
-  const blue=bird([0x3aa6b9,cream,0x185477],kit,root,material);
-  const gold=bird([0xffc334,0xffebaf,0xb1672c],kit,root,material);
+  const hazel=paintedSquirrel(T,'Red',root,material)??squirrel(0xc35d22,0x662911,kit,root,material,compact);
+  const maple=paintedSquirrel(T,'Maple',root,material)??squirrel(0xeb882c,0x923914,kit,root,material,compact);
+  const blue=paintedBird(T,'Sky',root,material)??bird([0x3aa6b9,cream,0x185477],kit,root,material);
+  const gold=paintedBird(T,'Gold',root,material)??bird([0xffc334,0xffebaf,0xb1672c],kit,root,material);
   kit.dispose();
   function pose(time,x,z){
     scurry(hazel,time,-1,x,z);

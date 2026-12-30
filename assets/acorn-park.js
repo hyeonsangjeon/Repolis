@@ -1,10 +1,10 @@
 // The two hazels flank the animals' paths. Larger trees reuse the town's
 // instanced foliage, including its near-camera fade and seasonal colours.
-import { workshop } from './fairground.js?v=1';
-import { PARK, parkPoint } from './cycling.js?v=3';
-import { createAcornGarden } from './acorn-garden.js?v=1';
-import { createParkAnimals } from './park-animals.js?v=1';
-import { createParkFriends, inClearing } from './park-friends.js?v=1';
+import { workshop } from './fairground.js?v=2';
+import { PARK, parkPoint } from './cycling.js?v=4';
+import { createAcornGarden } from './acorn-garden.js?v=2';
+import { createParkAnimals } from './park-animals.js?v=2';
+import { createParkFriends, inClearing } from './park-friends.js?v=2';
 const {sin,cos,PI,hypot,atan2}=Math;
 
 export function parkTrees(compact){

@@ -1,7 +1,7 @@
 // A little floating sign for the seven houses. Its colours follow the book,
 // but the mooring is already here on a visitor's first walk into the town.
 import * as T from 'three';
-import {assembly} from './plaza.js?v=4';
+import {assembly} from './plaza.js?v=5';
 
 const {sin,cos,PI}=Math;
 const gold=0xffb746,honey=0xffe87e,pearl=0xfff5da,rose=0xe33358;

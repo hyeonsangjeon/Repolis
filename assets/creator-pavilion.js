@@ -1,6 +1,7 @@
 // A public sketchbook on a round stone stoop. The craftwork is static:
 // one batch of joinery and one cut-tile mesh, including the tiny landscape.
-import { workshop } from './fairground.js?v=1';
+import { workshop } from './fairground.js?v=2';
+import { townGeometry } from './town-art.js?v=1';
 const {sin,cos,PI}=Math;
 const ink=0x213a40,green=0x155655,turquoise=0x25817d,cedar=0x894523,walnut=0x532c24,
   oak=0xbf7540,cream=0xffebbc,ivory=0xfff5d9,brass=0xe9a33a,light=0x1ffdb75,
@@ -121,7 +122,7 @@ function bouquet(put,x,y,z,compact){
   }
 }
 
-function joinery(put,compact){
+function joinery(put,compact,palette){
   // Stone and wood thresholds above the circular garden border.
   put('coin',oak,0,.648,0,3.16,.124,3.16);
   put('coin',cream,0,.71,0,3.15,.042,3.15);
@@ -161,6 +162,11 @@ function joinery(put,compact){
   for(const side of [-1,1]){
     for(let i=-7;i<=7;i++)put('box',i%2?oak:cream,i*.42,3.624,side*2.047,.177,.206,.203);
     for(let i=-4;i<=4;i++)put('box',oak,side*3.013,3.626,i*.44,.24,.212,.213);
+  }
+  if(palette){
+    put('tube',green,0,5.891,0,.306,.188,.306);
+    put('tube',brass,0,6.021,0,.228,.127,.228);
+    return;
   }
   // Enamel sign of the artist's guild sits above the lettering.
   put('coin',cedar,0,4.456,1.858,.619,.319,.619,0,PI/2);
@@ -236,7 +242,14 @@ function study(put,compact){
 
 export function furnishCreatorHall(T,parent,material,compact){
   const kit=workshop(T,compact);
-  joinery(kit.put,compact);
+  const palette=kit.stamp(townGeometry('L_Palette'),0,.135,.173);
+  if(palette){
+    const tassel=townGeometry('L_Tassel');
+    for(const x of [-2.858,2.858])for(const z of [-1.815,1.815]){
+      kit.stamp(tassel,x,3.512,z,z<0?PI:0);
+    }
+  }
+  joinery(kit.put,compact,palette);
   study(kit.put,compact);
   kit.batch(parent,'Creator_Studio',material);
   kit.dispose();

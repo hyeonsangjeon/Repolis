@@ -27,7 +27,7 @@ function link(title,url){
   const a=el('a','',title+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
 }
 
-export function livingTown({dialog,catalog,language,weather,night,endpoint,changed,travel,patrol,follow,join,clear}){
+export function livingTown({dialog,catalog,language,weather,night,endpoint,changed,travel,patrol,follow,join,clear,canWatch,watchRepair}){
   const ko=()=>language()==='ko',pick=(k,e)=>ko()?k:e,word=id=>pick(...words[id]);
   const place=p=>p.place==='house'?p.repo:places[p.place]?pick(...places[p.place]):word(p.place);
   const who=p=>word(p.by)+' & '+word(p.with);
@@ -222,6 +222,11 @@ export function livingTown({dialog,catalog,language,weather,night,endpoint,chang
         pick('레미에게 점검 부탁하기','Ask Rémi to inspect')+'  ·  '+checksLeft,()=>run('remi'),'primary');
       inspect.disabled=!endpoint()||!!loading||!checksLeft||!repo;
       body.append(select,inspect);
+      if(!loading&&canWatch?.()){
+        body.append(button('watch',pick('자전거 수리 구경하기','Watch Rémi fix the bike'),()=>{
+          dialog.close();watchRepair();
+        },'track'));
+      }
       if(!endpoint())note(pick('지금은 기기 모드예요. 실시간 점검에는 마을의 Foundry Live 연결이 필요해요.','Live inspections need a connection to the town’s Foundry service.'),'notice');
       if(failed)note(pick('지금은 GitHub 결과를 확인할 수 없어요. 잠시 뒤 다시 시도해 주세요.','GitHub results unavailable. Please retry later.'),'notice');
       if(report){
@@ -262,6 +267,7 @@ export function livingTown({dialog,catalog,language,weather,night,endpoint,chang
     readEdition();
   }
   return {outing,tick,forget,greeting,get state(){return book.state;},started(plan){planKey=plan.slot;queued=null;},
+    workshopReady(){if(dialog.open&&page==='shop'&&!loading&&canWatch?.())render();},
     open(tab='book'){
       clear();page=tab;warning='';
       if(turns&&meetingLang!==language()){

@@ -1,18 +1,25 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { TOWN_LABEL_LIMITS } from '../assets/town-labels.js';
 
 // Exercise the shipped join, interpolation and hit-test paths without a socket or renderer.
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const block=(from,to)=>html.slice(html.indexOf(from),html.indexOf(to,html.indexOf(from)));
 const point=(x=0,y=0,z=0)=>({x,y,z,set(x,y,z){ Object.assign(this,{x,y,z}); }});
 const peers=new Map(),player={position:point(),visible:true},camera={position:point(0,3,10)};
+camera.near=.1;
+camera.matrixWorldInverse={elements:{2:0,6:0,10:1,14:-10}};
+camera.projectionMatrix={elements:{5:2}};
+const viewport={width:1366,height:840,mobile:false};
+const sprite=y=>({position:point(0,y),scale:point()});
 let inside=false,underground=false;
 const context={
   canalGarden:{deckHeight:pos=>pos.x===-130?.81:0},landscape:{banks:[]},terraceHeight:()=>0,
   FERRIS_POS:{x:160,z:-58,length:()=>Math.hypot(160,58)},CAROUSEL_POS:{x:180,z:-80},
   peers,player,camera,model:{visible:true},GROWTH_REPLAY:{active:false},STARLESS:{session:null},isNight:false,
-  makePeerAvatar:()=>({position:point(),rotation:point(),visible:true}),scene:{add(){}},
+  TOWN_LABEL_LIMITS,TOWN_LABEL_VIEWPORT:viewport,
+  makePeerAvatar:()=>({position:point(),rotation:point(),visible:true,_nameTag:sprite(3.72)}),scene:{add(){}},
   repositoryAtelierActive:()=>inside,undercroftActive:()=>underground,guestId:()=>'self',
   _registerWorldTreeOccluderGroup(){},lerpA:a=>a,clock:{elapsedTime:0},rtSock:null,rtSendT:0,
   REDUCED:false,poseTraveler(_model,_l,_r,_ll,_lr,stride){assert.ok(Number.isFinite(stride));}
@@ -45,6 +52,27 @@ assert.equal(group.visible,true,'overhead camera sees over the guest');
 camera.position.y=3;
 peer.tz=group.position.z=-5; tick();
 assert.equal(group.visible,true,'a distant visitor behind the traveler remains visible');
+// A pitched camera puts a rising emote at a different depth than its nameplate.
+const tag=group._nameTag,emote=group._peerEmote=sprite(4.93);
+const row=camera.matrixWorldInverse.elements;
+row[6]=.6;row[10]=.8;row[14]=-9.8;
+peer.tx=group.position.x=3;peer.tz=group.position.z=7;
+for(const width of [1366,390]){
+  viewport.width=width;tick();
+  assert.equal(group.visible,true,'a visitor beside the camera remains tappable');
+  const cap=width===390?TOWN_LABEL_LIMITS.mobileHeight:TOWN_LABEL_LIMITS.height;
+  for(const [s,limit] of [[tag,cap],[emote,cap*1.75]]){
+    const depth=9.8-.6*s.position.y-.8*group.position.z;
+    assert.ok(Math.abs(s.scale.y*viewport.height/depth-limit)<1e-8,'projected sprite keeps its legible CSS cap');
+  }
+  assert.ok(Math.abs(tag.scale.x/tag.scale.y-2.46/.692)<1e-8);
+  assert.equal(emote.scale.x,emote.scale.y);
+}
+row[6]=0;row[10]=1;row[14]=-10;
+peer.tx=group.position.x=0;peer.tz=group.position.z=-30;tick();
+assert.equal(tag.scale.x,2.46,'backing away restores the original tag size');
+assert.equal(emote.scale.y,1.2,'backing away restores the emote without drift');
+group._peerEmote=null;
 inside=true;
 context.addPeer({id:'late',color:0,x:0,z:0});
 const late=peers.get('late');

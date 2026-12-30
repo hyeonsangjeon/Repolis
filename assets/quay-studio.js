@@ -1,4 +1,5 @@
-import { workshop } from './fairground.js?v=1';
+import { workshop } from './fairground.js?v=2';
+import { townGeometry } from './town-art.js?v=1';
 
 const {sin,cos,PI}=Math;
 const vermilion=0xd93348,lemon=0xffcb4d,ivory=0xfff3d8,teal=0x156b71,blue=0x344874,
@@ -6,7 +7,7 @@ const vermilion=0xd93348,lemon=0xffcb4d,ivory=0xfff3d8,teal=0x156b71,blue=0x3448
 
 // Everything but the painting arm shares one batch. The canvas is a tiny
 // relief of three houses and their reflections, no downloaded image.
-function easel(put){
+function easel({put,stamp}){
   const x=-.559;
   for(const s of [-1,1])put('box',walnut,x+s*.263,.774,.099,.072,1.552,.061,s*.153);
   put('box',ochre,x,.752,-.129,.077,1.56,.07,0,.214);
@@ -18,7 +19,7 @@ function easel(put){
   put('coin',lemon,x+.352,1.394,.227,.082,.014,.082,0,PI/2);
   put('box',ivory,x-.291,1.412,.221,.257,.041,.004);
   put('box',ivory,x-.216,1.437,.225,.149,.025,.004);
-  for(let i=0;i<3;i++){
+  if(!stamp(townGeometry('V_Canvas'),x))for(let i=0;i<3;i++){
     const u=x-.309+.256*i,h=i===1?.33:.204,c=[0xfe8370,lemon,ivory][i];
     put('box',c,u,.981+h/2,.225,.213,h,.008);
     put('box',indigo,u,.993+h,.232,.246,.049,.006);
@@ -73,10 +74,12 @@ function painter(kit,parent,material){
     put('box',walnut,x-.098+.022*s,1.073,.367,.053,.017,.017,.459*s);
   }
   for(let i=0;i<5;i++)put('oval',walnut,x-.289+i*.128,1.477,.281-.042*(i-2)**2,.118,.132,.105,-.35);
-  put('oval',teal,x+.025,1.539,0,.449,.149,.433,.119);
-  put('oval',0x1e8287,x+.054,1.618,0,.443,.145,.426,.132);
-  put('tube',teal,x+.077,1.779,0,.042,.067,.042,-.18);
-  put('gem',lemon,x+.272,1.594,.384,.071,.084,.029,.211);
+  if(!kit.stamp(townGeometry('V_Beret'),x)){
+    put('oval',teal,x+.025,1.539,0,.449,.149,.433,.119);
+    put('oval',0x1e8287,x+.054,1.618,0,.443,.145,.426,.132);
+    put('tube',teal,x+.077,1.779,0,.042,.067,.042,-.18);
+    put('gem',lemon,x+.272,1.594,.384,.071,.084,.029,.211);
+  }
   batch(parent,'QuayPainter',material,true);
 
   put('oval',blue,-.096,-.044,.041,.184,.127,.107,.277);
@@ -137,7 +140,7 @@ export function createQuayStudio(T,{parent,compact,points,material,colliders}){
   parent.add(artist);
   colliders.push({x:artist.position.x,z:artist.position.z,r:1.024});
   const kit=workshop(T,compact);
-  easel(kit.put);
+  easel(kit);
   const arm=painter(kit,artist,material);
   kit.dispose();
 

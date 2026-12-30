@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { softenForeground } from './foreground-clearance.js?v=1';
+import { townGeometry } from './town-art.js?v=1';
 
 // Small shared, indexed meshes. Each plant has a single material slot, from roots
 // through leaves. Linear vertex colours supply shadow under each tier of foliage.
@@ -192,8 +193,13 @@ function bough(p,x,y,z,r,h,[shade,green,light],compact,cherry,fruit){
 }
 
 function tree(kind,season,compact,decorated=false){
-  const p=new Plant(), olive=kind==='olive', cypress=kind==='cypress';
+  const olive=kind==='olive', cypress=kind==='cypress';
   const cherry=decorated&&season==='spring';
+  const name=olive?'Olive':cypress?'Cypress':cherry?'Blossom':
+    season==='winter'?'Winter':season==='autumn'?'Autumn':'Citrus';
+  const model=townGeometry('T_'+name);
+  if(model) return model;
+  const p=new Plant();
   const leaf=(cherry?[0x953359,0xf587aa,0xffdfde]:olive?[0x1d473e,0x669957,0xd7dd83]:cypress?[0x113841,0x227451,0x8fbf56]:LEAVES[season]).map(paint);
   const bark=paint(0x4d2c26), wood=paint(0xb67b49);
   const r=cypress ? .17 : olive ? .21 : .26, fork=olive?1.25:1.78;
@@ -342,7 +348,7 @@ export function gardenPart(kind){
 export function createVillageGarden(season,compact){
   const material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
   const shapes={citrus:tree('citrus',season,compact),olive:tree('olive',season,compact),cypress:tree('cypress',season,compact),
-    meadow:meadow(compact),verge:verge(compact),arch:arch(compact),bed:lavenderBed(),fountain:fountainGarden(),lavender:gardenPart('lavender')};
+    meadow:townGeometry('T_Meadow')||meadow(compact),verge:verge(compact),arch:arch(compact),bed:lavenderBed(),fountain:fountainGarden(),lavender:gardenPart('lavender')};
   const focus=new THREE.Vector4(0,0,0,0);
   const trees={citrus:softenForeground(material.clone(),focus),olive:softenForeground(material.clone(),focus),
     cypress:softenForeground(material.clone(),focus)};

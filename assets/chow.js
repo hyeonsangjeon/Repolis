@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { assembly } from './plaza.js?v=4';
+import { assembly } from './plaza.js?v=5';
+import { animalParts, together } from './town-fauna.js?v=1';
 
 // Woolly collars, a little blue tongue and a plume that curls over the back.
 // Fur highlights are vertex colors. The entire town shares three sets of
@@ -67,10 +68,18 @@ function sculpt({fur,ruff,bib,ears,bow},compact){
   return [body,head,face,tail,...paws].map(batch=>batch.finish());
 }
 
+// Every coat shares the same two expressions. Swapping the geometry leaves
+// the other dogs' eyes and materials untouched, without a seventh draw.
+const expressions=new WeakMap();
+
 export function chowFactory(toon,compact){
   const coatMat=toon(0xffffff),inkMat=new THREE.MeshBasicMaterial({vertexColors:true});
   coatMat.vertexColors=true;
-  const shapes=CHOW_COATS.map(coat=>sculpt(coat,compact));
+  const face=animalParts('Dog',['Face','Eyes']);
+  const painted=CHOW_COATS.map((_,i)=>animalParts('Dog'+i,['Body','Head','Tail','PawL','PawR']));
+  const blink=face&&painted.every(Boolean)?{shut:face[0],open:together(THREE,...face)}:null;
+  const shapes=blink?painted.map(([body,head,...legs])=>[body,head,blink.open,...legs]):
+    CHOW_COATS.map(coat=>sculpt(coat,compact));
   return function createChow(coat){
     const parts=shapes[CHOW_COATS.indexOf(coat)]||shapes[0],dog=new THREE.Group();
     function joint(index,parent,name,y,z){
@@ -84,7 +93,8 @@ export function chowFactory(toon,compact){
     joint(0,dog,'Chow',0,0);
     const head=joint(1,dog,'Ruff',.945,.44);
     head.rotation.x=-.16;
-    joint(2,head,'Smile',0,0);
+    const faceMesh=joint(2,head,'Smile',0,0);
+    if(blink)expressions.set(faceMesh,blink);
     dog.userData.head=head;
     dog.userData.tail=joint(3,dog,'Plume',.857,-.516);
     dog.userData.legs=[joint(4,dog,'Paws',.422,0),joint(5,dog,'Paws',.422,0)];
@@ -94,6 +104,8 @@ export function chowFactory(toon,compact){
 
 export function poseChow(dog,time,walking,reduced){
   const {head,tail,legs,ph}=dog.userData;
+  const face=head.children[0],blink=expressions.get(face);
+  if(blink)face.geometry=!reduced&&(time+ph)%4.73>4.594?blink.shut:blink.open;
   const beat=time*11+ph;
   const step=walking&&!reduced?Math.sin(beat):0;
   const wag=reduced?0:Math.sin(time*(walking?9:5)+ph);

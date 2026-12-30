@@ -1,5 +1,5 @@
 import {flockFlight} from './lagoon-bird-flight.js?v=3';
-import {floatingGardens} from './lagoon-garden.js?v=2';
+import {floatingGardens} from './lagoon-garden.js?v=3';
 
 export function createGame(api){
   const {root,lang,signal,reduced}=api;

@@ -1,6 +1,6 @@
 // A clearing outside the last house ring. The visitor's own weekend determines
 // which stall opens. The concert follows the town clock (also in a film).
-import {workshop} from './fairground.js?v=1';
+import {workshop} from './fairground.js?v=2';
 const {sin,cos,PI,hypot}=Math;
 export const BANDSTAND=Object.freeze({x:98,z:173,yaw:Math.atan2(-98,-173)});
 export function fairPoint(x,z){

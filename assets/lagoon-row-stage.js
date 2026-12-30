@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {assembly} from './plaza.js?v=4';
-import {makeSkiff} from './lagoon-row-boat.js?v=1';
+import {assembly} from './plaza.js?v=5';
+import {makeSkiff} from './lagoon-row-boat.js?v=2';
 
 const {sin,cos,PI}=Math,turn=2*PI;
 const clamp=f=>Math.min(1,Math.max(0,f));

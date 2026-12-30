@@ -1,19 +1,21 @@
 // Petite Venise. One run of masonry follows both sides of the actual river.
 // All coordinates at a crossing are in the bridge frame (+Z is across).
-import { workshop } from './fairground.js?v=1';
+import { workshop } from './fairground.js?v=2';
+import { townGeometry } from './town-art.js?v=1';
 const {sin,cos,PI}=Math;
 const pine=0x145558,ink=0x17374b,brass=0xf6b548,oak=0x95502c,ivory=0xffedc6,hibiscus=0xd32946;
 const petals=[0xff5573,0xffad34,0xf34448,0xffecce,0x8d77dd];
 
-function flowerBox(put,x,z,index,compact){
+function flowerBox({put,stamp},x,z,index,compact){
   const side=Math.sign(x);
+  const painted=stamp(townGeometry('V_Blossoms'),x,0,z,side*PI/2);
   put('box',oak,x,.47,z,.42,.25,1.21);
   put('box',pine,x+side*.17,.48,z,.13,.17,1.25);
   put('box',brass,x+side*.234,.58,z,.042,.044,1.29);
   for(let i=-2;i<=2;i++){
     const c=petals[(index+i+2)%5],h=.666+.052*sin(i*2+index);
     put('gem',i%2?0x3e9854:0x146151,x+side*.168,.597,z+i*.233,.216,.162,.207);
-    if(!compact||i%2===0){
+    if(!painted&&(!compact||i%2===0)){
       put('bead',c,x+side*.245,h,z+i*.232,.124,.117,.127);
       put('gem',0xffda68,x+side*.344,h+.041,z+i*.232,.047);
     }
@@ -26,9 +28,11 @@ function flowerBox(put,x,z,index,compact){
 // One shared leaf, hinged at the shore. The other half faces back across
 // the channel. Keep the stairs, lanterns and stone piers on dry land.
 const hinge=3.15;
-function bridgeLeaf({put},compact){
+function bridgeLeaf(kit,compact){
+  const {put,stamp}=kit;
   put('box',oak,0,0,-hinge/2,2.19,.16,hinge-.01);
   for(let i=0;i<10;i++)put('box',i%2?0xc37b48:0xd99054,0,.09,-(i+.5)*.315,1.98,.04,.301);
+  stamp(townGeometry('V_Parquet'));
   for(const side of [-1,1]){
     const x=side*1.066;
     put('box',ink,x,.017,-hinge/2,.139,.181,hinge-.01);
@@ -39,11 +43,12 @@ function bridgeLeaf({put},compact){
       put('box',pine,x,.282,z,.094,.524,.11);
       if(j<4)for(const pitch of [-.47,.47])put('box',brass,x,.3,z-.36,.046,.056,.79,0,pitch);
     }
-    for(let i=0;i<2;i++)flowerBox(put,side*1.16,-.78-i*1.55,i+side+1,compact);
+    for(let i=0;i<2;i++)flowerBox(kit,side*1.16,-.78-i*1.55,i+side+1,compact);
   }
 }
 
-function bridgeEnds({put}){
+function bridgeEnds({put,stamp}){
+  const newel=townGeometry('V_Newel');
   for(const side of [-1,1]){
     const x=side*1.066;
     for(const k of [-1,1]){
@@ -53,6 +58,10 @@ function bridgeEnds({put}){
       put('coin',brass,side*1.187,.722,k*hinge,.132,.086,.132,PI/2);
       put('box',0xa0826f,side*.84,.295,k*3.27,.66,.65,.94);
       put('box',0xe4bb89,side*.84,.528,k*3.27,.78,.133,1.03);
+      if(stamp(newel,x,0,z)){
+        put('taper',0x1ffd97e,x,2.034,z,.234,.532,.221);
+        continue;
+      }
       put('box',ink,x,1.187,z,.256,.856,.256);
       put('box',brass,x,1.48,z,.303,.081,.303);
       put('taper',0x1ffd97e,x,1.741,z,.166,.337,.166);
@@ -194,7 +203,7 @@ export function createCanalGarden(T,{scene,points,half,bridges,colliders=[],comp
   const birds=[],wake=[];
   for(let i=0;i<4;i++){
     if(i<2){
-      mallard(kit.put,i>0,compact);
+      if(!kit.stamp(townGeometry(i?'V_Duckling':'V_Mallard')))mallard(kit.put,i>0,compact);
       kit.batch(brood,i?'Duckling':'Mallard',stone);
     }else brood.add(birds[1].clone());
     const duck=brood.children[i];

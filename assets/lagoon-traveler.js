@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {resetTravelerPose,placeTravelerBag} from './traveler.js?v=compass-v4';
+import {resetTravelerPose,placeTravelerBag} from './traveler.js?v=compass-v5';
 
 // Reuse only the town traveller's baked geometry. Each dock already owns
 // both materials on other meshes. Skip this subtree during GPU disposal.

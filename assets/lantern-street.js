@@ -1,9 +1,9 @@
 // Each lit lot owns at most three small batches. The house itself stays
 // untouched so switching LOD, touring a different town or clearing the book
 // never has to reconstruct a window or a shared facade material.
-import {gardenGate,littleWhale,readGardenNote} from './lantern-walk.js?v=1';
-import {lanternTown} from './lantern-market.js?v=1';
-import {paper,workshop,paperLamp} from './lantern-crafts.js?v=1';
+import {gardenGate,littleWhale,readGardenNote} from './lantern-walk.js?v=2';
+import {lanternTown} from './lantern-market.js?v=2';
+import {paper,workshop,paperLamp} from './lantern-crafts.js?v=2';
 
 function decorate(h,lot,code,compact){
   const {w,d,windows,yardRadius:r}=lot._lodSpec;

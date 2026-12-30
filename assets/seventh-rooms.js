@@ -1,7 +1,8 @@
 // Only the room being visited exists. The town keeps its own camera, lights and
 // residents. Static pieces share a vertex-painted batch, including their trim.
+import {borrowVega} from './town-scholars.js?v=1';
 import * as THREE from 'three';
-import {assembly} from './plaza.js?v=4';
+import {assembly} from './plaza.js?v=5';
 
 const {sin,cos,PI}=Math, tau=2*PI;
 const wood=0x994e2c, oak=0xc77842, honey=0xf0a354, dark=0x472437, ink=0x182442,
@@ -803,7 +804,11 @@ function welcome(r,source){
   if(!source?.isGroup)return;
   const {id}=r,body=new THREE.Group();
   let head,arm;
-  if(id==='vega'){
+  const visitor=id==='vega'&&borrowVega(body,source,r.lit,r.ink);
+  if(visitor){
+    ({head,arm}=visitor);
+    body.scale.setScalar(.897);
+  }else if(id==='vega'){
     // The scholar's hat, hair, spectacles and eyes live beside the head.
     // Bake them around a common neck pivot, using private copies of the geometry.
     const coat=forms(r.compact),face=forms(r.compact),details=forms(r.compact);

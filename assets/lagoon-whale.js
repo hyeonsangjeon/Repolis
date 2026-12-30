@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {assembly} from './plaza.js?v=4';
+import {assembly} from './plaza.js?v=5';
 
 const {sin,cos,PI,sqrt}=Math,tau=2*PI;
 const gold=0xffb53c,cream=0xfff5ca,navy=0x133a6c,ink=0x241736;

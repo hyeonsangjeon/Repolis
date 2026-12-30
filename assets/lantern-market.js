@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {assembly} from './plaza.js?v=4';
-import {makeWhale} from './lagoon-whale.js?v=2';
-import {createScarfCat} from './scarf-cat.js?v=3';
-import {banks,carousel,florist,garland,paper,stalls,workshop} from './lantern-crafts.js?v=1';
+import {assembly} from './plaza.js?v=5';
+import {makeWhale} from './lagoon-whale.js?v=3';
+import {createScarfCat} from './scarf-cat.js?v=4';
+import {banks,carousel,florist,garland,paper,stalls,workshop} from './lantern-crafts.js?v=2';
 import {pattern} from './lantern-protocol.js?v=1';
 
 const {sin,cos,PI}=Math,tau=2*PI;

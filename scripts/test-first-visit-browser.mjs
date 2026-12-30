@@ -217,6 +217,16 @@ async function session(test){
     if(test.group==='gallery'&&url.hostname==='cards.gallery.test') return fulfill(event,200,
       '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"><rect width="600" height="300" fill="#172e44"/><path d="M80 228V135l44-42 46 42v93zm88 0V102l55-52 55 52v126zm108 0V148l43-44 44 44v80zm86 0V113l51-47 51 47v115zm100 0v-70l33-34 34 34v70z" fill="#86d9c3"/></svg>',
       'image/svg+xml');
+    if(test.incompleteTown&&url.origin===base.origin&&/\/assets\/town\/village(-small)?\.glb$/.test(url.pathname)){
+      // Keep a decodable binary with one incorrect name. This exercises
+      // atomic fallback after parsing, including the deferred material cleanup.
+      const bytes=await readFile(new URL('../assets/town/'+url.pathname.split('/').at(-1),import.meta.url));
+      const name='"name":"P_Coat"';
+      const offset=bytes.indexOf(name);
+      assert(offset>0&&offset<20+bytes.readUInt32LE(12));
+      bytes.write('"name":"P_Test"',offset);
+      return fulfill(event,200,bytes,'model/gltf-binary');
+    }
     if(test.emptyOwner&&url.origin===base.origin&&url.pathname===new URL('repos.json',base).pathname) return fulfill(event,200,[]);
     if(['opengraph.githubassets.com','avatars.githubusercontent.com'].includes(url.hostname)
         ||(['outdoor-hud','seventh','mail','lagoon','workshop'].includes(test.group)&&url.hostname==='repository-images.githubusercontent.com')){

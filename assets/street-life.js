@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { alleyPropGeometry } from './alley-props.js?v=2';
-import { createScarfCat } from './scarf-cat.js?v=3';
-import { assembly } from './plaza.js?v=4';
+import { alleyPropGeometry } from './alley-props.js?v=3';
+import { createScarfCat } from './scarf-cat.js?v=4';
+import { assembly } from './plaza.js?v=5';
 
-import { createGestures } from './traveler-gestures.js?v=2';
+import { createGestures } from './traveler-gestures.js?v=3';
 
 // Four outdoor dogs and Cheese share one pool. Stamp by distance, so pausing to
 // sniff never leaves a stack of prints or a trail across a teleport.

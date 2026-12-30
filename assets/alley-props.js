@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { assembly } from './plaza.js?v=4';
+import { townGeometry } from './town-art.js?v=1';
+import { assembly } from './plaza.js?v=5';
 
 const {sin,cos,PI}=Math;
 const iron=0x263b46, wood=0x995436, oak=0xe29a49, gold=0xffbe43, cream=0xffefd7;
@@ -385,6 +386,10 @@ function ivy({box,rod,leaf,bloom,compact}){
 }
 
 export function alleyPropGeometry(kind,compact,animate=true){
+  if(kind==='postbox'){
+    const model=townGeometry('T_Postbox');
+    if(model)return model;
+  }
   const batch=kit(compact);
   switch(kind){
     case 'bicycle':

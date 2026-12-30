@@ -175,15 +175,26 @@ export async function runLagoonBrowserCases({run,ready,activate,screenshot}){
       assert.deepEqual(await page.evaluate('__lagoon().best'),ledger.best);
       await act('back');await page.until(outside);
       assert.deepEqual(await page.evaluate(pose),start,'the traveller and town camera never move during games');
+      assert(requestInfo.slice(before).every(({method,url})=>method==='GET'&&
+        /^\/assets\/[\w-]+\.(?:js|css)$/.test(new URL(url).pathname)),'only local modules and styles');
+      // Boarding the ordinary ferry moves the player to Rémi's bank.
+      // Only his separate, streamed workshop may load during this trip.
+      const street=requestInfo.length;
       assert(await page.evaluate('__boardFerry().riding'));
       await tap(menu);await page.until("document.querySelector('#townTools[open] #lagoonStart:disabled')");
       await tap(menu);await page.evaluate('__finishFerry()');
       await page.until("!__canalFerry().riding&&!document.getElementById('lagoonDock').hidden");
+      await page.until("__livingTown()?.model==='blender'");
+      const atDock=requestInfo.length;
+      const exportName=mobile?'canal-small.glb':'canal.glb';
+      const loads=requestInfo.slice(street);
+      assert.equal(loads.filter(r=>new URL(r.url).pathname==='/assets/remi/'+exportName).length,1);
+      assert(loads.every(({url,method})=>method==='GET'&&
+        ['/assets/remi/'+exportName,'/assets/remi-model.js'].includes(new URL(url).pathname)));
       await screenshot(page,name+'-dock');await tap('#lagoonDock');await aboard();
       assert.deepEqual(await page.evaluate('__lagoon().stamps'),ledger.stamps);
       await key(page,'Escape');await page.until(outside);
-      assert(requestInfo.slice(before).every(({method,url})=>method==='GET'&&
-        /^\/assets\/[\w-]+\.(?:js|css)$/.test(new URL(url).pathname)),'only local modules and styles');
+      assert.equal(requestInfo.length,atDock,'returning to lagoon from dock is offline');
       return {sizes,best:ledger.best,collected:ledger.caught,stamps:ledger.stamps,ordinaryFerry:true};
     });
   }

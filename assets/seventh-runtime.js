@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import {createLetters,clueValue,reunion,gardenChoices} from './seventh-house.js?v=2';
 import {keepsakeTrails,nextMorning,trailTitle,invitationName,inviteLine} from './seventh-walks.js?v=1';
-import {createSeventhLights} from './seventh-lights.js?v=2';
-import {mountPost,souvenirLine} from './seventh-post.js?v=3';
+import {createSeventhLights} from './seventh-lights.js?v=3';
+import {mountPost,souvenirLine} from './seventh-post.js?v=4';
 import {forgetSeventhConsultations} from './seventh-agents.js?v=1';
 
 // The town continues to own the actor rigs, collisions, model calls, input and

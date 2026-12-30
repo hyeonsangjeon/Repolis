@@ -1,6 +1,6 @@
 // Each district has a small open-front shop below its bilingual porcelain
 // sign. All trim, flowers and wares share one static vertex-colour batch.
-import { workshop } from './fairground.js?v=1';
+import { workshop } from './fairground.js?v=2';
 
 const {PI,cos,sin}=Math;
 const walnut=0x6f3427, oak=0xb76b39, honey=0xe7a85f, gilt=0xffc057, ink=0x193648,

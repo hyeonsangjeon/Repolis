@@ -110,6 +110,13 @@ export async function runSeventhBrowserCases({run,ready,click,screenshot}){
         assert.equal(await page.evaluate('__homecomingOffer().cardOpen'),true,'cancellation releases the arrival-card guard');
         await tap('#intentCardSkip');
         await open();
+        await tap('invite-vega');await tap('enter');await page.until(view('room'));
+        await tap('look');await frame(page);
+        await page.until("!!__browserGate.scene.getObjectByName('Vega · visitor')?.getObjectByName('Vega · screen')");
+        assert(await page.evaluate("!!__browserGate.scene.getObjectByName('Vega · visitor')?.getObjectByName('Face')?.getObjectByName('Vega · headdress')"));
+        await screenshot(page,name+'-vega');await tap('leave');
+        await page.until(`${outside}&&__browserGate.scene.uuid===__browserGate.townId`);
+        await open();
         const before=await enter();
         await tap('keep-ticket');await frame(page);
         await page.until(`${post}.querySelector('[data-seven=done]')!==null`);

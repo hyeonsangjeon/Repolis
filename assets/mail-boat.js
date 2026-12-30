@@ -1,4 +1,4 @@
-import {assembly} from './plaza.js?v=4';
+import {assembly} from './plaza.js?v=5';
 
 const navy=0x192944, blue=0x175067, teal=0x12878a, gilt=0xffba47, gold=0xffdf80;
 const wine=0x832132, vermilion=0xf44633, ivory=0xffefc7, timber=0x77342d;

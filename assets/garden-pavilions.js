@@ -1,6 +1,7 @@
 // Five open garden shelters share a kit of cut cedar shingles, carved
 // knee braces and lantern posts. Only the two real seats are interactive.
-import { workshop } from './fairground.js?v=1';
+import { workshop } from './fairground.js?v=2';
+import { townGeometry } from './town-art.js?v=1';
 
 const {PI,cos,sin}=Math;
 const cedar=0x995130, walnut=0x592e23, maple=0xca7d47, gold=0xe99d39, honey=0x1ffd273,
@@ -146,7 +147,7 @@ function silhouette(put){
 
 // A single geometry for each part, shared by all five sites. No new texture,
 // material, light, per-frame allocation or shadow pass.
-export function createGardenShelters(T,scene,stone,compact,sites,lights,foreground=stone){
+export function createGardenShelters(T,scene,stone,compact,sites,lights,foreground=stone,columnPaint=foreground){
   const {put,batch,dispose}=workshop(T,compact);
   const top=new T.Group(),floor=new T.Group(),column=new T.Group(),far=new T.Group();
   silhouette(put); batch(far,'Distant shelter',stone);
@@ -159,7 +160,14 @@ export function createGardenShelters(T,scene,stone,compact,sites,lights,foregrou
   batch(top,'Roof lantern',light.bulb);
   top.add(shingles(T,compact,foreground));
   roof(put,compact); batch(top,'Carved canopy',foreground);
-  corner(put,compact); batch(column,'Lantern and flower urn',foreground);
+  const carved=townGeometry('T_Column');
+  if(carved){
+    const mesh=new T.Mesh(carved,columnPaint);
+    mesh.name='Lantern and flower urn';mesh.receiveShadow=true;
+    column.add(mesh);
+  }else{
+    corner(put,compact); batch(column,'Lantern and flower urn',foreground);
+  }
   deck(put); batch(floor,'Garden deck',stone);
   dispose();
   const gardens=sites.map(([x,z])=>{

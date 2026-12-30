@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { townGeometry } from './town-art.js?v=1';
 
 const tau=Math.PI*2;
 const brass=0xf4b346, bronze=0x935636, jade=0x0c6570, ivory=0xffedce, iron=0x244457;
@@ -31,7 +32,7 @@ export function assembly(){
   return {add,finish};
 }
 
-export function streetFurniture(){
+function classicFurniture(){
   const lamp=assembly(), bench=assembly();
   const post=(r1,r2,y,h,color,n=8)=>lamp.add(new THREE.CylinderGeometry(r1,r2,h,n),color,0,y);
   post(.29,.38,.09,.18,iron);
@@ -61,6 +62,12 @@ export function streetFurniture(){
     bench.add(new THREE.TorusGeometry(.238,.038,5,16).rotateY(Math.PI/2),jade,x,.61,.015);
     for(let i=0;i<3;i++) bench.add(new THREE.SphereGeometry(.03,6,4),brass,x,.77+i*.19,-.247-i*.028);
   }
+  return {lamp:lamp.finish(),bench:bench.finish()};
+}
+
+export function streetFurniture(){
+  const lamp=townGeometry('T_Lamp'), bench=townGeometry('T_Bench');
+  const furniture=lamp&&bench ? {lamp,bench} : classicFurniture();
   // Split the cab windows, catch the sky in the glass, frame the wheel
   // hubs and wrap the bumpers. One draw for both sides of the taxi.
   const cab=assembly();
@@ -79,7 +86,7 @@ export function streetFurniture(){
     }
     cab.add(new THREE.BoxGeometry(.18,.145,1.85),ivory,side*1.735,.513);
   }
-  return {cab:cab.finish(),lamp:lamp.finish(),glass:new THREE.CylinderGeometry(.295,.23,.65,6),bench:bench.finish()};
+  return {cab:cab.finish(),glass:new THREE.CylinderGeometry(.295,.23,.65,6),...furniture};
 }
 
 // A scalloped limestone font with an enamel frieze, gilded lips and
