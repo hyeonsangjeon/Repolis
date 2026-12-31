@@ -176,6 +176,18 @@ export async function runWorkshopBrowserCases({run,ready,activate,screenshot,own
       }
       return {landing,repo,choices:choices.length,visits:3,resources};
     });
+    await run({name:name+'-year-walk',group:'workshop',lang,mobile,lowEnd:mobile,reduced:mobile,
+      instant:'2026-12-31T11:00:00Z',query:'?walk=year'},async({page})=>{
+      await ready(page);
+      const walking="document.body.classList.contains('scenicWalking')";
+      await page.until(walking+"&&document.querySelector('#scenicScreen[data-annual]:not([hidden])')");
+      assert(await page.evaluate("document.querySelector('#intro').classList.contains('hidden')"));
+      assert.equal(await page.evaluate("document.getElementById('loadingText').textContent"),mobile?'한 해를 따라 걷기':'Walk through the year');
+      await activate(page,'#scenicScreen',mobile);
+      await page.until("document.querySelector('#yearBook:modal [data-shot=dawn]')");
+      await activate(page,'#yearBook .yClose',mobile);
+      await page.until("!document.querySelector('#yearBook:modal')&&!"+walking);
+    });
     await run({name:name+'-midnight',group:'workshop',lang,mobile,lowEnd:mobile,reduced:mobile,
       instant:'2026-12-30T11:00:00Z',query:'?dbg=1&citySeason=winter'},async({page,requestInfo})=>{
       const tap=selector=>activate(page,selector,mobile);

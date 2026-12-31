@@ -13865,6 +13865,7 @@ function _arrivalRendered(kind){
   if(action==='reveal'&&recovery.ready()){
     const loading=document.getElementById('loading'),intro=document.getElementById('intro');
     loading.style.display='none'; loading.dataset.ready='true'; intro.classList.add('scene-ready');
+    if(YEAR_WALK_DIRECT) startYearReel('all');
     if(!intro.classList.contains('hidden')){ intro.inert=false; if(_QUERY.has('launch')) document.getElementById('introUser').focus({preventScroll:true}); }
   }
 }
@@ -13890,7 +13891,7 @@ function showEntryHint(){ const hint=document.querySelector('.hint'); if(!hint||
   const onPointer=e=>{ if(e.target&&e.target.closest&&e.target.closest('#app,#joy')) off(); };
   const timer=setTimeout(off,9000); addEventListener('keydown',onKey,true); addEventListener('pointerdown',onPointer,true); }
 document.getElementById('startBtn').onclick=()=>{ if(!_claimTownEntry()) return;
-  if(FILM){document.getElementById('intro').classList.add('hidden');return;}
+  if(FILM||YEAR_WALK_DIRECT){document.getElementById('intro').classList.add('hidden');return;}
   const homecoming=homecomingPlanEntry();
   document.getElementById('intro').classList.add('hidden'); if(!homecoming.active) showEntryHint();
   track('town_enter', { returning: !!VISITOR.returning });
@@ -14042,6 +14043,9 @@ function _scheduleGalleryDirectEntry(){
 if(!_schedulePlazaDirectEntry()) _scheduleRepositoryAtelierDirectEntry();
 if(GALLERY_DIRECT_LINK) _scheduleGalleryDirectEntry();
 if(FILM)_scheduleCoveredDirectEntry('');
+// Keep the album's year and visitor language. Start only once the town is visible.
+const YEAR_WALK_DIRECT=location.search==='?walk=year'&&!location.hash&&cityMode==='owner'&&REPOS.length>0
+  &&_scheduleCoveredDirectEntry(LANG==='ko'?'한 해를 따라 걷기':'Walk through the year');
 
 /* ====================== ↔ TWIN TOWNS (two-person referral bridge) ====================== */
 const twinModal=document.getElementById('twinModal'),twinStudio=twinModal.querySelector('.twinStudio'),
