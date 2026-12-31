@@ -1,10 +1,21 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {annualBook,annualCue,albumYear,firstLetter,capsule,capsuleKey} from '../assets/year-book.js';
 import {yearReel,yearTrack} from '../assets/year-reel.js';
 
 const midnight=Date.parse('2026-12-31T15:00Z');
 const real={repo:'example',created:'2025-12-31T15:00:00Z',stars:0,clones:3,trafficKnown:true,tracked:true};
+
+test('the path-only year link keeps its own preview and opens the original walk',()=>{
+  const html=readFileSync(new URL('../year/index.html',import.meta.url),'utf8');
+  const link='https://hyeonsangjeon.github.io/Repolis/year/';
+  assert(html.includes(`property="og:url" content="${link}"`));
+  assert(html.includes(`rel="canonical" href="${link}"`));
+  const target=html.match(/location\.replace\('([^']+)'\)/)?.[1];
+  assert.equal(new URL(target,link+'?ref=feed#extra').href,'https://hyeonsangjeon.github.io/Repolis/?walk=year');
+  assert(html.includes(`<a href="${target}">`));
+});
 
 test('the new year keeps the same book until next December, in Korea',()=>{
   assert.equal(albumYear(midnight-1),2026);
