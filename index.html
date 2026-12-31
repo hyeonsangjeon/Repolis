@@ -2,10 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<link rel="stylesheet" href="./assets/seventh.css?v=2">
+<link rel="stylesheet" href="./assets/seventh.css?v=3">
 <link rel="stylesheet" href="./assets/mail.css?v=3">
 <link rel="stylesheet" href="./assets/lagoon.css?v=5">
-<link rel="stylesheet" href="./assets/living-town.css?v=2">
+<link rel="stylesheet" href="./assets/living-town.css?v=4">
 <link rel="stylesheet" href="./assets/observatory/visit.css?v=1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <script>
@@ -75,7 +75,7 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     -webkit-user-select: none; user-select: none; }
   #app { position: fixed; inset: 0; }
-  html.townFilm body > :not(#app):not(#loading):not(#filmBar):not(#filmCaption):not(#cityError),
+  html.townFilm body > :not(#app):not(#loading):not(#filmBar):not(#filmCaption):not(#cityError):not(#seventhPost[data-film]):not(#seventhPrompt[data-film]):not(#scenicScreen[data-film]),
   html.townFilm #cityError #arrivalGithub,html.townFilm #loadingText { display:none!important; }
   html.townFilm body,html.townFilm #loading { background:#102327; }
   html.townFilm #loading::after { content:'✦'; color:#ffdb91; font:38px Georgia,serif; }
@@ -86,7 +86,7 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
     background:#1027279c; border-radius:50%; transition:opacity .2s; }
   #filmBar button[hidden] { display:none; }
   #filmBar svg { stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; width:20px; height:20px; }
-  #filmTip { max-width:calc(100vw - 134px); padding:8px 16px; color:#fff4ce; background:#112c2beb; font-size:13px; border-radius:18px;
+  #filmTip { max-width:calc(100vw - 186px); padding:8px 16px; color:#fff4ce; background:#112c2beb; font-size:13px; border-radius:18px;
     line-height:1.4; text-wrap:balance; word-break:keep-all; pointer-events:none; }
   #loading[data-ready] ~ #filmBar #filmTip { animation:filmFade .6s 5s forwards; }
   #loading[data-ready] ~ #filmBar button:not(:hover,:focus-visible) { opacity:.42; }
@@ -3173,7 +3173,9 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-  "./assets/town-art.js?v=1": "./assets/town-art.js?v=2"
+  "./assets/resident-life.js?v=3": "./assets/resident-life.js?v=4",
+  "./assets/town-art.js?v=1": "./assets/town-art.js?v=2",
+  "./assets/seventh-house.js?v=2": "./assets/seventh-house.js?v=3"
 } }
 </script>
 
@@ -3222,8 +3224,9 @@ import { districtCrafts } from './assets/district-crafts.js?v=2';
 import { createChronopolis } from './assets/chronopolis-council.js?v=3';
 import { buildFairground } from './assets/fairground.js?v=2';
 import { createReadingGarden, readingLampAngle } from './assets/reading-garden.js?v=4';
-import { inHomeRange, preparePastimes, clearPastime, posePastime, consultTablet } from './assets/resident-life.js?v=3';
-import { dayPlan, finishErrand, resetErrand, commuter } from './assets/resident-day.js?v=1';
+import { inHomeRange, preparePastimes, clearPastime, posePastime, poseExpression, consultTablet } from './assets/resident-life.js?v=4';
+import { dayPlan, finishErrand, resetErrand, commuter, doorstepPause } from './assets/resident-day.js?v=2';
+import { rhythmCard, rhythmForecast, habitGreeting, sunsetStop } from './assets/resident-rhythm.js?v=1';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { TexturePass } from 'three/addons/postprocessing/TexturePass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -3232,7 +3235,9 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createArbor } from './assets/world-tree/arbor.js?v=1';
 import { createRepolisHero, REPOLIS_FACTORY_REVISION } from './assets/world-tree/createRepolisHero.js?v=azimuth-energy-v6-dual-face-b-pendant-bloom-r1';
 import { CAMERA_OBSTRUCTION_DEFAULTS, CAMERA_ARRIVAL_OFFSETS, resolveCameraObstruction, houseFootprint, clearHouseCorner, liftCloseCamera, stepCameraResolvedDistance, chooseCameraArrivalYaw } from './assets/camera-obstruction.js?v=clearsight-v2';
-import {livingTown} from './assets/living-town.js?v=3';
+import {livingTown} from './assets/living-town.js?v=4';
+import {flowerTrail} from './assets/flower-trail.js?v=1';
+import {releaseTownBindings} from './assets/town-gpu.js?v=1';
 import {createRemiWorkshop} from './assets/remi-workshop.js?v=3';
 import { CANAL_FERRY_DEFAULTS, sampleCanalFerryRoute } from './assets/canal-ferry.js?v=petite-venise-ferry-v1';
 import { RAIN_GARDEN_DEFAULTS, sampleRainGarden, seedRainDrop, wrapRainDropY } from './assets/rain-garden.js?v=weather-bell-v1';
@@ -3254,7 +3259,8 @@ import { JOURNEY_LIMITS, createJourney, recordJourneyHouse, recordJourneyPath, r
 import { DIRECT_ENTRY_LIMITS, PUBLIC_TOWN_CACHE_INDEX_KEY, PUBLIC_TOWN_CACHE_LIMITS, REPO_PORTAL_LIMITS, GITHUB_LOGIN_RE, arrivalRef, compactPublicTown, createPlazaDirectLink, createRepoOwnerTownUrl, createRepoPortalUrl, createRepositoryBlueprintDeepLink, parsePublicTownCacheKey, parseRepoPortalInput, planPublicTownCache, projectPublicRepo, projectPublicRepos, publicTownCacheKey, readPublicTownCache, repoPortalLatencyBucket, resolvePlazaDirectLink, resolveRepoPortalRequest, resolveRepositoryAtelierDirectLink, resolveRepositoryBlueprintDeepLink } from './assets/repo-portal.js?v=repo-portal-v6';
 import { REPO_ROUTE_LIMITS, createRepoRouteUrl, resolveRepoRouteRequest } from './assets/repo-route.js?v=repo-route-v1';
 import { CONTRIBUTION_QUEST_LIMITS, createContributionQuestSearchUrl, selectContributionQuests } from './assets/contribution-quests.js?v=open-source-quests-v1';
-import { seventhTown } from './assets/seventh-runtime.js?v=5';
+import { seventhTown } from './assets/seventh-runtime.js?v=6';
+import { homewardLines } from './assets/seventh-homeward.js?v=1';
 import { trailTitle, trailLines, inviteLine } from './assets/seventh-walks.js?v=1';
 import { createTrioCelebration } from './assets/trio-celebration.js?v=1';
 import { createTrioMemory } from './assets/trio-memory.js?v=4';
@@ -3290,7 +3296,7 @@ try {
 const OWNER = window.REPOLIS_CONFIG?.town?.owner || 'hyeonsangjeon';
 const CARD_SERVICE = window.REPOLIS_CONFIG?.services?.card || '';   // repolis-card; empty on forks, custom domains and local clones
 const FILM=document.documentElement.classList.contains('townFilm');
-const capture=FILM?await import('./assets/town-film.js?v=1'):null;
+const capture=FILM?await import('./assets/town-film.js?v=2'):null;
 if(!FILM)document.title = `Repolis · ${OWNER}'s City of Repos`;
 let REPOS = [], CITY_STATE = null, RESIDENT_MANIFEST = null, RESIDENT_MANIFEST_STATE = 'local',
     LORE_FRAGMENTS = null, LORE_FRAGMENT_STATE = 'local';
@@ -9974,12 +9980,15 @@ function updateNpcs(dt){ const tt=clock.elapsedTime;
     if(g._head) g._head.position.y = g._head._baseY + Math.sin(tt*1.8+g._ph)*0.03;       // breathing
     if(g._legL){ const swing=walking||(g===engineer&&vegaReturn&&!chatting)?Math.sin(tt*7)*0.55:0; g._legL.rotation.x+=(swing-g._legL.rotation.x)*0.22; g._legR.rotation.x+=(-swing-g._legR.rotation.x)*0.22; }
     g._bt-=dt;
-    if(g._bt<=0){ if(d<42&&(!plazaTalk||d<5)){ const arr=(NPC_LINES[n.kind]||{})[LANG]||['…']; g._bub.say(arr[(Math.random()*arr.length)|0], g===engineer?NPC_COL[n.kind]:n.kind); g._gt=2.6; }
+    if(g._bt<=0){ if(d<42&&(!plazaTalk||d<5)){ const arr=(NPC_LINES[n.kind]||{})[LANG]||['…'];
+      const diary=g===engineer&&_rhythmCards?.vega;
+      const line=diary&&diary.line!==g._lastHabit?(g._lastHabit=diary.line):arr[(Math.random()*arr.length)|0];
+      g._bub.say(line, g===engineer?NPC_COL[n.kind]:n.kind); g._gt=2.6; }
       g._bt=9+Math.random()*9; }
     g._bub.sprite.position.x=g.position.x; g._bub.sprite.position.z=g.position.z; g._bub.update(dt);
     if(g._armL){ if(g._gt>0){ g._gt-=dt; g._armL.rotation.z=1.0-Math.sin(tt*7)*0.3; }    // wave while speaking
                  else g._armL.rotation.z += (0-g._armL.rotation.z)*0.1; }
-    if(g===engineer)consultTablet(g,tt,REDUCED||document.hidden||vegaReturn||chatting||g._gt>0||g._bub.speaking||d>28,isNight);
+    if(g===engineer)consultTablet(g,tt,REDUCED||document.hidden||vegaReturn||chatting||g._gt>0||g._bub.speaking||d>28,isNight,_rhythmCards?.vega);
   }
 }
 
@@ -10392,6 +10401,8 @@ function _resGreetLine(res){
     const house=rinStarGreeting; rinStarGreeting='';
     return ko?`별이 없던 ${house}에 별꽃이 피었어요. 같이 보러 갈래요?`:`A starflower bloomed at ${house}! Want to see it?`;
   }
+  const habit=res._live&&habitGreeting(res._live,LANG);
+  if(habit)return habit;
   if(TOWN_PROJECTION.kind!=='portable'&&VISITOR.returning && Math.random()<0.6){   // portable residents never imply retained visitor memory
     const back = ko ? (VISITOR.longAway ? ['\uD83D\uDC4B \uc624\ub79c\ub9cc\uc774\uc5d0\uc694! \ud55c\ucc38 \uc548 \ubcf4\uc774\uc168\uc5b4\uc694.','\uD83D\uDC4B \ub2e4\uc2dc \uc624\uc168\ub124\uc694 \u2014 \uc624\ub79c\ub9cc\uc774\ub77c \ub354 \ubc18\uac00\uc6cc\uc694!','\uc624\ub798 \uae30\ub2e4\ub838\uc5b4\uc694, \ub610 \uc640\uc918\uc11c \uace0\ub9c8\uc6cc\uc694! \uD83D\uDC4B']
                                          : ['\uD83D\uDC4B \ub610 \uc624\uc168\ub124\uc694, \ubc18\uac00\uc6cc\uc694!','\ub2e4\uc2dc \ubd10\uc11c \uc88b\uc544\uc694! \uD83D\uDC4B','\uD83D\uDC4B \uc5b4\uc11c \uc640\uc694 \u2014 \uc5bc\uad74\uc774 \uc775\uc219\ud558\ub124\uc694!','\uc624\ub298\ub3c4 \ub4e4\ub7ec\uc918\uc11c \uace0\ub9c8\uc6cc\uc694! \uD83D\uDC4B'])
@@ -10425,8 +10436,9 @@ function _resTodGreet(){ const p=_partOfDay(), ko=LANG==='ko';
   if(p==='night')return ko?'별 밤이네요, 어서 와요 🌙':'A starry night — welcome 🌙';
   return null; }
 // 💗 residents carry an inner mood that quietly drifts through the day (buoyant · calm · wistful · dozy · curious) — it colours what they murmur, tilts their posture a touch, and lets them notice how a passing neighbour seems. Their humanity: a felt inner life, and empathy for one another.
-const _MOOD_META={ bright:{emoji:'😊',ko:'들뜬',en:'buoyant'}, calm:{emoji:'🍃',ko:'차분한',en:'calm'}, wistful:{emoji:'🌙',ko:'아련한',en:'wistful'}, dozy:{emoji:'😪',ko:'나른한',en:'dozy'}, curious:{emoji:'✨',ko:'설레는',en:'curious'} };
+const _MOOD_META={ bright:{emoji:'😊',ko:'들뜬',en:'buoyant'}, calm:{emoji:'🍃',ko:'차분한',en:'calm'}, wistful:{emoji:'🌙',ko:'아련한',en:'wistful'}, dozy:{emoji:'😪',ko:'나른한',en:'dozy'}, curious:{emoji:'✨',ko:'설레는',en:'curious'}, worried:{emoji:'☁',ko:'걱정스러운',en:'worried'} };
 const _RES_MOOD_LINES={
+  worried:{ ko:['잠깐 같이 봐 줄래요?','한 번 더 살펴보면 괜찮아질 거예요.'], en:['Can we look together?','Let’s check it one step at a time.'] },
   bright:{ ko:['오늘은 왠지 기분이 좋아요.','괜히 콧노래가 나오네요 🎵','좋은 일이 생길 것 같아요.','발걸음이 가벼워요.'], en:['Feeling good for no reason today.','I keep humming to myself 🎵','Something nice is coming, I can tell.','My steps feel light.'] },
   calm:{ ko:['마음이 참 잔잔해요.','이런 평온함이 좋아요.','천천히 가도 괜찮아요.','숨 한 번 크게 쉬어 봐요.'], en:['My heart feels still.','I love this kind of calm.','No rush — slow is fine.','Just take one deep breath.'] },
   wistful:{ ko:['문득 옛 생각이 나네요.','마음 한켠이 조금 아련해요.','지난 커밋들이 떠올라요.','하늘을 보니 살짝 그리워지네요.'], en:['An old memory just surfaced.','A corner of me feels wistful.','I keep thinking of past commits.','The sky makes me a touch nostalgic.'] },
@@ -10435,8 +10447,8 @@ const _RES_MOOD_LINES={
 function _pickMood(L){ const p=(typeof _partOfDay==='function')?_partOfDay():'day';
   const w = p==='morn'?{bright:3,curious:3,calm:2,dozy:1,wistful:1} : p==='eve'?{calm:3,wistful:3,dozy:2,bright:1,curious:1} : p==='night'?{calm:3,wistful:2,dozy:3,curious:1,bright:1} : {calm:3,bright:2,curious:2,dozy:1,wistful:1};
   const bag=[]; for(const k in w){ if(k===L._mood) continue; for(let i=0;i<w[k];i++) bag.push(k); } return bag[(Math.random()*bag.length)|0]||'calm'; }
-function _resMood(L,tt){ tt=(tt==null)?clock.elapsedTime:tt; if(!L._mood || tt>=(L._moodUntil||0)){ L._mood=_pickMood(L); L._moodUntil=tt+90+Math.random()*110; } return L._mood; }
-function _resMoodLine(L){ const b=_RES_MOOD_LINES[_resMood(L)]; const a=b&&(b[LANG]||b.ko); return (a&&a.length)?a[(Math.random()*a.length)|0]:_resIdleEmote(); }
+function _resMood(L,tt){ tt=(tt==null)?clock.elapsedTime:tt; if(L._rhythm&&!(tt<L._moodUntil))return L._rhythm.mood; if(!L._mood || tt>=(L._moodUntil||0)){ L._mood=_pickMood(L); L._moodUntil=tt+90+Math.random()*110; } return L._mood; }
+function _resMoodLine(L){ if(L._rhythm&&L._rhythm.line!==L._lastHabit){L._lastHabit=L._rhythm.line;return L._lastHabit;} const b=_RES_MOOD_LINES[_resMood(L)]; const a=b&&(b[LANG]||b.ko); return (a&&a.length)?a[(Math.random()*a.length)|0]:_resIdleEmote(); }
 function _moodTell(m){ return m==='dozy'?{droop:0.05,bob:0.018,rate:1.25} : m==='bright'?{droop:0,bob:0.05,rate:2.15} : m==='curious'?{droop:0,bob:0.045,rate:2.0} : m==='wistful'?{droop:0.03,bob:0.022,rate:1.4} : {droop:0.01,bob:0.03,rate:1.7}; }
 // 🤝 fellow-feeling: two residents who are both idle and pass close by turn, greet by name (sometimes remarking on how the other seems), and the other warmly answers back a beat later. Rare, cooldown-gated, zero-AI.
 const NPC_PEER_R=(LOW_END?6.0:6.8), NPC_PEER_CD_MIN=(LOW_END?52:38), NPC_PEER_CD_MAX=(LOW_END?96:74); let _peerGlobalCd=0;
@@ -10456,13 +10468,15 @@ const _RES_BONDS=TOWN_PROJECTION.kind==='portable'
   :_OWNER_RES_BONDS;
 function _isFriend(a,b){ const f=_RES_BONDS[a.res.id]; return !!(f && b && f.indexOf(b.res.id)>=0); }
 function _bondNoticeLine(L,P){ const nm=(P.res[LANG]||P.res.ko).name, ko=LANG==='ko', m=_resMood(P);
+  if(m==='worried'||m==='wistful')return ko?`${nm}, 걱정되면 나랑 같이 보자.`:`${nm}, let’s look into it together.`;
+  if(L._rhythm?.friend===P.res.id&&L._rhythm.bond>=2)return ko?`${nm}, 이번에도 같이 걸을래요?`:`${nm}, another walk together?`;
   if(m==='dozy' && Math.random()<0.5) return ko?`${nm}, 피곤해 보여요. 옆에서 좀 쉬었다 가요.`:`${nm}, you look worn out — rest here beside me a while.`;
   const b= ko?[`${nm}! 딱 보고 싶었는데 잘 만났다.`,`역시 ${nm}이네 — 오늘 같이 좀 걸을래요?`,`${nm}, 우리 또 만났네요 ㅎㅎ`,`${nm} 볼 때마다 반가워요.`]:[`${nm}! I was just hoping to run into you.`,`There you are, ${nm} — walk with me a bit?`,`${nm}, together again 🙂`,`Always glad to see you, ${nm}.`]; return b[(Math.random()*b.length)|0]; }
 function _bondReplyLine(L,P){ const nm=(P.res[LANG]||P.res.ko).name, ko=LANG==='ko';
   const b= ko?[`${nm}, 나도 반가워요! 같이 있으면 든든해요.`,`역시 ${nm}이야 — 하루가 환해지네요.`,`${nm} 덕분에 힘나요, 늘 고마워요.`,`우리 이따 벤치에서 좀 쉬어요, ${nm}.`]:[`${nm}, you too! I feel steadier with you around.`,`Classic ${nm} — my whole day just brightened.`,`You lift me, ${nm} — thank you, always.`,`Let\u2019s rest on a bench later, ${nm}.`]; return b[(Math.random()*b.length)|0]; }
 function _bondSeekTarget(L){ const ids=_RES_BONDS[L.res.id]; if(!ids||!ids.length) return null; let best=null,bd=Infinity;
-  for(const fid of ids){ const F=RESIDENTS_LIVE.find(x=>x.res.id===fid); if(!F || F._rest || F._joinWalk || F._joy || F._pNear) continue;   // don't chase a friend who's seated, busy, or greeting the visitor
-    const d=Math.hypot(F.group.position.x-L.group.position.x, F.group.position.z-L.group.position.z); if(d<6 || d>72) continue;   // already together, or too far to bother
+  for(const fid of ids){ const closeness=fid===L._rhythm?.friend?L._rhythm.bond:0; const F=RESIDENTS_LIVE.find(x=>x.res.id===fid); if(!F || F._rest || F._joinWalk || F._joy || F._pNear) continue;   // don't chase a friend who's seated, busy, or greeting the visitor
+    const d=Math.hypot(F.group.position.x-L.group.position.x, F.group.position.z-L.group.position.z); if(d<6 || d>72+1.5*closeness) continue;   // already together, or too far to bother
     if(d<bd){ bd=d; best=F; } }
   if(!best) return null; const fx=best.group.position.x, fz=best.group.position.z, a=Math.atan2(L.group.position.x-fx, L.group.position.z-fz);   // a spot a short step from the friend, on L's side, so they meet nicely
   return { x:fx+Math.sin(a)*3.0, z:fz+Math.cos(a)*3.0 }; }
@@ -10566,7 +10580,8 @@ function _sharedJoyTick(tt,dt=0){ const J=_sharedJoy;
 function _tryPeerNotice(L,tt,force){ if(!_socialResident(L)||(!force&&_residentSpeechLocked(L,tt))) return null; if((_ambConv||_festival||document.hidden) && !force) return null;
   if(!force && (L._gt>0 || tt<(L._noticeCd||0) || tt<_peerGlobalCd)) return null;
   let P=null,pd=1e9; for(const O of RESIDENTS_LIVE){ if(O===L || !_peerIdle(O)) continue; if(!force && (O._gt>0 || tt<(O._noticeCd||0))) continue; if(_ambConv && _ambConv.members.indexOf(O)>=0) continue;
-    const d=Math.hypot(O.group.position.x-L.group.position.x, O.group.position.z-L.group.position.z); if(d<=(force?9999:NPC_PEER_R) && d<pd){ pd=d; P=O; } }
+    const d=Math.hypot(O.group.position.x-L.group.position.x, O.group.position.z-L.group.position.z); const score=d-(L._rhythm?.friend===O.res.id?Math.min(3,L._rhythm.bond*.75):0);
+    if(d<=(force?9999:NPC_PEER_R) && score<pd){ pd=score; P=O; } }
   if(!P) return null; L.bub.say(_isFriend(L,P)?_bondNoticeLine(L,P):_peerNoticeLine(L,P), _hex(L.res.color)); L._gt=2.0; L._facePeer=P; L._facePeerUntil=tt+2.4;
   const cd=tt+NPC_PEER_CD_MIN+Math.random()*(NPC_PEER_CD_MAX-NPC_PEER_CD_MIN); L._noticeCd=cd; P._noticeCd=cd; _peerGlobalCd=tt+7+Math.random()*8;
   P._replyPeer=L; P._replyAt=tt+1.15+Math.random()*0.5; _emitMetric('npc_peer_notice',{a:L.res.id,b:P.res.id,mood:_resMood(P,tt)}); return P; }
@@ -10628,12 +10643,24 @@ function placeResident(res){ const g=buildResident(res), work=_residentSpot(res)
   RESIDENTS_LIVE.push(live); return live; }
 if(NPC_CFG.modeEnabled && NPC_CFG.visualEnabled){ for(const res of RESIDENTS.slice(0,MAX_RESIDENTS)) placeResident(res); }
 buildRainGardenResidentUmbrellas();
-if(!REDUCED&&RESIDENTS_LIVE.length)_surfacePrivateUuid('residents:pastimes',()=>preparePastimes(THREE,RESIDENTS_LIVE));
+const releasePastimeGpu=!REDUCED&&RESIDENTS_LIVE.length?
+  _surfacePrivateUuid('residents:pastimes',()=>preparePastimes(THREE,RESIDENTS_LIVE)):null;
+let releaseDuskGpu=null;
 const _RES_COMMUTE_LINES={
   home:{ko:['이제 우리 집으로 돌아갈 시간이네요.','오늘도 잘 보냈어요 — 집에 다녀올게요.','별빛 주거구역으로 천천히 돌아갈래요.'],en:["Time to head back to my little house.","A good day — I'm walking home now.","Off to Starlight Row for a quiet evening."]},
   work:{ko:['잘 쉬었어요. 이제 제 구역으로 가볼게요.','좋은 아침이에요 — 일하러 다녀올게요.','오늘도 제 구역을 돌볼 시간이에요.'],en:["Rested well. Time to return to my district.","Good morning — off to work I go.","Time to look after my district again."]}
 };
 let _residentRoutinePart=_partOfDay();
+let _rhythmState=null,_rhythmWeather='',_rhythmPhase='',_rhythmLanguage='',_rhythmCards=null;
+function _refreshRhythm(part){
+  if(!canalShop)return;
+  const state=canalShop.state;
+  const weather=rainGardenActive||activeWeather==='rain'?'rain':activeWeather==='snow'?'snow':'clear';
+  if(state===_rhythmState&&part===_rhythmPhase&&LANG===_rhythmLanguage&&weather===_rhythmWeather)return;
+  _rhythmState=state; _rhythmPhase=part; _rhythmLanguage=LANG; _rhythmWeather=weather;
+  _rhythmCards=rhythmForecast(state,part,weather,LANG);
+  for(const L of RESIDENTS_LIVE)L._rhythm=_rhythmCards[L.res.id]||null;
+}
 function _residentCommuteLine(kind,cycling){
   if(cycling){
     if(kind==='home')return LANG==='ko'?'따르릉! 별빛 길을 따라 집으로 가요.':'Ring ring! I’m riding home along Starlight Row.';
@@ -10643,8 +10670,9 @@ function _residentCommuteLine(kind,cycling){
   return b[(Math.random()*b.length)|0];
 }
 function _setResidentAtHome(L,home){ L._atHome=!!home; }
-function _syncResidentRoutine(tt){ const p=_partOfDay(); if(p===_residentRoutinePart) return; const prev=_residentRoutinePart; _residentRoutinePart=p;
+function _syncResidentRoutine(tt){ const p=_partOfDay(); _refreshRhythm(p); if(p===_residentRoutinePart) return; const prev=_residentRoutinePart; _residentRoutinePart=p;
   for(const live of RESIDENTS_LIVE){
+    if(live._rest?.nap){_resStand(live);_seatRelease(live);live._rp=tt;}
     resetErrand(live,tt);
     live._mealAt=tt+(live.house?.index||0)*3.1;
   }
@@ -10664,11 +10692,13 @@ function _dayRoutes(){
 function _beginErrand(L,tt){
   if(!L.house||REDUCED||tt<L._routineLock||tt<L._settleUntil)return false;
   if(_residentRoutinePart==='day'&&tt<(L._mealAt??L.house.index*3.1))return false;
-  const plan=canalShop?.errand(L)||dayPlan(L,RESIDENTS_LIVE,_residentRoutinePart,LIB?._z,_resRoamTarget);
+  const dusk=_residentRoutinePart==='eve'&&L._dayPart!=='eve'&&!trioTrip&&!seventh?.queued&&!relayWalk&&sunsetStop(L,RESIDENTS_LIVE);
+  const plan=canalShop?.errand(L)||dusk||dayPlan(L,RESIDENTS_LIVE,_residentRoutinePart,LIB?._z,_resRoamTarget);
   if(!plan)return false;
-  L._dayPart=_residentRoutinePart;L._porchReturn=false;
+  if(!plan.agenda)L._dayPart=_residentRoutinePart;
+  L._porchReturn=false;
   L._toFav=L._toBond=false;
-  if(plan.kind==='lunch'){finishErrand(L,plan,tt);return true;}
+  if(plan.kind==='lunch'||plan.kind==='shelter'||plan.kind==='supper'&&!plan.host){finishErrand(L,plan,tt);return true;}
   const p=L.group.position,goal=new THREE.Vector3(plan.x,0,plan.z);
   resolveColliders(goal);
   const distance=Math.hypot(p.x-goal.x,p.z-goal.z);
@@ -10679,7 +10709,7 @@ function _walkErrand(L,dt,tt){
   const rt=L._rt,plan=rt.day;
   if(L._pNear)return false;
   if(tt>rt.until){L._rt=null;return false;}
-  const speed=plan.kind==='library'||plan.agenda?RES_MOVE.commuteSpd:L._wspd;
+  const speed=plan.kind==='library'||plan.kind==='supper'||plan.agenda?RES_MOVE.commuteSpd:L._wspd;
   if(!_resWalk(L,rt.x,rt.z,speed,dt,true))return true;
   finishErrand(L,plan,tt);
   return false;
@@ -10861,7 +10891,7 @@ function _endAmb(reason){ const C=_ambConv; _ambConv=null; if(C){ const until=cl
     _emitMetric('npc_ambient_finished',{a:C.a.res.id,b:C.b.res.id,size:C.members.length,turns:C.turns.length,reason}); } _ambNextAt=clock.elapsedTime + 5 + Math.random()*6; }
 function _startAmb(a,b){ const now=clock.elapsedTime; let members;
   if(Array.isArray(a)) members=a.slice(); else if(a&&b) members=[a,b];
-  else { let best=null,bd=Infinity; const P=RESIDENTS_LIVE.filter(_socialResident);   // 1) closest eligible seed pair (unchanged), 2) grow it into a circle with nearby cooldown-free neighbours so a gathering becomes a group chat, not just 1:1
+  else { let best=null,bd=Infinity; const P=RESIDENTS_LIVE.filter(_socialResident).filter(L=>!L._rest?.nap&&L._dayStop!=='breakfast');   // 1) closest eligible seed pair (unchanged), 2) grow it into a circle with nearby cooldown-free neighbours so a gathering becomes a group chat, not just 1:1
     for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++){ const A=P[i],B=P[j];
       if(A._joy||B._joy||A._commute||B._commute) continue;
       if((_pairCd.get(_pairKey(A,B))||0)>now || (_resCd.get(A.res.id)||0)>now || (_resCd.get(B.res.id)||0)>now) continue;
@@ -11044,6 +11074,8 @@ function updateResidents(dt){ if(!RESIDENTS_LIVE.length) return; const tt=clock.
         L._greetCd=tt+RES_GREET_CD_MIN+Math.random()*(RES_GREET_CD_MAX-RES_GREET_CD_MIN); }
       L._pNear=pnear;
     } else { L._pNear=false; if(chatBound) L.bub.clear(); }   // while the visitor is chatting with THIS resident, keep its floating greeting/emote bubble hidden — the dialogue lives in the chat panel (a just-fired greeting could otherwise linger for a few seconds into the chat)
+    if(L._craft&&!hidden&&!inConv&&!chatBound&&!_festival&&!L._meeting&&!FILM&&NPC_CFG.motionEnabled)
+      poseExpression(L,tt,mood,player.position.distanceToSquared(g.position),SURFACE_COMPACT);
     if(L._joy && (inConv||chatBound||_festival||L._rest||L._pNear||hidden)) _endSharedJoy('claimed',tt);
     if(L._joy){ const J=L._joy, idx=J.members.indexOf(L), W=J.members[1-idx], side=idx===0?-1:1, nx=Math.cos(J.angle+Math.PI/2), nz=Math.sin(J.angle+Math.PI/2);
       if(J.phase==='go'){ const tx=J.target.x+nx*1.35*side, tz=J.target.z+nz*1.35*side; L._joyArrived=_resWalk(L,tx,tz,_joySpeed(L),dt);
@@ -11059,11 +11091,12 @@ function updateResidents(dt){ if(!RESIDENTS_LIVE.length) return; const tt=clock.
         if(tt>=J.nextLine&&idx===J.lineIndex%2){ L.bub.say(_joyText(J.type,'enjoy',L,W,J),_hex(L.res.color)); J.lineIndex++; J.nextLine=tt+2.4+(J.lineIndex%2)*0.45; } }
       L.bub.update(dt); continue; }
     // resting on a bench: hold the seated pose until the timer ends; a chat/conversation makes them stand and yield the seat
+    if(L._rest?.nap&&(L._pNear||(L._rest.phase==='goto'&&tt>=L._rest.until))){_resStand(L);_seatRelease(L);L._rp=tt+2.6;}
     if(L._rest){
       if(inConv||chatBound||_festival){ _resStand(L); _seatRelease(L); }
       else if(L._rest.phase==='sit'){
         if(!hidden && tt>=L._rest.until){ _resStand(L); _seatRelease(L); L._rp=tt+1.5+Math.random()*3; }
-        else { g.position.y=SIT_POSE.y; if(g._legL){ g._legL.rotation.x=SIT_POSE.leg; g._legR.rotation.x=SIT_POSE.leg; } g.rotation.y=lerpA(g.rotation.y,L._rest.seat.rot,0.1);
+        else { g.position.y=SIT_POSE.y; if(g._legL){ g._legL.rotation.x=SIT_POSE.leg; g._legR.rotation.x=SIT_POSE.leg; } g.rotation.y=lerpA(g.rotation.y,L._rest.nap?L.house.rot:L._rest.seat.rot,0.1);
           if(g._armL){ g._armL.rotation.z+=(0.12-g._armL.rotation.z)*0.1; g._armR.rotation.z+=(0.12-g._armR.rotation.z)*0.1; }
           if(!L._pNear && L._gt<=0 && tt>=(L._comfortCd||0)){ L._comfortCd=tt+RES_COMFORT_CD_MIN+Math.random()*(RES_COMFORT_CD_MAX-RES_COMFORT_CD_MIN);   // a rare, contented murmur while resting — or, with a seated friend beside you, a little chat
             const mate=L._restMate, mateSeated=mate&&mate._rest&&mate._rest.phase==='sit'&&Math.hypot(mate.group.position.x-g.position.x,mate.group.position.z-g.position.z)<5.5;
@@ -11097,16 +11130,17 @@ function updateResidents(dt){ if(!RESIDENTS_LIVE.length) return; const tt=clock.
           if(tx!=null) _resWalk(L,tx,tz,L._wspd*0.82,dt); moving=true; }
       }
       else if(L._rest && L._rest.phase==='goto'){   // strolling over to the chosen bench, then sit
-        if(_resWalk(L,L._rest.seat.x,L._rest.seat.z,L._wspd,dt)){ L._rest.phase='sit'; L._rest.until=tt+RES_MOVE.restMin+Math.random()*(RES_MOVE.restMax-RES_MOVE.restMin); _resSit(L,L._rest.seat); L.bub.update(dt); continue; } else moving=true;
+        if(_resWalk(L,L._rest.seat.x,L._rest.seat.z,L._wspd,dt)){ L._rest.phase='sit'; L._rest.until=tt+(L._rest.nap?16:RES_MOVE.restMin+Math.random()*(RES_MOVE.restMax-RES_MOVE.restMin)); _resSit(L,L._rest.seat); if(L._rest.nap){g.rotation.y=L.house.rot;L._comfortCd=L._rest.until;} L.bub.update(dt); continue; } else moving=true;
       } else {
         // During the staggered departure window, a new district wander
         // could take a resident across the map before their turn to go home.
         // Leave any walk, conversation or other owning activity untouched.
         if(!L._rt&&!L._atHome&&_residentRoutinePart==='night'&&tt<L._routineAt)L._rp=Math.max(L._rp,L._routineAt);
         if(!L._rt && tt>=L._rp && !_residentSpeechLocked(L,tt)){
-          const commute=_residentCommuteTarget(L,tt);
+          const pause=canalShop&&!REDUCED&&!trioTrip&&!seventh?.queued&&!relayWalk&&doorstepPause(L,_residentRoutinePart,tt,SEATS,sitting,SURFACE_COMPACT);
+          const commute=!pause&&_residentCommuteTarget(L,tt);
           if(commute) _startResidentCommute(L,commute,tt);
-          else if(!_beginErrand(L,tt)){ const _bt=(tt>=(L._bondSeekCd||0) && Math.random()<0.4)?_bondSeekTarget(L):null;   // now and then, go find a close friend
+          else if(!pause&&!_beginErrand(L,tt)){ const _bt=(tt>=(L._bondSeekCd||0) && Math.random()<0.4)?_bondSeekTarget(L):null;   // now and then, go find a close friend
             if(_bt){ L._rt={x:_bt.x,z:_bt.z}; L._toBond=true; L._bondSeekCd=tt+60+Math.random()*50; }
             else if(!L._atHome && tt>=(L._favCd||0) && Math.random()<0.3){ const f=_resFavSpot(L);   // now and then, slip off to your own cherished haunt
               if(f){ L._rt={x:f.x,z:f.z}; L._toFav=true; L._favCd=tt+42+Math.random()*44; } else L._rt=_resRoamTarget(L); }
@@ -11590,7 +11624,7 @@ for(const button of weatherButtons) button.addEventListener('click',()=>{
   lastAct=performance.now();
 });
 addEventListener('pagehide',event=>{
-  if(!event.persisted){ plazaLights.releaseGpu(); MEMORIAL_TREE?.arbor?.releaseGpu(); releaseTownGpu(); seasonDecor.dispose(); travelUmbrella?.dispose(); weatherFx?.dispose(); REPOSITORY_ATELIER?.windowWeather?.object.material.dispose(); REPOSITORY_ATELIER?.parlor?.dispose(); }
+  if(!event.persisted){ plazaLights.releaseGpu(); canalShop?.releaseGpu(); releasePastimeGpu?.(); releaseDuskGpu?.(); MEMORIAL_TREE?.arbor?.releaseGpu(); releaseTownGpu(); seasonDecor.dispose(); travelUmbrella?.dispose(); weatherFx?.dispose(); REPOSITORY_ATELIER?.windowWeather?.object.material.dispose(); REPOSITORY_ATELIER?.parlor?.dispose(); }
 });
 if(_DBG) window.__townWeather=()=>({
   selected:selectedWeather,active:activeWeather,bell:rainGardenActive,umbrella:!!travelUmbrella?.mesh.visible,
@@ -11740,7 +11774,7 @@ if(_DBG){
 // r160 can retain its dispose listeners and try to delete stale handles on
 // the next effect expiry or page exit. Leave CPU data and cache keys intact.
 renderer.domElement.addEventListener('webglcontextlost',()=>{
-  plazaLights.releaseGpu(); MEMORIAL_TREE?.arbor?.releaseGpu(); releaseTownGpu();
+  plazaLights.releaseGpu(); releasePastimeGpu?.(); MEMORIAL_TREE?.arbor?.releaseGpu(); releaseTownGpu();
   seasonDecor.releaseGpu();
   streetLife.releaseGpu();
   porchAir?.release();
@@ -11758,6 +11792,19 @@ renderer.domElement.addEventListener('webglcontextlost',()=>{
     if(o.isPoints) o.geometry.dispose();
     o.material.dispose();
   }
+  // Walking detaches the other building tiers, but they can still own GL
+  // resources from the previous view. Keep their geometry for the return trip.
+  const roots=[scene,UNDERCROFT?.scene,REPOSITORY_ATELIER?.scene];
+  for(const entry of BUILDING_LOD_PROTO.entries){
+    for(const group of Object.values(entry.groups))if(!group.parent)roots.push(group);
+  }
+  releaseTownBindings(roots,
+    [baseTarget,emissiveTarget,...bloomInternalTargets,treeComposer.renderTarget1,treeComposer.renderTarget2,
+      finalComposer.renderTarget1,finalComposer.renderTarget2],worldBloom.fsQuad,
+    [_winTex,_roomTex,...Object.values(interiorMaps||{}),...RESIDENTS_LIVE.map(r=>r._craft?.usual),
+      BLOOM_DARK_MATERIAL,...(MEMORIAL_TREE?.bloomMaterialList||[]),
+      treeInputPass.material,...finalComposer.passes.map(p=>p.material),worldBloom.materialHighPassFilter,
+      ...worldBloom.separableBlurMaterials,worldBloom.compositeMaterial,worldBloom.blendMaterial]);
 });
 // ✦ player aura — 서원이도 별빛을 두른다 (따뜻한 금빛, 밤에 더 밝게)
 { const pa1=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOW_TEX,color:0xffe6b8,transparent:true,opacity:0.09,depthWrite:false,fog:false,blending:THREE.AdditiveBlending})); pa1.scale.set(3.6,3.6,1); pa1.position.y=1.35; model.add(pa1);
@@ -11977,7 +12024,7 @@ function _settleClearSightArrival(destination){
   CAMERA_ARRIVAL_QUERY.surfaceEpsilon=CAMERA_OBSTRUCTION_DEFAULTS.surfaceEpsilon;
   CAMERA_ARRIVAL_QUERY.minDistance=CAMERA_OBSTRUCTION_DEFAULTS.minDistance; CAMERA_ARRIVAL_QUERY.softPadding=.12;
   chooseCameraArrivalYaw(CAMERA_ARRIVAL_QUERY,CAMERA_BLOCKERS,CAMERA_ARRIVAL_OCCLUDERS,
-    destination._mail?[0,-.08,.08,-.16,.16]:destination._relayGate?[0,-.16,.16,-.32,.32,-.48,.48,-.64,.64]:CAMERA_ARRIVAL_OFFSETS,CAMERA_ARRIVAL_RESULT,CAMERA_ARRIVAL_SCRATCH);
+    destination._mail||destination._seventh&&destination.homeward?[0,-.08,.08,-.16,.16]:destination._relayGate?[0,-.16,.16,-.32,.32,-.48,.48,-.64,.64]:CAMERA_ARRIVAL_OFFSETS,CAMERA_ARRIVAL_RESULT,CAMERA_ARRIVAL_SCRATCH);
   camYaw=CAMERA_ARRIVAL_RESULT.yaw;
   _setRequestedCameraPose();
   _setCameraQuery(CAMERA_QUERY,CAMERA_FOLLOW_TARGET,camDist);
@@ -15458,6 +15505,10 @@ async function sendChat(){ const q=chatText.value.trim(); if(!q) return;
   if(repositoryAtelierChatActive()) return _sendRepositoryAtelierChat(q);
   if(busy) return; busy=true; chatText.value='';
   const npc=npcKindOf(activeNpc), started=nowMs(), qLen=qLenBucket(q);
+  if(canalShop&&!_isGroupChat(activeNpc)){
+    const friend=activeNpc?.kind==='msdocs'?'vega':activeNpc?.resident?activeNpc.id:null;
+    if(friend)canalShop.book.friends.chat(friend,q);
+  }
   trackChatEvent('chat_submit', { npc, qLen });
   let ok=false;
   addMsg('me',q.replace(/</g,'&lt;'));
@@ -15995,6 +16046,7 @@ function frameScenery(dt){
 }
 function stopScenery(){
   if(!scenic)return;
+  if(FILM)delete scenicScreen.dataset.film;
   scenic.planetarium?.dispose();
   scenicTip.textContent=t('scenicHint');
   if(scenic.relay)relayStreet?.stopParade();
@@ -18063,7 +18115,7 @@ function trioHello(id){
   trioDiary.meet(id);
   if(trioGreeted[id]===snapshot.today)return '';
   trioGreeted[id]=snapshot.today;
-  return relayGreeting(id,snapshot,LANG==='ko')||seventh?.greet(id)||canalShop?.book.greeting(id)||welcomeBack(id,snapshot,LANG);
+  return canalShop?.book.friends.recall(id,LANG==='ko')||relayGreeting(id,snapshot,LANG==='ko')||seventh?.greet(id)||canalShop?.book.greeting(id)||welcomeBack(id,snapshot,LANG);
 }
 function trioLabel(row){
   if(row.living)return row.label;
@@ -18149,7 +18201,7 @@ function beginTrioWalk(opening=null,onward=false,invited=null){
   let center,yaw=0;
   if(plan.living&&!house){
     if(plan.where==='workshop'){center=canalShop.meeting.clone();yaw=canalShop.yaw;}
-    else center=keepsakeStop(plan.where==='observatory'?'observatory':'library');
+    else center=keepsakeStop(['observatory','park'].includes(plan.where)?plan.where:'library');
   }else if(plan.stop){
     center=keepsakeStop(plan.stop);
     yaw=Math.atan2(center.x,center.z);
@@ -18174,7 +18226,7 @@ function beginTrioWalk(opening=null,onward=false,invited=null){
     const {live,group:g,bub}=actor;
     resetTrioPose(g);bub.clear();
     if(live){
-      if(invited){
+      if(invited||opening||onward){
         if(live._rest){_resStand(live);_seatRelease(live);}
         if(live._stroll)_endStroll(live,now);
         live._joinWalk=null;live._commute=null;
@@ -18208,7 +18260,7 @@ function beginTrioWalk(opening=null,onward=false,invited=null){
   lead.bub.say(plan.living?plan.label:plan.stop?inviteLine(plan,LANG):invite,lead.live?_hex(lead.live.res.color):'#878ecb');
   trioTrip={plan,lang:LANG,center,opening:!!opening||onward,cast,stage:'walking',elapsed:0,index:-1,
     deadline:18+longest/(RES_MOVE.commuteSpd*.72),speaker:lead,
-    lines:plan.living?plan.lines:trailTitle(plan.kind,LANG)?trailLines(plan.kind,LANG):outingLines(plan,LANG)};
+    lines:plan.homeward?homewardLines(plan,LANG):plan.living?plan.lines:trailTitle(plan.kind,LANG)?trailLines(plan.kind,LANG):outingLines(plan,LANG)};
   if(plan.living)canalShop.book.started(plan);
   if(plan===relayWalk){relayWalk=null;setNav(trioLocation());}
   const requested=plan.seventh&&seventh?.started(plan);
@@ -18224,13 +18276,15 @@ function endTrioWalk(done){
   trioTrip=null;
   const now=clock.elapsedTime;
   if(done){
+    if(trip.plan.memory&&trip.shared&&canalShop?.book.friends.finish(trip.plan)&&trip.plan.memory.date)
+      showWave(LANG==='ko'?'✦ 함께 걸은 약속을 수첩에 남겼어요.':'✦ A promise kept, tucked into your journal.',3600);
     const event=trip.plan.seventh&&trip.plan.kind==='walk'?trip.plan.theme:trip.plan.kind;
     // An unattended gathering is still town history. The player's personal
     // invitation remains open until they can actually see the scene.
     if(!trip.joined&&trip.plan.sourceDay){
       const {repo,kind}=trip.plan;
       unattendedNews.set(repo,{...unattendedNews.get(repo),[kind]:false,...(kind==='first'?{star:false}:{})});
-    }else if(trip.joined||(!trip.plan.stop&&!trip.plan.living))
+    }else if(!trip.plan.memory&&(trip.joined||(!trip.plan.stop&&!trip.plan.living)))
       trioDiary.remember(event,trip.plan.repo,trioIds,trip.plan.sourceDay);
     if(!trip.plan.living)seventh?.complete(trip.plan,trip.plan.seventh||trip.plan.repo?trip.joined:trip.shared);
     trioLast=trip.plan.kind;
@@ -18328,7 +18382,7 @@ function updateTrioWalk(dt){
     }
     if(!gathered){ makeRoom(cast,resolveColliders);return; }
     trip.stage='talk';trip.next=elapsed+.7;trip.speaker=null;
-    trip.wait=trip.plan.seventh?65:10;
+    trip.wait=trip.plan.seventh||trip.plan.memory?65:10;
   }
   const nearby=player.position.distanceToSquared(trip.center)<(trip.plan.seventh?13:26)**2;
   if(trip.wait>0&&!nearby){trip.wait-=dt;return;}
@@ -18346,7 +18400,7 @@ function updateTrioWalk(dt){
     if(nearby)trioDiary.meet(turn.speaker);
     _pushTranscript({t:Math.round(clock.elapsedTime),a:'rin',b:'nari',who:turn.speaker,text:turn.line,ai:!!trip.plan.ai,fb:false});
   }
-  if(trip.joined&&!trip.celebration)trip.celebration=createTrioCelebration({
+  if(trip.joined&&!trip.celebration)trip.celebration=trip.plan.homeward&&seventh?.reunionLight(trip.plan)||createTrioCelebration({
     THREE,scene,plan:trip.plan,house:trip.plan.repo&&repoByKey(trip.plan.repo),
     center:trip.center,compact:LOW_END,reduced:REDUCED
   });
@@ -18703,6 +18757,13 @@ function dispatchFriends(plan){
 }
 if(trioDiary)seventh=_surfacePrivateUuid('seventh-lane',()=>seventhTown({
   film:FILM,
+  homewardEvent:event=>canalShop?.homewardEvent?.(event),
+  showDusk(make){
+    if(!mayWatchTown())return;
+    if(FILM)scenicScreen.dataset.film='true';
+    startScenery(true,false,make());
+    townSound.postEffect('spark');
+  },
   scene,renderer,player,compact:SURFACE_COMPACT,reduced:REDUCED,glow:GLOW_TEX,winter:scenerySeason==='winter',
   after:starlessButton,diary:trioDiary,catalog:REPOS.filter(r=>r._group&&!r._ruin&&!r.archived),houses:trioHouses,
   origin:starlessHouse?.repo,homes:RESIDENT_HOMES,actor:id=>id==='vega'?engineer:_residentLive(id)?.group,
@@ -18725,6 +18786,11 @@ if(trioDiary)seventh=_surfacePrivateUuid('seventh-lane',()=>seventhTown({
   },
   restore(){clearTownInput();invalidateTownShadows('friend-room');}
 }));
+releaseDuskGpu=()=>{
+  scenic?.planetarium?.releaseGpu?.();
+  trioTrip?.celebration?.releaseGpu?.();
+};
+if(filmTake&&seventh)filmTake.letter(()=>!scenic&&!ride&&seventh.post.homeward());
 /* SEVENTH_HOUSE:END */
 
 /* STARLIGHT_POST:START — load this night scene only on an explicit boarding. */
@@ -19005,11 +19071,22 @@ function placeCanalShop(){
     camera.position.copy(savedEye);camera.quaternion.copy(savedRotation);camera.updateMatrixWorld();
   }
   function clean(){document.getElementById('townTools').open=false;closeTownPanels();clearTownInput();}
+  const flowers=flowerTrail(scene,REPOS,root,SURFACE_COMPACT);
   const book=livingTown({dialog:livingBook,catalog:REPOS,language:()=>LANG,
+    trail:flowers.level,
+    visit:name=>{
+      const house=repoByKey(name);
+      if(!house?._group||house._ruin)return false;
+      setNav(house);return true;
+    },
+    homeward:()=>{
+      if(!seventh?.post.homeward())showWave(LANG==='ko'?'잠시 뒤 우체통을 다시 열어 주세요.':'Try the letterbox again in a moment.',2600);
+    },
+    part:()=>_partOfDay(),rhythmCard,
     canWatch,watchRepair,
     weather:()=>rainGardenActive||activeWeather==='rain'?'rain':activeWeather==='snow'?'snow':'clear',night:()=>isNight,
     endpoint:()=>taxiOnline()&&llmMode==='grounded'&&NPC_CFG.ambientAiEnabled&&NPC_CFG.worker===GROUNDED_DEFAULT?GROUNDED_DEFAULT:'',
-    clear:clean,changed:s=>{art.setStage(s.garden);art.setOrnament(s.ornament);},
+    clear:clean,changed:s=>{art.setStage(s.garden);art.setOrnament(s.ornament);flowers.update(s);},
     travel:()=>{if(free())taxiTo(destination());else setNav(destination());},
     patrol:event=>{dispatch=event;pause=4;},
     follow:()=>{
@@ -19047,6 +19124,7 @@ function placeCanalShop(){
   }
   function frame(now,dt,busy){
     const hidden=GROWTH_REPLAY.active||document.hidden;
+    flowers.frame(now,camera,hidden,isNight);
     root.visible=!hidden&&camera.position.distanceToSquared(site)<(scene.fog.far+12)**2;
     remi.visible=!hidden&&camera.position.distanceToSquared(p)<(scene.fog.far+6)**2;
     if(hidden){remiDoor.hidden=true;return;}
@@ -19066,13 +19144,14 @@ function placeCanalShop(){
       if(line){showWave((LANG==='ko'?'레미의 메모 · ':'Rémi’s note · ')+line,4900);hello=now+32;}
     }
     wasAtShop=show;
-    const mood=book.state.people.remi.mood;
+    const feeling=_rhythmCards?.remi.mood;
+    const mood=feeling==='worried'?'focused':feeling==='bright'?'glad':book.state.people.remi.mood;
     if(close&&!near&&!busy&&!watching)enterAt=now+1.8;
     if(close&&near&&enterAt&&now>=enterAt&&now>=hello&&!busy){
       enterAt=0;
       hello=now+32;
       const ko=LANG==='ko';
-      bubble.say(book.brief()||(trip?(ko?'이 집의 점검표를 보러 왔어요.':'Here to check this house’s log.'):
+      bubble.say(book.friends.recall('remi',ko)||book.brief()||(trip?(ko?'이 집의 점검표를 보러 왔어요.':'Here to check this house’s log.'):
         book.state.garden?(ko?'화단이 또 자랐어요! 보셨나요?':'Look how the garden has grown!'):
         (ko?'레미예요! 어디를 살펴볼까요?':'I’m Rémi! Which house shall we check?')),'#36796d');
     }
@@ -19137,6 +19216,8 @@ function placeCanalShop(){
     return {kind:id==='rin'?'library':'flowers',x:target.x,z:target.z,stay:15,agenda:true};
   }
   return {book,frame,yaw,meeting,destination,errand,pathBetween,closeUp,restoreEye,stopWatching,
+    get state(){return book.state;},releaseGpu:flowers.releaseGpu,
+    homewardEvent:({kind,id,repo})=>book.friends.remember(id,kind,'record',repo),
     forget(){
       book.forget();dispatch=null;sent='';bubble.clear();
       if(trip){trip='';path(porch);}
@@ -19149,7 +19230,7 @@ function placeCanalShop(){
       }
       return false;
     },
-    debug:()=>({site,drop,meeting,player:player.position,pose,remi:p,goal,trip,stalls,night:isNight,model:art.model,watching,
+    debug:()=>({site,drop,meeting,flowers:flowers.debug(),player:player.position,pose,remi:p,goal,trip,stalls,night:isNight,model:art.model,watching,
       state:book.state,online:!!NPC_CFG.ambientAiEnabled,mode:llmMode,ride:ride?.phase,group:trioTrip?.plan.living&&trioTrip.stage})
   };
 }
@@ -20891,6 +20972,10 @@ if(_DIAGNOSTICS){ const _debugVec=v=>[+v.x.toFixed(5),+v.y.toFixed(5),+v.z.toFix
   window.__favs=()=>RESIDENTS_LIVE.map(L=>{ const f=_resFavSpot(L); return { id:L.res.id, spot:f?[f.x,f.z]:null, place:f?(LANG==='ko'?f.ko:f.en):null, atFav:f?+Math.hypot(L.group.position.x-f.x,L.group.position.z-f.z).toFixed(1):null }; });   // 🏞️ each resident's cherished haunt
   window.__goFav=(id)=>{ const L=id?RESIDENTS_LIVE.find(x=>x.res.id===id):RESIDENTS_LIVE[0]; if(!L) return { ok:false }; const f=_resFavSpot(L); if(!f) return { ok:false };   // send a resident to their haunt now (bypasses the cooldown)
     if(L._rest) _seatRelease(L); L._rt={x:f.x,z:f.z}; L._toFav=true; L._favCd=0; L._favSayCd=0; return { ok:true, id:L.res.id, spot:[f.x,f.z], place:LANG==='ko'?f.ko:f.en, line:_resFavLine(L) }; };
+  window.__rhythm=()=>({part:_residentRoutinePart,weather:_rhythmWeather,cards:_rhythmCards,
+    people:RESIDENTS_LIVE.map(L=>({id:L.res.id,activity:L._craft?.action,face:L._craft?.expression,
+      stop:L._dayStop,nap:!!L._rest?.nap,seat:L._rest?.seat._residentHome,yaw:L.group.rotation.y,
+      greeting:L.bub.sprite.userData.currentLine,route:L._rt?.day?.kind}))});
   window.__partOfDay=()=>({ part:_partOfDay(), phase:(typeof SKY_PHASES!=='undefined'&&SKY_PHASES[skyPhaseIdx])?SKY_PHASES[skyPhaseIdx].name:null, isNight, sampleLine:_resTodLine(), greet:_resTodGreet() });   // 🕰️ current daily-rhythm slice + a sample time-flavored line
   window.__stretch=(id)=>{ const L=id?RESIDENTS_LIVE.find(x=>x.res.id===id):RESIDENTS_LIVE.slice().sort((a,b)=>player.position.distanceTo(a.group.position)-player.position.distanceTo(b.group.position))[0]; if(!L) return { ok:false };   // force a morning-style stretch + a good-morning word
     if(L._rest) _seatRelease(L); L._rt=null; L._stretch=1.4; L._stretchCd=clock.elapsedTime+120; const line=_resTodLine(); L.bub.say(line, _hex(L.res.color)); return { ok:true, id:L.res.id, part:_partOfDay(), line }; };

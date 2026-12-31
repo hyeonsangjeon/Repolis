@@ -6,7 +6,55 @@ The format loosely follows [Keep a Changelog](https://keepachangelog.com/); date
 This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier releases are preserved in
 [`docs/changelog-archive.md`](docs/changelog-archive.md).
 
-## [Unreleased]
+## [1.116.0] — 2026-12-31
+
+[Rin’s Way Home · 린의 퇴근길](docs/releases/v1.116.0.md)
+
+### Added
+
+- [Rin’s Way Home](docs/domain-model.md#rins-way-home) follows a real
+  zero-star repository to its gate. Choose a flower or a constellation,
+  meet the friends and come back for a letter. The film envelope uses
+  aliases, local dialogue and a separate in-memory take.
+- The optional visitor notebook remembers subjects and walk invitations on
+  one device. Breakfast, reading breaks, errands and naps change with the
+  light, weather, friendships and news.
+- The canal paper links public GitHub reports to a walk and a growing
+  flower display. The scheduled Foundry meeting can select its lead within
+  the existing call limit. Local dialogue carries the choice to the street.
+
+### Fixed
+
+- A late journal close no longer dismisses a newly opened menu. Automatic
+  conversations let sleeping residents rest until a visitor greets them.
+- WebGL recovery now releases the previous context’s subscriptions, including
+  alternate building details, faces and window textures held for later use.
+
+## [1.115.0] — 2026-12-30
+
+[Winter Lights · 겨울 마을에 켜진 불빛](docs/releases/v1.115.0.md)
+
+### Added
+
+- The fountain answers heart greetings all year. Two visitors can light
+  a second heart together. December 30 through January 3 (KST) brings a
+  countdown, year-shaped fireworks, a keepsake stamp and a local postcard.
+- The observatory charts 123 stars and 21 figures using a city or an
+  optional device location. Pick a viewing time, project a constellation
+  above the town, or open a NASA image. The [observatory guide](assets/observatory/README.md)
+  covers the optional forecast, MCP tool and sky chart limits.
+- Rémi’s workshop board distinguishes sightings from merges and links
+  to public PRs. Visitors can request the file and line totals.
+
+### Changed
+
+- Shared Blender assets add painted village houses, seasonal trees, the
+  World Tree canopy, workshop props, travelers and a furnished Atelier.
+  Compact devices use a smaller village kit. Rooms reuse their materials.
+- All five Lagoon Games have five stages and device-local grades. Fish
+  pull against the line, rowing speeds up, the flock grows to seven and
+  the sky quizzes draw on 120 constellation and 66 lunar combinations.
+  Daily ranking is limited to Standard stage 1.
 
 ## [1.114.0] — 2026-12-29
 

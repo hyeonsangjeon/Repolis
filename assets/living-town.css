@@ -107,3 +107,61 @@
 #livingBook .finding .facts{flex-basis:100%;margin-top:5px;font-size:14px}
 #livingBook .logboard details{background:none;border:none;margin:7px 0 0;color:#ffedc7}
 #livingBook .logboard summary{display:list-item;cursor:pointer;padding:8px 0 0;color:#ffedc7;font-weight:700;font-size:13px}
+
+/* A stamped invitation, a private pocket and the public paper share one scroll area. */
+#livingBook .afterwork{
+  position:relative;display:flex;width:100%;align-items:center;gap:14px;text-align:left;
+  padding:13px 20px;border-radius:14px;color:#fff4d2;border:1px solid #d7a569;
+  background:radial-gradient(ellipse at 78% 135%,#d67751 0%,transparent 55%),linear-gradient(117deg,#16394b,#403961 75%,#80565d);
+  box-shadow:inset 0 0 0 4px #24345050;
+}
+#livingBook .afterwork b{display:block;font:700 20px/1.4 Georgia,"AppleMyungjo",serif;letter-spacing:-.025em}
+#livingBook .afterwork small{color:#ffe3a3}
+#livingBook .afterwork i{font:26px Georgia;text-align:center;line-height:39px;flex:none;background:#ffd68613;border:1px dashed #ffd487;width:40px;border-radius:10px;transform:rotate(-7deg)}
+#livingBook .afterwork .arrow{margin-left:auto;font-size:22px}
+#livingBook .afterwork svg{width:26%;position:absolute;right:56px;bottom:1px;max-height:91%;pointer-events:none}
+#livingBook .bookmark{display:flex;align-items:center;gap:12px;padding:12px 0;border-block:1px dashed var(--rule)}
+#livingBook .bookmark b{display:block;font-size:15px;color:var(--teal)}
+#livingBook .bookmark span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+#livingBook .bookmark .track,#livingBook .newsLinks .track{width:auto;flex:none;font-size:13px;padding:7px 13px}
+#livingBook .people summary:after{content:"+";margin-left:auto;color:var(--accent);font-size:16px}
+#livingBook .people details[open] summary:after{content:"−"}
+#livingBook .people:has(.pocket) details[open]{grid-column:1/-1}
+#livingBook .habit{color:var(--accent);font-weight:650}
+#livingBook .habit span{display:block;font-size:12px;margin-top:4px}
+#livingBook .pocket{padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px dashed var(--rule);background:#f5ebd7}
+#livingBook .pocket :is(small,select,.memento),#livingBook .pocket select+.track{grid-column:1/-1}
+#livingBook .pocket small{color:var(--teal)}
+#livingBook .memento{font-size:13px;color:#725131}
+#livingBook .folio{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-block:5px 9px;border-bottom:3px double #997954}
+#livingBook .folio b{font:750 24px/1.2 Georgia,"AppleMyungjo",serif;letter-spacing:-.04em}
+#livingBook .folio small,#livingBook .subhead{color:#835027}
+#livingBook .column{--accent:#9b4d3b;padding-bottom:14px;border-bottom:1px dashed var(--rule)}
+#livingBook .column.nari{--accent:#527639}
+#livingBook .column.vega{--accent:#585587}
+#livingBook .column.remi{--accent:#19716f}
+#livingBook .column>small{display:block;color:var(--accent)}
+#livingBook .column i{font:17px Georgia;margin-right:6px}
+#livingBook .column h4{font:700 17px/1.42 Georgia,"AppleMyungjo",serif;margin:5px 0}
+#livingBook .lead h4{font-size:21px}
+#livingBook .column>p{color:#5f5247}
+#livingBook .newsLinks{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px}
+#livingBook .newsLinks a{font-weight:750}
+#livingBook .column .bloom{color:#537035}
+#livingBook .bloom:before{content:"✿  "}
+#livingBook .dispatch{margin:10px 0;background:#fff4df}
+#livingBook .dispatch summary{font-weight:750;color:#704523}
+#livingBook .dispatch b{color:var(--teal)}
+#livingBook .subhead{font-size:15px}
+#livingBook h3.harvest{font-size:16px}
+@media(max-width:440px){
+  #livingBook .afterwork{gap:11px;padding:12px}
+  #livingBook .afterwork svg{right:36px;width:20%}
+  #livingBook .afterwork b{font-size:18px}
+  #livingBook .bookmark{gap:7px}
+  #livingBook .people summary:after{font-size:13px}
+}
+@media(max-width:355px){
+  #livingBook .afterwork svg{display:none}
+  #livingBook .people{grid-template-columns:1fr}
+}

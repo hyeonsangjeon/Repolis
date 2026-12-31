@@ -4,6 +4,8 @@ import { withTrioBudget } from './trio-budget.js';
 import {seventhInput,seventhDecision,validSeventhLine} from '../../assets/seventh-ballot.js';
 import {seventhPrompt} from './seventh.js';
 import {topics} from '../../assets/town-events.js';
+import {planWords} from '../../assets/resident-plans.js';
+import {ballot} from '../../assets/village-dispatch.js';
 
 const REPO = 'hyeonsangjeon/foundry-cost-aware-model-routing';
 const LEARN = 'https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-router';
@@ -177,7 +179,20 @@ export async function playPlanning(body,env,signal,deps){
   return cachedWalk(planningScenes,[lang,setting,topic].join('/'),env,project,signal,()=>
     dispatch({action:'starlight',lang,setting},env,signal,project,deps,null,topic));
 }
-function planningPrompt(speaker,lang,setting,topic,turns){
+// Scheduled job only. Let the same three calls set the paper's lead with the
+// verbs they already use to make promises. No public HTTP request can send
+// this extra context. A disposable meeting never replays a cached street scene.
+export async function playEditorial(body,env,signal,{kinds,yesterday},deps){
+  requireValue(body.action==='villageMeeting'&&body.lang==='ko'&&body.setting==='day'&&
+    Array.isArray(kinds)&&kinds.length>0&&kinds.length<=3&&kinds[0]===body.topic&&
+    new Set(kinds).size===kinds.length&&kinds.every(k=>planWords.events.includes(k))&&
+    (yesterday===null||planWords.goals.includes(yesterday)),'input');
+  const project=trioProject(env);
+  requireValue(!signal.aborted,'aborted');
+  return dispatch({action:'starlight',lang:'ko',setting:'day'},env,signal,project,deps,null,
+    body.topic,{kinds,yesterday});
+}
+function planningPrompt(speaker,lang,setting,topic,turns,desk){
   const places={repair:'the workshop clock',garden:'the canal flower bed',sky:'the unlit stars over the roof',
     record:'an unfinished page in the village journal',ci:'a red check on the workshop board',
     pr:'a proposed change awaiting a look',bot:'a parcel of replacement parts from the update bot',
@@ -188,6 +203,20 @@ function planningPrompt(speaker,lang,setting,topic,turns){
     nari:'Reply directly to Rin. You may agree, or suggest a different plan. Choose garden to plant, visit to join, inspect to check the workshop.',
     vega:'Resolve any disagreement. Invite the traveler to the agreed spot in a question. Choose record to chart the stars, visit to join or home to wait.'
   }[speaker];
+  if(desk){
+    const titles=Object.fromEntries(Object.entries(ballot(speaker,desk.kinds)).map(([verb,kind])=>[verb,places[kind]]));
+    const recall={garden:'tended flowers',repair:'mended lanterns',record:'filled a notebook',sky:'charted stars'};
+    const prompt={
+      rin:'Pick a detail worth a sketch. Ask Nari a question about it.',
+      nari:'Answer Rin about that detail. You may prefer a different story and offer a reason.',
+      vega:'Consider their votes. You decide a tie. Answer Nari and invite the traveler in a question.'
+    }[speaker];
+    return {setting,scene:STREET[setting][lang],yesterday:recall[desk.yesterday]||null,
+      choices:titles,earlierChoices:turns.map(t=>ballot(t.speaker,desk.kinds)[t.action]).map(k=>places[k]),
+      cue:'Choose the lead story for our morning paper. Your first-line action votes for its paired detail. '+
+        'Two matching votes win. If our friends did something yesterday you may recall it. '+
+        prompt+' Korean. No tools. Never claim an inspection or repair was completed.'};
+  }
   return {setting,scene:STREET[setting][lang],hint:places[topic],cue:cue+' Use the requested language. No tools. No claims of completed work.',
     earlierChoices:turns.map(t=>t.action)};
 }
@@ -250,7 +279,7 @@ async function cachedWalk(cache,key,env,project,signal,start){
 }
 
 // Exactly three bounded dispatches per fresh exchange, each taking the preceding public dialogue.
-async function dispatch({action,lang,memory,setting},env,signal,project,{getToken=tokenForProject,readRecords=records}={},choice=null,topic=null) {
+async function dispatch({action,lang,memory,setting},env,signal,project,{getToken=tokenForProject,readRecords=records}={},choice=null,topic=null,desk=null) {
   const street=action==='starlight';
   const stageError=step=>error=>{
     if(/^(starless_|trio_budget_)[a-z0-9_]+$/.test(error?.message)) throw error;
@@ -273,7 +302,7 @@ async function dispatch({action,lang,memory,setting},env,signal,project,{getToke
         earlier:turns.map(({speaker,line})=>({speaker,line})),
         address:lang==='ko' ? (speaker==='nari'?'반드시 “린아,”로 대사를 시작해.':'반드시 “나리야,”로 대사를 시작해.') :
           (speaker==='nari'?'Start the spoken line with “Rin,”':'Start the spoken line with “Nari,”'),
-        ...(topic?planningPrompt(speaker,lang,setting,topic,turns):choice?seventhPrompt(choice,speaker,turns,STREET[setting][lang]):
+        ...(topic?planningPrompt(speaker,lang,setting,topic,turns,desk):choice?seventhPrompt(choice,speaker,turns,STREET[setting][lang]):
           street?streetPrompt(speaker,lang,setting):episodePrompt(speaker,lang,memory)),
       })};
     requireValue(!signal.aborted,'aborted');

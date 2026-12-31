@@ -87,10 +87,19 @@ export function mountFilm(ko,reduced){
   tip.textContent+=full.hidden?(ko?' · 주소창은 잘라 주세요':' · Crop out the address bar'):
     (ko?' · 전체 화면에서 녹화하세요':' · Record in fullscreen');
   stage.hidden=false;
+  function letter(open){
+    const button=document.createElement('button');
+    button.id='filmLetter';button.type='button';
+    button.title=button.ariaLabel=ko?'린의 퇴근길':'Rin’s Way Home';
+    button.innerHTML='<svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="4" width="18" height="14" rx="3"/><path d="m3 6 8 6 8-6M4 17l5-6m4 0 5 6"/></svg>';
+    tip.after(button);
+    button.onclick=()=>{if(open())manual();};
+  }
   // Keep menu shortcuts and world actions out of a take. Browser shortcuts,
-  // motion controls and the two focusable film buttons keep working.
+  // motion controls and the focusable film buttons keep working.
   addEventListener('keydown',e=>{
     if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey||window.REPOLIS_ARRIVAL.blocked)return;
+    if(document.body.classList.contains('seventhReading')||document.body.classList.contains('scenicWalking'))return;
     if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)exit.click();return;}
     if(e.key==='Tab'||stage.contains(e.target))return;
     if(/^(Key[WASD]|Arrow(Up|Down|Left|Right))$/.test(e.code)){manual();return;}
@@ -103,5 +112,5 @@ export function mountFilm(ko,reduced){
     sub.dataset.who=speaker.id;name.textContent=names[speaker.id];line.textContent=speaker.text;
     sub.hidden=false;
   }
-  return {camera,caption};
+  return {camera,caption,letter};
 }

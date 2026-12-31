@@ -78,7 +78,16 @@ export function localDecision(choices,book,diary){
 }
 export function visitPlan(entry,leader,mode){
   const theme=mode==='news'?entry.kind:mode;
-  return {kind:mode==='news'?entry.kind:'walk',theme,leader,repo:entry.repo,sourceDay:entry.sourceDay,seventh:true};
+  return {kind:mode==='news'?entry.kind:'walk',theme,leader,repo:entry.repo,sourceDay:entry.sourceDay,seventh:true,
+    ...homewardMark(leader,entry.homeward)};
+}
+// A flower or a little constellation is a player's choice. It never acts
+// as an agent vote, and the original ballots retain their exact shape.
+function homewardMark(id,mark){
+  return id==='rin'&&(mark==='flower'||mark==='star')?{homeward:mark}:{};
+}
+function onTheWay(id,kind){
+  return id==='rin'&&(kind==='clones'||kind==='visits');
 }
 export function reunion(book,diary){
   const last=book.lights[0];
@@ -128,9 +137,9 @@ export function createLetters({storage,day,publicHouse}){
     const today=day();
     const recent=d=>date(d)&&d<=today&&Date.parse(today)-Date.parse(d)<14*dayMs;
     const entries=(k,n)=>Array.isArray(data[k])?data[k].slice(0,n).filter(s=>s&&recent(s.day)):[];
-    for(const {id,repo,day:d,kind,votes} of entries('lights',3))
+    for(const {id,repo,day:d,kind,votes,homeward} of entries('lights',3))
       if(friends.includes(id)&&current(repo)&&!state.lights.some(l=>l.repo===repo))
-        state.lights.push({id,repo,day:d,...voteRecord(id,kind,votes)});
+        state.lights.push({id,repo,day:d,...(votes?voteRecord(id,kind,votes):homewardMark(id,homeward))});
     for(const {id,kind,item,day:d} of entries('stamps',24)){
       if(!friends.includes(id)||!stampKinds.includes(kind)||kind==='room'&&!souvenirs[id].includes(item))continue;
       state.stamps.push({id,kind,day:d,...(kind==='room'?{item}:{})});
@@ -138,7 +147,8 @@ export function createLetters({storage,day,publicHouse}){
     for(const {repo,day:d} of entries('returns',3))if(current(repo))state.returns.push({repo,day:d});
     const route=data.route;
     if(recent(route?.day)&&current(route.repo)&&seals.includes(route.kind)&&friends.includes(route.id))
-      state.route={repo:route.repo,id:route.id,day:route.day,kind:route.kind,...voteRecord(route.id,route.kind,route.votes)};
+      state.route={repo:route.repo,id:route.id,day:route.day,kind:route.kind,...voteRecord(route.id,route.kind,route.votes),
+        ...(!route.votes&&route.homeward==='walking'&&onTheWay(route.id,route.kind)?{homeward:'walking'}:{})};
     for(const {day:d,code} of entries('read',12))
       if(mailCodes.includes(code))state.read.push({day:d,code});
     return state;
@@ -161,11 +171,21 @@ export function createLetters({storage,day,publicHouse}){
     save(state);
     return true;
   }
-  function light(repo){
+  function depart(entry){
+    if(!current(entry?.repo)||!onTheWay('rin',entry.kind))return false;
+    const state=read();
+    if(state.route||state.lights.some(l=>l.repo===entry.repo))return false;
+    state.route={repo:entry.repo,id:'rin',kind:entry.kind,day:day(),homeward:'walking'};
+    save(state);
+    return true;
+  }
+  function light(repo,mark){
     const state=read();
     if(!state.route||state.route.repo!==repo)return false;
-    const {id,kind,votes}=state.route;
-    state.lights=[{repo,id,day:day(),...voteRecord(id,kind,votes)},...state.lights.filter(l=>l.repo!==repo)].slice(0,3);
+    const {id,kind,votes,homeward}=state.route;
+    const gift=homewardMark(id,mark);
+    if(homeward?!gift.homeward:mark!==undefined)return false;
+    state.lights=[{repo,id,day:day(),...voteRecord(id,kind,votes),...gift},...state.lights.filter(l=>l.repo!==repo)].slice(0,3);
     stamp(state,id,'lamp');
     state.route=null;
     save(state);
@@ -206,5 +226,5 @@ export function createLetters({storage,day,publicHouse}){
     try{storage?.removeItem(key);temporary=!storage;return true;}
     catch{temporary=true;return false;}
   }
-  return {read,choose,light,visit,walk,mark,cancel,clear,get temporary(){return temporary;}};
+  return {read,choose,depart,light,visit,walk,mark,cancel,clear,get temporary(){return temporary;}};
 }

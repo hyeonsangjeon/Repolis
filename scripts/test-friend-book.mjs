@@ -1,0 +1,108 @@
+// Offline. The private notebook contains only subject and activity codes.
+import assert from 'node:assert/strict';
+import {friendKey,createFriendBook,friendWalk,subject} from '../assets/friend-book.js';
+import {bloomLevels} from '../assets/gazette-garden.js';
+
+const day=86400000,midnight=Date.parse('2026-12-31T15:00:00Z');
+let time=midnight-1;
+const records=new Map([['other','unchanged']]);
+const storage={getItem:k=>records.get(k)??null,setItem:(k,v)=>records.set(k,v),removeItem:k=>records.delete(k)};
+const houses=new Set(['Garden','Library']);
+const make=(device=storage)=>createFriendBook({houses,storage:device,now:()=>time});
+const book=make(),tab=make();
+assert.equal(book.enabled,false);
+assert.equal(book.chat('rin','A walk in the garden?'),false);
+assert.equal(book.remember('rin','read','sky'),false);
+assert.equal(records.size,1);
+book.enable();
+assert.equal(tab.enabled,true);
+assert.equal(subject('도토리를 심고 싶어'),'garden');
+assert.equal(subject('Where is the library?'),'record');
+assert.equal(subject('PR을 확인해줘'),'repair');
+assert.equal(subject('신기하네'),null);
+assert.equal(book.chat('rin','private text here about a telescope'),true);
+assert.equal(book.chat('rin','a comment with no topic'),false);
+assert.equal(book.remember('vega','read','sky','Secret'),false);
+assert.equal(book.remember('noah','choice','repair'),false);
+assert.equal(book.remember('nari','reply','repair','Garden'),true);
+assert.equal(book.remember('rin','chat','PRIVATE'),false);
+assert.equal(book.remember('rin','raw','sky'),false);
+assert.doesNotMatch(records.get(friendKey),/private|telescope|Secret|comment/);
+assert.equal(book.page('rin').topic,'sky');
+assert.equal(book.promise('rin'),true);
+assert.equal(tab.promise('rin'),false);
+book.chat('rin','Did you get my letter?');
+assert.equal(book.page('rin').topic,'sky','a new chat must not move a date');
+assert.equal(book.page('rin').due,false);
+assert.equal(book.recall('rin',true),'');
+time++;
+assert.equal(tab.page('rin').due,true);
+assert.match(book.recall('rin',true),/별빛 전망대/);
+assert.match(tab.recall('rin',false),/Observatory/);
+assert.match(tab.recall('nari',true),/어제/);
+const promised=friendWalk('rin',tab.page('rin'),true,'2027-01-01/0');
+assert.equal(promised.memory.date,'2026-12-31');
+assert.equal(promised.where,'observatory');
+assert.equal(promised.ai,false);
+assert.deepEqual(promised.lines.map(l=>l.speaker),['rin','nari','vega']);
+assert.equal(book.finish(promised),true);
+assert.equal(tab.page('rin').promise,undefined);
+assert.equal(tab.finish(promised),false);
+assert.equal(tab.page('rin').items[0].kind,'kept');
+for(const [id,topic,place] of [['nari','garden','park'],['vega','record','library'],['remi','repair','workshop']]){
+  assert.equal(book.remember(id,'choice',topic),true);
+  const plan=friendWalk(id,tab.page(id),false,'2027-01-01/0');
+  assert.equal(plan.where,place);
+  assert.ok(plan.lines.some(l=>l.speaker===plan.leader));
+  assert.equal(book.finish(plan),true);
+  assert.equal(book.promise(id),true);
+}
+time+=7*day;
+assert.match(book.recall('rin',true),/지난주/);
+const cancelled=friendWalk('nari',tab.page('nari'),true,'2027-01-08/0');
+assert.equal(cancelled.memory.date,'2027-01-01');
+tab.cancel('nari');
+assert.equal(book.finish(cancelled),false);
+time+=day;
+assert.equal(book.page('remi').promise,undefined);
+assert.equal(book.recall('remi',true).includes('약속'),false);
+time=midnight+42*day;
+assert.equal(book.recall('rin',false),'');
+assert.equal(records.get(friendKey),'[]');
+for(const id of ['vega','rin','remi','nari']){
+  book.promise(id);
+  for(const kind of ['choice','chat','reply','read','walk','homecoming','departure'])book.remember(id,kind,'record','Garden');
+}
+assert.equal(JSON.parse(records.get(friendKey)).length,24);
+assert.equal(JSON.parse(records.get(friendKey)).filter(e=>e.kind==='promise').length,4);
+book.forget();
+assert.equal(tab.enabled,false);
+assert.equal(tab.page('nari').items.length,0);
+assert.equal(records.has(friendKey),false);
+assert.equal(records.get('other'),'unchanged');
+for(const garbage of ['{',' '.repeat(6200),'{"id":0}',JSON.stringify(Array(25).fill({}))]){
+  records.set(friendKey,garbage);
+  assert.equal(make().enabled,false);
+}
+const e={day:'2027-02-12',id:'rin',kind:'choice',topic:'sky'};
+records.set(friendKey,JSON.stringify([{...e,text:'drop'},{...e,day:'2027-02-13'},{...e,day:'2027-01-32'},{...e,repo:'not-on-map'},null,e]));
+assert.deepEqual(make().page('rin').items,[e]);
+const locked=make({getItem(){throw Error('blocked');}});
+locked.enable();locked.promise('rin');
+assert.equal(locked.saved,false);assert.ok(locked.page('rin').promise);
+locked.forget();assert.equal(locked.enabled,false);
+const full=make({getItem:()=>null,setItem(){throw Error('quota');}});
+full.enable();assert.equal(full.saved,false);assert.equal(full.promise('vega'),true);
+
+const entry={day:'2027-01-01',repo:'Garden',kind:'commit'};
+const level=(...signals)=>bloomLevels({day:entry.day,signals},houses).get('Garden')||0;
+const pr={...entry,kind:'bot',number:5};
+assert.equal(level(entry,entry),1);
+assert.equal(level({...entry,day:'2026-12-26'}),1);
+assert.equal(level({...entry,day:'2026-12-25'},{...entry,day:'2027-01-02'},{...entry,kind:'unknown'},{...entry,repo:'Secret'}),0);
+assert.equal(level(pr,{...pr,kind:'ci'}),1);
+assert.equal(level(pr,{...pr,kind:'merge'}),2);
+assert.equal(level({...pr,kind:'merge'},pr),2);
+assert.equal(level(entry,{...entry,kind:'release'},pr),3);
+assert.equal(level(...Array(8).fill(entry),pr),1);
+console.log('Friend book passed (consent, privacy, KST visits, promise completion, expiry, tabs, quota, public garden)');

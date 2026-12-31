@@ -113,6 +113,10 @@ export function residentPastime(live,time){
   if(live._meeting||live._commute||live._rt||live._joinWalk||live._stroll||live._joy||
     live._gt>0||live._stretch>0||time<live._speechLockUntil||time<live._facePeerUntil||
     live._restMate||live.bub.speaking)return null;
+  if(live._rest?.nap&&live._rest.phase==='sit'&&!live._pNear)return 'nap';
+  if(live._dayStop==='breakfast')return 'breakfast';
+  if(live._dayStop==='shelter')return 'read';
+  if(live._dayStop==='supper')return 'basket';
   if(live._rest?.phase==='sit'&&live._rest.seat._readingGarden)return 'read';
   if(live._dayStop==='lunch')return 'lunch';
   if(live._dayStop==='market'||live._dayStop==='visit')return 'basket';
@@ -141,7 +145,63 @@ function craftMeshes(T){
       }
       for(const i of shape.index.array)indices.push(base+i);
     }
-    if(name==='lunch'){
+    if(name==='breakfast'){
+      // Turquoise teacup, saucer and a slice of warm bread with a pat of butter.
+      part(0x8a462c,0,-.148,0,.771,.059,.481);
+      part(0xe6a970,0,-.114,0,.775,.022,.487);
+      part(paper,-.14,-.087,0,.38,.056,.381,0,0,round);
+      part(0x0b706b,-.14,.024,0,.292,.235,.292,0,0,round);
+      part(0x1da69d,-.14,.093,0,.287,.132,.289,0,0,round);
+      part(0xffd790,-.14,.122,0,.315,.064,.315,0,0,round);
+      part(0x8c4934,-.14,.137,0,.268,.036,.269,0,0,round);
+      part(paper,-.147,.152,.012,.12,.024,.116,0,0,round);
+      for(let i=0;i<6;i++){
+        const angle=i*Math.PI/5;
+        part(gold,-.255-.088*Math.sin(angle),.038+.068*Math.cos(angle),.007,.055,.056,.059,.317+angle);
+      }
+      for(const side of [-1,1])part(paper,-.14+side*.018,.037,.148,.047,.081,.025,-side*.62);
+      part(0xbc5327,.208,-.009,.024,.24,.205,.19,-.17);
+      part(0xe08c3b,.208,.089,.023,.314,.152,.203,-.17,0,round);
+      part(0xffdb93,.204,.024,.128,.202,.188,.017,-.17);
+      part(0xffae22,.213,.031,.141,.092,.068,.018,-.31);
+    }else if(name==='nap'){
+      // A plush, piped crescent cushion with two embroidered stars.
+      part(0x16364b,0,0,0,.849,.55,.402,0,0,round);
+      part(gold,0,.008,.015,.868,.573,.377,0,0,round);
+      part(0x24777d,0,.005,.035,.832,.551,.399,0,0,round);
+      part(0xffb83d,-.037,0,.239,.354,.331,.042,0,0,round);
+      part(0x21666e,.031,.044,.257,.309,.311,.039,0,0,round);
+      for(const side of [-1,1]){
+        const x=.251*side,y=-.062*side;
+        part(paper,x,y,.209,.036,.156,.02);
+        part(paper,x,y,.209,.121,.031,.02);
+      }
+      for(let i=0;i<4;i++)part(0xffdd8c,-.39+.258*i,-.143,.053,.073,.101,.078,.17,0,round);
+    }else if(name==='joy'||name==='asleep'||name==='concern'||name==='wonder'){
+      const asleep=name==='asleep',concern=name==='concern',wonder=name==='wonder';
+      // Match the cheek ellipsoid of both the Blender and fallback heads.
+      // A pair of eyes, brows and smile share a single selection, no texture.
+      for(const side of [-1,1]){
+        part(0xff947d,.366*side,-.146,.501,.196,.093,.041,.08*side,.55*side,round);
+        part(0xffc39b,.348*side,-.129,.533,.042,.02,.014,.08*side,.55*side);
+        if(concern||wonder){
+          part(ink,.239*side,-.031,.578,.164,wonder?.253:.173,.097,0,.4*side,round);
+          part(0xffffff,.239*side-.018,.007,.621,.069,.063,.025,0,.4*side,round);
+          part(0x66362f,.232*side,concern?.128:.179,.571,.146,.032,.028,(concern?-.38:.09)*side,.33*side);
+        }else{
+          for(let j=-1;j<=1;j++){
+            const x=.243*side+j*.064;
+            part(0x241a24,x,-.025+(asleep?1:-1)*.033*j*j,.636-x*x*.81,.106,.044,.027,(asleep?1:-1)*j*.74,x*.98);
+          }
+          part(0x743a2d,.247*side,.13,.56,.131,.029,.036,-.11*side,.4*side,round);
+        }
+        if(concern)part(0x743a2d,.042*side,-.22,.591,.115,.029,.026,-side*.344);
+      }
+      if(!concern){
+        part(0x7b3830,0,-.206,.592,asleep?.066:wonder?.075:.161,asleep?.033:wonder?.073:.109,.039,0,0,round);
+        if(!asleep&&!wonder)part(0xff8864,0,-.228,.606,.108,.046,.023,0,0,round);
+      }
+    }else if(name==='lunch'){
       // A sesame roll, a curl of lettuce and tomato slices.
       part(0xe79a4f,0,-.113,0,.596,.156,.407,0,0,round);
       part(0xffda71,0,-.043,0,.542,.086,.361,.08);
@@ -223,29 +283,45 @@ function craftMeshes(T){
     g.setAttribute('color',new T.Float32BufferAttribute(c,3));
     g.setIndex(indices); cache.set(name,g); return g;
   }
+  const faces={};
   function mount(live){
     const action=Object.hasOwn(crafts,live.res.id)?crafts[live.res.id]:'read';
     const item=new T.Mesh(geometry(action),material);
     item.name='Pastime'; item.visible=false; live.group.add(item);
     live._craft={item,action:null,elapsed:0,prop:geometry(action),book:geometry('read'),
       lunch:geometry('lunch'),basket:geometry('basket')};
+    if(live.house){
+      if(!faces.joy)for(const name of ['joy','concern','asleep','wonder'])faces[name]=geometry(name);
+      const face=live.group._head.getObjectByName('Expression');
+      Object.assign(live._craft,{face,usual:face?.geometry,faces,breakfast:geometry('breakfast'),nap:geometry('nap')});
+    }
     if(action==='mend'){
       const boat=new T.Mesh(geometry('tug'),material);
       boat.visible=false; live.group.add(boat); live._craft.boat=boat;
     }
   }
-  return {mount,finish(){cube.dispose();round.dispose();}};
+  return {mount,finish(){cube.dispose();round.dispose();},
+    releaseGpu(){
+      // Include borrowed props and faces which are not mounted this frame.
+      for(const g of cache.values())g.dispose();
+      material.dispose();
+    }};
+
 }
 
 export function preparePastimes(T,cast){
   const props=craftMeshes(T);
   for(const live of cast)props.mount(live);
   props.finish();
+  return props.releaseGpu;
 }
 
 export function clearPastime(live){
   const craft=live._craft;
   if(!craft)return;
+  if(craft.expression){
+    craft.face.geometry=craft.usual;craft.expression=null;
+  }
   if(craft.pending)craft.elapsed=0;
   craft.pending=true;
   if(!craft.action)return;
@@ -266,14 +342,22 @@ export function posePastime(live,time,dt,observer,compact){
   const dx=observer.x-g.position.x,dz=observer.z-g.position.z;
   if(dx*dx+dz*dz>(compact?20*20:32*32))return;
   craft.pending=false; craft.elapsed+=dt;
-  const t=craft.elapsed%9.5,amount=Math.min(1,(t-.16)*2.5,(6.8-t)*2.5);
+  const t=action==='nap'?craft.elapsed:craft.elapsed%9.5;
+  const amount=Math.min(1,(t-.16)*2.5,action==='nap'?1:(6.8-t)*2.5);
   if(amount<=0)return;
   const {item}=craft,l=g._armL.rotation,r=g._armR.rotation,h=g._head.rotation;
   craft.action=action; craft.lx=l.x; craft.lz=l.z; craft.rx=r.x; craft.rz=r.z; craft.tilt=h.x; craft.turn=h.y;
   if(g._jobProp){ craft.hadProp=g._jobProp.visible; g._jobProp.visible=false; }
   const sway=Math.sin(t*2.16),tap=.5+.5*Math.sin(5.2*t),q=amount*amount*(3-2*amount);
   let x=0,y=1.157,z=.531,pitch=-.27,yaw=0,roll=0,lift=1.27,reach=1.29,inward=.183,tilt=.235;
-  if(action==='lunch'){
+  if(action==='breakfast'){
+    const sip=Math.max(0,Math.sin(t*1.39))**2;
+    x=.082*sip;y=1.02+.484*sip;z=.608+.121*sip;pitch=.074+.226*sip;
+    lift=1.184+.544*sip;reach=lift;inward=.24;tilt=.149-.14*sip;
+  }else if(action==='nap'){
+    y=1.04+.025*sway;z=.48;pitch=-.106;roll=-.071;
+    lift=reach=.823;inward=.456;tilt=.296+.019*sway;yaw=-.143+.048*sway;
+  }else if(action==='lunch'){
     const bite=Math.max(0,Math.sin(t*2.36))**2;
     y=1.148+.489*bite;z=.563+.154*bite;pitch=-.091+.18*bite;
     lift=reach=1.308+.564*bite;inward=.396;tilt=.186-.083*bite+.046*tap;
@@ -303,22 +387,36 @@ export function posePastime(live,time,dt,observer,compact){
     lift=2.067; reach=2.461; inward=.457;
   }
   l.x-=lift*q; r.x-=reach*q; l.z+=inward*q; r.z-=inward*q; h.x+=q*tilt; h.y+=q*yaw;
-  item.geometry=action==='read'?craft.book:action==='lunch'||action==='basket'?craft[action]:craft.prop;
+  item.geometry=action==='read'?craft.book:action==='lunch'||action==='basket'||action==='breakfast'||action==='nap'?craft[action]:craft.prop;
   item.position.set(x*q,.824+(y-.824)*q,.177+(z-.177)*q);
   item.rotation.set(pitch*q,yaw*q,roll*q); item.scale.setScalar(q); item.visible=true;
 }
 
+// Swap the face only. It still owns one draw using its original unlit ink.
+// clearPastime returns it to the actor before walks and directed scenes.
+export function poseExpression(live,time,mood,distanceSq,compact){
+  const c=live._craft;
+  if(!c?.face||distanceSq>(compact?18*18:26*26))return;
+  const expression=live._rest?.nap&&live._rest.phase==='sit'&&!live._pNear&&!live.bub.speaking?'asleep':
+    live._pNear&&live._gt>0?'joy':
+    (time+live._ph)%5.3<.106?'asleep':
+    mood==='worried'||mood==='wistful'?'concern':mood==='bright'?'joy':mood==='curious'?'wonder':null;
+  if(expression){c.expression=expression;c.face.geometry=c.faces[expression];}
+}
+
 // Vega's tablet already has two meshes. Keep its standing pose intact
 // whenever she returns from the square or the visitor opens a conversation.
-export function consultTablet(g,t,blocked,night=false){
+export function consultTablet(g,t,blocked,night=false,card){
   const tablet=g._tablet;
   if(blocked&&!tablet.raised)return;
   const {book,screen}=tablet;
-  const q=blocked?0:Math.max(0,Math.sin(t*.74))**2;
+  const careful=card?.mood==='worried'||card?.mood==='wistful';
+  const beat=Math.sin(t*(careful?.54:card?.mood==='bright'?.87:.74));
+  const q=blocked?0:Math.max(0,beat)**2;
   // Vega lowers the chart between taps, following a star with one hand.
-  const gaze=night&&!blocked?Math.max(0,-Math.sin(t*.74))**2:0;
+  const gaze=night&&!blocked&&card?.activity!=='shelter'?Math.max(0,-beat)**2:0;
   tablet.raised=q>0||gaze>0;
-  g._head.rotation.x=-.324*gaze;
+  g._head.rotation.x=-.324*gaze+(careful||card?.activity==='shelter'?.195*q:0);
   g._head.rotation.y=.217*gaze*Math.sin(.94*t);
   const tap=.5+.5*Math.sin(t*6);
   book.position.set(.5-.347*q,1.18+.194*q,.3+.31*q);

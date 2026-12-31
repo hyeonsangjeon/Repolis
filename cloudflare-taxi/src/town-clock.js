@@ -1,10 +1,11 @@
 // The Worker can read the public edition. Only the scheduled handler can
 // advance this object. No public POST, webhook or browser clock can write it.
 import {ResidentPlans} from '../../cloudflare/src/resident-plans.js';
-import {planDay,planSlot} from '../../assets/resident-plans.js';
+import {advancePlans,planDay,planSlot} from '../../assets/resident-plans.js';
 import {gardenEvents,reviewEvents,publicSlug,publicHouse,inspectResult,meetingResult,isTime} from '../../assets/town-events.js';
 import {RESIDENT_HOME_INDEX} from './generated/resident-registry.js';
-import {playPlanning,boundedText} from './starless.js';
+import {playEditorial,boundedText} from './starless.js';
+import {shortlist,pickStory,readSelection,yesterdayTask} from '../../assets/village-dispatch.js';
 import {playRemi} from './remi.js';
 import {inspectPublicRepo} from './remi-github.js';
 
@@ -26,7 +27,8 @@ export async function patrolSource(now,signal){
     source('https://api.github.com/search/issues?q=user%3A'+OWNER+'+is%3Apr+is%3Apublic&sort=updated&order=desc&per_page=20',
       signal,768*1024).catch(()=>null)
   ]);
-  const rows=Array.isArray(catalog)?catalog.slice(0,100).filter(row=>publicHouse(row)&&approved(row.repo)):[];
+  const rows=Array.isArray(catalog)?catalog.slice(0,100).filter(row=>publicHouse(row)&&approved(row.repo)&&
+    row.url==='https://github.com/'+OWNER+'/'+row.repo):[];
   const events=gardenEvents(rows,day);
   const candidates=new Set();
   for(const pr of Array.isArray(result?.items)?result.items.slice(0,20):[]){
@@ -47,7 +49,7 @@ export async function patrolSource(now,signal){
   const queue=candidates.size?[...candidates]:rows.map(row=>row.repo);
   return {events:events.slice(0,6),repo:queue.length?queue[round%queue.length]:null};
 }
-export async function patrol(now,env,live,services={}){
+export async function patrol(now,env,live,services={},previous=null){
   const day=planDay(now),slot=planSlot(now);
   const {events:feed,repo}=await (services.source||patrolSource)(now,AbortSignal.timeout(10000));
   const events=feed.slice(0,6);
@@ -67,15 +69,27 @@ export async function patrol(now,env,live,services={}){
         ...(first?{number:first.number,ci:first.ci,dependabot:first.dependabot}:{})};
     }
   }
-  // One morning discussion at most. The public status is the only evidence
-  // passed between agents; the diary never receives raw speech or PR text.
+  // One morning discussion at most. Only headlines expressed as categories
+  // and yesterday's kept task are passed along, never a slug or PR text.
   const hints={};
   if(inspection?.number)hints.remi=inspection.ci==='fail'?'repair':'inspect';
   if(live&&slot===1){
-    const topic=events[0]?.kind||'garden';
-    const decision=await (services.talk||playPlanning)({action:'villageMeeting',lang:'ko',setting:'day',topic},
-      env,AbortSignal.timeout(50000)).catch(()=>null);
-    for(const t of meetingResult(decision,true)||[])hints[t.speaker]=t.action;
+    // Use the planner's own feed limit. Never buy a vote for a story the
+    // current edition cannot retain, or when all sources failed.
+    const retained=advancePlans(previous,now,{events,inspection}).signals;
+    const desk=shortlist(events.filter(item=>retained.some(e=>e.day===item.day&&e.repo===item.repo&&
+      e.kind===item.kind&&e.number===item.number)),day);
+    if(!desk.length)return {events,hints,inspection};
+    const topic=desk[0].kind;
+    const yesterday=yesterdayTask(previous,day);
+    const talk=services.talk||playEditorial;
+    const decision=await talk({action:'villageMeeting',lang:'ko',setting:'day',topic},
+      env,AbortSignal.timeout(50000),{kinds:desk.map(e=>e.kind),yesterday}).catch(()=>null);
+    const turns=meetingResult(decision,true)||[];
+    for(const t of turns)hints[t.speaker]=t.action;
+    const actions=turns.map(t=>t.action);
+    const event=pickStory(desk,actions);
+    if(event)return {events,hints,inspection,dispatch:{day,event,actions,yesterday}};
   }
   return {events,hints,inspection};
 }
@@ -86,6 +100,7 @@ export class TownClock {
     this.sql=state.storage.sql;
     this.plans=new ResidentPlans(this.sql);
     this.sql.exec('CREATE TABLE IF NOT EXISTS town_clock (id INTEGER PRIMARY KEY, tick TEXT NOT NULL, report TEXT)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS morning_paper (id INTEGER PRIMARY KEY CHECK(id=1), slip TEXT NOT NULL CHECK(length(slip)<=512))');
   }
   row(){return this.sql.exec('SELECT tick, report FROM town_clock WHERE id=1').toArray()[0];}
   async fetch(request){
@@ -94,7 +109,9 @@ export class TownClock {
     if(url.pathname==='/read'&&request.method==='GET'){
       const state=this.plans.read(now);
       const data=this.row()?.report;
-      return Response.json({state,inspection:data?JSON.parse(data):null});
+      const slip=this.sql.exec('SELECT slip FROM morning_paper WHERE id=1').toArray()[0]?.slip;
+      const dispatch=slip&&state?.day===planDay(now)&&readSelection(JSON.parse(slip),state);
+      return Response.json({state,inspection:data?JSON.parse(data):null,...(dispatch?{dispatch}:{})});
     }
     if(url.pathname!=='/advance'||request.method!=='POST')return new Response(null,{status:404});
     const key=planDay(now)+'/'+planSlot(now);
@@ -104,9 +121,16 @@ export class TownClock {
     this.sql.exec("INSERT INTO town_clock(id,tick) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET tick=excluded.tick",key);
     const live=!!(this.env.TRIO_ENABLED==='true'&&url.search==='?live=1');
     let result;
-    try {result=await patrol(now,this.env,live);}catch{result={};}
+    try {result=await patrol(now,this.env,live,{},this.plans.read());}catch{result={};}
     if(this.row()?.tick===key){
-      this.plans.advance(now,result);
+      const next=this.plans.advance(now,result);
+      // Only one same-day selection can survive. Never re-announce a PR
+      // after the feed has evicted it or observed a merge.
+      if(readSelection(result.dispatch,next)){
+        this.sql.exec('INSERT OR REPLACE INTO morning_paper(id,slip) VALUES(1,?)',JSON.stringify(result.dispatch));
+      }else if(next.slot<=1){
+        this.sql.exec('DELETE FROM morning_paper');
+      }
       this.sql.exec('UPDATE town_clock SET report=? WHERE id=1',result.inspection?JSON.stringify(result.inspection):null);
     }
     return new Response(null,{status:204});

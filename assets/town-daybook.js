@@ -1,5 +1,6 @@
 import {advancePlans,planDay,planSlot,plansValid,residents} from './resident-plans.js';
 import {gardenEvents,publicHouse,reviewEvents,checks,isTime} from './town-events.js';
+import {paper,readSelection} from './village-dispatch.js?v=1';
 
 export const bookKey='repolis:canal:daybook:v1';
 const today=(s,now)=>s.day===planDay(now)&&s.slot===planSlot(now);
@@ -24,6 +25,7 @@ function extractPatrol(x,houses){
 export function createDaybook({catalog,storage,now=Date.now,weather,changed}){
   const houses=new Set(catalog.filter(publicHouse).map(r=>r.repo));
   let state=null,shared=false,personal=false,patrol=null,missed=0,stored=false;
+  let selection=null,edition=null,editionKo;
   const start=now();
   try{
     const raw=storage.getItem(bookKey);
@@ -38,6 +40,7 @@ export function createDaybook({catalog,storage,now=Date.now,weather,changed}){
     }
   }catch{}
   function save(next){
+    edition=null;
     state=next;
     try{storage.setItem(bookKey,JSON.stringify({state,personal}));stored=true;}catch{stored=false;}
     changed(state);
@@ -47,7 +50,7 @@ export function createDaybook({catalog,storage,now=Date.now,weather,changed}){
     const fresh=state&&today(state,time);
     const sky=weather();
     if(fresh&&(shared||state.weather===sky))return false;
-    if(!fresh){shared=false;personal=false;patrol=null;}
+    if(!fresh){shared=false;personal=false;patrol=null;selection=null;}
     save(advancePlans(state,time,{weather:sky,events:gardenEvents(catalog,planDay(time))}));
     return !fresh;
   }
@@ -57,11 +60,19 @@ export function createDaybook({catalog,storage,now=Date.now,weather,changed}){
   return {
     get state(){return state;}, get shared(){return shared;},get personal(){return personal;},
     get patrol(){return patrol;},get missed(){return missed;},get stored(){return stored;},houses,advance,
+    edition(ko){
+      if(!edition||editionKo!==ko){
+        edition=paper(state,selection,shared,ko,catalog);
+        editionKo=ko;
+      }
+      return edition;
+    },
     readEdition(value){
       const time=now();
       if(personal||!publicOnly(value?.state,time,houses)||!today(value.state,time)||
         shared&&today(state,time)&&value.state.rev<state.rev)return false;
       patrol=extractPatrol(value.inspection,houses);
+      selection=readSelection(value.dispatch,value.state);
       shared=true;
       save(value.state);
       return true;
@@ -70,6 +81,7 @@ export function createDaybook({catalog,storage,now=Date.now,weather,changed}){
       // Unlink only this browser. Shared friendships belong to the town.
       state=advancePlans(null,now(),{weather:weather()});
       missed=0;personal=false;shared=false;patrol=null;stored=false;
+      selection=null;edition=null;
       try{storage.removeItem(bookKey);}catch{}
       changed(state);
     },

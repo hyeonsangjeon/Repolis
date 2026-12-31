@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {publicHouse} from '../assets/town-events.js';
+import {friendKey} from '../assets/friend-book.js';
 
 const modal="document.querySelector('#livingBook:modal')";
 const door="document.querySelector('#remiDoor:not([hidden])')";
@@ -249,6 +250,84 @@ export async function runWorkshopBrowserCases({run,ready,activate,screenshot,own
       assert.equal(requestInfo.filter(r=>r.method==='POST').length,0);
       await screenshot(page,name+'-rounds');await tap('#livingBook [data-dismiss]');
       return {lookups:calls().length};
+    });
+    await run({name:name+'-paper',group:'workshop',lang,mobile,lowEnd:mobile,rounds:true,
+      instant:'2026-12-30T11:00:00Z',query:'?dbg=1&citySeason=winter'},async({page,requestInfo})=>{
+      const tap=selector=>activate(page,selector,mobile);
+      const key=JSON.stringify(friendKey);
+      const read=()=>page.evaluate('JSON.parse(localStorage.getItem('+key+'))');
+      const open=async()=>{
+        await tap('#townTools > summary');await tap('#livingStart');await page.until(active('book'));
+      };
+      await ready(page);await tap('#startBtn');
+      await page.until("__homecoming().cardOpen||document.getElementById('growthSkip').getClientRects().length");
+      if(await page.evaluate("document.getElementById('growthSkip').getClientRects().length"))await tap('#growthSkip');
+      await page.until('__homecoming().cardOpen');await tap('#intentCardSkip');
+      await open();
+      assert.equal(await read(),null);
+      await tap(tab('news'));await page.until(active('news'));
+      assert(await page.evaluate(bounds));
+      const links=await page.evaluate("[...document.querySelectorAll('#livingBook .newsLinks a')].map(a=>a.href)");
+      assert.equal(links.filter(url=>url==='https://github.com/hyeonsangjeon/Repolis/pull/42').length,1);
+      assert.equal(await page.evaluate("document.querySelectorAll('#livingBook .dispatch p b').length"),3);
+      const stage=await page.evaluate("new Map(__livingTown().flowers.levels).get('Repolis')");
+      assert.ok(stage>=2&&stage<=3,'the same PR cannot be counted twice');
+      await screenshot(page,name+'-reports');
+      await tap('#livingBook [data-book=visit-0]');await page.until('!'+modal);
+      assert.equal(await read(),null,'reading without opt-in leaves no visitor data');
+      await open();
+      await tap('#livingBook [data-book=memory]');await tap('#livingBook details.rin summary');
+      await page.evaluate(`(()=>{const select=document.querySelector('#livingBook [data-book=topic-rin]');
+        select.value="sky";select.dispatchEvent(new Event('change'));})()`);
+      await tap('#livingBook [data-book=plan-rin]');
+      assert.deepEqual((await read())[0],{kind:'promise',day:'2026-12-30',id:'rin',topic:'sky'});
+      assert(await page.evaluate(bounds));
+      await tap('#livingBook [data-dismiss]');await page.until('!'+modal);
+      await page.evaluate(`localStorage.setItem(${key},JSON.stringify(JSON.parse(localStorage.getItem(${key})).map(e=>({...e,day:'2026-12-29'}))))`);
+      await open();await tap('#livingBook details.rin summary');
+      await tap('#livingBook [data-book=walk-rin]');
+      await page.until('!'+modal+"&&__trioWalk().plan?.where==='observatory'");
+      assert.equal(await page.evaluate('__trioWalk().plan.memory.date'),'2026-12-29');
+      assert.equal((await read())[0].kind,'promise','walking without the visitor is not completion');
+      await open();await tap('#livingBook [data-book=memory]');
+      assert.equal(await read(),null);
+      assert.equal(await page.evaluate("document.querySelectorAll('#livingBook .pocket').length"),0);
+      await tap('#livingBook [data-dismiss]');await page.until('!'+modal);
+      // Three r160 can retain every previous context through the same live
+      // geometry. Renderer counters alone reset on restore and miss the leak.
+      const listeners=`(()=>{
+        const objects=new Set(),add=r=>{if(r)objects.add(r);};
+        __browserGate.scene.traverse(o=>{
+          if(o.isInstancedMesh)add(o);
+          add(o.geometry);add(o.material?.map);
+        });
+        const counts=[...objects].map(o=>o._listeners?.dispose?.length||0);
+        return {active:counts.filter(Boolean).length,duplicates:counts.filter(n=>n>1).length};
+      })()`;
+      const initial=await page.evaluate(listeners);
+      assert.ok(initial.active>100);
+      for(let i=0;i<2;i++){
+        for(const night of [true,false]){
+          const frame=await page.evaluate('__night('+night+');__browserGate.draws');
+          await page.until('__browserGate.draws>'+frame);
+        }
+        await page.evaluate("__browserGate.contextControl=__browserGate.renderer.getContext().getExtension('WEBGL_lose_context');__browserGate.contextControl.loseContext()");
+        await page.until("document.getElementById('cityError').dataset.reason==='context_lost'&&REPOLIS_ARRIVAL.blocked");
+        assert.deepEqual(await page.evaluate('__browserGate.renderer.info.memory'),{geometries:0,textures:0},
+          'release dormant window maps and building tiers before the context resets');
+        await new Promise(r=>setTimeout(r,200));
+        await page.evaluate('__browserGate.contextControl.restoreContext()');
+        await page.until("!!document.getElementById('arrivalResume')");
+        await tap('#arrivalResume');await page.until('!REPOLIS_ARRIVAL.blocked');
+        const drawn=await page.evaluate('__browserGate.draws');
+        await page.until('__browserGate.draws>'+drawn);
+        const now=await page.evaluate(listeners);
+        assert.ok(now.active>100);
+        assert.equal(now.duplicates,initial.duplicates,'no additional WebGL dispose listeners');
+        assert.equal(await page.evaluate("new Map(__livingTown().flowers.levels).get('Repolis')"),stage);
+      }
+      assert.equal(requestInfo.filter(r=>r.method==='POST'||new URL(r.url).hostname==='api.github.com').length,0);
+      return {links:links.length,stage};
     });
     await run({name:name+'-incomplete',group:'workshop',lang,mobile,lowEnd:mobile,reduced:true,
       query:'?dbg=1&citySeason=spring',incompleteTown:true},async({page,requestInfo})=>{

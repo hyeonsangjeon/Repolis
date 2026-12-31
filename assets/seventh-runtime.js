@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import {createLetters,clueValue,reunion,gardenChoices} from './seventh-house.js?v=2';
+import {createLetters,clueValue,reunion,gardenChoices} from './seventh-house.js?v=3';
 import {keepsakeTrails,nextMorning,trailTitle,invitationName,inviteLine} from './seventh-walks.js?v=1';
-import {createSeventhLights} from './seventh-lights.js?v=3';
-import {mountPost,souvenirLine} from './seventh-post.js?v=4';
+import {createSeventhLights} from './seventh-lights.js?v=4';
+import {mountPost,souvenirLine} from './seventh-post.js?v=5';
+import {seventhDusk} from './seventh-dusk.js?v=1';
 import {forgetSeventhConsultations} from './seventh-agents.js?v=1';
 
 // The town continues to own the actor rigs, collisions, model calls, input and
@@ -29,10 +30,16 @@ export function seventhTown(api){
   function at(repo){const p=spot(repo);return !!p&&near(p,6.25);}
   let invitation=null,mailGuide=null,chosenItem=null;
   function morningPlan(b,d){
-    return api.film?null:nextMorning(b,d,gardenChoices(api.houses,d,b.lights));
+    if(api.film)return null;
+    const plan=nextMorning(b,d,gardenChoices(api.houses,d,b.lights));
+    if(plan?.theme==='return'){
+      const gift=b.lights.find(l=>l.repo===plan.repo)?.homeward;
+      if(gift)plan.homeward=gift;
+    }
+    return plan;
   }
   function sameInvitation(a,b){
-    return !!a&&!!b&&a.kind===b.kind&&a.leader===b.leader&&a.repo===b.repo&&a.sourceDay===b.sourceDay;
+    return !!a&&!!b&&a.kind===b.kind&&a.leader===b.leader&&a.repo===b.repo&&a.sourceDay===b.sourceDay&&a.homeward===b.homeward;
   }
   function changed(){
     book=letters.read();
@@ -61,7 +68,7 @@ export function seventhTown(api){
         api.resolve(p);
         if(Math.hypot(p.x-slot.x,p.z-slot.z)<.08){place=slot;break;}
       }
-      places.push({...place||gate(r,2,1.5),key:l.repo,friend:l.id,kind:l.kind,votes:l.votes,
+      places.push({...place||gate(r,2,1.5),key:l.repo,friend:l.id,kind:l.kind,votes:l.votes,homeward:l.homeward,
         lit:book.lights.some(g=>g.repo===l.repo),active:l===book.route});
     }
     lights.setPlaces(places);
@@ -82,15 +89,17 @@ export function seventhTown(api){
     if(!p)return;
     const name=target.home?({vega:ko()?'베가의 별자리 연구실':'Vega’s star room',rin:ko()?'린의 서재':'Rin’s study',nari:ko()?'나리의 온실':'Nari’s greenhouse'})[target.home]:lots.get(target.repo).label;
     const yaw=p.yaw,dist=target.home?2.25:3.95;
-    // Frame the whole gate. Standing directly in front of the post hides it
-    // behind the visitor, and a side view cuts off the group in portrait.
-    const side=target.home?0:-p.side;
+    // On narrow streets the house behind the cab shortens the camera arm.
+    // Step to the left for the portrait shot so the three friends fit beside
+    // the lantern. Keep the drop-off inside the delivery circle.
+    const portrait=taxi&&p.homeward&&innerWidth<innerHeight;
+    const side=target.home?0:portrait?Math.max(-4.35,-p.side-2.15):-p.side;
     const pos=new THREE.Vector3(p.x+Math.sin(yaw)*dist+Math.cos(yaw)*side,0,p.z+Math.cos(yaw)*dist-Math.sin(yaw)*side);
     api.resolve(pos);
-    if(Math.hypot(pos.x-p.x,pos.z-p.z)>5){
+    if(Math.hypot(pos.x-p.x,pos.z-p.z)>(portrait?6:5)){
       pos.set(p.x,0,p.z);api.resolve(pos);
     }
-    api.navigate({_seventh:true,gate:!target.home,label:name,_pos:pos,yaw,
+    api.navigate({_seventh:true,gate:!target.home,homeward:!!p.homeward,label:name,_pos:pos,yaw:portrait?yaw-.53:yaw,
       arrived:()=>near(p,target.home?(target.home==='vega'?6:4.25):6.25)},taxi);
   }
   function openRoom(id,factory){
@@ -153,6 +162,7 @@ export function seventhTown(api){
   const hidden={type:'hidden'};
   changed();
   function dispatch(plan){
+    if(plan.homeward&&plan.theme==='return')milestone('reply',plan.repo);
     awaiting=plan;
     api.dispatch(plan);
   }
@@ -181,11 +191,40 @@ export function seventhTown(api){
     if(morning)add(morning,'morning');
     for(const plan of trails)if(plan.kind!==morning?.kind)add(plan,'stroll-'+plan.kind);
   }
+  function milestone(kind,repo){
+    if(!api.film)api.homewardEvent?.({kind,id:'rin',repo});
+  }
+  let sharedLight=null;
+  function matchingGate(gift){
+    const gate=spot(gift.repo);
+    return gate?.lit&&gate.homeward===gift.homeward?gate:null;
+  }
+  function reunionLight(gift){
+    const gate=matchingGate(gift);
+    if(!gate)return null;
+    sharedLight=seventhDusk(THREE,{scene,gate,mark:gate.homeward,compact,reduced,shared:true,
+      onDispose(){sharedLight=null;}});
+    return sharedLight;
+  }
+  function replay(gift){
+    const gate=matchingGate(gift);
+    if(!gate)return;
+    api.showDusk(()=>{
+      // The walk's clock pauses in scenery mode. Its next tick reveals the
+      // smaller pattern again if the conversation is still going.
+      sharedLight?.hide();
+      return seventhDusk(THREE,{scene,gate,mark:gate.homeward,compact,reduced,lang:api.lang()});
+    });
+  }
   post=mountPost({...api,letters,house:repo=>lots.get(repo),at,guide,dispatch,extraMail,
     open(){mailTime=0;mailGuide=null;api.open();},
     canVisit:id=>desks.has(id),openRoom,exitRoom,focus:i=>room?.focus(i),
     keep(item){chosenItem=item;room?.keep(item);},changed,
-    lit(plan){changed();api.cancel();api.celebrate(spot(plan.repo));dispatch(plan);}
+    depart:entry=>milestone('departure',entry.repo),replay,
+    lit(plan){
+      changed();api.cancel();api.celebrate(spot(plan.repo));dispatch(plan);
+      if(plan.homeward){milestone('homecoming',plan.repo);replay(plan);}
+    }
   });
   function refresh(){changed();}
   function clear(){
@@ -236,7 +275,7 @@ export function seventhTown(api){
   function close(){if(post.reading)post.close();}
   window.addEventListener('pagehide',close);
   renderer.domElement.addEventListener('webglcontextlost',close);
-  return {post,refresh,repel,tick,render,complete,greet,next,clear,
+  return {post,refresh,repel,tick,render,complete,greet,next,clear,reunionLight,
     morning(){
       if(api.film)return null;
       changed();

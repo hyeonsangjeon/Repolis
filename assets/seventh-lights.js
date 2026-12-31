@@ -2,7 +2,7 @@
 // Models are shared between slots. Only the sleeve, note and glow move.
 import * as T from 'three';
 import { assembly } from './plaza.js?v=5';
-import {friends} from './seventh-house.js?v=2';
+import {friends} from './seventh-house.js?v=3';
 
 const ink=0x173745,pine=0x09635e,green=0x27967d,gold=0xffbd49,cream=0xffefc2,
   ruby=0xcb2b39,berry=0x8c293a,snow=0xe4f6ff,tau=Math.PI*2;
@@ -291,7 +291,8 @@ export function createSeventhLights({scene,compact=false,reduced=false,glow,wint
       s.active=!!p.active;
       s.lit=!!p.lit;
       if(s.lit&&friends.includes(p.friend)){
-        const ids=p.votes?friends.filter((_,i)=>p.votes[i]===p.kind):[p.friend];
+        const ids=p.homeward==='flower'?['rin','nari']:p.homeward==='star'?['rin','vega']:
+          p.votes?friends.filter((_,i)=>p.votes[i]===p.kind):[p.friend];
         const key=ids.join();
         if(!crests.has(key))crests.set(key,own(finial(ids)));
         if(!s.crest){

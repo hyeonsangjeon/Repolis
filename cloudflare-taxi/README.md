@@ -475,7 +475,7 @@ subscription containing the existing `repolis-starless` project and `repolis-rin
 
 ```sh
 node scripts/remi-foundry.mjs
-node --test scripts/test-remi.mjs scripts/test-town-meeting.mjs scripts/test-town-clock.mjs scripts/test-resident-plans.mjs
+node --test scripts/test-remi.mjs scripts/test-town-meeting.mjs scripts/test-town-clock.mjs scripts/test-resident-plans.mjs scripts/test-village-dispatch.mjs cloudflare-taxi/test/trio-budget.test.mjs
 node scripts/remi-foundry.mjs --check
 node scripts/remi-foundry.mjs --inspect polaris-agent ko
 ```
@@ -505,6 +505,33 @@ up to two PRs anonymously. Turning off live AI leaves these public reads and loc
 available. The shared SQLite book records bounded plans, relationships, memories and news.
 It excludes visitor identity, PR titles and dialogue. Only the scheduled handler can
 advance it. The latest inspection summary records the sampled count and at most one PR number.
+
+**Morning paper.** The same three calls in the 06:07 meeting can pick a lead
+from up to three distinct public signals. Each speaker receives categories,
+the kind of work completed yesterday if recorded, and the earlier replies
+and votes. The speaker's ordinary action doubles as a vote. Two votes win
+and Vega breaks a three-way tie. No repository name, title, visitor memory
+or raw GitHub text goes into this prompt. Each action also feeds the daily
+planner. The result directs the friends to the selected house.
+
+An optional `dispatch` in `GET /village/day` holds one dated signal, three
+action codes and yesterday's task code. The existing clock stores one
+512-character row in `morning_paper`. The browser requires a matching public
+signal, the same KST day and an edition from the morning shift or later.
+The paper links to GitHub and labels local dialogue reconstructed from
+the choices. Only a manual meeting can play the original model lines.
+With no saved selection, a local editor rotates recent stories by shift.
+There is no per-reader model call, new timer or additional Worker binding.
+
+The clock claims the shift before its first network request. A duplicate tick
+cannot start a second meeting. Without a current signal in the bounded feed,
+the trio skips its three calls. A failed or denied turn ends the meeting and
+discards partial votes. Rémi can still report verified GitHub data.
+Each of the five scheduled calls reserves up to $0.4032 within the
+[shared weekly budget](#weekly-budget). That caps reservations at $2.016
+per morning, or $14.112 for seven full mornings before refunds. The offline
+`scripts/test-village-dispatch.mjs` fixture exercises concurrent ticks, a
+provider failure, a source outage and an exhausted SQLite ledger.
 
 ### Weekly budget
 

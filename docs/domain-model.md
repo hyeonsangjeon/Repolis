@@ -915,11 +915,64 @@ talking to a visitor and existing story invitations can delay the 3D walk.
   See the [Worker guide](../cloudflare-taxi/README.md#rémi-and-the-town-clock)
   for agent verification, the scheduled patrol and fallback behavior.
 
+### The canal paper and a visitor’s walks
+
+**Town · visits → Journal & Workshop** opens three tabs. In **Journal**,
+the time of day in the scene sets the residents’ habits. Try a morning visit
+for tea or a late walk for a porch nap. Weather can send a reader indoors.
+A worried mechanic, a friend saving half a roll and a postponed outing draw
+on the same public schedule. The schedule runs on Korean time. A conversation
+or a journey can interrupt a habit.
+
+**Enable** in the journal turns on the optional [walk notebook](../assets/friend-book.js)
+for this browser. Pick a name, choose a subject and walk now or agree to meet
+tomorrow. The invitation lasts seven days from the next KST midnight. Walk
+close enough to hear the friends at their destination to keep the appointment.
+Rémi recommends a route while Rin, Nari and Vega take the walk.
+
+The notebook keeps at most 24 entries for up to 42 KST days. Opening or
+using the book prunes expired entries. A record contains a resident, day,
+activity, subject and sometimes a public house name. A local keyword match
+can remember a conversation topic. The notebook stores no chat text and
+sends no entries to the Worker, chat prompts or newspaper. **Turn off & erase**
+removes `repolis:canal:friends:v1`. If local storage is unavailable the notes
+last for this visit. The daybook, letters and passport have separate lifetimes.
+
+**Gazette** shows up to five [articles](../assets/village-dispatch.js) based
+on the last seven days of public signals. Open a source on GitHub, follow
+the map to its house or join the reporters. A shared morning edition can
+carry an editorial choice made by the three Foundry agents. The captions
+identify dialogue staged locally from those choices. A device edition
+works offline and needs no model calls.
+
+One signal plants a bud. A first star, contributor thank-you, merge or
+release counts twice. At two points the flowers open and at three the
+lanterns light up. The same pull request counts once across inspections
+and a merge replaces earlier sightings. A gate can have up to three flower
+tiles and two window boxes. The workshop displays the most developed boxes.
+These decorations reflect recent activity and fade as the news ages.
+
+### Rin’s Way Home
+
+Open **Rin’s Way Home** in the journal or post office. Rémi looks for a
+house with zero stars and observed clones, falling back to recorded views.
+The clue makes no claim about the number of people or the profile’s actual
+pins. An existing delivery takes priority. The friends wait for verified
+evidence if no eligible house is available.
+
+Walk or ride with Gitber, open the envelope at the gate and hang Nari’s
+flower or Vega’s stars. That choice changes the scene, the conversation
+at the gate and the return letter on a later KST day. The story uses local
+dialogue and the existing Seventh House letter book. The visitor can
+replay the light show or leave it early. Reduced motion holds a still view.
+
 ### Anonymous filming
 
 In the original town select **Town · visits → Film anonymously · restart** or load
 the exact query `?film=1`. This starts a fresh local take. Houses have aliases,
 other visitors are absent and only the three friends' local dialogue is captioned.
+The envelope button starts an isolated version of Rin’s Way Home. It shows
+the type of evidence, hides exact traffic counts and uses a house alias.
 The opening shot follows the group until manual input. With reduced motion, frame it
 manually from the start. Drag to turn, move with WASD and leave with the close button
 or Escape. The take uses separate in-memory notes and does not record video.

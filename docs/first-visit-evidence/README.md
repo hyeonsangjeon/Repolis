@@ -235,7 +235,17 @@ model swap on an Atelier round trip. Use `REPOLIS_THREE_DIR`
 for a fully local run. This checks the offline path. The [Worker guide](../../cloudflare-taxi/README.md#rémi-and-the-town-clock)
 covers the separate operator check against Foundry.
 
-Within this group, `FIRST_VISIT_CASE=midnight,rounds` checks both sides of
+The `paper` cases inject repeat sightings of one PR. They check article
+deduplication, planter stage, use without a personal notebook, consent,
+a next-day invitation, navigation to the observatory and erasure during
+a walk. Both viewports use real pointer or touch events. They alternate
+day and night, force WebGL loss twice, check geometry and texture counts
+before restoration and check listener counts after resuming. In the `seventh`
+group, the two film cases now open the envelope, check the anonymous text,
+ride to the gate, choose a lantern and replay the scene. A catalog without
+an eligible house takes the quiet branch instead.
+
+Within the workshop group, `FIRST_VISIT_CASE=midnight,rounds` checks both sides of
 the KST year boundary, the reduced-motion preview, postcard render-target
 cleanup, the original camera position after three Atelier visits and a
 single parlor download. The rounds cases inject a fictional PR into a

@@ -46,6 +46,15 @@ export function finishErrand(live,plan,time){
   live._rt=null;
   live._rp=time+plan.stay;
   live._dayStop=plan.kind;
+  if(plan.kind==='supper'&&plan.host){
+    const other=plan.host;
+    const a=live.group.position,b=other.group.position;
+    if(Math.hypot(a.x-b.x,a.z-b.z)<4&&!other._rt&&!other._meeting&&!other._rest&&!other._pNear){
+      live._facePeer=other;live._facePeerUntil=time+1.35;
+      other._facePeer=live;other._facePeerUntil=time+1.35;
+      live._noticeTryAt=live._noticeCd=0;
+    }
+  }
   if(plan.kind==='visit'){
     live._porchReturn=true;
     live._noticeTryAt=live._noticeCd=0;
@@ -58,9 +67,37 @@ export function resetErrand(live,time){
   if(live._rt?.day)live._rt=null;
   if(live._dayStop&&live._rp>time)live._rp=time;
   live._dayPart=live._dayStop=null;
+  live._hadTea=false;
+  live._napUntil=0;
   live._porchReturn=false;
 }
 
 export function commuter(index,compact){
   return index===4||index===0||(!compact&&(index===2||index===6));
+}
+
+// Start these brief pauses only when no one is waiting for the actor. A
+// returning guest can always wake a napping neighbour and use the stool.
+export function doorstepPause(live,part,time,seats,occupied,compact=false){
+  if(!live.house||live._pNear||live._commute||live._rest||live._stroll||live._meeting||
+      live._joy||live._joinWalk||live._rt||live._gt>0||live._stretch>0||live.bub.speaking||
+      time<live._routineLock||time<live._settleUntil||time<live._speechLockUntil)return false;
+  if(part==='morn'&&!live._hadTea){
+    live._hadTea=true;
+    finishErrand(live,{kind:'breakfast',stay:7.5+live.house.index%3},time);
+    return true;
+  }
+  if(part!=='night'||!live._atHome||live._porchReturn||time<(live._napUntil||0))return false;
+  // Keep neighbours awake for ordinary visits and chance meetings.
+  let resting=0,seat;
+  for(const s of seats){
+    if(s._residentHome===live.res.id)seat=s;
+    if(s._occ?._rest?.nap&&++resting>=(compact?2:3))return false;
+  }
+  const p=live.group.position;
+  if(!seat||seat===occupied||seat._occ||Math.hypot(seat.x-p.x,seat.z-p.z)>3.7)return false;
+  seat._occ=live;
+  live._rest={seat,phase:'goto',until:time+6,nap:true};
+  live._napUntil=time+47+live.house.index*1.3;
+  return true;
 }

@@ -154,7 +154,34 @@ export async function runSeventhBrowserCases({run,ready,click,screenshot}){
         assert(await page.evaluate("!localStorage.getItem('repolis.trio.v1')&&!localStorage.getItem('repolis.seventh.v1')"));
         assert(requestInfo.every(({url,method})=>method==='GET'&&new URL(url).hostname!=='api.github.com'));
         await screenshot(page,name+'-film');
-        return {anonymous:true,caption:true};
+        const checkAnonymous=async()=>{
+          assert.doesNotMatch(await page.evaluate("document.title+' '+document.body.innerText"),
+            /hyeonsang|wingnut|https?:|@|repolis|\b[\d,]{3,}\b/i,'no account, URL or traffic count');
+          assert(await page.evaluate("!localStorage.getItem('repolis.trio.v1')&&!localStorage.getItem('repolis.seventh.v1')&&!localStorage.getItem('repolis:canal:friends:v1')"));
+          assert(requestInfo.every(({url,method})=>method==='GET'&&new URL(url).hostname!=='api.github.com'));
+        };
+        const tap=key=>activate(page,mobile,key);
+        await tap('#filmLetter');await page.until(view('homeward')+'||'+view('quiet'));
+        await checkAnonymous();
+        // The live catalog can run out of eligible houses. The unit suite
+        // exercises both gifts unconditionally, including a missing count.
+        if(await page.evaluate(view('quiet')))return {anonymous:true,caption:true,homeward:'empty'};
+        await tap('ride');
+        await page.until(`!${prompt}.hidden&&${prompt}.dataset.near==='true'`,45000);
+        await checkAnonymous();
+        await tap('#seventhPrompt');await page.until(view('keepsake'));
+        await checkAnonymous();await screenshot(page,name+'-film-lantern');
+        const mark=mobile?'flower':'star';
+        await tap('hang-'+mark);
+        const scene="document.body.classList.contains('scenicWalking')";
+        await page.until(scene+'&&!'+post);
+        await checkAnonymous();
+        await tap('#scenicScreen');await page.until('!'+scene);
+        await tap('#filmLetter');await page.until(view('memory'));await checkAnonymous();
+        await tap('replay');await page.until(scene);
+        await page.until('!'+scene,24000);
+        await checkAnonymous();
+        return {anonymous:true,caption:true,homeward:mark};
       });
   }
 }

@@ -1,5 +1,7 @@
 import {briefing,readPull} from './remi-briefing.js?v=1';
-import {createDaybook,localConversation} from './town-daybook.js';
+import {createDaybook,localConversation} from './town-daybook.js?v=2';
+import {createFriendBook} from './friend-book.js?v=1';
+import {editionViews} from './living-edition.js?v=1';
 import {residents,bondKey} from './resident-plans.js';
 import {inspectResult,reviewEvents,meetingResult} from './town-events.js';
 
@@ -28,7 +30,7 @@ function link(title,url){
   const a=el('a','',title+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
 }
 
-export function livingTown({dialog,catalog,language,weather,night,endpoint,changed,travel,patrol,follow,join,clear,canWatch,watchRepair}){
+export function livingTown({dialog,catalog,language,weather,night,endpoint,changed,travel,patrol,follow,join,clear,canWatch,watchRepair,part,rhythmCard,visit,homeward,trail}){
   const ko=()=>language()==='ko',pick=(k,e)=>ko()?k:e,word=id=>pick(...words[id]);
   const place=p=>p.place==='house'?p.repo:places[p.place]?pick(...places[p.place]):word(p.place);
   const who=p=>word(p.by)+' & '+word(p.with);
@@ -37,6 +39,7 @@ export function livingTown({dialog,catalog,language,weather,night,endpoint,chang
   let storage=null;
   try{storage=window.localStorage;}catch{}
   const book=createDaybook({catalog,storage,weather,changed});
+  const friends=createFriendBook({houses:book.houses,storage});
   const choices=[...book.houses].sort((a,b)=>a.localeCompare(b,'en'));
   let repo=book.houses.has('polaris-agent')?'polaris-agent':choices[0],page='book',report=null;
   let turns=null,live=false,topic=null,selected=null,planKey='',queued=null,meetingLang='',checkedLang='';
@@ -44,6 +47,10 @@ export function livingTown({dialog,catalog,language,weather,night,endpoint,chang
   const body=dialog.querySelector('section'),status=dialog.querySelector('small'),tabs=dialog.querySelector('nav');
   const key=()=>book.state.day+'/'+book.state.slot;
   const cue=()=>reviewEvents(report,book.state.day)[0]?.kind||book.state.signals[0]?.kind||book.state.promise.kind;
+  const views=editionViews({body,el,button,word,pick,ko,link,render,friends,book,trail,
+    visit:name=>{if(!visit(name))return false;dialog.close();return true;},
+    homeward:()=>{dialog.close();homeward();},
+    join:plan=>{if(!join(plan))return false;dialog.close();return true;}});
   const briefingNow=()=>briefing(book,report,ko());
   let detail=null;
   const stopRead=()=>{detail?.abort();detail=null;};
@@ -135,7 +142,7 @@ export function livingTown({dialog,catalog,language,weather,night,endpoint,chang
   let nonce=0,online=false;
   function stop(){if(loading==='villageMeeting')discussions=1;nonce++;cancel();}
   function forget(){
-    stop();resetSlot();book.forget();
+    stop();resetSlot();book.forget();friends.forget();
     nextPoll=Infinity;planKey='';topic=null;selected=null;live=false;
     repo=book.houses.has('polaris-agent')?'polaris-agent':choices[0];
     body.replaceChildren();
@@ -161,6 +168,7 @@ export function livingTown({dialog,catalog,language,weather,night,endpoint,chang
       checkedLang=lang;failed=!report;
       if(report){
         book.inspect(report);
+        friends.remember('remi','chat','repair',report.repo);
         const first=reviewEvents(report,book.state.day)[0];
         if(first)patrol(first);
       }
@@ -178,6 +186,10 @@ export function livingTown({dialog,catalog,language,weather,night,endpoint,chang
     if(!explicit&&queued&&meetingLang===language())return queued;
     if(!explicit&&(planKey===key()||s.slot===0||s.people.vega.activity==='home'))return null;
     const liveLines=turns&&meetingLang===language();
+    if(!explicit&&!liveLines&&!report&&p.status!=='postponed'){
+      const desk=book.edition(ko()).meeting;
+      if(desk)return {...desk,kind:'walk',theme:'walk',living:true};
+    }
     // Only the three walkers join the trip. Rémi walks his own inspection
     // route and greets them if their paths meet at the shop.
     const house=report?.items.length?report.repo:s.people.remi.repo||p.repo;
@@ -227,6 +239,7 @@ export function livingTown({dialog,catalog,language,weather,night,endpoint,chang
     const s=book.state,p=s.promise;
     const note=(v,cls='muted')=>body.append(el('p',cls,v));
     if(page==='book'){
+      views.invitation();
       const invitation=el('article','promise');
       invitation.append(el('small','',when(p.dueDay,p.dueSlot)+'  ·  '+(p.reason==='rest'?pick('아침에 답할게요','Answer after breakfast'):word(p.status))),
         el('h3','',who(p)+'  ·  '+word(p.kind)),el('p','',place(p)+'  ·  '+pick('친밀도 ','Bond ')+s.bonds[bondKey(p.by,p.with)]+' / 10'));
@@ -246,28 +259,42 @@ export function livingTown({dialog,catalog,language,weather,night,endpoint,chang
         (endpoint()?pick('세 친구의 회의 듣기','Hear their discussion'):pick('마을 대본으로 이야기 듣기','Hear the local scene')),()=>run('villageMeeting'),'primary');
       meet.disabled=!!loading;body.append(meet);
       if(warning)note(warning);
+      views.privacy();
       const people=el('div','people');
       for(const [i,id] of residents.entries()){
         const person=s.people[id],card=el('details',id),row=el('summary');
-        const name=el('div');name.append(el('b','',word(id)),el('span','',word(person.activity)+' · '+place(person)));
+        const habit=rhythmCard?.(s,id,language(),part(),weather());
+        const name=el('div');name.append(el('b','',word(id)),el('span','',habit?.label||word(person.activity)+' · '+place(person)));
         card.open=expanded.includes(id);
         row.append(el('i','',badge[i]),name);
         card.append(row,el('p','',pick('목표  ','Goal  ')+word(person.goal)+' · '+person.progress+pick('회',' kept')));
+        if(habit){
+          const feel=el('p','habit',habit.line);
+          if(habit.friend)feel.append(el('span','',word(habit.friend)+'   ♡ '+habit.bond+'/10'));
+          card.append(feel);
+        }
+        views.memories(card,id);
+        card.append(el('p','activity',pick('마을 일정  ','On the clock  ')+word(person.activity)+' · '+place(person)));
         for(const e of person.memories)card.append(el('p','',e.day.slice(5)+'  '+summary(e)));
         if(!person.memories.length)card.append(el('p','',pick('아직 빈 페이지예요.','A fresh page.')));
         people.append(card);
       }
       body.append(people);
-      note(pick('이름을 눌러 기억을 펼쳐 보세요. 약속을 지키면 꽃밭과 정비소가 자라요.','Open a name for memories. Kept promises grow the garden and decorate the shop.'));
+      note(pick('마을 시간에 따른 습관과 기분이에요. 이름을 누르면 약속과 순찰 일정을 볼 수 있어요.','Daily habits follow the light in the village. Open a name for plans and memories.'));
     }else if(page==='news'){
       if(book.missed>1&&!book.shared)note(pick('지난 '+book.missed+'개 시간대를 이어 썼어요.','Caught up on '+book.missed+' shifts.'),'byline');
-      body.append(el('h3','',pick('강변 화단 ','Garden ')+s.garden+' / 3   ·   '+pick('정비소 장식 ','Garlands ')+s.ornament+' / 3'));
+      views.press();
+      body.append(el('h3','harvest',pick('강변 화단 ','Garden ')+s.garden+' / 3   ·   '+pick('정비소 장식 ','Garlands ')+s.ornament+' / 3'));
+      note(pick('지난 일주일간 소식이 쌓인 집에는 꽃봉오리, 꽃송이, 별꽃 등불이 차례로 피어요. 주민들이 약속을 지키면 화단과 정비소도 자라요.',
+        'News from the last seven days grows buds, blossoms and starflower lanterns by the gates. Kept promises help the garden and workshop grow.'));
       if(book.patrol){
         const x=book.patrol;
         note((x.live?'Foundry + GitHub':'GitHub')+' · '+localTime(x.checkedAt),'byline');
         note(x.repo+(x.number?' #'+x.number+(x.dependabot?' · Dependabot':'')+' · CI '+word(x.ci):pick(' · 열린 PR 없음',' · No open PRs')),'headline');
       }
-      for(const e of s.news){
+      const plans=s.news.filter(e=>['proposed','accepted','done','postponed'].includes(e.kind));
+      if(plans.length)body.append(el('h4','subhead',pick('주민들의 약속','Neighbors’ plans')));
+      for(const e of plans){
         const item=el('div','story');
         item.append(el('time','',e.day.slice(5).replace('-','.')),el('span','',summary(e)));body.append(item);
       }
@@ -311,7 +338,12 @@ export function livingTown({dialog,catalog,language,weather,night,endpoint,chang
   for(const id of ['book','news','shop'])tabs.append(button(id,'',()=>{if(id!==page){stop();page=id;warning='';render(true);}}));
   dialog.querySelector('[data-dismiss]').onclick=()=>dialog.close();
   dialog.querySelector('[data-travel]').onclick=()=>{dialog.close();travel();};
-  dialog.addEventListener('close',()=>{stop();clear();});
+  // 'close' is queued. Never dismiss a newly opened menu or stop a fresh
+  // read just because the previous journal visit ended on this frame.
+  dialog.addEventListener('close',()=>{
+    if(dialog.open)return;
+    stop();body.replaceChildren();
+  });
   dialog.addEventListener('click',e=>{
     if(e.target!==dialog)return;
     const b=dialog.getBoundingClientRect();
@@ -325,7 +357,7 @@ export function livingTown({dialog,catalog,language,weather,night,endpoint,chang
     if(dialog.open&&(rev!==book.state.rev||online!==!!endpoint()))render();
     readEdition();
   }
-  return {outing,tick,forget,greeting,brief:()=>briefingNow().line,get state(){return book.state;},started(plan){planKey=plan.slot;queued=null;},
+  return {outing,tick,forget,greeting,friends,brief:()=>briefingNow().line,get state(){return book.state;},started(plan){planKey=plan.slot;queued=null;},
     workshopReady(){if(dialog.open&&page==='shop'&&!loading&&canWatch?.())render();},
     open(tab='book'){
       clear();page=tab;warning='';

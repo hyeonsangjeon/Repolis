@@ -42,6 +42,13 @@ node scripts/test-starless-episode.mjs
 node scripts/test-neighbor-talk.mjs
 node scripts/test-resident-plans.mjs
 node scripts/test-town-daybook.mjs
+node scripts/test-friend-book.mjs
+node scripts/test-town-gpu.mjs
+node scripts/test-village-dispatch.mjs
+node scripts/test-resident-rhythm.mjs
+node scripts/test-rin-homeward.mjs
+node --check assets/flower-trail.js
+node --check assets/living-edition.js
 node scripts/test-town-clock.mjs
 node scripts/test-town-meeting.mjs
 node scripts/test-remi.mjs
