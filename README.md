@@ -289,6 +289,8 @@ Repolis remains a **zero-build static web app**. Its main runtime lives in `inde
 | taxi button | ask Gitber |
 | menu / map / passport buttons | navigate, track exploration, and replay the town's growth |
 | language and sun/moon buttons | switch language and time of day |
+| Town · visits → Graphics | Auto adapts to frame rate. Pick Eco, Balanced, High or Ultra and check the actual rendering resolution. Ultra uses native pixels up to 4K, with lower limits on mobile and low-end devices. |
+| Town Postcard Studio | Edit the title and message (32 characters each) and save a PNG. Closing the studio clears your text. Shared town links omit it. |
 
 ## Documentation
 

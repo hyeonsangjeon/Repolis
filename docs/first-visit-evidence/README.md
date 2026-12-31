@@ -198,6 +198,14 @@ node scripts/test-first-visit-browser.mjs
 
 Optional `FIRST_VISIT_GROUP` selects one or more comma-separated groups from `matrix,failures,policy,viewport,regressions`; `FIRST_VISIT_CASE=<substring>` narrows a run further. `FIRST_VISIT_OUTPUT` selects an evidence directory; otherwise the runner creates a fresh temporary directory. Non-local hosts and selectors matching no cases fail closed. `FIRST_VISIT_REFERENCE=76f3b1d` with only `FIRST_VISIT_GROUP=viewport` reads historical HTML via `git show` for observations only; it never checks out or alters the working tree. Shared modules/catalog must remain matched for an A/B comparison. Historical violation counts are observations, not assertions that old behavior passes the new bounds.
 
+Select `FIRST_VISIT_GROUP=graphics` with `REPOLIS_THREE_DIR` pointing to an
+extracted Three.js 0.160.0 package. The desktop and mobile cases check mode
+selection, native 4K on desktop, scale changes, room return and persistence.
+Each holds the simulation clock still while rendering 50 mode changes,
+records heap samples after collection and checks framebuffer and renderbuffer
+balance. The clock resumes before two WebGL recovery cycles. Use a
+GPU-capable browser. Mobile emulation checks layout and policy only.
+
 For Petite Venise, select `FIRST_VISIT_GROUP=lagoon,mail` to check Lagoon Games
 and Starlight Post together. The lagoon group covers all five games, two
 simultaneous touch points or paired keys, English and Korean, standard and

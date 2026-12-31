@@ -6,6 +6,33 @@ The format loosely follows [Keep a Changelog](https://keepachangelog.com/); date
 This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier releases are preserved in
 [`docs/changelog-archive.md`](docs/changelog-archive.md).
 
+## [1.118.0] — 2026-12-31
+
+[A Clearer View, Your Own Words · 선명한 풍경과 나만의 엽서](docs/releases/v1.118.0.md)
+
+### Added
+
+- **Town · visits → Graphics** shows the actual rendering resolution. Auto
+  adapts to sustained frame times by default. The browser remembers a manual
+  choice of Eco, Balanced, High or Ultra. Ultra uses native pixels up to
+  3840 × 2160. Mobile and low-end devices stay at Balanced or below.
+- In the Town Postcard Studio, edit the title and message (up to 32 characters
+  each), preview the result and download a PNG. Retakes keep the draft.
+  Closing the studio clears it. Shared town links omit the text.
+- Open the annual walk at [`/year/`](https://hyeonsangjeon.github.io/Repolis/year/)
+  with a fireworks preview for social cards. The original `?walk=year` link still works.
+
+### Changed
+
+- A slimmer postcard caption leaves more room for the scene. Clearing either
+  field restores its original text, including on Growth Replay and holiday cards.
+
+### Fixed
+
+- Keep the town and World Tree render targets in sync at fractional display
+  scales and when switching monitors. After WebGL recovery the town starts
+  in Eco and offers a retry without overwriting the saved preference.
+
 ## [1.117.0] — 2026-12-31
 
 [First Light · 마을의 첫 해돋이](docs/releases/v1.117.0.md)

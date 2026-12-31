@@ -8,8 +8,8 @@ const PALETTES = Object.freeze([
 ]);
 
 export const POSTCARD_FORMATS = Object.freeze({
-  landscape: Object.freeze({ id: 'landscape', width: 1600, height: 1000, bandTop: 610 }),
-  portrait: Object.freeze({ id: 'portrait', width: 1200, height: 1500, bandTop: 930 })
+  landscape: Object.freeze({ id: 'landscape', width: 1600, height: 1000, bandTop: 780 }),
+  portrait: Object.freeze({ id: 'portrait', width: 1200, height: 1500, bandTop: 1210 })
 });
 
 const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
@@ -179,17 +179,6 @@ export function flipPixelRows(pixels, width, height) {
   return pixels;
 }
 
-function roundedPath(ctx, x, y, width, height, radius) {
-  const r = Math.min(radius, width / 2, height / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + width, y, x + width, y + height, r);
-  ctx.arcTo(x + width, y + height, x, y + height, r);
-  ctx.arcTo(x, y + height, x, y, r);
-  ctx.arcTo(x, y, x + width, y, r);
-  ctx.closePath();
-}
-
 function drawCover(ctx, source, width, height) {
   const sourceRatio = source.width / source.height;
   const targetRatio = width / height;
@@ -199,7 +188,8 @@ function drawCover(ctx, source, width, height) {
     sx = (source.width - sw) / 2;
   } else {
     sh = source.width / targetRatio;
-    sy = (source.height - sh) * 0.43;
+    // Leave room for the walker above the inscription on tall phone captures.
+    sy = (source.height - sh) * (height > width ? 0.59 : 0.43);
   }
   ctx.drawImage(source, sx, sy, sw, sh, 0, 0, width, height);
 }
@@ -210,8 +200,7 @@ function fittedFont(ctx, text, maxWidth, startSize, minSize, weight = 700, famil
     ctx.font = `${weight} ${size}px ${family}`;
     if (ctx.measureText(text).width <= maxWidth) break;
     size -= 2;
-  } while (size > minSize);
-  return size;
+  } while (size >= minSize);
 }
 
 function drawSeal(ctx, identity, x, y, radius) {
@@ -257,81 +246,98 @@ function drawSeal(ctx, identity, x, y, radius) {
   ctx.restore();
 }
 
+// Keep only the unlettered strip for edits. Neither the source frame nor a
+// second full postcard needs to survive the initial print.
+function postcardLettering(ctx, x, width, top, portrait, paper, title, repoLine) {
+  const y = top + (portrait ? 47 : 34);
+  const strip = ctx.getImageData(x - 4, y, width + 8, portrait ? 134 : 104);
+  return (heading = '', message = '') => {
+    ctx.putImageData(strip, x - 4, y);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x - 4, y, strip.width, strip.height);
+    ctx.clip();
+    ctx.fillStyle = paper;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    const line = heading || title;
+    fittedFont(ctx, line, width, portrait ? 57 : 46, 28, 800);
+    ctx.fillText(line, x, top + (portrait ? 102 : 79), width);
+    const note = message || repoLine;
+    fittedFont(ctx, note, width, portrait ? 40 : 34, 24, 600);
+    ctx.fillText(note, x, top + (portrait ? 159 : 124), width);
+    ctx.restore();
+  };
+}
+
 export function composeTownPostcard(options) {
   const {
     canvas, sourceCanvas, format, identity, kicker, title, repoLine,
     signature, shareUrl, madeWith
   } = options;
-  const width = format.width, height = format.height;
+  const { width, height, bandTop: top } = format;
   canvas.width = width;
   canvas.height = height;
-  const ctx = canvas.getContext('2d', { alpha: false });
+  const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
   if (!ctx) throw new Error('postcard-2d-context');
   const { palette } = identity;
-
-  ctx.fillStyle = palette.primary;
-  ctx.fillRect(0, 0, width, height);
+  const portrait = format.id === 'portrait';
+  const pad = portrait ? 52 : 54;
+  const sealRadius = portrait ? 65 : 52;
+  const textX = pad + sealRadius * 2 + 32;
+  const textWidth = width - textX - pad;
   drawCover(ctx, sourceCanvas, width, height);
 
-  const wash = ctx.createLinearGradient(0, format.bandTop - 130, 0, height);
-  wash.addColorStop(0, 'rgba(0,0,0,0)');
-  wash.addColorStop(0.24, palette.deep + 'cc');
+  const fade = top - (portrait ? 96 : 76);
+  const wash = ctx.createLinearGradient(0, fade, 0, height);
+  wash.addColorStop(0, palette.deep + '00');
+  wash.addColorStop(0.26, palette.deep + 'd9');
   wash.addColorStop(1, palette.deep);
   ctx.fillStyle = wash;
-  ctx.fillRect(0, format.bandTop - 130, width, height - format.bandTop + 130);
-
+  ctx.fillRect(0, fade, width, height - fade);
   ctx.strokeStyle = palette.accent;
-  ctx.lineWidth = format.id === 'portrait' ? 22 : 24;
+  ctx.lineWidth = 10;
+  ctx.strokeRect(5, 5, width - 10, height - 10);
+  ctx.lineWidth = 2;
   ctx.strokeRect(18, 18, width - 36, height - 36);
 
-  const portrait = format.id === 'portrait';
-  const pad = portrait ? 58 : 64;
-  const sealRadius = portrait ? 100 : 94;
-  const sealX = pad + sealRadius;
-  const sealY = format.bandTop + (height - format.bandTop) * 0.45;
-  drawSeal(ctx, identity, sealX, sealY, sealRadius);
-
-  const textX = sealX + sealRadius + (portrait ? 42 : 48);
-  const textWidth = width - textX - pad;
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
+  drawSeal(ctx, identity, pad + sealRadius, top + (portrait ? 87 : 68), sealRadius);
+  const byline = top + (portrait ? 32 : 24);
   ctx.fillStyle = palette.accent;
-  ctx.font = `800 ${portrait ? 27 : 25}px system-ui, sans-serif`;
-  ctx.fillText(String(kicker || '').toUpperCase(), textX, format.bandTop + (portrait ? 66 : 58));
-
-  ctx.fillStyle = palette.paper;
-  fittedFont(ctx, String(title || ''), textWidth, portrait ? 58 : 56, 34, 800);
-  ctx.fillText(String(title || ''), textX, format.bandTop + (portrait ? 137 : 126));
-
-  ctx.globalAlpha = 0.9;
-  fittedFont(ctx, String(repoLine || ''), textWidth, portrait ? 30 : 28, 21, 700);
-  ctx.fillText(String(repoLine || ''), textX, format.bandTop + (portrait ? 196 : 180));
-
-  ctx.globalAlpha = 0.78;
-  fittedFont(ctx, String(signature || ''), textWidth, portrait ? 27 : 25, 19, 600);
-  ctx.fillText(String(signature || ''), textX, format.bandTop + (portrait ? 245 : 226));
-
-  ctx.globalAlpha = 0.72;
-  ctx.fillStyle = palette.paper;
-  ctx.font = `600 ${portrait ? 24 : 22}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-  fittedFont(ctx, String(shareUrl || ''), width - pad * 2 - 260, portrait ? 24 : 22, 16, 600, 'ui-monospace, SFMono-Regular, Menlo, monospace');
-  ctx.fillText(String(shareUrl || ''), pad, height - (portrait ? 58 : 52));
-
+  ctx.font = `800 ${portrait ? 24 : 21}px system-ui, sans-serif`;
+  ctx.fillText(String(kicker || '').toUpperCase(), textX, byline, textWidth * 0.45);
   ctx.textAlign = 'right';
-  ctx.font = `700 ${portrait ? 24 : 22}px system-ui, sans-serif`;
+  ctx.fillStyle = palette.paper;
+  ctx.globalAlpha = 0.87;
+  fittedFont(ctx, signature, textWidth * 0.52, portrait ? 24 : 21, 17, 600);
+  ctx.fillText(signature, width - pad, byline, textWidth * 0.52);
+  ctx.globalAlpha = 1;
+
+  const write = postcardLettering(ctx, textX, textWidth, top, portrait, palette.paper, title, repoLine);
+  write();
+  const rule = height - (portrait ? 93 : 70);
   ctx.fillStyle = palette.accent;
-  ctx.globalAlpha = 0.84;
-  ctx.fillText(String(madeWith || ''), width - pad, height - (portrait ? 58 : 52));
+  ctx.globalAlpha = 0.5;
+  ctx.fillRect(pad, rule, width / 2 - pad - 18, 2);
+  ctx.fillRect(width / 2 + 18, rule, width / 2 - pad - 18, 2);
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'center';
+  ctx.font = '22px system-ui, sans-serif';
+  ctx.fillText('✦', width / 2, rule + 8);
+
+  const footer = height - (portrait ? 48 : 37);
+  ctx.textAlign = 'right';
+  ctx.font = `700 ${portrait ? 23 : 20}px system-ui, sans-serif`;
+  ctx.fillText(madeWith, width - pad, footer);
+  const available = width - pad * 2 - ctx.measureText(madeWith).width - 30;
+  ctx.textAlign = 'left';
+  ctx.globalAlpha = 0.82;
+  ctx.fillStyle = palette.paper;
+  fittedFont(ctx, shareUrl, available, portrait ? 23 : 20, 16, 600, 'ui-monospace, SFMono-Regular, Menlo, monospace');
+  ctx.fillText(shareUrl, pad, footer, available);
   ctx.globalAlpha = 1;
 
-  ctx.strokeStyle = palette.accent;
-  ctx.lineWidth = 2;
-  ctx.globalAlpha = 0.3;
-  roundedPath(ctx, pad - 18, format.bandTop + 22, width - pad * 2 + 36, height - format.bandTop - 105, 28);
-  ctx.stroke();
-  ctx.globalAlpha = 1;
-
-  return { width, height, orientation: format.id, identityHash: identity.hash, palette: identity.palette.name };
+  return { width, height, orientation: format.id, identityHash: identity.hash, palette: palette.name, write };
 }
 
 export function postcardCanvasToBlob(canvas) {

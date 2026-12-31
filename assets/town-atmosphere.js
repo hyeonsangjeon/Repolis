@@ -320,7 +320,8 @@ uniform vec2 basePixel;
 #ifdef TOWN_DEPTH
 uniform sampler2D sceneDepth;
 uniform mat4 inverseLens;
-uniform bool shadeContacts;
+uniform bool shadeContacts, smoothEdges;
+uniform float surfaceDetail;
 vec3 viewPoint(vec2 uv){
   float z=texture2D(sceneDepth,uv).r;
   vec4 pos=inverseLens*vec4(uv*2.-1.,z*2.-1.,1.);
@@ -346,7 +347,7 @@ float contactShadow(vec2 uv){
 #endif
 vec3 townFinish(vec3 rgb,vec2 uv,sampler2D source){
   #ifdef TOWN_DEPTH
-    if(shadeContacts){
+    if(smoothEdges){
       // Only soften high-contrast steps on the high-detail path. Keep the
       // compass lettering, small windows and sky free of a blanket blur.
       vec2 px=basePixel*.72;
@@ -354,9 +355,12 @@ vec3 townFinish(vec3 rgb,vec2 uv,sampler2D source){
       vec3 ay=texture2D(source,uv+vec2(0.,px.y)).rgb+texture2D(source,uv-vec2(0.,px.y)).rgb;
       vec3 mean=(ax+ay)*.25;
       float edge=length(mean-rgb)/(.18+length(rgb));
-      rgb=mix(rgb,mean,.46*smoothstep(.09,.5,edge));
-      rgb*=1.-contactShadow(uv)*vec3(1.,.95,.8);
+      // Reuse the same samples for gentle local contrast on tiles and wood.
+      // Fade it out before the edge filter takes over at silhouettes.
+      float detail=surfaceDetail*(1.-smoothstep(.04,.09,edge));
+      rgb=max(vec3(0.),mix(rgb,mean,.46*smoothstep(.09,.5,edge)-detail));
     }
+    if(shadeContacts) rgb*=1.-contactShadow(uv)*vec3(1.,.95,.8);
   #endif
   vec2 edge=uv-.5;
   return rgb*(1.03-.42*dot(edge,edge));

@@ -26,6 +26,8 @@ python3 scripts/test_house_garden.py
 node scripts/test-house-garden.mjs
 node scripts/smoke.mjs
 node scripts/test-visual-governor.mjs
+node scripts/test-graphics-quality.mjs
+node --check assets/graphics-picker.js
 node scripts/test-town-sound.mjs
 node scripts/test-peer-visibility.mjs
 node scripts/test-portable-town.mjs
@@ -139,4 +141,5 @@ node --check scripts/repository-exhibit-fixtures.mjs
 node --check scripts/discovery-browser-cases.mjs
 node --check scripts/gallery-browser-cases.mjs
 node --check scripts/outdoor-hud-browser-cases.mjs
+node --check scripts/graphics-browser-cases.mjs
 node --check scripts/workshop-browser-cases.mjs

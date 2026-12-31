@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="./assets/lagoon.css?v=5">
 <link rel="stylesheet" href="./assets/living-town.css?v=4">
 <link rel="stylesheet" href="./assets/year-album.css?v=1">
+<link rel="stylesheet" href="./assets/graphics-picker.css?v=1">
 <link rel="stylesheet" href="./assets/observatory/visit.css?v=1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <script>
@@ -582,26 +583,27 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   .btn.close { flex: 0 0 auto; min-width: 0; background: #f1e6d6; color: #6a523d; }
   .btn.chrono { background: linear-gradient(135deg,#4b3b8f,#6b4fb0); color: #fff; }
   /* Town Postcard Studio — one local canvas artifact, never uploaded */
-  #postcardModal { position: fixed; inset: 0; z-index: 35; display: none; align-items: center; justify-content: center;
+  #postcardModal { position: fixed; inset: var(--town-ui-top,0px) 0 auto; height: var(--town-ui-height,100dvh);
+    z-index: 35; display: none; align-items: center; justify-content: center;
     padding: max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px))
       max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));
     background: rgba(18,19,24,.68); backdrop-filter: blur(7px); }
   #postcardModal.show { display: flex; }
   .postcardStudio { --postcard-primary:#173d55; --postcard-accent:#f2b84b; position: relative; width: min(760px,100%);
-    max-height: calc(100dvh - 28px); overflow-y: auto; border-radius: 24px; background: #fffaf0; color: #33281f;
+    max-height: 100%; overflow-y: auto; overscroll-behavior: contain; border-radius: 24px; background: #fffaf0; color: #33281f;
     box-shadow: 0 28px 90px rgba(0,0,0,.48); animation: pop .22s cubic-bezier(.2,.9,.3,1.12); }
   .postcardStudio:focus { outline: none; }
   .postcardClose { position: absolute; z-index: 2; top: 12px; right: 12px; width: 44px; height: 44px; border: 0;
     border-radius: 999px; display: grid; place-items: center; cursor: pointer; background: rgba(255,255,255,.88);
     color: #4a3425; font-size: 17px; box-shadow: 0 4px 15px rgba(20,18,14,.18); }
   .postcardHead { padding: 20px 66px 14px 22px; border-bottom: 1px solid #eadbc5; }
-  .postcardHead .pk { color: var(--postcard-primary); font-size: 10.5px; font-weight: 900; letter-spacing: .12em; }
   .postcardHead h2 { margin: 3px 0 3px; font-size: 21px; color: #3f2b1f; }
   .postcardHead p { margin: 0; color: #8a6f52; font-size: 12px; line-height: 1.45; }
   #postcardPreview { position: relative; min-height: 260px; margin: 16px 18px 10px; border-radius: 16px; overflow: hidden;
     display: grid; place-items: center; background: linear-gradient(145deg,var(--postcard-primary),#172431);
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.14),0 8px 24px rgba(30,25,18,.18); }
-  #postcardCanvas { display: none; width: 100%; max-height: min(48vh,520px); object-fit: contain; background: #172431; }
+  #postcardCanvas { display: none; max-width: 100%; max-height: min(calc(var(--town-ui-height,100dvh) * .48),520px); width: auto; height: auto; touch-action: pan-y; }
+  #postcardPreview.ready { min-height: 0; width: fit-content; max-width: calc(100% - 32px); margin-inline: auto; }
   #postcardPreview.ready #postcardCanvas { display: block; }
   .postcardBusy { display: none; align-items: center; gap: 10px; padding: 22px; color: #fff8e9; font-size: 13px; font-weight: 700; text-align: center; }
   #postcardPreview.busy .postcardBusy, #postcardPreview.error .postcardBusy { display: flex; }
@@ -610,31 +612,44 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
     border-top-color: var(--postcard-accent); border-radius: 50%; animation: postcardSpin .8s linear infinite; }
   #postcardPreview.error .postcardSpinner { display: none; }
   @keyframes postcardSpin { to { transform: rotate(360deg); } }
-  #postcardStatus { min-height: 20px; margin: 0 22px; color: #6c5847; font-size: 11.5px; line-height: 1.45; }
+  .postcardFields { display: grid; gap: 7px; margin: 14px 18px 6px; }
+  .postcardFields label { display: flex; gap: 10px; align-items: center; min-height: 44px; padding: 0 13px; background: #fffefa;
+    border: 1px solid #dbc8a9; border-radius: 12px; color: var(--postcard-primary); font-size: 13px; font-weight: 800; }
+  .postcardFields label:focus-within { outline: 2px solid var(--postcard-primary); outline-offset: 1px; }
+  .postcardFields label:has([aria-invalid=true]) { border-color: #b44530; color: #b44530; }
+  .postcardFields label > span:first-child { min-width: 4.5em; }
+  .postcardFields input { min-width: 0; flex: 1; height: 42px; border: none; outline: none; background: transparent; color: #33281f;
+    font: inherit; font-size: 16px; font-weight: 500; text-overflow: ellipsis; }
+  .postcardFields input::placeholder { color: #826f5a; opacity: 1; }
+  .postcardFields small { font-variant-numeric: tabular-nums; font-size: 12px; }
+  #postcardStatus { margin: 0 20px; min-height: 18px; color: #6c5847; font-size: 12px; line-height: 1.45; }
   #postcardStatus.error { color: #b44530; font-weight: 700; }
   #postcardStatus.success { color: #2f7d5b; font-weight: 700; }
-  .postcardPrivacy { margin: 8px 22px 0; color: #a08464; font-size: 10.5px; line-height: 1.45; }
-  .postcardActions { padding: 14px 18px 20px; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+  .postcardPrivacy { margin: 6px 20px 0; color: #766044; font-size: 11px; line-height: 1.45; }
+  .postcardActions { padding: 12px 18px 16px; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
   .postcardActions button { min-height: 46px; border: 0; border-radius: 12px; padding: 9px 10px; cursor: pointer;
-    font: 800 12px/1.25 inherit; color: #4c3827; background: #efe3d2; }
+    font-family: inherit; font-weight: 800; color: #4c3827; background: #efe3d2; }
   .postcardActions button:hover:not(:disabled) { filter: brightness(.97); transform: translateY(-1px); }
   .postcardActions button:active:not(:disabled) { transform: translateY(1px); }
   .postcardActions button:disabled { cursor: wait; opacity: .48; }
-  .postcardActions .readme { grid-column: 1 / -1; color: #fff; background: #24292f; }
+  .postcardActions .readme { grid-column: 1 / -1; color: var(--postcard-primary); background: transparent; }
+  .postcardActions:has(#postcardShare[hidden]) .download { grid-column: span 2; }
   .postcardActions .primary { color: #fff; background: linear-gradient(145deg,var(--postcard-primary),#203744); }
   .postcardActions .download { color: #3d2b13; background: linear-gradient(145deg,var(--postcard-accent),#e2a63e); }
   .postcardActions [hidden] { display: none; }
   @media (max-width: 520px) {
-    .postcardStudio { max-height: calc(100dvh - 20px); border-radius: 20px; }
+    .postcardStudio { border-radius: 20px; }
     .postcardHead { padding: 16px 58px 11px 16px; }
     .postcardHead h2 { font-size: 18px; }
     .postcardHead p { font-size: 11px; }
     #postcardPreview { min-height: 230px; margin: 11px 12px 8px; }
-    #postcardCanvas { max-height: 49vh; }
+    #postcardCanvas { max-height: calc(var(--town-ui-height,100dvh) * .45); }
+    .postcardFields { margin: 10px 12px 6px; }
+    .postcardFields label { padding-inline: 10px; gap: 6px; font-size: 12px; }
     #postcardStatus, .postcardPrivacy { margin-inline: 16px; }
     .postcardActions { grid-template-columns: 1fr 1fr; padding: 12px 12px 16px; }
     .postcardActions button { min-height: 46px; font-size: 12px; }
-    #postcardShare, #postcardRetake { grid-column: 1 / -1; }
+    .postcardActions .download { grid-row: 1; }
   }
   /* Twin Towns — a two-person GitHub referral bridge, built entirely from public metadata */
   #twinModal { position: fixed; inset: 0; z-index: 74; display: none; align-items: center; justify-content: center;
@@ -2317,6 +2332,7 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
     <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 6-3v10l-6-3Z"/></svg>
     <span data-i18n="filmStart">익명 촬영 · 새로 입장</span>
   </button>
+  <div id="townGraphics"></div>
   <button id="townSound" class="badge" type="button" aria-pressed="false" data-sound>
     <svg class="townIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="mute" d="m16 10 5 5m0-5-5 5"/></svg>
     <span data-i18n="ambientSound">환경음과 음악</span>
@@ -2535,22 +2551,31 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   <section class="postcardStudio" tabindex="-1">
     <button id="postcardClose" class="postcardClose" type="button" data-i18n-aria="close" aria-label="닫기">✕</button>
     <header class="postcardHead">
-      <div class="pk" data-i18n="postcardKicker">TOWN POSTCARD STUDIO</div>
       <h2 id="postcardTitle" data-i18n="postcardTitle">타운 엽서 스튜디오</h2>
-      <p id="postcardSub" data-i18n="postcardSub">현재 카메라에 보이는 실제 마을을 엽서로 만들어요.</p>
+      <p id="postcardSub" data-i18n="postcardSub">빈칸에는 기본 문구가 들어가요. 쓴 글은 PNG에만 담겨요.</p>
     </header>
     <div id="postcardPreview" class="busy">
       <canvas id="postcardCanvas" role="img" data-i18n-aria="postcardCanvasAria" aria-label="생성된 타운 엽서"></canvas>
       <div class="postcardBusy" aria-hidden="true"><span class="postcardSpinner"></span><span id="postcardBusyText" data-i18n="postcardRendering">현재 마을 풍경을 현상하는 중…</span></div>
     </div>
+    <div class="postcardFields">
+      <label><span data-i18n="postcardHeadingLabel">제목</span>
+        <input id="postcardHeading" type="text" disabled maxlength="512" autocomplete="off" enterkeyhint="next" data-i18n-aria="postcardHeadingLabel" aria-describedby="postcardHeadingCount postcardStatus">
+        <small id="postcardHeadingCount">0/32</small>
+      </label>
+      <label><span data-i18n="postcardMessageLabel">한 줄 문구</span>
+        <input id="postcardMessage" type="text" disabled maxlength="512" autocomplete="off" enterkeyhint="done" data-i18n-aria="postcardMessageLabel" aria-describedby="postcardMessageCount postcardStatus">
+        <small id="postcardMessageCount">0/32</small>
+      </label>
+    </div>
     <div id="postcardStatus" role="status" aria-live="polite" aria-atomic="true"></div>
     <div class="postcardPrivacy" data-i18n="postcardPrivacy">모든 작업은 이 브라우저 안에서만 이뤄지며 이미지는 업로드되지 않아요.</div>
     <div class="postcardActions">
-      <button id="postcardReadme" class="readme" type="button" data-i18n="postcardReadme">GitHub 프로필 README 포털 복사</button>
-      <button id="postcardShare" class="primary" type="button" data-i18n="postcardShare" hidden>공유</button>
       <button id="postcardDownload" class="download" type="button" data-i18n="postcardDownload">PNG 저장</button>
-      <button id="postcardCopy" type="button" data-i18n="postcardCopy">링크 복사</button>
+      <button id="postcardShare" class="primary" type="button" data-i18n="postcardShare" hidden>공유</button>
       <button id="postcardRetake" type="button" data-i18n="postcardRetake">↻ 다시 찍기</button>
+      <button id="postcardCopy" type="button" data-i18n="postcardCopy">링크 복사</button>
+      <button id="postcardReadme" class="readme" type="button" data-i18n="postcardReadme">GitHub 프로필 README 포털 복사</button>
     </div>
   </section>
 </div>
@@ -3204,7 +3229,9 @@ import { createTownSound, townThemes } from './assets/town-sound.js?v=6';
 import { createTownWeather } from './assets/town-weather.js?v=4';
 import { createTravelUmbrella } from './assets/travel-umbrella.js?v=2';
 import { createAtelierWeather } from './assets/atelier-weather.js?v=1';
-import { createValley, skyFragment, contactShading } from './assets/town-atmosphere.js?v=4';
+import { createValley, skyFragment, contactShading } from './assets/town-atmosphere.js?v=5';
+import { graphicsPlan, isGraphicsMode, readGraphicsMode, saveGraphicsMode } from './assets/graphics-quality.js?v=1';
+import { createGraphicsPicker } from './assets/graphics-picker.js?v=1';
 import { kilnPaint, lampHalos, markGlass } from './assets/town-dusk.js?v=1';
 import { createMoon, lanternLevel, lanternLight, createFireflies, createMeteor, createStarShower } from './assets/town-night.js?v=3';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -3256,7 +3283,8 @@ import { createVillageGarden, gardenPart, plantAvenues, gardenView } from './ass
 import { createSeasonDecor } from './assets/town-seasons.js?v=8';
 import { CITY_STATE_SCHEMA, CITY_STATE_VERSION, REPO_NEWCOMER_DAYS, cityReferenceTimestamp, constructionScaffoldPlan, projectCityTime, resolveCitySeason, seasonPalette, visitSeasonDefaults } from './assets/city-time.js?v=calendar-v2';
 import { PORTABLE_TOWN_LIMITS, SAP_FLOW_LIMITS, UNDERCROFT_LIMITS, bindPortableResidentSlots, projectPortableTown, projectUndercroftArchive, projectWorldTreeChronicle, projectWorldTreeGrowth, resolveSapFlowMode } from './assets/world-tree/world-tree-state.js?v=undercroft-v1';
-import { analyzeTownFrame, composeTownPostcard, createCardShareUrl, createTownPostcardIdentity, createTownReadmePortal, flipPixelRows, postcardCanvasToBlob, postcardCaptureSize, postcardFormatForViewport, summarizeTownRepos } from './assets/town-postcard.js?v=town-postcard-v3';
+import { analyzeTownFrame, composeTownPostcard, createCardShareUrl, createTownPostcardIdentity, createTownReadmePortal, flipPixelRows, postcardCanvasToBlob, postcardCaptureSize, postcardFormatForViewport, summarizeTownRepos } from './assets/town-postcard.js?v=town-postcard-v4';
+import { cardCaption, captionLimit } from './assets/mail-card.js?v=3';
 import { summarizePublicTown } from './assets/public-town-proof.js?v=personal-ready-v1';
 import { createTwinTownLink, createTwinTownMatch } from './assets/twin-towns.js?v=twin-towns-v1';
 import { selectTownCreatorFields, summarizeTownCreator } from './assets/town-creator.js?v=creator-hall-v1';
@@ -3964,11 +3992,12 @@ const I18N = {
     twinPrivacy:'공개 레포 메타데이터만 사용하며 로그인이나 새 백엔드가 필요하지 않아요.',
     postcardMenu:'타운 엽서 만들기', postcardMenuSub:'지금 보이는 마을을 PNG로',
     postcardKiosk:'타운 포토 키오스크', postcardReached:' — 지금 보이는 마을을 엽서로 남기는 포토 키오스크. <span class="key">Enter</span> 또는 클릭으로 열기',
-    postcardKicker:'TOWN POSTCARD STUDIO', postcardTitle:'타운 엽서 스튜디오', postcardSub:'현재 카메라에 보이는 실제 마을을 엽서로 만들어요.',
-    postcardCanvasAria:'생성된 타운 엽서', postcardRendering:'현재 마을 풍경을 현상하는 중…', postcardReady:'엽서가 준비됐어요. 기기에서 공유하거나 PNG로 저장하세요.',
+    postcardKicker:'TOWN POSTCARD STUDIO', postcardTitle:'타운 엽서 스튜디오', postcardSub:'빈칸에는 기본 문구가 들어가요. 쓴 글은 PNG에만 담겨요.',
+    postcardHeadingLabel:'제목', postcardMessageLabel:'한 줄 문구', postcardLimit:'제목과 문구는 각각 {limit}자까지 쓸 수 있어요.',
+    postcardCanvasAria:'생성된 타운 엽서', postcardRendering:'현재 마을 풍경을 현상하는 중…', postcardReady:'엽서를 PNG로 저장하거나 공유할 수 있어요.',
     postcardRetake:'↻ 다시 찍기', postcardShare:'공유', postcardDownload:'PNG 저장', postcardCopy:'링크 복사', postcardReadme:'GitHub 프로필 README 포털 복사',
     postcardPrivacy:'모든 작업은 이 브라우저 안에서만 이뤄지며 이미지는 업로드되지 않아요.',
-    postcardFallback:'이 기기는 이미지 공유를 지원하지 않아 PNG 저장과 링크 복사를 사용할 수 있어요.',
+    postcardFallback:'이 기기에서는 PNG로 저장할 수 있어요.',
     postcardCaptureBlank:'WebGL 장면이 비어 있어 엽서를 만들지 못했어요. 카메라를 조금 움직인 뒤 다시 찍어 주세요.',
     postcardCaptureContext:'WebGL 연결이 끊겨 엽서를 만들 수 없어요. 페이지를 새로고침한 뒤 다시 시도해 주세요.',
     postcardCaptureSecurity:'브라우저 보안 정책(CORS)이 장면 캡처를 막았어요. 링크 복사는 계속 사용할 수 있어요.',
@@ -4437,11 +4466,12 @@ const I18N = {
     twinPrivacy:'Uses public repository metadata only — no login or new backend required.',
     postcardMenu:'Make a town postcard', postcardMenuSub:'Turn this live view into a PNG',
     postcardKiosk:'Town Photo Kiosk', postcardReached:' — turn the town in your current camera into a postcard. Press <span class="key">Enter</span> or click to open',
-    postcardKicker:'TOWN POSTCARD STUDIO', postcardTitle:'Town Postcard Studio', postcardSub:'Make a postcard from the real town currently in your camera.',
-    postcardCanvasAria:'Generated town postcard', postcardRendering:'Developing the current town view…', postcardReady:'Your postcard is ready. Share it from this device or save the PNG.',
+    postcardKicker:'TOWN POSTCARD STUDIO', postcardTitle:'Town Postcard Studio', postcardSub:'Leave a field blank to keep its original text. Your words appear only on the PNG.',
+    postcardHeadingLabel:'Title', postcardMessageLabel:'Message', postcardLimit:'Use up to {limit} characters per field.',
+    postcardCanvasAria:'Generated town postcard', postcardRendering:'Developing the current town view…', postcardReady:'Your PNG is ready to save or share.',
     postcardRetake:'↻ Retake', postcardShare:'Share', postcardDownload:'Download PNG', postcardCopy:'Copy link', postcardReadme:'Copy GitHub profile README portal',
     postcardPrivacy:'Everything stays in this browser. The image is never uploaded.',
-    postcardFallback:'This device cannot share an image file, so Download PNG and Copy link remain available.',
+    postcardFallback:'Your PNG is ready to save on this device.',
     postcardCaptureBlank:'The WebGL frame was blank. Move the camera a little, then retake the postcard.',
     postcardCaptureContext:'The WebGL context was lost. Reload the page, then try again.',
     postcardCaptureSecurity:'The browser security policy (CORS) blocked capture. You can still copy the town link.',
@@ -4637,6 +4667,7 @@ const t = k => (I18N[LANG] && I18N[LANG][k]!=null) ? I18N[LANG][k] : (I18N.en[k]
 const tf = (k,vars) => { let s=String(t(k)); if(vars) for(const kk in vars) s=s.split('{'+kk+'}').join(vars[kk]); return s; };
 let refreshTrioBook,seventh=null;
 function applyLang(){
+  _refreshGraphicsPicker();
   refreshTrioBook?.();seventh?.refresh();
   document.documentElement.lang = LANG;
   document.querySelectorAll('[data-i18n]').forEach(el=>{ const v=t(el.dataset.i18n); if(v!=null) el.textContent=v; });
@@ -4755,9 +4786,38 @@ let arrivalContextLost=false;
 const _desktopFinePointer=matchMedia('(pointer:fine)');
 const _desktopFrameDropGuard=()=>_desktopFinePointer.matches&&innerWidth*innerHeight>=900000;
 let _renderQualityDesktopGuard=_desktopFrameDropGuard();
-const _rendererDpr=()=>Math.min(devicePixelRatio,_desktopFrameDropGuard()?1:1.25,Math.sqrt(3200000/Math.max(1,innerWidth*innerHeight)));
-renderer.setPixelRatio(_rendererDpr());
-renderer.setSize(innerWidth, innerHeight);
+const graphicsPreference=readGraphicsMode(window);
+const graphicsMaxSide=Math.min(renderer.capabilities.maxTextureSize,
+  renderer.getContext().getParameter(renderer.getContext().MAX_RENDERBUFFER_SIZE),
+  ...renderer.getContext().getParameter(renderer.getContext().MAX_VIEWPORT_DIMS));
+let graphicsFallback=false,graphicsPicker=null,graphicsDensity=devicePixelRatio;
+function _graphicsPlan(tier){
+  return graphicsPlan({mode:graphicsPreference.mode,tier,compact:LOW_END||IS_MOBILE,fine:_desktopFrameDropGuard(),
+    width:Math.max(1,innerWidth),height:Math.max(1,innerHeight),dpr:graphicsDensity,maxSide:graphicsMaxSide,fallback:graphicsFallback});
+}
+let graphics=_graphicsPlan(LOW_END?1:0);
+function _sizeTownCanvas(){
+  // Set size and density together. Resizing twice can transiently allocate a supersized buffer.
+  const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);
+  const minSize=Math.ceil(1/graphics.ratio);
+  renderer.setDrawingBufferSize(Math.max(minSize,w),Math.max(minSize,h),graphics.ratio);
+  renderer.domElement.style.width=w+'px';
+  renderer.domElement.style.height=h+'px';
+}
+_sizeTownCanvas();
+function _graphicsState(){
+  return {...graphicsPreference,effective:graphics.effective,width:renderer.domElement.width,height:renderer.domElement.height,
+    limited:graphics.limited,recovering:arrivalContextLost,fallback:graphicsFallback,shadow:graphics.shadow};
+}
+function _refreshGraphicsPicker(){ graphicsPicker?.update(_graphicsState(),LANG); }
+function _chooseGraphics(mode){
+  if(arrivalContextLost||!isGraphicsMode(mode)) return;
+  if(graphicsPreference.mode===mode&&!graphicsFallback&&graphicsPreference.saved) return;
+  graphicsPreference.mode=mode;
+  graphicsPreference.saved=saveGraphicsMode(window,mode);
+  graphicsFallback=false;
+  _resizeViewportQuality();
+}
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;                     // perf: 태양·건물 고정 → 그림자는 활동 중에만 갱신(animate), 유휴 시 동결
@@ -4829,10 +4889,14 @@ function _installShadowMetrics(){
   wrapped.__repolisMetrics=true; shadowMap.render=wrapped;
 }
 if(_DIAGNOSTICS) _installShadowMetrics();
-renderer.domElement.addEventListener('webglcontextlost',event=>{ event.preventDefault(); arrivalContextLost=true;
+renderer.domElement.addEventListener('webglcontextlost',event=>{ event.preventDefault(); arrivalContextLost=true; _refreshGraphicsPicker();
   _suspendGpuTimer(); RENDER_METRICS.lastStartedAt=0; window.REPOLIS_ARRIVAL.fail('context_lost'); });
 renderer.domElement.addEventListener('webglcontextrestored',()=>{ if(_DIAGNOSTICS){ _installShadowMetrics(); _installGpuTimer(); } invalidateTownShadows('context-restored'); if(typeof _restoreProceduralSurfaceTextures==='function') _restoreProceduralSurfaceTextures(); if(MEMORIAL_TREE) MEMORIAL_TREE.bloomDirty=true; if(typeof _undercroftContextRestored==='function') _undercroftContextRestored(); if(typeof _repositoryAtelierContextRestored==='function') _repositoryAtelierContextRestored();
-  arrivalContextLost=false; window.REPOLIS_ARRIVAL.contextRestored(); });
+  arrivalContextLost=false;
+  // Avoid immediately replaying a large GPU allocation after a lost context.
+  graphicsFallback=graphicsPreference.mode!=='eco';
+  _resizeViewportQuality();
+  window.REPOLIS_ARRIVAL.contextRestored(); });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) RENDER_METRICS.lastStartedAt=0; });
 
 /* ---- device quality tier: gate detail density so mobile/low-end lower overdraw without touching desktop ---- */
@@ -4932,28 +4996,31 @@ const WORLD_TREE_SAP_MODE=resolveSapFlowMode(WORLD_TREE_RECORD.lastSapFlow,{redu
 await townArtReady;
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(CITY_SEASON_STYLE.fog, 28, 206);
-const camera = new THREE.PerspectiveCamera(54, innerWidth/innerHeight, 0.1, 760);
-const _cappedTargetDpr=(cap,maxPixels)=>Math.min(renderer.getPixelRatio(),cap,Math.sqrt(maxPixels/Math.max(1,innerWidth*innerHeight)));
+const camera = new THREE.PerspectiveCamera(54, Math.max(1,innerWidth)/Math.max(1,innerHeight), 0.1, 760);
+// The tree stays at a fraction of the main buffer, even on native 4K.
+const _cappedTargetDpr=(cap,maxPixels)=>Math.min(renderer.getPixelRatio(),
+  graphics.glowScale*Math.min(cap,Math.sqrt(maxPixels/Math.max(1,innerWidth*innerHeight))));
+const _treePixels=(size,dpr)=>Math.max(1,Math.round(size*dpr));
 const _treeEmissiveTargetDpr=()=>_cappedTargetDpr(_desktopFrameDropGuard()?0.55:0.75,_desktopFrameDropGuard()?700000:1200000);
 const _treeBloomTargetDpr=()=>_cappedTargetDpr(_desktopFrameDropGuard()?0.45:LOW_END?0.5:0.625,_desktopFrameDropGuard()?500000:900000);
-let baseTargetDpr=_cappedTargetDpr(1.25,3200000),
+let baseTargetDpr=renderer.getPixelRatio(),
   treeEmissiveDpr=_treeEmissiveTargetDpr(),
   treeBloomDpr=_treeBloomTargetDpr(),
-  finalCompositeDpr=_cappedTargetDpr(1.25,3200000);
+  finalCompositeDpr=baseTargetDpr;
 const makeLinearTarget=(width,height,depthBuffer=true)=>{ const target=new THREE.WebGLRenderTarget(width,height,{type:THREE.HalfFloatType,depthBuffer,stencilBuffer:false}); target.texture.colorSpace=THREE.LinearSRGBColorSpace; return target; };
-const baseTarget=makeLinearTarget(Math.round(innerWidth*baseTargetDpr),Math.round(innerHeight*baseTargetDpr));
+const baseTarget=makeLinearTarget(renderer.domElement.width,renderer.domElement.height);
 const TOWN_CONTACTS=renderer.capabilities.isWebGL2&&!LOW_END&&!IS_MOBILE;
 if(TOWN_CONTACTS) baseTarget.depthTexture=_surfacePrivateUuid('town-depth',()=>new THREE.DepthTexture(baseTarget.width,baseTarget.height));
-const emissiveTarget=makeLinearTarget(Math.round(innerWidth*treeEmissiveDpr),Math.round(innerHeight*treeEmissiveDpr));
-const bloomTarget=makeLinearTarget(Math.round(innerWidth*treeBloomDpr),Math.round(innerHeight*treeBloomDpr),false);
-const treeComposer=new EffectComposer(renderer,bloomTarget); treeComposer.renderToScreen=false; treeComposer.setPixelRatio(1); treeComposer.setSize(Math.round(innerWidth*treeBloomDpr),Math.round(innerHeight*treeBloomDpr));
+const emissiveTarget=makeLinearTarget(_treePixels(innerWidth,treeEmissiveDpr),_treePixels(innerHeight,treeEmissiveDpr));
+const bloomTarget=makeLinearTarget(_treePixels(innerWidth,treeBloomDpr),_treePixels(innerHeight,treeBloomDpr),false);
+const treeComposer=new EffectComposer(renderer,bloomTarget); treeComposer.renderToScreen=false; treeComposer.setPixelRatio(1);
 const treeInputPass=new TexturePass(emissiveTarget.texture,1); treeComposer.addPass(treeInputPass);
 const worldBloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),1.35,0.58,0.06); worldBloom.renderTargetsHorizontal[0].texture.colorSpace=THREE.LinearSRGBColorSpace; treeComposer.addPass(worldBloom);
 const bloomInternalTargets=[worldBloom.renderTargetBright,...worldBloom.renderTargetsHorizontal,...worldBloom.renderTargetsVertical];
 bloomInternalTargets.forEach(target=>{ target.depthBuffer=false; target.stencilBuffer=false; });
-const finalTarget=makeLinearTarget(Math.round(innerWidth*finalCompositeDpr),Math.round(innerHeight*finalCompositeDpr),false);
-const finalComposer=new EffectComposer(renderer,finalTarget); finalComposer.setPixelRatio(finalCompositeDpr); finalComposer.setSize(innerWidth,innerHeight);
-const finalMix=new ShaderPass(new THREE.ShaderMaterial({uniforms:{shadeTown:{value:false},basePixel:{value:new THREE.Vector2()},sceneDepth:{value:null},inverseLens:{value:null},shadeContacts:{value:false},baseTexture:{value:baseTarget.texture},bloomTexture:{value:worldBloom.renderTargetsHorizontal[0].texture},baseWeight:{value:1},bloomWeight:{value:1},
+const finalTarget=makeLinearTarget(baseTarget.width,baseTarget.height,false);
+const finalComposer=new EffectComposer(renderer,finalTarget); finalComposer.setPixelRatio(1);
+const finalMix=new ShaderPass(new THREE.ShaderMaterial({uniforms:{shadeTown:{value:false},basePixel:{value:new THREE.Vector2()},sceneDepth:{value:null},inverseLens:{value:null},shadeContacts:{value:false},smoothEdges:{value:false},surfaceDetail:{value:0},baseTexture:{value:baseTarget.texture},bloomTexture:{value:worldBloom.renderTargetsHorizontal[0].texture},baseWeight:{value:1},bloomWeight:{value:1},
   bloomBounds:{value:new THREE.Vector4(0,0,1,1)},bloomFeather:{value:new THREE.Vector2(0.02,0.02)},bloomUvScale:{value:new THREE.Vector2(1,1)},bloomUvOffset:{value:new THREE.Vector2()}},
   defines:TOWN_CONTACTS?{TOWN_DEPTH:1}:{},
   depthTest:false,depthWrite:false,
@@ -5141,7 +5208,9 @@ function _renderWorldTreeFrame(){
     finalMix.uniforms.sceneDepth.value=baseTarget.depthTexture;
     finalMix.uniforms.inverseLens.value=camera.projectionMatrixInverse;
     finalMix.uniforms.basePixel.value.set(1/baseTarget.width,1/baseTarget.height);
-    finalMix.uniforms.shadeContacts.value=VISUAL_GOVERNOR_STATE.tier===0&&camera.near<1;
+    finalMix.uniforms.shadeContacts.value=VISUAL_GOVERNOR_STATE.tier===0&&!graphics.eco&&camera.near<1;
+    finalMix.uniforms.smoothEdges.value=finalMix.uniforms.shadeContacts.value||graphics.detail;
+    finalMix.uniforms.surfaceDetail.value=graphics.ultra?0.16:graphics.detail?0.10:0;
   }
   const finalToken=_beginMeasuredPass('final'); finalComposer.render(); _recordRenderPass('final',finalToken);
   if(MEMORIAL_TREE){ if(forceProofLayer) _setWorldTreeGlowLayers(false);
@@ -5445,7 +5514,7 @@ function updateFountains(dt){
 const hemi = new THREE.HemisphereLight(0xcfeee8, 0x86996a, 0.85); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffe2b0, 1.45);
 sun.position.set(38, 46, 30); sun.castShadow = true;
-sun.shadow.mapSize.set(2048,2048);   // 화질 원복(그림자 선명). autoUpdate=false라 유휴 시 재렌더 0, 활동 중에만 갱신 → 화질·성능 양립
+sun.shadow.mapSize.set(graphics.shadow,graphics.shadow);
 sun.shadow.camera.near=1; sun.shadow.camera.far=408;
 sun.shadow.camera.left=-150; sun.shadow.camera.right=150;
 sun.shadow.camera.top=150; sun.shadow.camera.bottom=-150;
@@ -14296,11 +14365,13 @@ if(cityMode!=='portal'&&!cityError&&REPOS.length&&GH_LOGIN_RE.test(_reqTwin)&&_r
 /* ====================== 📸 TOWN POSTCARD STUDIO ====================== */
 const postcardModal=document.getElementById('postcardModal'),postcardStudio=postcardModal.querySelector('.postcardStudio'),
   postcardPreview=document.getElementById('postcardPreview'),postcardCanvas=document.getElementById('postcardCanvas'),
+  postcardHeading=document.getElementById('postcardHeading'),postcardMessage=document.getElementById('postcardMessage'),
   postcardBusyText=document.getElementById('postcardBusyText'),postcardStatus=document.getElementById('postcardStatus'),
   postcardClose=document.getElementById('postcardClose'),postcardRetake=document.getElementById('postcardRetake'),
   postcardShare=document.getElementById('postcardShare'),postcardDownload=document.getElementById('postcardDownload'),
   postcardCopy=document.getElementById('postcardCopy'),postcardReadme=document.getElementById('postcardReadme'),postcardMenuBtn=document.getElementById('postcardMenuBtn');
 const POSTCARD={open:false,busy:false,blob:null,entry:'menu',previousFocus:null,pausedTour:null,renderId:0,renderPromise:null,
+  write:null,editTimer:null,
   forceBlank:false,forceFallback:false,activeTargets:0,renders:0,failures:0,last:null,lastStatus:null,resourceBefore:null,resourceAfter:null,stateRestored:null};
 
 function _postcardShareUrl(){
@@ -14350,10 +14421,11 @@ function _postcardCanShare(){
 }
 function _syncPostcardActions(){
   const ready=!!POSTCARD.blob&&!POSTCARD.busy,canShare=ready&&_postcardCanShare();
-  postcardRetake.disabled=POSTCARD.busy;
+  postcardHeading.disabled=postcardMessage.disabled=!POSTCARD.write||POSTCARD.busy;
+  postcardRetake.disabled=POSTCARD.busy||!!postcardStudio.querySelector('input[aria-invalid=true]');
   postcardDownload.disabled=!ready;
   postcardShare.disabled=!ready;
-  postcardShare.hidden=!canShare;
+  if(ready||!POSTCARD.open) postcardShare.hidden=!canShare;
   postcardCopy.disabled=false;
   return canShare;
 }
@@ -14367,6 +14439,56 @@ function syncPostcardStudioLang(){
   _syncPostcardActions();
 }
 window.__postcardLangRefresh=syncPostcardStudioLang;
+
+function _invalidatePostcardPNG(){
+  clearTimeout(POSTCARD.editTimer); POSTCARD.editTimer=null;
+  POSTCARD.blob=null;
+  return ++POSTCARD.renderId;
+}
+function _postcardField(input){
+  const note=cardCaption(input.value);
+  input.setAttribute('aria-invalid',String(!note.valid));
+  document.getElementById(input.id+'Count').textContent=note.count+'/'+captionLimit;
+  return note;
+}
+function _postcardReady(){
+  const native=_syncPostcardActions();
+  if(!POSTCARD.lastStatus?.key) _postcardStatusSet(native?'postcardReady':'postcardFallback',native?'success':'');
+}
+function _editPostcard(event){
+  if(!POSTCARD.open||POSTCARD.busy||!POSTCARD.write) return;
+  const id=_invalidatePostcardPNG();
+  if(event.isComposing){ _syncPostcardActions(); return; }
+  const heading=_postcardField(postcardHeading),message=_postcardField(postcardMessage);
+  _syncPostcardActions();
+  if(!heading.valid||!message.valid){
+    _postcardStatusSet('postcardLimit','error',{limit:captionLimit}); return;
+  }
+  POSTCARD.write(heading.text,message.text);
+  if(POSTCARD.lastStatus?.key!=='postcardReady'&&POSTCARD.lastStatus?.key!=='postcardFallback') _postcardStatusSet('');
+  // Preview instantly, but encode only after typing pauses. A retake, close or
+  // newer keystroke invalidates even a PNG already being encoded by the browser.
+  POSTCARD.editTimer=setTimeout(async()=>{
+    POSTCARD.editTimer=null;
+    try{
+      const blob=await postcardCanvasToBlob(postcardCanvas);
+      if(id!==POSTCARD.renderId) return;
+      POSTCARD.blob=blob; POSTCARD.last.bytes=blob.size;
+      _postcardReady();
+    }catch(error){
+      if(id===POSTCARD.renderId) _postcardStatusSet('postcardDownloadFailed','error');
+    }
+  },180);
+}
+for(const input of [postcardHeading,postcardMessage]){
+  input.addEventListener('input',_editPostcard);
+  input.addEventListener('compositionend',_editPostcard);
+  input.addEventListener('keydown',event=>{
+    if(event.isComposing||event.keyCode===229||event.key!=='Enter') return;
+    event.preventDefault();
+    if(input===postcardHeading) postcardMessage.focus(); else input.blur();
+  });
+}
 
 function _postcardCaptureError(code,cause){ const error=new Error(code); error.code=code; if(cause) error.cause=cause; return error; }
 function _postcardFailure(error){
@@ -14412,8 +14534,8 @@ function _capturePostcardComposite(){
 }
 async function renderTownPostcard(trigger='retake'){
   if(POSTCARD.busy) return POSTCARD.renderPromise;
-  const renderId=++POSTCARD.renderId,started=performance.now();
-  POSTCARD.busy=true; POSTCARD.blob=null; POSTCARD.last=null;
+  const renderId=_invalidatePostcardPNG(),started=performance.now();
+  POSTCARD.busy=true; POSTCARD.write=null; POSTCARD.last=null;
   _postcardPreviewSet('busy','postcardRendering'); _postcardStatusSet(''); _syncPostcardActions();
   POSTCARD.renderPromise=(async()=>{
     let frame=null;
@@ -14425,11 +14547,15 @@ async function renderTownPostcard(trigger='retake'){
       const growthYear=document.body.classList.contains('growth-replay-active')?Number(new URLSearchParams(location.search).get('growth')):NaN;
       const growthIndex=Number.isFinite(growthYear)?townGrowthIndexForYear(TOWN_GROWTH,growthYear):-1;
       const growthShot=growthIndex>=0?townGrowthSnapshot(TOWN_GROWTH,growthIndex):null;
-      const composed=composeTownPostcard({canvas:postcardCanvas,sourceCanvas:frame.canvas,format,identity,
+      const print={canvas:postcardCanvas,sourceCanvas:frame.canvas,format,identity,
         kicker:growthShot?t('growthKicker'):yearEdition?'✦  REPOLIS  ✦  '+(LANG==='ko'?'분수 광장':'Fountain Square'):t('postcardKicker'),
         title:yearEdition||'@'+currentUser+' · '+(growthShot?String(growthShot.year):(cityMode==='public'?tf('townOf',{user:currentUser}):t('myCity'))),
         repoLine:yearEdition?(LANG==='ko'?'함께 별을 세던 밤을 기억해요.':'Remember the night we counted stars together.') :growthShot?tf('growthPostcardRepoCount',{count:growthShot.visibleCount,year:growthShot.year}):tf('postcardRepoCount',{count:REPOS.length}),
-        signature:yearEdition?'@'+currentUser+'  ·  '+tf('postcardRepoCount',{count:REPOS.length}):growthShot?tf('growthPostcardSignature',{first:TOWN_GROWTH.firstYear}):_postcardSummary(),shareUrl,madeWith:t('postcardMadeWith')});
+        signature:yearEdition?'@'+currentUser+'  ·  '+tf('postcardRepoCount',{count:REPOS.length}):growthShot?tf('growthPostcardSignature',{first:TOWN_GROWTH.firstYear}):_postcardSummary(),shareUrl,madeWith:t('postcardMadeWith')};
+      const composed=composeTownPostcard(print);
+      postcardHeading.placeholder=print.title; postcardMessage.placeholder=print.repoLine;
+      const heading=_postcardField(postcardHeading),message=_postcardField(postcardMessage);
+      if(heading.text||message.text) composed.write(heading.text,message.text);
       if(yearEdition)stitchWishes(postcardCanvas.getContext('2d'),format);
       const blob=await postcardCanvasToBlob(postcardCanvas);
       if(renderId!==POSTCARD.renderId) return false;
@@ -14437,20 +14563,19 @@ async function renderTownPostcard(trigger='retake'){
         captureWidth:frame.width,captureHeight:frame.height,nonblank:!frame.stats.blank,spread:frame.stats.spread,opaqueRatio:+frame.stats.opaqueRatio.toFixed(3),
         bytes:blob.size,identityHash:composed.identityHash,palette:composed.palette,day:isNight?'night':'day',
         renderMs:+(performance.now()-started).toFixed(1)};
-      POSTCARD.renders++;
-      _postcardPreviewSet('ready'); const native=_syncPostcardActions();
-      _postcardStatusSet(native?'postcardReady':'postcardFallback',native?'success':'');
+      POSTCARD.renders++; POSTCARD.write=composed.write; POSTCARD.busy=false;
+      _postcardPreviewSet('ready'); _postcardReady();
       track('postcard_render',{ok:true,trigger,orientation:composed.orientation,width:composed.width,height:composed.height});
       return true;
     }catch(error){
       if(renderId!==POSTCARD.renderId) return false;
       POSTCARD.failures++;
       const failure=_postcardFailure(error); POSTCARD.last={ok:false,trigger,reason:failure.reason,renderMs:+(performance.now()-started).toFixed(1)};
-      _postcardPreviewSet('error',failure.key); _postcardStatusSet(failure.key,'error'); _syncPostcardActions();
+      _postcardPreviewSet('error',failure.key); _postcardStatusSet(failure.key,'error');
       track('postcard_render',{ok:false,trigger,reason:failure.reason}); return false;
     }finally{
       if(frame&&frame.canvas){ frame.canvas.width=1; frame.canvas.height=1; }
-      if(renderId===POSTCARD.renderId){ POSTCARD.busy=false; _syncPostcardActions(); }
+      if(renderId===POSTCARD.renderId&&POSTCARD.busy){ POSTCARD.busy=false; _syncPostcardActions(); }
     }
   })();
   return POSTCARD.renderPromise;
@@ -14468,14 +14593,22 @@ function openPostcardStudio(entry='menu'){
   panel.classList.add('hidden'); menuBtn.setAttribute('aria-expanded','false'); passportEl.classList.add('hidden');
   document.getElementById('station').classList.add('hidden'); if(typeof closeMap==='function') closeMap();
   modalOpen=true; postcardModal.classList.add('show'); postcardModal.setAttribute('aria-hidden','false');
+  postcardStudio.scrollTop=0;
   syncPostcardStudioLang(); track('postcard_open',{entry:POSTCARD.entry,orientation:postcardFormatForViewport(innerWidth,innerHeight).id});
-  setTimeout(()=>{ try{ postcardClose.focus(); }catch(e){} },0);
+  setTimeout(()=>{ if(POSTCARD.open) postcardClose.focus({preventScroll:true}); },0);
   renderTownPostcard('open'); return true;
 }
 function closePostcardStudio(){
   yearEdition='';
   if(!POSTCARD.open) return false;
   POSTCARD.open=false; postcardModal.classList.remove('show'); postcardModal.setAttribute('aria-hidden','true');
+  _invalidatePostcardPNG();
+  POSTCARD.busy=false; POSTCARD.renderPromise=null; POSTCARD.write=null;
+  postcardCanvas.width=postcardCanvas.height=1;
+  for(const input of [postcardHeading,postcardMessage]){
+    input.value=input.placeholder=''; _postcardField(input);
+  }
+  _syncPostcardActions();
   modalOpen=document.body.classList.contains('growth-replay-active');
   if(modalOpen){ const replay=document.getElementById('growthReplay'),panel=replay?.querySelector('.growthPanel');
     if(panel) panel.inert=false; replay?.setAttribute('aria-hidden','false'); }
@@ -14544,7 +14677,7 @@ async function copyPostcardReadme(){
   if(ok) maybeStarNudge('profile_readme');
   return ok;
 }
-function _postcardFocusables(){ return [...postcardStudio.querySelectorAll('button:not([disabled])')].filter(button=>!button.hidden); }
+function _postcardFocusables(){ return [...postcardStudio.querySelectorAll(':is(button,input):not([disabled]):not([hidden])')]; }
 postcardModal.addEventListener('keydown',event=>{
   if(event.isComposing||event.keyCode===229)return;
   if(event.key==='Escape'){ event.preventDefault(); event.stopPropagation(); closePostcardStudio(); return; }
@@ -19552,6 +19685,7 @@ function _applyVisualGovernorTier(reason='transition'){
     if(active) shadowActive++; }
   runtime.shadowActive=shadowActive; runtime.shadowTotal=BUILDING_LOD_PROTO.entries.length;
   if(shadowChanged) invalidateTownShadows('visual-governor');
+  if(graphicsPicker&&graphicsPreference.mode==='auto'&&!graphicsFallback) _resizeViewportQuality();
   if(runtime.appliedTier!==state.tier){ runtime.appliedTier=state.tier; BUILDING_LOD_PROTO.lastFrame=-999; _updateBuildingLodPrototype(renderedFrame,true); }
 }
 function _visualGovernorExclusionReason(idle){
@@ -19629,6 +19763,8 @@ function animate(){
     if(mailTrip&&!mailTrip.journal)townSound.update({night:true,phase:'lanterns',fountainDistance:12});
     else updateTownSound();
   }
+  // A monitor switch can change DPR without a resize or media query event.
+  if((renderedFrame&15)===0&&graphicsDensity!==devicePixelRatio) _resizeViewportQuality();
   _visualGovernorTick(_now,_idleCapped);
   if(_undercroftFrame(dt)) return;
   if(_repositoryAtelierFrame(dt)) return;   // one explicit gate: room or frozen transition, never the exterior simulation too
@@ -19972,17 +20108,35 @@ function animate(){
 FIRST_ARRIVAL.initialized=true;
 requestAnimationFrame(animate);
 function _resizeViewportQuality(){ const previousDesktopGuard=_renderQualityDesktopGuard;
+  if(arrivalContextLost) return;
+  const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);
+  graphicsDensity=devicePixelRatio;
+  graphics=_graphicsPlan(VISUAL_GOVERNOR_STATE.tier);
   if(mailTrip)mailTrip.redraw=true;
-  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setPixelRatio(_rendererDpr()); renderer.setSize(innerWidth,innerHeight);
+  camera.aspect=w/h; camera.updateProjectionMatrix();
+  const oldSize=renderer.getSize(new THREE.Vector2());
+  if(oldSize.x!==w||oldSize.y!==h||renderer.getPixelRatio()!==graphics.ratio) _sizeTownCanvas();
   if(REPOSITORY_ATELIER?.created&&REPOSITORY_ATELIER.repo) _drawRepositoryAtelierActions(REPOSITORY_ATELIER.repo);
-  baseTargetDpr=_cappedTargetDpr(1.25,3200000); treeEmissiveDpr=_treeEmissiveTargetDpr(); treeBloomDpr=_treeBloomTargetDpr(); finalCompositeDpr=_cappedTargetDpr(1.25,3200000);
-  baseTarget.setSize(Math.round(innerWidth*baseTargetDpr),Math.round(innerHeight*baseTargetDpr)); emissiveTarget.setSize(Math.round(innerWidth*treeEmissiveDpr),Math.round(innerHeight*treeEmissiveDpr));
-  treeComposer.setSize(Math.round(innerWidth*treeBloomDpr),Math.round(innerHeight*treeBloomDpr)); finalComposer.setPixelRatio(finalCompositeDpr); finalComposer.setSize(innerWidth,innerHeight);
+  baseTargetDpr=renderer.getPixelRatio(); treeEmissiveDpr=_treeEmissiveTargetDpr(); treeBloomDpr=_treeBloomTargetDpr(); finalCompositeDpr=baseTargetDpr;
+  // Match the actual integer drawing buffer all the way through the output pass.
+  baseTarget.setSize(renderer.domElement.width,renderer.domElement.height);
+  finalComposer.setSize(baseTarget.width,baseTarget.height);
+  emissiveTarget.setSize(_treePixels(w,treeEmissiveDpr),_treePixels(h,treeEmissiveDpr));
+  const bw=_treePixels(w,treeBloomDpr),bh=_treePixels(h,treeBloomDpr);
+  if(bloomTarget.width!==bw||bloomTarget.height!==bh) treeComposer.setSize(bw,bh);
+  if(sun.shadow.mapSize.x!==graphics.shadow){
+    sun.shadow.mapSize.set(graphics.shadow,graphics.shadow);
+    sun.shadow.map?.setSize(graphics.shadow,graphics.shadow);
+    invalidateTownShadows('quality');
+  }
+  _refreshGraphicsPicker();
   _renderQualityDesktopGuard=_desktopFrameDropGuard();
   if(previousDesktopGuard!==_renderQualityDesktopGuard) VISUAL_LOD.effects.forEach(entry=>_setVisualLodVisible(entry,true,renderedFrame));
   VISUAL_LOD.lastFrame=-999; _updateVisualLod(renderedFrame,true);
   if(MEMORIAL_TREE){ MEMORIAL_TREE.group.userData.repolisAdapter.bloomMinFrameGap=_treeBloomMinFrameGap(); MEMORIAL_TREE.bloomDirty=true; }
 }
+graphicsPicker=createGraphicsPicker(document.getElementById('townGraphics'),{select:_chooseGraphics});
+_refreshGraphicsPicker();
 addEventListener('resize',_resizeViewportQuality);
 _desktopFinePointer.addEventListener?.('change',_resizeViewportQuality);
 
@@ -20533,6 +20687,7 @@ if(_DIAGNOSTICS){ const _debugVec=v=>[+v.x.toFixed(5),+v.y.toFixed(5),+v.z.toFix
         renderCalls:renderer.info.render.calls-renderCalls}}; };
   window.__setPerfPose=(o={})=>{ player.position.set(o.x??15,o.y??0,o.z??-7); camYaw=o.yaw??Math.PI; camPitch=o.pitch??0.42; camDist=o.dist??18;
     model.visible=o.modelVisible===true; freeLook=true; return window.__cam(); };
+  window.__graphics=mode=>{ if(mode!==undefined) _chooseGraphics(mode); return _graphicsState(); };
   window.__perfActivity=(active=null)=>{ DEBUG_FORCE_ACTIVITY=active===null?null:active!==false; if(DEBUG_FORCE_ACTIVITY) lastAct=performance.now(); RENDER_METRICS.lastStartedAt=0; return {forced:DEBUG_FORCE_ACTIVITY}; };
   window.__sceneCensus=()=>{ scene.updateMatrixWorld(true); camera.updateMatrixWorld(true);
     const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));

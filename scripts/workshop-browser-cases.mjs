@@ -246,7 +246,40 @@ export async function runWorkshopBrowserCases({run,ready,activate,screenshot,own
       assert.equal(postcard.activeTargets,0);
       assert.equal(postcard.last.nonblank,true);
       assert(Object.values(postcard.stateRestored).every(Boolean));
+      const note=mobile?'새해에도 함께 별을 세자 🌟':'Another year under the stars 🌟';
+      assert.equal(await page.evaluate("document.querySelector('#postcardHeading').placeholder"),'Happy New Year 2027');
+      await tap('#postcardHeading');
+      await page.send('Input.insertText',{text:mobile?'반가워, 2027':'Hello, 2027'});
+      await tap('#postcardMessage');
+      await page.send('Input.insertText',{text:'🌟'.repeat(33)});
+      assert(await page.evaluate("document.querySelector('#postcardMessage[aria-invalid=true]')&&document.querySelector('#postcardDownload').disabled&&!__postcard().ready"));
+      await page.evaluate("document.querySelector('#postcardMessage').select()");
+      await page.send('Input.insertText',{text:note});
+      await page.until('__postcard().ready');
+      const edited=await page.evaluate('__postcard()');
+      assert.equal(edited.renders,postcard.renders,'editing must reuse the captured scene');
+      assert.equal(edited.url,postcard.url);
+      assert.equal(JSON.stringify(edited).includes(note),false);
+      await screenshot(page,name+'-postcard');
+      // Trigger the real save handler, keeping the PNG inside the fixture.
+      assert(await page.evaluate(`(async()=>{
+        let saved;
+        function intercept(event){
+          if(!event.target.matches('a[download]'))return;
+          event.preventDefault();saved=fetch(event.target.href).then(r=>r.blob());
+        }
+        document.addEventListener('click',intercept,true);
+        try{document.querySelector('#postcardDownload').click();}
+        finally{document.removeEventListener('click',intercept,true);}
+        const file=await saved;if(file?.type!=='image/png')return false;
+        const photo=await createImageBitmap(file),preview=document.querySelector('#postcardCanvas');
+        const check=document.createElement('canvas');
+        check.width=photo.width;check.height=photo.height;
+        check.getContext('2d',{alpha:false}).drawImage(photo,0,0);photo.close();
+        return check.toDataURL()===preview.toDataURL();
+      })()`),'the downloaded PNG reproduces the edited preview');
       await tap('#postcardClose');await page.until('!__postcard().open');
+      assert(await page.evaluate("!__postcard().ready&&!document.querySelector('#postcardMessage').value&&!document.querySelector('#postcardHeading').value"));
       await page.evaluate("__yearTurn(Date.parse('2027-01-04T01:00:00Z'))");
       await page.until("document.getElementById('yearStart').hidden&&document.getElementById('yearCard').hidden");
       assert.equal(await page.evaluate(position),before);
