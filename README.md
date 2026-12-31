@@ -38,6 +38,8 @@
 
 Send a heart by the fountain. When another visitor sends one within four seconds, a smaller heart lights up inside yours. From **December 30 to January 3** in Korea, open **Town · visits** to replay the fireworks and save a postcard.
 
+Open **Town · visits → Town Album** to follow the year’s houses from the World Tree to the first sunrise. Invite the neighbors to supper, seal a letter for next December and save three pictures from your walk. [First Light](docs/releases/v1.117.0.md)
+
 <p align="center">
   <a href="assets/readme/winter-lights/tree.jpg"><img src="assets/readme/winter-lights/tree.jpg" width="23%" alt="Gold light climbing the snowy World Tree."></a>
   <a href="assets/readme/winter-lights/atelier.jpg"><img src="assets/readme/winter-lights/atelier.jpg" width="75%" alt="Lamplight, red curtains and a ginger cat on the green chair inside a repository."></a>

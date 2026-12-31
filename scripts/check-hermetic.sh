@@ -13,6 +13,11 @@ node scripts/test-country-lanes.mjs
 node scripts/test-living-day.mjs
 node scripts/test-remi-briefing.mjs
 node scripts/test-plaza-lights.mjs
+node scripts/test-year-book.mjs
+node scripts/test-year-sky.mjs
+node scripts/test-year-supper.mjs
+node --check assets/year-album.js
+node --check assets/year-prints.js
 node scripts/test-observatory.mjs
 node --check assets/atelier-parlor.js
 node --check scripts/observatory-mcp.mjs

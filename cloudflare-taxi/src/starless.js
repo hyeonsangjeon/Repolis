@@ -6,6 +6,7 @@ import {seventhPrompt} from './seventh.js';
 import {topics} from '../../assets/town-events.js';
 import {planWords} from '../../assets/resident-plans.js';
 import {ballot} from '../../assets/village-dispatch.js';
+import {supperYear,validSupperLine} from '../../assets/year-supper.js';
 
 const REPO = 'hyeonsangjeon/foundry-cost-aware-model-routing';
 const LEARN = 'https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-router';
@@ -164,10 +165,39 @@ function spoken(speaker, r, lang, street) {
   return {speaker,action:match[1],line,source:role.source,citations};
 }
 
-// Eight language/weather slots for the square and a separate, bounded set
-// for anonymous choices. Never replay a workshop scene or a partial choice.
+// Eight language/weather slots for the square, two seasonal supper slots
+// and separate bounded sets for anonymous choices. Never replay a partial scene.
 const streetScenes=new Map();
 const seventhScenes=new Map(),planningScenes=new Map();
+
+// Rémi's local introduction stays in the browser. Every eligible house has
+// the same anonymous clue. No request can supply a name, figure or prompt.
+export function playSupper(body,env,signal,deps){
+  const year=supperYear(Date.now()),lang=body.lang;
+  requireValue(year!==null&&body.action==='yearSupper'&&Object.keys(body).length===2&&
+    ['ko','en'].includes(lang),'input');
+  const project=trioProject(env);
+  requireValue(!signal.aborted,'aborted');
+  return cachedWalk(streetScenes,'supper/'+year+'/'+lang,env,project,signal,()=>
+    dispatch({action:'yearSupper',lang,setting:'night'},env,signal,project,deps));
+}
+
+function supperPrompt(speaker,lang){
+  const ko=lang==='ko';
+  const scene=ko
+    ?'광장 송년 저녁상. 레미가 그해 생긴 집 이야기를 꺼냈어. 지붕엔 별이 없지만 코드가 복제된 흔적은 있어. 저 집에 줄 새해 선물을 고르자. 집 이름, 숫자, 기록, 인기, 누가 왔는지, 과거 일은 말하지 마. 검색 없이 한국어 한 문장, 45자 이내.'
+    :'Year-end supper in the square. Rémi points out a new, starless house with a trace of copied code. Choose a New Year gift. No names of houses, numbers, facts about visitors, popularity or past events. No tools. One English sentence under 70 characters.';
+  const cue=ko?{
+    rin:'나리에게 올해 수첩 마지막 장에 저 집의 어떤 작은 풍경을 그릴지 물어봐. 물음표로 끝내.',
+    nari:'린이 말한 풍경에 장난스럽게 답하며 새해에 심을 꽃을 약속해.',
+    vega:'나리가 고른 꽃을 보러 여행자와 새해 첫 산책을 가자고 물어봐. “여행자”를 꼭 넣고 물음표로 끝내.'
+  }:{
+    rin:'Ask Nari what to sketch on the last page of the year. End with ?',
+    nari:'Answer Rin about the sketch with a playful promise to plant a flower.',
+    vega:'Invite the traveler to see that flower on a New Year walk. Include traveler. End with ?'
+  };
+  return {setting:'night',scene,cue:cue[speaker]};
+}
 // The mechanic's report is reduced to a single public category. No repo name,
 // untrusted PR title, private notebook or player-supplied prompt goes to the trio.
 export async function playPlanning(body,env,signal,deps){
@@ -280,7 +310,7 @@ async function cachedWalk(cache,key,env,project,signal,start){
 
 // Exactly three bounded dispatches per fresh exchange, each taking the preceding public dialogue.
 async function dispatch({action,lang,memory,setting},env,signal,project,{getToken=tokenForProject,readRecords=records}={},choice=null,topic=null,desk=null) {
-  const street=action==='starlight';
+  const supper=action==='yearSupper',street=action==='starlight'||supper;
   const stageError=step=>error=>{
     if(/^(starless_|trio_budget_)[a-z0-9_]+$/.test(error?.message)) throw error;
     throw Error('starless_'+step+'_unavailable');
@@ -303,7 +333,7 @@ async function dispatch({action,lang,memory,setting},env,signal,project,{getToke
         address:lang==='ko' ? (speaker==='nari'?'반드시 “린아,”로 대사를 시작해.':'반드시 “나리야,”로 대사를 시작해.') :
           (speaker==='nari'?'Start the spoken line with “Rin,”':'Start the spoken line with “Nari,”'),
         ...(topic?planningPrompt(speaker,lang,setting,topic,turns,desk):choice?seventhPrompt(choice,speaker,turns,STREET[setting][lang]):
-          street?streetPrompt(speaker,lang,setting):episodePrompt(speaker,lang,memory)),
+          supper?supperPrompt(speaker,lang):street?streetPrompt(speaker,lang,setting):episodePrompt(speaker,lang,memory)),
       })};
     requireValue(!signal.aborted,'aborted');
     const turn=await withTrioBudget(env,maximum(web),async()=>{
@@ -322,6 +352,7 @@ async function dispatch({action,lang,memory,setting},env,signal,project,{getToke
       return {value:spoken(speaker,data,lang,street),usedMicroUsd:usage(data,web)};
     }).catch(stageError(speaker));
     if(choice)requireValue(validSeventhLine(turn.line,speaker,lang),'speech');
+    if(supper)requireValue(validSupperLine(turn.line,speaker,lang),'speech');
     turns.push(turn);
   }
   requireValue(!signal.aborted,'aborted');

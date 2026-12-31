@@ -63,7 +63,7 @@ import { retrieveRepositoryAtelier } from "./repository-atelier-grounding.js";
 
 import {villageSnapshot,villageTick} from './town-clock.js';
 export {TownClock} from './town-clock.js';
-import { playTrio, playSeventh, playPlanning, TRIO_TIMEOUT_MS } from "./starless.js";
+import { playTrio, playSeventh, playPlanning, playSupper, TRIO_TIMEOUT_MS } from "./starless.js";
 import { playRemi, REMI_MS } from "./remi.js";
 export { TrioBudgetGovernor } from "./trio-budget.js";
 export { NpcBudgetGovernor };
@@ -1863,7 +1863,8 @@ export default {
         request.signal.removeEventListener("abort",cancel);
       }
     }
-    if (body?.action === "starless" || body?.action === "starlight" || body?.action === "seventh" || body?.action === "villageMeeting") {
+    if (body?.action === "starless" || body?.action === "starlight" || body?.action === "seventh" ||
+        body?.action === "villageMeeting" || body?.action === "yearSupper") {
       const fallback=()=>json({live:false,turns:[]},200,env);
       if (request.headers.get("Origin") !== "https://hyeonsangjeon.github.io" ||
           !/^application\/json(?:\s*;|$)/i.test(request.headers.get("Content-Type") || "")) return fallback();
@@ -1874,7 +1875,8 @@ export default {
       try {
         const flags=await npcResolveFlags(env);
         if (!flags.ambientEnabled || request.signal.aborted) return fallback();
-        const play=body.action==="villageMeeting"?playPlanning:body.action==="seventh"?playSeventh:playTrio;
+        const play=body.action==="yearSupper"?playSupper:body.action==="villageMeeting"?playPlanning:
+          body.action==="seventh"?playSeventh:playTrio;
         return json(await play(body,env,ctrl.signal),200,env);
       } catch (err) {
         console.warn(body.action, /^(starless_|trio_budget_)[a-z0-9_]+$/.test(err?.message) ? err.message : "unavailable");

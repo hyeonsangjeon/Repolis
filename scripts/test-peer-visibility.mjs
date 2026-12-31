@@ -17,7 +17,7 @@ let inside=false,underground=false;
 const context={
   canalGarden:{deckHeight:pos=>pos.x===-130?.81:0},landscape:{banks:[]},terraceHeight:()=>0,
   FERRIS_POS:{x:160,z:-58,length:()=>Math.hypot(160,58)},CAROUSEL_POS:{x:180,z:-80},
-  peers,player,camera,model:{visible:true},GROWTH_REPLAY:{active:false},STARLESS:{session:null},isNight:false,
+  scenic:null,peers,player,camera,model:{visible:true},GROWTH_REPLAY:{active:false},STARLESS:{session:null},isNight:false,
   TOWN_LABEL_LIMITS,TOWN_LABEL_VIEWPORT:viewport,
   makePeerAvatar:()=>({position:point(),rotation:point(),visible:true,_nameTag:sprite(3.72)}),scene:{add(){}},
   repositoryAtelierActive:()=>inside,undercroftActive:()=>underground,guestId:()=>'self',
@@ -52,6 +52,11 @@ assert.equal(group.visible,true,'overhead camera sees over the guest');
 camera.position.y=3;
 peer.tz=group.position.z=-5; tick();
 assert.equal(group.visible,true,'a distant visitor behind the traveler remains visible');
+context.scenic={planetarium:{annual:true}};
+player.visible=false;tick();
+assert.equal(group.visible,false,'visitor and name are excluded from album captures');
+context.scenic=null;player.visible=true;tick();
+assert.equal(group.visible,true,'visitor returns after the album');
 // A pitched camera puts a rising emote at a different depth than its nameplate.
 const tag=group._nameTag,emote=group._peerEmote=sprite(4.93);
 const row=camera.matrixWorldInverse.elements;

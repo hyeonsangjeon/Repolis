@@ -469,6 +469,15 @@ document tools. A fresh meeting takes up to three calls in 50 seconds. The Worke
 all three validated turns or an empty fallback and caches successful meetings for 12 minutes
 in up to 12 slots per isolate. Visitor requests never advance the shared town clock.
 
+For year-end supper, the only accepted fields are `{"action":"yearSupper","lang":"ko"}`
+or the English equivalent with `"en"`. The Worker checks the December 30 through January 3
+Korea-time window. It sends the same anonymous clue and preceding lines to the pinned
+street agents, without tools. An exchange uses the existing shared budget, three calls
+at most and a 50-second deadline. Successful replies share the bounded street cache for
+12 minutes per year and language on each isolate. Rémi’s introduction, repository name,
+counts, walk notebook, print caption and sealed note all stay in the browser.
+`node scripts/test-year-supper.mjs` tests this route offline.
+
 **Local verification.** Run these commands from the repository root with Node 24.
 The first two are offline. For the last two, sign in with Azure CLI and select the
 subscription containing the existing `repolis-starless` project and `repolis-rin`.

@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="./assets/mail.css?v=3">
 <link rel="stylesheet" href="./assets/lagoon.css?v=5">
 <link rel="stylesheet" href="./assets/living-town.css?v=4">
+<link rel="stylesheet" href="./assets/year-album.css?v=1">
 <link rel="stylesheet" href="./assets/observatory/visit.css?v=1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <script>
@@ -2233,6 +2234,7 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
 <button type="button" id="remiDoor" hidden><span aria-hidden="true">⚙</span><span data-i18n="remiShop">레미의 정비소</span></button>
 <button type="button" id="relayDoor" hidden><span aria-hidden="true">✉</span><span data-i18n="relayDoor">답장 읽기</span></button>
 </div>
+<dialog id="yearBook" aria-labelledby="yearTitle"></dialog>
 <dialog id="livingBook" aria-labelledby="bookTitle">
   <header>
     <small></small><h2 id="bookTitle"></h2>
@@ -2280,6 +2282,7 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
   <button id="dayBtn" class="badge" title="Time of day" aria-label="Time of day" style="border:none;cursor:pointer;font-family:inherit;color:#4a2f1e;">🌙</button>
   <div class="badge"><span data-i18n="visited">탐험</span> <b id="visitCount">0</b>/<span id="totalCount">0</span></div>
   <button id="passBtn" class="badge" title="Explorer Passport" style="border:none;cursor:pointer;font-family:inherit;color:#4a2f1e;">🛂 <span data-i18n="passport">여권</span></button>
+  <button id="yearBookStart" type="button" hidden>✦</button>
   <button id="yearStart" type="button" class="badge" hidden>✧</button>
   <button id="yearCard" type="button" class="badge" hidden>✧</button>
   <button id="scenicStart" type="button" class="badge">
@@ -3181,7 +3184,11 @@ const GALLERY_DIRECT_LINK=(function(search,hash){
 
 <script type="module">
 import * as THREE from 'three';
-import { makePlazaLights,plazaReel,stitchWishes } from './assets/year-turn.js?v=1';
+import { makePlazaLights,plazaReel,stitchWishes } from './assets/year-turn.js?v=2';
+import {annualBook,annualCue,albumYear} from './assets/year-book.js?v=1';
+import {createYearSky} from './assets/year-sky.js?v=1';
+import {yearReel} from './assets/year-reel.js?v=1';
+import {mountYearAlbum} from './assets/year-album.js?v=1';
 import { movingShadows, compassFountain, piazzaMap, streetFurniture } from './assets/plaza.js?v=5';
 import { createFilteredLight } from './assets/filtered-light.js?v=1';
 import { dressStreets, wrapStreet } from './assets/town-streets.js?v=1';
@@ -10934,7 +10941,13 @@ function _festLine(res){
   if(c?.active){
     const ko=LANG==='ko';
     if(c.remaining&&c.remaining<=10)return String(c.remaining)+'!';
-    if(!c.welcome)return ko?'올 한 해, 같이 걸어 줘서 고마워요!':'Thank you for walking with me this year!';
+    if(!c.welcome){
+      const wishes={rin:['마지막 장엔 우리 발자국을 그릴래요.','I’ll sketch our footprints on the last page.'],
+        nari:['이 등불엔 꽃씨 하나를 담았어요.','I tucked a seed into my lantern.'],
+        vega:['새해 첫 별을 같이 찾아요!','Let’s find the first star together!'],
+        remi:['새해 첫 자전거는 제가 고칠게요.','First bike repair of the year is on me!']};
+      return wishes[res.id]?.[ko?0:1]||(ko?'올 한 해, 같이 걸어 줘서 고마워요!':'Thank you for walking with me this year!');
+    }
     const lines={rin:['올해는 어떤 이야기를 쓸까요?','What shall we write this year?'],
       nari:['새해에는 숨은 집을 더 찾아봐요!','Let’s find a hidden house together!'],
       vega:['저기 새해 첫 별이 떠올랐어요!','The first star of the year!']};
@@ -10945,7 +10958,7 @@ function _festLine(res){
   return b[(Math.random()*b.length)|0]; }
 function _freshRepoName(){ try{ const f=REPOS.filter(r=>r&&r._fresh); if(f.length){ const r=f[(Math.random()*f.length)|0]; return r.label||r.repo; } }catch(e){} return null; }
 function startFestival(repo){ if(_festival||RESIDENTS_LIVE.some(L=>_residentSpeechLocked(L))) return false; if(_sharedJoy) _endSharedJoy('festival'); if(_ambConv) _endAmb('festival');
-  const turn=plazaLights.calendar,atMidnight=turn&&(turn.finale||turn.remaining>0&&turn.remaining<=60);
+  const turn=plazaLights.calendar,atMidnight=turn&&(turn.finale||turn.remaining>0&&turn.remaining<=300);
   const c=(typeof HEARTH!=='undefined'&&HEARTH)?{x:HEARTH.x,z:HEARTH.z}:{x:0,z:8}, now=clock.elapsedTime, nm=atMidnight?null:repo||_freshRepoName();
   _festival={ phase:'gather', center:c, celebrateAt:now+5, endAt:now+(LOW_END?18:23), nextFw:0, repo:nm };
   for(const L of RESIDENTS_LIVE){ L._festSlot=null; L._festSay=0; L._commute=null; L._rt=null; L._toFav=false; L._toBond=false;
@@ -10963,7 +10976,7 @@ function _festivalTick(tt){
     if(document.hidden){ _endFestival(); return; }
     if(F.phase==='gather' && tt>=F.celebrateAt) F.phase='celebrate';
     if(tt>=F.endAt){ _endFestival(); return; }
-    if(!REDUCED&&!(plazaLights.calendar?.remaining>0&&plazaLights.calendar.remaining<=60)&&tt>=F.nextFw && (F.phase==='gather'||F.phase==='celebrate')){ F.nextFw=tt+(LOW_END?1.1:0.55)+Math.random()*0.7;
+    if(!REDUCED&&!(plazaLights.calendar?.remaining>0&&plazaLights.calendar.remaining<=300)&&tt>=F.nextFw && (F.phase==='gather'||F.phase==='celebrate')){ F.nextFw=tt+(LOW_END?1.1:0.55)+Math.random()*0.7;
       const a=Math.random()*Math.PI*2, r=Math.random()*14; launchFirework(F.center.x+Math.cos(a)*r, F.center.z+Math.sin(a)*r, FEST_COLS[(Math.random()*FEST_COLS.length)|0]); }
     return; }
   if(_festDone || _sharedJoy || document.hidden || _resChatActive() || !NPC_CFG.motionEnabled || RESIDENTS_LIVE.length<2 || tt<_festNextAt) return;   // once a session, a while in, when the visitor isn't mid-chat
@@ -11824,10 +11837,12 @@ const keys={};
 const MOVE=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space']);
 const clearKeys=()=>{ for(const k in keys) keys[k]=false; };   /* drop every held key — stops walking instantly when focus/keyup is lost */
 const TOWN_UI={active:null,previousFocus:null,mousePointer:null};
+const annualDialog=document.getElementById('yearBook');
 const livingBook=document.getElementById('livingBook'),remiDoor=document.getElementById('remiDoor');
 const relayNote=document.getElementById('relayNote');
 function townInputBlocked(){
   if(livingBook.open)return true;
+  if(annualDialog.open)return true;
   if(document.body.classList.contains('mailAboard')||relayNote.open)return true;
   if(document.body.classList.contains('seventhReading'))return true;
   if(document.body.classList.contains('councilViewing'))return true;
@@ -12134,15 +12149,18 @@ function yearConcert(c){
   if(!scenic)showWave('✦  '+yearMotto(c)+'  ✦',3400);
 }
 function tickPlazaYear(dt,blocked){
-  const ms=yearDebug===null?Date.now():yearDebug+performance.now()-yearDebugStart;
+  const ms=albumNow(),staged=scenic?.planetarium?.fireworksMs,onReel=Number.isFinite(staged);
   const near=Math.hypot(player.position.x,player.position.z)<28;
   const preview=scenic?.planetarium?.celebration;
   const play=!GROWTH_REPLAY.active&&!FILM&&!document.hidden&&(preview||!scenic&&!blocked);
   const c=plazaLights.update(ms,dt,camera,renderer,isNight,!!christmasModule&&scenerySeason==='winter',
-    preview||near&&!FILM&&!GROWTH_REPLAY.active&&!scenic,play,VISUAL_GOVERNOR_RUNTIME.policy.particleScale);
+    onReel||preview||near&&!FILM&&!GROWTH_REPLAY.active&&!scenic,onReel||play,VISUAL_GOVERNOR_RUNTIME.policy.particleScale,staged);
+  yearOutside(ms,c,play);
+  if(annualDialog.open)album.tick(ms);
   if(c.key!==yearLast||LANG!==yearLanguage){
     yearLanguage=LANG;
     yearLast=c.key;
+    albumButton.textContent='✦  '+albumYear(ms)+(LANG==='ko'?' 마을 연감 · 첫 해돋이':' Town Album · First Light');
     if(preview)scenicCaption.textContent=yearMotto(c)+' ✧';
     yearStart.hidden=yearCard.hidden=!c.active||!!FILM;
     yearStart.textContent='✦  '+(LANG==='ko'?(c.welcome?'새해':'송년')+' 불꽃놀이':yearMotto(c)+' · Fireworks');
@@ -12151,7 +12169,7 @@ function tickPlazaYear(dt,blocked){
   if(!c.active||!play)return;
   if(c.welcome&&passport.newYear!==c.year){passport.newYear=c.year;savePassport();flashPassport();}
   if(preview)return;
-  if(c.remaining&&c.remaining<=60||c.finale){
+  if(c.remaining&&c.remaining<=300||c.finale){
     if(!REDUCED&&NPC_CFG.motionEnabled&&yearGather!==c.year-Number(c.welcome)&&!_resChatActive()&&!_sharedJoy){
       if(_festival||startFestival()){
         yearGather=c.year-Number(c.welcome);
@@ -15975,6 +15993,88 @@ function mayWatchTown(){
 const eveningStart=document.getElementById('eveningStart');
 townTools.addEventListener('toggle',()=>{ if(townTools.open)yearStart.disabled=eveningStart.disabled=scenicStart.disabled=!mayWatchTown(); });
 scenicStart.addEventListener('click',()=>startScenery(false));
+// Annual album · an explicit visit under the scenery camera. The live plaza
+// clock still runs independently and never consumes the staged fireworks time.
+const albumButton=document.getElementById('yearBookStart');
+const albumNow=()=>yearDebug===null?Date.now():yearDebug+performance.now()-yearDebugStart;
+const readYear=()=>annualBook(REPOS,albumNow());
+const album=mountYearAlbum({
+  dialog:annualDialog,now:albumNow,language:()=>LANG,readBook:readYear,play:startYearReel,
+  friends:()=>canalShop?.book?.friends,closeInput:clearTownInput,
+  endpoint:()=>!FILM&&cityMode==='owner'&&taxiOnline()&&llmMode==='grounded'&&NPC_CFG.ambientAiEnabled&&
+    NPC_CFG.worker===GROUNDED_DEFAULT?GROUNDED_DEFAULT:''
+});
+albumButton.hidden=!!FILM||cityMode!=='owner';
+albumButton.onclick=()=>{
+  townTools.open=false;
+  if(!townInputBlocked()&&mayWatchTown()){clearTownInput();album.open();}
+};
+townTools.addEventListener('toggle',()=>{if(townTools.open)albumButton.disabled=!mayWatchTown();});
+function newYearSky(){
+  return _surfacePrivateUuid('new-year',()=>createYearSky({T:THREE,scene,camera,tree:MEMORIAL_TREE,
+    buildings:REPOS,compact:SURFACE_COMPACT,reduced:REDUCED,sky:skyMat.uniforms,sunSky,hemi,sun}));
+}
+let outdoorYear=null,annualFarewell='',albumLeaving=false;
+function clearYearSky(){
+  if(!outdoorYear)return;
+  const dawn=outdoorYear.debug().mode==='dawn';
+  outdoorYear.dispose();outdoorYear=null;
+  if(dawn)applySky(skyT,true);
+}
+function yearOutside(ms,c,play){
+  // A five-minute gathering, but only the last seconds get extra scene batches.
+  const active=play&&!scenic&&((c.remaining>0&&c.remaining<=10)||c.finale||
+    (c.welcome&&c.day===1&&c.hour===7&&c.second>=1800&&c.second<1820));
+  const cue=active?annualCue(ms):null;
+  if(!cue){clearYearSky();return;}
+  if(!outdoorYear)outdoorYear=newYearSky();
+  outdoorYear.update(cue);
+  if(cue.mode==='lanterns'&&c.finale&&c.second>=12&&annualFarewell!==c.key){
+    annualFarewell=c.key;
+    showWave(LANG==='ko'?'작은 기여 하나하나가 이 마을을 조금 더 환하게 만들었습니다.':
+      'Every little contribution made this town a little brighter.',5300);
+  }
+}
+function startYearReel(mode,summary=readYear()){
+  if(!mayWatchTown()||scenic||!['all','tree','lanterns','dawn'].includes(mode))return false;
+  clearYearSky();
+  const reel=yearReel({summary,selection:mode,ko:LANG==='ko',tree:MEMORIAL_TREE,
+    sky:newYearSky(),reduced:REDUCED,resolve:repoByKey,
+    cut(which){
+      scenicCut=true;
+      if(which==='home'||which==='dawn'){
+        skyT=skyTarget=which==='dawn'?.25:.712;skyAuto=false;
+        syncSkyPhase(skyT);applySky(skyT,true);setNightState(_nightAt(skyT));
+      }else setTimeOfDay(true);
+    },
+    label(title,hint){
+      scenicText.style.opacity=FILM?'0':'1';
+      scenicCaption.textContent=FILM?'':title;scenicTip.textContent=FILM?'':hint;scenicTip.hidden=!hint;
+    },
+    photo:(mode,canvas)=>{if(!FILM)album.photo(mode,canvas);},
+    finish(){
+      delete scenicScreen.dataset.annual;
+      if(!FILM)queueMicrotask(()=>{
+        if(!albumLeaving&&!document.hidden&&!arrivalContextLost&&mayWatchTown()&&!townInputBlocked())album.open(3);
+      });
+    }
+  });
+  if(FILM)scenicScreen.dataset.film='true';
+  scenicScreen.dataset.annual='true';
+  startScenery(true,false,reel);
+  return !!scenic;
+}
+window.addEventListener('pagehide',()=>{
+  albumLeaving=true;clearYearSky();
+  if(scenic?.planetarium?.annual)stopScenery();
+});
+window.addEventListener('pageshow',()=>{albumLeaving=false;});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearYearSky();});
+if(_DBG)window.__yearAlbum=(mode,seconds)=>{
+  if(mode==='seek'&&scenic?.planetarium?.annual&&Number.isFinite(seconds))scenic.time=Math.max(0,seconds);
+  else if(mode)startYearReel(mode);
+  return {annual:!!scenic?.planetarium?.annual,time:scenic?.time,outdoor:outdoorYear?.debug(),summary:readYear()};
+};
 const filmStart=document.getElementById('filmStart');
 if(cityMode!=='owner'||OWNER!=='hyeonsangjeon')filmStart.remove();
 else filmStart.onclick=()=>location.assign(location.pathname+'?film=1');
@@ -15997,7 +16097,8 @@ function frameScenery(dt){
   if(!document.hidden) s.time+=dt;
   if(s.planetarium){
     if(s.last<0){
-      s.last=0;scenicCut=true;setTimeOfDay(true);
+      s.last=0;scenicCut=true;
+      if(!s.planetarium.annual)setTimeOfDay(true);
       scenicTip.hidden=!s.planetarium.celebration;
       if(!scenicTip.hidden)scenicTip.textContent=LANG==='ko'?'탭 또는 Esc로 돌아가기':'Tap or Esc to return';
       scenicCaption.textContent=s.planetarium.caption+' ✧';
@@ -19041,7 +19142,7 @@ function placeCanalShop(){
   }
   function closeUp(dt,cancel){
     if(!watching)return false;
-    if(cancel||trip||!free()||livingBook.open||watchTime>10){watching=false;return false;}
+    if(cancel||trip||!free()||livingBook.open||annualDialog.open||watchTime>10){watching=false;return false;}
     watchTime+=dt;
     if(REDUCED)return false;
     const amount=THREE.MathUtils.smoothstep(Math.min(watchTime,pose==='repair'?pause:1),0,.86);
@@ -19137,7 +19238,7 @@ function placeCanalShop(){
     const show=!busy&&!watching&&(close||player.position.distanceToSquared(porch)<6.2**2);
     if(remiDoor.hidden===show)remiDoor.hidden=!show;
     if(show&&!guideToast.hidden)_hideGuideToast();
-    if(livingBook.open)return;
+    if(livingBook.open||annualDialog.open)return;
     // When the mechanic is out, the note still arrives at the workshop door.
     if(show&&!close&&!wasAtShop&&now>=hello){
       const line=book.brief();
@@ -19861,6 +19962,7 @@ function animate(){
     mapOpen||scenic||cameraOwner!=='open-world');
   try{
     _beginRenderMetrics(_idle,hudMs,OUTDOOR_HUD_METRICS?.writes); _renderWorldTreeFrame(); _endRenderMetrics();
+    scenic?.planetarium?.photo?.(renderer.domElement);
   }finally{if(repairView)canalShop.restoreEye();}
 }
 FIRST_ARRIVAL.initialized=true;
@@ -19999,7 +20101,7 @@ function fitPeerSprite(sprite,width,height,depth,capPerDepth){
   if(sprite.scale.y!==height*scale) sprite.scale.set(width*scale,height*scale,1);
 }
 function syncPeerVisibility(group){
-  group.visible=!STARLESS.session&&!GROWTH_REPLAY.active&&(!player.visible||!model.visible||
+  group.visible=!scenic?.planetarium?.annual&&!STARLESS.session&&!GROWTH_REPLAY.active&&(!player.visible||!model.visible||
     !peerObscuresTraveler(group.position,player.position,camera.position,!group.visible));
   if(!group.visible) return;
   // Guests stand upright with both sprites on the yaw axis. Only the view
@@ -20181,7 +20283,7 @@ function tapAt(cx,cy,pointerId){
   }
   doAct();
 }
-const greetToast=document.createElement('div'); greetToast.id='greetToast'; greetToast.style.cssText='position:fixed;left:50%;top:13%;transform:translateX(-50%);background:rgba(38,28,18,.86);color:#fff7ec;padding:9px 16px;border-radius:14px;font:600 14px system-ui,sans-serif;z-index:30;pointer-events:none;opacity:0;transition:opacity .25s;max-width:80vw;text-align:center'; document.body.appendChild(greetToast); let greetTid=0;
+const greetToast=document.createElement('div'); greetToast.id='greetToast'; greetToast.style.cssText='position:fixed;left:50%;top:13%;transform:translateX(-50%);background:rgba(38,28,18,.86);color:#fff7ec;padding:9px 16px;border-radius:14px;font:600 14px system-ui,sans-serif;z-index:30;pointer-events:none;opacity:0;transition:opacity .25s;width:max-content;max-width:80vw;text-align:center;word-break:keep-all;text-wrap:balance'; document.body.appendChild(greetToast); let greetTid=0;
 function showWave(msg,dur){
   greetToast.textContent=msg; greetToast.style.opacity='1';
   // Reserve the toast once, including its fade, rather than measuring on each frame.

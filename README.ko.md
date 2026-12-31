@@ -38,6 +38,8 @@
 
 분수 앞에서 하트를 보내세요. 4초 안에 다른 방문객도 인사하면 큰 하트 안에 작은 하트가 하나 더 피어요. 한국 시간 **12월 30일~1월 3일**에는 **마을 · 방문**에서 불꽃놀이를 다시 보고 엽서도 간직할 수 있어요.
 
+**마을 · 방문 → 마을 연감**을 열면 올해 생긴 집을 지나 금빛 세계수와 새해 첫 일출까지 걸을 수 있어요. 친구들을 송년회에 초대하고 내년 12월에 열 편지를 써 보세요. 산책 사진 세 장은 연감으로 간직할 수 있어요. [마을의 첫 해돋이](docs/releases/v1.117.0.md)
+
 <p align="center">
   <a href="assets/readme/winter-lights/tree.jpg"><img src="assets/readme/winter-lights/tree.jpg" width="23%" alt="가지 사이로 금빛이 번지는 세계수"></a>
   <a href="assets/readme/winter-lights/atelier.ko.jpg"><img src="assets/readme/winter-lights/atelier.ko.jpg" width="75%" alt="전시실의 벽등과 붉은 커튼, 초록 의자에 앉은 고양이"></a>

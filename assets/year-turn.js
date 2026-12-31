@@ -154,15 +154,16 @@ export function makePlazaLights(T,compact,reduced) {
       }
     }
   }
-  function update(ms,dt,camera,renderer,night,christmas,near,play,scale){
+  function update(ms,dt,camera,renderer,night,christmas,near,play,scale,playbackMs){
     elapsed+=dt;
     const tick=Math.floor(ms/1000);
     if(tick!==lastTick){lastTick=tick;calendar=plazaCalendar(ms);}
-    const {active,year,second,remaining,finale,hourly}=calendar;
+    const staged=Number.isFinite(playbackMs);
+    const {active,year,second,remaining,finale,hourly}=staged?plazaCalendar(playbackMs):calendar;
     used=0;skyLettering=false;
     if(near)fountain(camera,night,christmas,scale);
-    const replay=elapsed-encore<8;
-    const time=second+ms%1000/1000;
+    const replay=!staged&&elapsed-encore<8;
+    const time=second+(staged?playbackMs:ms)%1000/1000;
     if(play&&active&&(replay||!reduced&&(near||finale||remaining&&remaining<=60||hourly))){
       const period=finale?9:hourly?14:38;
       const clock=replay?(reduced?2.75:elapsed-encore):time%period;

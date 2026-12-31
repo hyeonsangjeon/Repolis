@@ -192,6 +192,35 @@ export async function runWorkshopBrowserCases({run,ready,activate,screenshot,own
       assert.equal(await page.evaluate("document.getElementById('scenicCaption').textContent.includes('Goodbye 2026')"),true);
       await tap('#scenicScreen');await page.until('!'+scene);
       assert.equal(await page.evaluate(position),before);
+      // A user-driven replay must not move the outdoor clock or open a sealed note.
+      const book="document.querySelector('#yearBook:modal')";
+      await tap('#townTools > summary');await tap('#yearBookStart');
+      await page.until(book);
+      assert(await page.evaluate("document.querySelectorAll('#yearBook .yGraph i').length===12"));
+      await tap('#yearBook nav button:nth-child(3)');
+      await page.evaluate("document.querySelector('#yearBook textarea').focus()");
+      await page.send('Input.insertText',{text:'<b>private letter</b>'});
+      await tap('#yearBook .yPrimary');
+      await page.until("document.querySelector('#yearBook blockquote')?.textContent.includes('2027-12-31')");
+      assert.equal(await page.evaluate(book+".textContent.includes('private letter')"),false);
+      await tap('#yearBook nav button:first-child');
+      await tap('#yearBook .yPrimary');
+      await page.until(scene+'&&__yearAlbum().annual');
+      const houses=await page.evaluate('__yearAlbum().summary.stops.length');
+      for(const after of [8,34,54]){
+        const seek=houses*5+after;
+        await page.evaluate("__yearAlbum('seek',"+seek+")");
+        await page.until('__yearAlbum().time>'+seek);
+      }
+      await page.evaluate("__yearAlbum('seek',90)");
+      await page.until(book+"&&document.querySelectorAll('#yearBook canvas').length===3");
+      assert.equal(await page.evaluate('__yearTurn().calendar.year'),2026);
+      assert.equal(await page.evaluate("JSON.parse(localStorage.repolisPassport||'{}').newYear===2027"),false);
+      assert(await page.evaluate("[...document.querySelectorAll('#yearBook canvas')].every(c=>Math.max(c.width,c.height)<=960&&c.width>0)"));
+      await screenshot(page,name+'-prints');
+      await tap('#yearBook .yClose');
+      await page.until('!'+book);
+      assert.equal(await page.evaluate(position),before);
       await page.evaluate("__yearTurn(Date.parse('2026-12-31T14:59:57Z'))");
       await page.until('__yearTurn().calendar.remaining>0&&__yearTurn().calendar.remaining<=3');
       await page.until("__yearTurn().calendar.finale&&JSON.parse(localStorage.repolisPassport).newYear===2027");

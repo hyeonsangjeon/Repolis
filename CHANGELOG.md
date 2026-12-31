@@ -6,6 +6,28 @@ The format loosely follows [Keep a Changelog](https://keepachangelog.com/); date
 This file keeps the current product era (`1.50.0` onward) easy to scan. Earlier releases are preserved in
 [`docs/changelog-archive.md`](docs/changelog-archive.md).
 
+## [1.117.0] — 2026-12-31
+
+[First Light · 마을의 첫 해돋이](docs/releases/v1.117.0.md)
+
+### Added
+
+- The Town Album follows public houses created during the year and finds a
+  zero-star house with recorded clone activity. Watch the World Tree, midnight
+  lanterns and first sunrise together or as individual chapters.
+- At the year-end supper, Rémi reads the public snapshot locally. An explicit
+  invitation lets Rin, Nari and Vega respond through Microsoft Foundry with
+  the existing shared budget and a labeled local script on fallback.
+- The first New Year letter can recall an opted-in walk. A separate, browser-only
+  time capsule opens on the following December 31. Keep up to three chapter
+  pictures in the tab and export a personalized yearbook or postcard.
+
+### Changed
+
+- The outdoor gathering starts at 23:55 KST. Rehearsals have their own fireworks
+  clock and leave passport stamps alone. Album captures exclude other visitors.
+  Scene effects use bounded batches and release their GPU resources on exit.
+
 ## [1.116.0] — 2026-12-31
 
 [Rin’s Way Home · 린의 퇴근길](docs/releases/v1.116.0.md)

@@ -72,6 +72,12 @@ for(const small of [true,false])for(const reduce of [true,false]){
     movie.dispose();
     assert.equal(lights.debug().replay,false);
   }
+  // Rehearsing the show in July must not issue a New Year passport stamp.
+  const summer=midnight-150*day;
+  const live=lights.update(summer,.1,camera,renderer,true,false,true,true,1,midnight+3000);
+  assert.equal(live.active,false);assert.equal(live.year,2026);
+  assert.equal(lights.calendar,live);assert.equal(lights.lettering,!reduce);
+  if(!reduce)assert.equal(lights.debug().year,2027);
   lights.releaseGpu();
 }
 assert.equal(disposed,8);

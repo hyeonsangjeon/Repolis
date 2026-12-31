@@ -1,0 +1,58 @@
+#townToolsPanel #yearBookStart:not([hidden]){
+  display:block;width:100%;background:linear-gradient(114deg,#18334b,#216064);border:1px solid #ebbd75;
+  border-radius:14px;min-height:46px;color:#ffe2a2;font:750 14px system-ui;cursor:pointer;white-space:normal;
+}
+#yearBookStart[hidden]{display:none}
+#yearBook{
+  margin:auto;width:min(520px,calc(100vw - 22px));max-width:none;max-height:none;border:1px solid #f1c98a;
+  background:#fff9ee;color:#193747;padding:0;border-radius:22px;overflow:hidden;box-shadow:0 18px 74px #0c1b3299;
+  font:540 15px/1.55 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;touch-action:pan-y;
+}
+#yearBook::backdrop{background:#071c3396}
+#yearBook section{display:flex;flex-direction:column;max-height:calc(100dvh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#yearBook header{height:clamp(95px,22vw,125px);position:relative;color:#ffefd1;flex:none;display:flex;justify-content:center;flex-direction:column;padding-left:6%;overflow:hidden}
+#yearBook header svg{position:absolute;inset:0;width:100%;height:100%}
+#yearBook header small{font:700 13px Georgia,serif;color:#ffda95;letter-spacing:2px;position:relative}
+#yearBook h2{position:relative;font:700 clamp(25px,6vw,34px)/1.5 Georgia,'Nanum Myeongjo',serif;margin:2px 0 0}
+#yearBook button{font:inherit;font-weight:740;cursor:pointer;min-height:44px;border:0;border-radius:12px;touch-action:manipulation;background:#f0e5d2;color:#214d50;padding:8px 12px}
+#yearBook :focus-visible{outline:3px solid #df8c24;outline-offset:-3px}
+#yearBook button:disabled{opacity:.58;cursor:default}
+#yearBook .yClose{position:absolute;top:6px;right:6px;background:#1029388c;color:#ffeccc;border-radius:50%;width:44px;font-size:25px;line-height:1}
+#yearBook nav{display:flex;flex:none;border-block:1px solid #e1c99e;background:#f6ecd9}
+#yearBook nav button{flex:1;border-radius:0;padding:9px 0;background:none;color:#77583e;font-size:14px}
+#yearBook nav [aria-pressed=true]{color:#075953;background:#fff9ee;box-shadow:inset 0 -3px #196663}
+#yearBook .yPage{overflow-y:auto;overscroll-behavior:contain;padding:clamp(16px,4vw,26px);touch-action:pan-y}
+#yearBook h3{font:700 22px/1.4 Georgia,'Nanum Myeongjo',serif;margin:20px 0 12px}
+#yearBook h3:first-child{margin-top:0}
+#yearBook .yHint{color:#715e4a;font-size:13px;margin:10px 0 0}
+#yearBook .yHint:empty{display:none}
+#yearBook blockquote{border-left:3px solid #dc9948;background:#fbefcf;margin:14px 0 2px;padding:11px 15px;font-size:14px;white-space:pre-wrap;border-radius:0 10px 10px 0}
+#yearBook blockquote strong{color:#82431d;display:block}
+#yearBook .yGraph{display:flex;margin:5px 0;gap:4px}
+#yearBook .yGraph div{flex:1;display:flex;align-items:center;flex-direction:column;justify-content:end;font-size:12px;color:#166460}
+#yearBook .yGraph i{width:75%;max-width:20px;background:linear-gradient(#48a289,#196463);border-radius:4px 4px 0 0}
+#yearBook .yGraph div:last-child i{background:#d58d39}
+#yearBook .yGraph small{font-size:12px;margin-top:3px;color:#6e5740}
+#yearBook .yPage>button{width:100%;margin-top:12px}
+#yearBook .yPrimary{background:#175b58;color:#fff9ee;min-height:48px}
+#yearBook .yStrip{display:flex;gap:8px;margin-top:12px}
+#yearBook .yStrip button{flex:1;min-width:0;padding:0;overflow:hidden;font-size:13px;display:grid}
+#yearBook .yStrip :is(canvas,span){width:100%;height:66px;object-fit:cover;display:grid;place-items:center;background:linear-gradient(32deg,#16736d,#172b39);font:37px Georgia;color:#ffdf8f}
+#yearBook [data-shot=lanterns] span{background:linear-gradient(32deg,#a94636,#222749)}
+#yearBook [data-shot=dawn] span{background:linear-gradient(32deg,#ffbd63,#a74860);color:#fff0cf}
+#yearBook .yStrip [data-shot=lanterns] canvas{object-position:50% 24%}
+#yearBook .yStrip [data-shot=dawn] canvas{object-position:50% 21%}
+#yearBook .yStrip b{padding:6px 0}
+#yearBook .yVoice{display:grid;grid-template-columns:57px 1fr;margin:0;padding:10px 0;border-bottom:1px dashed #deceb3;font-size:14px}
+#yearBook .yVoice b{color:#15625b}
+#yearBook [data-id=rin] b{color:#953922}
+#yearBook [data-id=vega] b{color:#554787}
+#yearBook [data-id=nari] b{color:#487031}
+#yearBook .yStatus{font-size:13px;color:#14615d;margin:12px 0 0}
+#yearBook :is(textarea,input){box-sizing:border-box;background:#fffdfa;color:#173448;font:500 16px/1.55 system-ui;width:100%;margin-top:14px;border:1px solid #cbb28e;border-radius:12px;padding:10px 12px;resize:vertical;user-select:text;touch-action:auto}
+#scenicScreen[data-annual] #scenicCaption{overflow-wrap:anywhere;text-wrap:balance;word-break:keep-all}
+@media(max-height:520px){
+  #yearBook header{height:55px}
+  #yearBook header small{display:none}
+  #yearBook h2{font-size:22px;text-shadow:1px 1px 2px #162939}
+}
