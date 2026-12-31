@@ -4636,7 +4636,9 @@ const buildingLodReadabilityMatch = HTML.match(/(function _buildingLodReadabilit
 const buildingLodReadabilitySource = buildingLodReadabilityMatch[1] || '';
 const buildingLodReadabilityBlock = buildingLodReadabilityMatch[2] || '';
 const buildingLodUpdateBlock = (HTML.match(/function _updateBuildingLodPrototype\(frame,force=false\)\{([\s\S]*?)\n\}\nfunction _syncBuildingLodFacade/) || [, ''])[1];
-const worldTreeBloomPrepBlock = (HTML.match(/function _prepareWorldTreeBloom\(\)\{([\s\S]*?)\n\}\nfunction _renderWorldTreeFrame/) || [, ''])[1];
+const worldTreeBloomPrepBlock = (HTML.match(/function _prepareWorldTreeBloom\(\)\{([\s\S]*?)\n\}/) || [, ''])[1];
+const worldTreeOccluderBlock = (HTML.match(/function _ensureWorldTreeOccluders\(\)\{([\s\S]*?)\n\}/) || [, ''])[1];
+const worldTreeFrameBlock = (HTML.match(/function _renderWorldTreeFrame\(\)\{([\s\S]*?)\n\}/) || [, ''])[1];
 const worldTreeBloomProjectionBlock = (HTML.match(/function _updateWorldTreeBloomProjection\(\)\{([\s\S]*?)\n\}\nfunction _captureWorldTreeBloomProjection/) || [, ''])[1];
 ok(memorialTreeBlock.length > 0, 'world-tree procedural block is extractable from index.html');
 ok(worldTreeChronicleBlock.length > 0, 'World Tree Chronicle interaction block is extractable from index.html');
@@ -5056,7 +5058,7 @@ ok(/createBarkTextures\(seed\)/.test(WORLD_TREE_FACTORY)
   && /aoMap: textures\?\.ao/.test(WORLD_TREE_FACTORY) && !/(fetch|TextureLoader|GLTFLoader)\s*\(/.test(WORLD_TREE_FACTORY), 'factory generates independent bark PBR channels with no mesh/texture fetch');
 ok(!/hero\.ground\.(ground|rocks)\.visible=false/.test(memorialTreeBlock)
   && /root\.scale\.setScalar\(MEM_TREE_HERO_SCALE\)/.test(memorialTreeBlock)
-  && /scene\.add\(root\)/.test(memorialTreeBlock), 'thin adapter keeps the full factory in the main depth scene for correct occlusion');
+  && /scene\.add\(bloomRoot\); bloomRoot\.add\(root\)/.test(memorialTreeBlock), 'the full factory remains in the main depth scene under the extraction root');
 ok(/if\(!o\.visible\|\|!o\.geometry\|\|o\.isSprite\) return/.test(memorialTreeBlock)
   && /if\(o\.isInstancedMesh\)\{ o\.computeBoundingBox\(\); local=o\.boundingBox; \}/.test(memorialTreeBlock), 'tree bounds include every instanced transform but exclude view-facing glow sprites');
 ok(/root\.traverse\(o=>\{ if\(o\.isMesh\) o\.castShadow=false; \}/.test(memorialTreeBlock), 'live factory motion cannot leave stale tree shadows under the town frozen-shadow policy');
@@ -5171,9 +5173,16 @@ ok(/geometry\.translate\(0, -REPOLIS_LEAF_ATTACHMENT\.rootLocalY, 0\)/.test(WORL
   && !/geometry\.scale\(1\.22,1\.22,1\.22\)/.test(memorialTreeBlock)
   && /leafScale:1\.22,leafScaleMode:'factory-root-pivot'/.test(memorialTreeBlock),
   'factory enlarges leaf cards around their root pivot while the adapter leaves attachment geometry unchanged');
-ok(/renderer\.setRenderTarget\(emissiveTarget\)[\s\S]*?renderer\.render\(scene,camera\);[\s\S]*?_recordRenderPass\('emissive'[\s\S]*?treeComposer\.render\(\)/.test(HTML)
-  && /renderer\.shadowMap\.needsUpdate=refreshTownShadows; renderer\.setRenderTarget\(baseTarget\)/.test(HTML)
-  && /renderer\.shadowMap\.needsUpdate=false/.test(HTML), 'one measured linear emissive render feeds bloom after the optional town shadow refresh is consumed');
+ok(/const bloomRoot=_surfacePrivateUuid\('world-tree-pass',\(\)=>new THREE\.Group\(\)\)/.test(memorialTreeBlock)
+  && /protect\(MEMORIAL_TREE&&MEMORIAL_TREE\.group\)/.test(visualLodBlock)
+  && /MEMORIAL_TREE\.bloomRoot\.add\(proxyGroup\)/.test(worldTreeOccluderBlock)
+  && !/scene\.updateMatrixWorld|scene\.traverse/.test(worldTreeOccluderBlock+worldTreeBloomPrepBlock+worldTreeFrameBlock)
+  && /applyMatrix4\(MEMORIAL_TREE\.group\.matrixWorld\)/.test(worldTreeBloomProjectionBlock),
+  'the live tree and world-space depth proxies share a seed-isolated parent and reuse base-pass world matrices');
+ok((worldTreeFrameBlock.match(/renderer\.render\(scene,camera\)/g)||[]).length===1
+  && /renderer\.shadowMap\.needsUpdate=refreshTownShadows; renderer\.setRenderTarget\(baseTarget\)[\s\S]*?renderer\.render\(scene,camera\);[\s\S]*?renderer\.shadowMap\.needsUpdate=false/.test(worldTreeFrameBlock)
+  && /renderer\.setRenderTarget\(emissiveTarget\)[\s\S]*?renderer\.render\(MEMORIAL_TREE\.bloomRoot,camera\);[\s\S]*?_recordRenderPass\('emissive'[\s\S]*?treeComposer\.render\(\)/.test(worldTreeFrameBlock),
+  'one town render consumes shadow updates before the measured tree-only emissive pass feeds bloom');
 ok(/const _DIAGNOSTICS = _DBG \|\| _QUERY\.get\('perf'\)==='1'/.test(HTML)
   && /renderer\.info\.autoReset = !_DIAGNOSTICS/.test(HTML)
   && /function _beginRenderMetrics\(idle,hudMs=null,hudWrites=null\)\{\n  if\(!_DIAGNOSTICS\) return;/.test(HTML)

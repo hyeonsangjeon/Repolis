@@ -27,6 +27,9 @@ node scripts/test-house-garden.mjs
 node scripts/smoke.mjs
 node scripts/test-visual-governor.mjs
 node scripts/test-graphics-quality.mjs
+node scripts/test-house-batches.mjs
+node scripts/test-commute-prefetch.mjs
+node scripts/test-ambient-sync.mjs
 node --check assets/graphics-picker.js
 node scripts/test-town-sound.mjs
 node scripts/test-peer-visibility.mjs

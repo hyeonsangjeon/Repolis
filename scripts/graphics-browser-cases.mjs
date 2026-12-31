@@ -53,6 +53,44 @@ function graphicsSample(){
     warmed,active:listeners.filter(Boolean).length,duplicates:listeners.filter(n=>n>1).length};
 }
 
+// Drive both routes synchronously, before the next animation tick. Each mode
+// selection invalidates the cached glow so both renders actually extract it.
+function compareTreeBloom(){
+  const {renderer,scene,camera}=__browserGate,render=renderer.render,gl=renderer.getContext();
+  const root=scene.getObjectByName('WorldTree_BloomRoot'),tree=root.getObjectByName('RepolisWorldTreeSolarArchive');
+  const position=camera.position.clone(),rotation=camera.quaternion.clone();
+  const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,reference=new Uint8Array(w*h*4),actual=new Uint8Array(w*h*4);
+  let wholeTown=false,extractions=0;
+  const comparisons=[];
+  try{
+    camera.position.set(tree.position.x,16,tree.position.z-46);
+    camera.lookAt(tree.position.x,14,tree.position.z); camera.updateMatrixWorld();
+    renderer.render=function(object,view){
+      if(view===camera&&view.layers.mask===(1<<2)){
+        if(object!==root||root.parent!==scene||tree.parent!==root||
+          root.getObjectByName('WorldTree_BloomOccluderProxies')?.parent!==root)throw new Error('Unexpected bloom subtree');
+        extractions++;
+        if(wholeTown)object=scene;
+      }
+      return render.call(this,object,view);
+    };
+    for(const mode of ['emissive-only','bloom-only','final-composite']){
+      wholeTown=true; __worldTreeRenderMode(mode); __canvasPixels();
+      gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,reference);
+      wholeTown=false; __worldTreeRenderMode(mode); const {nonblankPct}=__canvasPixels();
+      gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,actual);
+      let mismatches=0;
+      for(let i=0;i<reference.length;i++)if(reference[i]!==actual[i])mismatches++;
+      comparisons.push({mode,nonblankPct,mismatches});
+    }
+    return {extractions,comparisons};
+  }finally{
+    renderer.render=render;
+    camera.position.copy(position); camera.quaternion.copy(rotation); camera.updateMatrixWorld();
+    __worldTreeRenderMode('final-composite');
+  }
+}
+
 async function settle(page){
   const frame=await page.evaluate('__browserGate.draws');
   await page.until('__browserGate.draws>='+(frame+4));
@@ -115,6 +153,12 @@ export async function runGraphicsBrowserCases({run,ready,activate,screenshot}){
       await tap('#townTools > summary');
       await page.until("!document.getElementById('townTools').open");
       await screenshot(page,name+'-ultra');
+      const bloom=await page.evaluate('('+compareTreeBloom+')()');
+      assert.equal(bloom.extractions,6,'both paths refresh each of the three displayed modes');
+      for(const result of bloom.comparisons){
+        assert.ok(result.nonblankPct>0,result.mode+' includes visible pixels');
+        assert.equal(result.mismatches,0,result.mode+' matches the full scene byte for byte');
+      }
       if(mobile){
         assert.ok(ultra.tier.lowEnd&&ultra.tier.reduced);
         assert.ok(ultra.quality.limited&&ultra.drawing[0]<390*3,'Ultra respects phone limits');
@@ -210,7 +254,7 @@ export async function runGraphicsBrowserCases({run,ready,activate,screenshot}){
       await ready(page);
       assert.equal(await page.evaluate("document.getElementById('graphicsMode').value"),'ultra');
       assert.equal(await page.evaluate('__graphics().mode'),'ultra','selection survives a fresh document');
-      return {auto,ultra,retained,restored};
+      return {auto,ultra,bloom,retained,restored};
     });
   }
 }
